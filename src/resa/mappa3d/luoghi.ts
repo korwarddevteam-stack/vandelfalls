@@ -10,7 +10,7 @@ export function giro(a: number, b: number, ang: number): [number, number] {
   return [a * Math.sign(c) * Math.abs(c) ** k, b * Math.sign(s) * Math.abs(s) ** k];
 }
 
-const v = (x: number, z: number) => new Vector3(x, 0, z);
+export const v = (x: number, z: number) => new Vector3(x, 0, z);
 /** Dal quartiere allo stadio: le due strade del derby. */
 export const VIE: Record<string, CatmullRomCurve3> = {
   strada_cinderwick: new CatmullRomCurve3([v(-118, 96), v(-84, 76), v(-52, 62), v(-32, 53), v(-14, 41)]),

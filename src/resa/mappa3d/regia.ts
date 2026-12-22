@@ -2,8 +2,8 @@
 // ogni chiamata mette in scena il suo fatto e ogni risposta lascia una traccia. Funzioni pure: si legge lo stato, non lo si
 // calcola; dopo una ricarica la scena è la stessa. I fatti sono quelli dei testi già approvati (data/testi/it/e01.json).
 import type { InCorso } from '../../logica/missione.ts';
-import type { Disposizione } from '../../logica/tipi.ts';
-import type { NomeRipresa } from './luoghi.ts';
+import type { Missione } from '../../logica/tipi.ts';
+import type { Folla } from '../mappa/folla.ts';
 
 /** Che cosa c'è in scena oltre a stadio, città e gente. */
 export interface Scena3D {
@@ -27,7 +27,7 @@ type Cambio = Partial<Scena3D>;
 const VUOTA: Scena3D = { corteo: 'cammina', pullman: null, striscione: false, fumo: 0, porta: null, rinforzi: false, capo: false, tribuna: false, incrocio: null,
   troupe: false, bancarella: false, ambulanza: false, gelati: false, rifiuti: false, tram: false, api: null, buio: false, gioco: true, piazzale: 1 };
 
-interface Voce { ripresa?: NomeRipresa; prima: Cambio; dopo: Record<string, Cambio> }
+interface Voce { ripresa?: string; prima: Cambio; dopo: Record<string, Cambio> }
 /** Chiamata per chiamata: l'inquadratura (se non è quella del settore), il fatto, e che cosa resta dopo ogni risposta. */
 export const REGIA: Record<string, Voce> = {
   corteo_partito: { prima: {}, dopo: { scorta: { corteo: 'scortato' }, ferma: { corteo: 'fermo' }, osserva: {} } },
@@ -70,23 +70,35 @@ export function scenaDi(ic: Pick<InCorso, 'ondata' | 'scelte'> | null, chiamata?
   return { ...s, ...(chiamata ? voce(chiamata)?.prima : {}) };
 }
 
-/** Da dove si guarda la chiamata: l'inquadratura scritta nella regia, altrimenti il settore, altrimenti tutto. */
-export const ripresaDi = (chiamata: string, settore?: string): NomeRipresa => voce(chiamata)?.ripresa ?? ((settore ?? 'tutto') as NomeRipresa);
+/** Da dove si guarda la chiamata: l'inquadratura scritta nella regia, altrimenti il settore. Senza settore: «fatto» = dove il
+ *  copione mette il fatto (Mappa3D), nell'episodio 1 la mappa intera. */
+export const ripresaDi = (ep: string, chiamata: string, settore?: string): string => (ep === 'e01' ? voce(chiamata)?.ripresa : undefined) ?? settore ?? (ep === 'e01' ? 'tutto' : 'fatto');
 
+/** La luce: 1 tramonto, 2 notte coi fari accesi, 3 notte a partita finita. */
 export type Momento = 1 | 2 | 3;
-export interface Quadro { ripresa: NomeRipresa; titolo?: string; testo?: string; /** cortina di fumo davanti */ cortina?: boolean; /** scena com'era a quella scelta */ scelta?: number }
+export function luceDi(m: Missione, ondata: number, folla: Folla): Momento {
+  const n = folla.spalti === 'pieni' ? 2 : folla.spalti === 'deflusso' ? 3 : folla.spalti === 'arrivo' ? 1 : ondata === 1 ? 1 : ondata >= m.ondate.length ? 3 : 2;
+  return n === 1 && m.mappa.ora === 'notte' ? 2 : n;
+}
+export interface Quadro { ripresa: string; titolo?: string; testo?: string; /** cortina di fumo davanti */ cortina?: boolean; /** scena com'era a quella scelta */ scelta?: number }
 export interface Vista3D {
-  momento: Momento; scena: Scena3D; ripresa: NomeRipresa; cortina?: boolean;
+  ondata: number; ripresa: string; cortina?: boolean;
+  /** le scelte che la scena racconta */ storia: Pick<InCorso, 'ondata' | 'scelte'> | null; /** la chiamata a cui si sta rispondendo */ aperta?: { id: string; settore?: string | undefined } | undefined;
   /** film: niente cartelli dei settori, la scena occupa tutto lo schermo */ film?: boolean;
-  presenze?: Disposizione | null;
 }
 
-/** Film d'apertura: cinque quadri, didascalie in data/testi/it/regia_e01.json. */
+/** Film d'apertura. Episodio 1: quattro quadri, didascalie in data/testi/it/regia_e01.json; gli altri: il titolo sulla città nel fumo. */
 export const APERTURA: Quadro[] = [
   { ripresa: 'citta', testo: 'home.premessa', cortina: true },
   { ripresa: 'fonderie', titolo: 'regia.kiln.titolo', testo: 'regia.kiln' },
   { ripresa: 'collina', titolo: 'regia.skyfield.titolo', testo: 'regia.skyfield' },
   { ripresa: 'stadio', titolo: 'e01.titolo', testo: 'regia.derby' },
 ];
-/** Stacco all'inizio di ogni ondata: il momento della giornata, coi testi già approvati («e01.ondataN», «.i»). */
-export const staccoDi = (n: number): Quadro[] => [{ ripresa: n === 1 ? 'citta' : n === 2 ? 'stadio' : 'incrocio', titolo: `e01.ondata${n}`, testo: `e01.ondata${n}.i` }];
+export const aperturaDi = (m: Missione): Quadro[] => (m.id === 'e01' ? APERTURA : [{ ripresa: 'citta', titolo: `${m.id}.titolo`, cortina: true }]);
+/** Stacco all'inizio di ogni ondata: il momento della giornata, coi testi già approvati («eNN.ondataN», «.i»). Si guarda il posto
+ *  del primo fatto dell'ondata; a partita in corso, lo stadio. */
+export function staccoDi(m: Missione, n: number): Quadro[] {
+  const primo = m.ondate[n - 1]?.eventi[0], settore = primo && primo.tipo !== 'curva' ? primo.settore : 'stadio';
+  const ripresa = m.id === 'e01' ? (n === 1 ? 'citta' : n === 2 ? 'stadio' : 'incrocio') : settore;
+  return [{ ripresa, titolo: `${m.id}.ondata${n}`, testo: `${m.id}.ondata${n}.i` }];
+}

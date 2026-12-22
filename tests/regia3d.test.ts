@@ -1,8 +1,9 @@
 // PO-171 (D-287): regia e cartelli della prova 3D dell'episodio 1.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import type { Missione } from '../src/logica/tipi.ts';
 import { disponiCartelli, type Cartello } from '../src/resa/mappa3d/cartelli.ts';
-import { APERTURA, REGIA, ripresaDi, scenaDi, staccoDi } from '../src/resa/mappa3d/regia.ts';
+import { aperturaDi, REGIA, ripresaDi, scenaDi, staccoDi } from '../src/resa/mappa3d/regia.ts';
 
 interface Chiamata { id: string; settore?: string; opzioni: { id: string }[] }
 const json = (p: string) => JSON.parse(readFileSync(p, 'utf8')) as unknown;
@@ -36,8 +37,11 @@ describe('regia 3D dell\'episodio 1', () => {
   });
   it('ogni didascalia del film esiste nei testi', () => {
     const testi = { ...(json('data/testi/it/regia_e01.json') as object), ...(json('data/testi/it/e01.json') as object), ...(json('data/testi/it/comune.json') as object) } as Record<string, string>;
-    for (const q of [...APERTURA, ...[1, 2, 3].flatMap(staccoDi)]) for (const k of [q.titolo, q.testo]) if (k) expect(testi[k], k).toBeTruthy();
-    expect(ripresaDi('fumogeni_v', 'curva_cinderwick')).toBe('curva_cinderwick');
+    for (let i = 1; i <= 36; i++) {
+      const id = `e${String(i).padStart(2, '0')}`, m = json(`data/missioni/${id}.json`) as Missione, suoi = { ...testi, ...(json(`data/testi/it/${id}.json`) as object) } as Record<string, string>;
+      for (const q of [...aperturaDi(m), ...m.ondate.flatMap((_, n) => staccoDi(m, n + 1))]) for (const k of [q.titolo, q.testo]) if (k) expect(suoi[k], k).toBeTruthy();
+    }
+    expect(ripresaDi('e01', 'fumogeni_v', 'curva_cinderwick')).toBe('curva_cinderwick');
   });
 });
 

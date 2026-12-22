@@ -1,4 +1,4 @@
-// Prova 3D (PO-171, D-287): accende la mappa 3D e il film sull'episodio 1. Esiste solo nella build di prova (VALMORA_3D=1): nella
+// Prova 3D (PO-171, D-287): accende la mappa 3D e il film sugli episodi. Esiste solo nella build di prova (VALMORA_3D=1): nella
 // build normale __PROVA_3D__ è falso: il motore 3D non entra nel pacchetto e App si comporta come prima.
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Box, Map as IconaMappa } from 'lucide-react';
@@ -9,14 +9,15 @@ import type { TestataApp } from './app-ondata.tsx';
 import { t } from './dati.ts';
 import { Icona } from './icone.tsx';
 import { Film } from './mappa3d/Film.tsx';
-import { APERTURA, ripresaDi, scenaDi, staccoDi, type Momento, type Quadro, type Vista3D } from './mappa3d/regia.ts';
+import { aperturaDi, ripresaDi, staccoDi, type Quadro, type Vista3D } from './mappa3d/regia.ts';
 import type { MappaProps } from './mappa/Mappa.tsx';
 import { webglDisponibile } from './mappa/webgl.ts';
 
 declare const __PROVA_3D__: boolean | undefined;
 export const PROVA_3D: boolean = typeof __PROVA_3D__ === 'boolean' && __PROVA_3D__;
 const Mappa3D = PROVA_3D ? lazy(() => import('./mappa3d/Mappa3D.tsx').then((x) => ({ default: x.Mappa3D }))) : null;
-const CHIAVE = 'vandelfalls-mappa-3d', EPISODI = ['e01'];
+const CHIAVE = 'vandelfalls-mappa-3d', ULTIMO = 12; // fin dove arriva il copione (src/resa/mappa3d/copione-*.ts)
+const in3D = (m: Missione) => m.episodio + (m.stagione - 1) * 12 <= ULTIMO;
 const conWebgl = PROVA_3D && typeof document !== 'undefined' && webglDisponibile();
 const leggi = () => { try { return localStorage.getItem(CHIAVE) !== 'no'; } catch { return true; } };
 
@@ -34,28 +35,28 @@ export function useProva3D() {
 
   const monta = (c: Contesto): (Pezzi & { palco: (home: () => void, segni: MappaProps['segni']) => ReactNode; classe: string }) | null => {
     const { m, ic } = c, dentro = ['sala', 'briefing', 'gioco', 'rapporto', 'verbale'].includes(c.schermata);
-    const attiva = conWebgl && !!Mappa3D && !!m && EPISODI.includes(m.id) && dentro;
+    const attiva = conWebgl && !!Mappa3D && !!m && in3D(m) && dentro;
     if (!dentro && visti.length) setVisti([]);
     if (c.eco !== eco) setEcoVisto(c.eco);
     if (!attiva || !m || !Mappa3D || !vuole) return null;
     const chiama = ic && c.nome === 'chiamata' ? faseDi(m, ic) : null, chiamata = chiama?.tipo === 'chiamata' ? chiama.chiamata : null;
-    const momento = (c.schermata === 'verbale' ? 3 : c.schermata === 'rapporto' ? ic?.rapporti.at(-1)?.n ?? 1 : Math.min(3, ic?.ondata ?? 1)) as Momento;
+    const ondate = m.ondate.length, ondata = c.schermata === 'verbale' ? ondate : c.schermata === 'rapporto' ? ic?.rapporti.at(-1)?.n ?? 1 : Math.min(ondate, ic?.ondata ?? 1);
     // Il film di questo punto della storia, se non l'hai già visto
-    const passo = c.schermata === 'sala' ? 'apertura' : c.nome === 'schieramento' ? `ondata-${momento}` : c.schermata === 'verbale' && c.finale ? 'finale' : '';
+    const passo = c.schermata === 'sala' ? 'apertura' : c.nome === 'schieramento' ? `ondata-${ondata}` : c.schermata === 'verbale' && c.finale ? 'finale' : '';
     const peso = passo === 'finale' && c.finale ? scelteDecisive(m, c.finale.scelte) : [];
-    const quadri: Quadro[] = passo === 'apertura' ? APERTURA : passo === 'finale' ? peso.map((x) => { const { chiamata: k, opzione: o } = sceltaLeggibile(m, x); return { ripresa: ripresaDi(x.chiamata, k?.settore), titolo: o?.testo, testo: o?.risposta, scelta: c.finale!.scelte.indexOf(x) }; }) : passo ? staccoDi(momento) : [];
+    const quadri: Quadro[] = passo === 'apertura' ? aperturaDi(m) : passo === 'finale' ? peso.map((x) => { const { chiamata: k, opzione: o } = sceltaLeggibile(m, x); return { ripresa: ripresaDi(m.id, x.chiamata, k?.settore), titolo: o?.testo, testo: o?.risposta, scelta: c.finale!.scelte.indexOf(x) }; }) : passo ? staccoDi(m, ondata) : [];
     const film = !!passo && quadri.length > 0 && !visti.includes(passo), id = `${passo}|${c.nome}|${ic?.ondata ?? 0}|${chiamata?.id ?? ''}`;
     if (id !== chiave) setChiave(id);
     let pezzi: Pezzi = c, vista: Vista3D;
     if (film) {
-      const i = Math.min(quadro, quadri.length - 1), q = quadri[i]!, scelte = q.scelta === undefined ? null : c.finale!.scelte.slice(0, q.scelta + 1), ondata = scelte?.at(-1)?.ondata ?? momento;
-      vista = { momento: ondata as Momento, scena: scenaDi(scelte ? { ondata, scelte } : ic), ripresa: q.ripresa, cortina: q.cortina, film: true };
+      const i = Math.min(quadro, quadri.length - 1), q = quadri[i]!, scelte = q.scelta === undefined ? null : c.finale!.scelte.slice(0, q.scelta + 1), quale = scelte?.at(-1)?.ondata ?? ondata;
+      vista = { ondata: quale, storia: scelte ? { ondata: quale, scelte } : ic, ripresa: q.ripresa, cortina: q.cortina, film: true };
       pezzi = { nome: 'film', testata: null, mappa: {}, corpo: <Film quadri={quadri} i={i} vai={setQuadro} sopra={passo === 'finale' ? t('regia.finale') : undefined} ultimo={passo === 'finale' ? 'regia.verbale' : passo === 'apertura' ? 'regia.gioca' : 'regia.avanti'} fine={() => setVisti((v) => [...v, passo])} /> };
     } else {
       const acceso = c.mappa?.accesi?.[0], ferma = c.eco && tornata !== c.eco, ultima = ic?.scelte.at(-1), detta = ultima ? sceltaLeggibile(m, ultima).chiamata : undefined;
-      const ripresa = chiamata ? ripresaDi(chiamata.id, chiamata.settore) : ferma && ultima ? ripresaDi(ultima.chiamata, detta?.settore) : c.schermata === 'briefing' && acceso ? ripresaDi('', acceso) : ['sala', 'rapporto'].includes(c.schermata) ? 'stadio' : c.schermata === 'verbale' ? 'citta' : 'tutto';
-      const passata = c.schermata === 'rapporto' && ic ? { ondata: momento, scelte: ic.scelte.filter((x) => x.ondata <= momento) } : c.finale ? { ondata: 3, scelte: c.finale.scelte } : ic;
-      vista = { momento, scena: scenaDi(passata, chiamata?.id), ripresa, film: c.schermata === 'sala' || c.schermata === 'rapporto' || c.schermata === 'verbale' };
+      const ripresa = chiamata ? ripresaDi(m.id, chiamata.id, chiamata.settore) : ferma && ultima ? ripresaDi(m.id, ultima.chiamata, detta?.settore) : c.schermata === 'briefing' && acceso ? ripresaDi(m.id, '', acceso) : ['sala', 'rapporto'].includes(c.schermata) ? 'stadio' : c.schermata === 'verbale' ? 'citta' : 'tutto';
+      const passata = c.schermata === 'rapporto' && ic ? { ondata, scelte: ic.scelte.filter((x) => x.ondata <= ondata) } : c.finale ? { ondata: ondate, scelte: c.finale.scelte } : ic;
+      vista = { ondata, storia: passata, aperta: chiamata ? { id: chiamata.id, settore: chiamata.settore } : undefined, ripresa, film: c.schermata === 'sala' || c.schermata === 'rapporto' || c.schermata === 'verbale' };
       if (c.schermata === 'sala') pezzi = { ...c, corpo: <>{tasto}{c.corpo}</> };
     }
     const props = pezzi.mappa ?? {}, vuota = c.schermata === 'verbale' && !film;
@@ -64,6 +65,6 @@ export function useProva3D() {
   };
   const tasto = <button type="button" className="palco-tasto cambia-mappa" data-azione="cambia-mappa" onClick={cambia}><Icona di={vuole ? IconaMappa : Box} />{t(vuole ? 'regia.a_2d' : 'regia.a_3d')}</button>;
   /** Con la mappa di prima, in sala operativa, il pulsante per tornare al 3D. */
-  const ritorno = (m: Missione | null, schermata: string) => (conWebgl && !vuole && m && EPISODI.includes(m.id) && schermata === 'sala' ? tasto : null);
+  const ritorno = (m: Missione | null, schermata: string) => (conWebgl && !vuole && m && in3D(m) && schermata === 'sala' ? tasto : null);
   return { monta, ritorno };
 }

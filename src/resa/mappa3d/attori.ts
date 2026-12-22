@@ -7,11 +7,12 @@ import { CONO, CUBO, TETTO, TUBO } from './citta3d.ts';
 import { Gruppo } from './gente3d.ts';
 import { INCROCIO, VIE } from './luoghi.ts';
 import { col, Costruttore, posa } from './materiali.ts';
+import type { Pianta, Posto } from './pianta.ts';
 import type { Scena3D } from './regia.ts';
 import type { ClubDueColori } from './stadio3d.ts';
 
 /** Un mezzo lungo x: cassone, cabina, vetri, fascia, ruote. */
-function mezzo(o: { l: number; h: number; w: number; corpo: Color; fascia: Color; muso?: number; finestrini?: boolean }): Group {
+export function mezzo(o: { l: number; h: number; w: number; corpo: Color; fascia: Color; muso?: number; finestrini?: boolean }): Group {
   const c = new Costruttore(), { l, h, w } = o, muso = o.muso ?? 0;
   c.aggiungi(CUBO, o.corpo, posa(-muso / 2, 0.7, 0, l - muso, h, w)).aggiungi(CUBO, o.fascia, posa(-muso / 2, 1.3, 0, l - muso + 0.06, h * 0.2, w + 0.1), 0);
   if (muso) c.aggiungi(CUBO, o.corpo, posa(l / 2 - muso / 2, 0.7, 0, muso, h * 0.55, w));
@@ -23,12 +24,12 @@ function mezzo(o: { l: number; h: number; w: number; corpo: Color; fascia: Color
 }
 
 
-function sullaVia(g: Group, via: CatmullRomCurve3, u: number, lato = 0, traverso = false) {
+export function sullaVia(g: Group, via: CatmullRomCurve3, u: number, lato = 0, traverso = false) {
   const p = via.getPointAt(u), t = via.getTangentAt(u);
   g.position.set(p.x + t.z * lato, 0.15, p.z - t.x * lato); g.rotation.y = Math.atan2(-t.z, t.x) + (traverso ? Math.PI / 2 : 0);
 }
 
-function transenne(n: number): Group {
+export function transenne(n: number): Group {
   const c = new Costruttore(), rosso = col('--mappa-transenna'), bianco = col('--bianco');
   for (let i = 0; i < n; i++) { const z = (i - (n - 1) / 2) * 2.7; c.aggiungi(CUBO, i % 2 ? rosso : bianco, posa(0, 1.1, z, 0.3, 1.1, 2.5), 0.14); for (const d of [-1, 1]) c.aggiungi(CUBO, rosso, posa(0, 0, z + d, 0.3, 1.2, 0.3), 0.1); }
   return c.fine();
@@ -45,7 +46,8 @@ function striscione(): Mesh {
 }
 
 /** Dove si mettono le unità di un settore: centro della fila, passo fra una e l'altra, da che parte guardano. */
-const SPIAZZI: Record<string, { x: number; y: number; z: number; dx: number; dz: number; giro: number; furgone?: [number, number, number] }> = {
+interface Spiazzo { x: number; y: number; z: number; dx: number; dz: number; giro: number; furgone?: [number, number, number] }
+const SPIAZZI: Record<string, Spiazzo> = {
   curva_cinderwick: { x: -21.6, y: 0.3, z: 0, dx: 0, dz: 1.5, giro: -Math.PI / 2 },
   curva_larkspire: { x: 21.6, y: 0.3, z: 0, dx: 0, dz: 1.5, giro: Math.PI / 2 },
   piazzale: { x: 0, y: 0.15, z: 45.5, dx: 1.7, dz: 0, giro: 0, furgone: [-19, 40, 0.5] },
@@ -53,13 +55,22 @@ const SPIAZZI: Record<string, { x: number; y: number; z: number; dx: number; dz:
   strada_larkspire: { x: 33, y: 0.15, z: 61.5, dx: 1.5, dz: 0.55, giro: 0.4, furgone: [46, 69, 2.7] },
 };
 
+/** Lo spiazzo di un posto qualunque: curve e strade davanti come nell'episodio 1, gli altri luoghi sul loro fronte. */
+function spiazzoDi(p: Posto): Spiazzo {
+  if (p.lato === 'sx') return SPIAZZI.curva_cinderwick!; if (p.lato === 'dx') return SPIAZZI.curva_larkspire!;
+  if (p.alto) return { x: 0, y: 0.3, z: -14.4, dx: 1.5, dz: 0, giro: Math.PI };
+  if (p.id === 'piazzale') return SPIAZZI.piazzale!;
+  if (p.tipo === 'strada' && p.buca === 'davanti-sx') return SPIAZZI.strada_cinderwick!; if (p.tipo === 'strada' && p.buca === 'davanti-dx') return SPIAZZI.strada_larkspire!;
+  return { x: p.x, y: 0.15, z: p.z + 8.5, dx: 1.6, dz: 0, giro: 0, ...(p.tipo === 'tornelli' ? {} : { furgone: [p.x + (p.x > 0 ? 13 : -13), p.z + 4, p.x > 0 ? 2.7 : 0.4] as [number, number, number] }) };
+}
+
 export class Attori {
   readonly gruppo = new Group(); readonly unita = new Gruppo(110); readonly comparse = new Gruppo(130);
   #lampi: Mesh[] = []; #pezzi: Record<string, Group | Mesh>; #furgoni: Record<string, Group> = {};
   #divisa = col('divisa'); #gilet = col('gilet'); #neutri = [1, 2, 3].map((n) => col(`--mappa-folla-${n}`));
-  readonly club: { sx: ClubDueColori; dx: ClubDueColori };
-  constructor(club: { sx: ClubDueColori; dx: ClubDueColori }) {
-    this.club = club;
+  readonly club: { sx: ClubDueColori; dx: ClubDueColori }; readonly spiazzi: Record<string, Spiazzo>;
+  constructor(club: { sx: ClubDueColori; dx: ClubDueColori }, pianta: Pianta) {
+    this.club = club; this.spiazzi = Object.fromEntries(Object.values(pianta.posti).map((p) => [p.id, spiazzoDi(p)]));
     const giallo = col('--giallo'), bianco = col('mezzo-bianco'), blu = col('mezzo');
     const furgone = (lampeggia = true) => { const g = mezzo({ l: 7.5, h: 3.3, w: 3.1, corpo: blu, fascia: giallo, muso: 1.6 }); if (lampeggia) this.#lampeggiante(g, 1, 4); return g; };
     const pullman = () => mezzo({ l: 13, h: 3.9, w: 3.5, corpo: club.dx.primario, fascia: club.dx.secondario, finestrini: true });
@@ -85,7 +96,7 @@ export class Attori {
     sullaVia(ambulanza, VIE.strada_larkspire!, 0.5, -1.5);
     this.#pezzi = { pullman: fila, blocco, chiuso, rinforzi: rin, guida, camion, ambulanza, gelati: metti(gelati, 7, 40, 0.3), tram: metti(tram, 1, 53, 0.06), troupe: metti(tv, 15, 45, 2.7),
       bancarella: metti(banco.fine(), -29, 47, 0.5), bandierone: metti(bandierone.fine(), -26.5, -3, 0.25), capo: metti(capo.fine(), -22.6, 0), forzata: metti(porta(true), -13.5, 29.2, -0.12), chiusa: metti(porta(false), -13.5, 29.2, -0.12), striscione: striscione() };
-    for (const [id, s] of Object.entries(SPIAZZI)) if (s.furgone) { const g = furgone(); g.position.set(s.furgone[0], 0.15, s.furgone[1]); g.rotation.y = s.furgone[2]; this.#furgoni[id] = g; }
+    for (const [id, s] of Object.entries(this.spiazzi)) if (s.furgone) { const g = furgone(); g.position.set(s.furgone[0], 0.15, s.furgone[1]); g.rotation.y = s.furgone[2]; this.#furgoni[id] = g; }
     this.gruppo.add(...Object.values(this.#pezzi), ...Object.values(this.#furgoni), this.unita.gente, this.comparse.gente);
   }
   #lampeggiante(g: Group, x: number, y: number) {
@@ -117,7 +128,7 @@ export class Attori {
   /** Le unità schierate: squadre in divisa, steward col gilet, il mediatore da solo più avanti. */
   schiera(d: Disposizione | null | undefined) {
     const xs: Parameters<Gruppo['metti']>[0] = [];
-    for (const [id, s] of Object.entries(SPIAZZI)) {
+    for (const [id, s] of Object.entries(this.spiazzi)) {
       const n = (r: string) => d?.[r]?.[id] ?? 0, fila: Color[] = [...Array<Color>(n('squadre') * 3).fill(this.#divisa), ...Array<Color>(n('steward') * 3).fill(this.#gilet)];
       if (this.#furgoni[id]) this.#furgoni[id]!.visible = n('squadre') > 0;
       const righe = Math.ceil(fila.length / 9);

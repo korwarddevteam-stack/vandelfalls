@@ -1,4 +1,4 @@
-// Prova 3D (PO-171, D-287): la mappa dell'episodio 1 in tre dimensioni, a tutto schermo dietro i comandi. Stessi dati e stessi
+// Prova 3D (PO-171, D-287): la mappa di un episodio in tre dimensioni, a tutto schermo dietro i comandi. Stessi dati e stessi
 // tocchi della mappa di prima (MappaProps): qui cambia solo come si vede. Sotto la tela, che i lettori di schermo saltano,
 // ogni settore resta un pulsante vero col suo nome e la sua situazione.
 import { Eye, Hand, Lock, Map as IconaMappa, ZoomIn } from 'lucide-react';
@@ -7,13 +7,18 @@ import { club as datiClub, quante, t } from '../dati.ts';
 import { Icona, iconaRisorsa } from '../icone.tsx';
 import type { MappaProps } from '../mappa/Mappa.tsx';
 import { follaDellOndata } from '../mappa/folla.ts';
+import { token } from '../mappa/sfondo.ts';
 import { parolaSegno, simboloSegno } from '../mappa/segni.ts';
 import { livello } from '../partita.ts';
 import { disponiCartelli } from './cartelli.ts';
+import { battutaDi, coseDi } from './copione.ts';
 import { col } from './materiali.ts';
 import { Mondo } from './mondo.ts';
-import type { Vista3D } from './regia.ts';
+import { piantaDi } from './pianta.ts';
+import { luceDi, scenaDi, type Vista3D } from './regia.ts';
+import type { ClubDueColori } from './stadio3d.ts';
 
+const KILN = 'cinderwick_united', SKYFIELD = 'larkspire_athletic';
 const PAROLE = ['calma', 'tranquilla', 'mossa', 'tesa', 'molto tesa', 'critica'];
 const fermo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const px = (n: number) => [n, 'px'].join('');
@@ -23,13 +28,17 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
   const [tutto, setTutto] = useState(false), [pronta, setPronta] = useState(false), [rotto, setRotto] = useState(false);
   const dovuto = useRef(0);
   const { vista, giu } = p, settori = p.m.mappa.settori;
-  const generale = !vista.film && (tutto || vista.ripresa === 'tutto'), ripresa = tutto && !vista.film ? 'tutto' : vista.ripresa;
+  const generale = !vista.film && (tutto || vista.ripresa === 'tutto'), chi = vista.aperta?.id ?? vista.storia?.scelte.at(-1)?.chiamata ?? '';
+  const ripresa = tutto && !vista.film ? 'tutto' : vista.ripresa === 'fatto' ? /@(\w+)/.exec(battutaDi(p.m.id, chi)?.prima ?? '')?.[1] ?? 'stadio' : vista.ripresa;
   useEffect(() => setTutto(false), [vista.ripresa, vista.film]);
 
-  const colori = useMemo(() => {
-    const di = (id: string) => { const c = datiClub.get(settori.find((s) => s.id === id)?.club ?? '')?.colori; return { primario: col('--mappa-curva-a').set(c?.primario ?? 'white'), secondario: col('--mappa-curva-b').set(c?.secondario ?? 'gray') }; };
-    return { sx: di('curva_cinderwick'), dx: di('curva_larkspire') };
-  }, [settori]);
+  // I colori: due lati dello stadio, padroni di casa e ospiti, e chi tifa in ogni settore («@settore»)
+  const pianta = useMemo(() => piantaDi(p.m), [p.m]), colori = useMemo(() => {
+    const m = p.m, di = (id: string | undefined): ClubDueColori => { const c = datiClub.get(id ?? '')?.colori; return { primario: col('--mappa-folla-2').set(c?.primario ?? token('--mappa-folla-2')), secondario: col('--mappa-folla-1').set(c?.secondario ?? token('--mappa-folla-1')) }; };
+    const curva = (id: string) => m.mappa.settori.find((s) => s.id === id)?.club, ospiti = m.partita?.ospiti ?? curva('curva_ospiti') ?? pianta.club.dx, casa = m.partita?.casa ?? (ospiti === pianta.club.dx ? pianta.club.sx : pianta.club.dx);
+    const suo = (s: { id: string; club?: string }) => s.club ?? m.ondate.flatMap((o) => o.eventi).find((e) => e.settore === s.id && e.club)?.club ?? /_(cinderwick|larkspire)$/.exec(s.id)?.[0].replace('_cinderwick', KILN).replace('_larkspire', SKYFIELD);
+    return { sx: di(pianta.club.sx), dx: di(pianta.club.dx), kiln: di(KILN), sky: di(SKYFIELD), osp: di(ospiti), casa: di(casa), ...Object.fromEntries(m.mappa.settori.map((s) => [`@${s.id}`, di(suo(s))])) };
+  }, [p.m, pianta]);
 
   // Lo spazio libero fra la testata e la scheda dei comandi: la camera inquadra lì, i cartelli stanno lì.
   const libero = () => {
@@ -56,7 +65,7 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
   // Il motore: nasce una volta, muore quando si esce dall'episodio
   useEffect(() => {
     let w: Mondo;
-    try { w = new Mondo(tela.current!, colori, fermo()); } catch (e) { console.warn(`3D non disponibile: ${(e as Error).message}`); setRotto(true); return; }
+    try { w = new Mondo(tela.current!, pianta, colori, fermo()); } catch (e) { console.warn(`3D non disponibile: ${(e as Error).message}`); setRotto(true); return; }
     mondo.current = w; setPronta(true);
     let id = 0, prima = 0, ultimo = 0, volava = false;
     const giro = (ora: number) => {
@@ -72,16 +81,16 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
     const torna = () => { if (!document.hidden) ridis.current(); };
     document.addEventListener('visibilitychange', torna);
     return () => { cancelAnimationFrame(id); document.removeEventListener('visibilitychange', torna); mondo.current = null; w.distruggi(); };
-  }, [colori]);
+  }, [pianta, colori]);
   const agg = useRef(cartelli); agg.current = cartelli;
   const ridis = useRef(ridisegna); ridis.current = ridisegna;
 
-  const momento = vista.momento, scena = JSON.stringify(vista.scena);
-  const folla = useMemo(() => (p.vuota ? { spalti: 'vuoti' as const, cortei: [] } : follaDellOndata(p.m, momento)), [p.m, momento, p.vuota]);
+  const { ondata, storia, aperta } = vista, piena = useMemo(() => follaDellOndata(p.m, ondata), [p.m, ondata]), momento = luceDi(p.m, ondata, piena), folla = p.vuota ? { spalti: 'vuoti' as const, cortei: [] } : piena;
+  const uno = p.m.id === 'e01', base = scenaDi(uno ? storia : null, uno ? aperta?.id : undefined), scena = JSON.stringify(settori.some((s) => s.id === 'piazzale') ? base : { ...base, piazzale: 0 }), cose = JSON.stringify(coseDi(p.m, storia, aperta));
   const livelli = Object.fromEntries(settori.map((s) => [s.id, p.tensione ? livello(p.tensione[s.id] ?? 0) : null]));
-  const stato = JSON.stringify([momento, scena, folla, livelli, p.accesi, p.presenze, vista.cortina, vista.film, pronta]);
+  const stato = JSON.stringify([momento, scena, folla, livelli, p.accesi, p.presenze, vista.cortina, vista.film, cose, pronta]);
   useEffect(() => {
-    mondo.current?.imposta({ momento, scena: JSON.parse(scena), folla, livelli, accesi: p.accesi ?? [], presenze: p.presenze ?? null, cortina: !!vista.cortina, film: !!vista.film }); ridis.current();
+    mondo.current?.imposta({ momento, scena: JSON.parse(scena), folla, livelli, accesi: p.accesi ?? [], presenze: p.presenze ?? null, cortina: !!vista.cortina, film: !!vista.film, cose: JSON.parse(cose) }); ridis.current();
   }, [stato]);
   const primaRipresa = useRef(true);
   useEffect(() => { if (!pronta) return; ridis.current(); mondo.current?.inquadra(ripresa, fermo() || primaRipresa.current); primaRipresa.current = false; ridis.current(); }, [ripresa, pronta]);
@@ -107,7 +116,7 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
   const suDito = (e: PointerEvent) => { dita.current.delete(e.pointerId); };
 
   return (
-    <div className={`palco${vista.film ? ' film' : ''}${generale ? ' generale' : ''}${p.mossa ? ' mossa' : ''}`} ref={palco} role="group" aria-label="Mappa tattica" data-mappa="3d" data-pronta={pronta || rotto ? 'si' : 'no'} data-ripresa={ripresa} data-momento={momento} data-scena3d={scena}
+    <div className={`palco${vista.film ? ' film' : ''}${generale ? ' generale' : ''}${p.mossa ? ' mossa' : ''}`} ref={palco} role="group" aria-label="Mappa tattica" data-mappa="3d" data-pronta={pronta || rotto ? 'si' : 'no'} data-ripresa={ripresa} data-momento={momento} data-scena3d={scena} data-cose={cose}
       onPointerDown={giuDito} onPointerMove={muoviDito} onPointerUp={suDito} onPointerCancel={suDito} onPointerLeave={suDito} onClickCapture={(e) => { if (mosso.current) { e.stopPropagation(); e.preventDefault(); mosso.current = false; } }}>
       <canvas className="palco-tela" ref={tela} aria-hidden="true" />
       {!vista.film && settori.map((s) => {

@@ -7,6 +7,7 @@ import {
 import { creaCaso } from '../../logica/caso.ts';
 import { col, Costruttore, fumetto, posa } from './materiali.ts';
 import { INCROCIO, terreno, VIE } from './luoghi.ts';
+import type { Pianta } from './pianta.ts';
 
 export const CUBO = new BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
 export const TUBO = new CylinderGeometry(0.5, 0.5, 1, 10).translate(0, 0.5, 0);
@@ -45,7 +46,7 @@ export function nastro(c: CatmullRomCurve3, largo: number, y: number, colore: Co
 
 export interface Citta { gruppo: Group; ciminiere: [number, number, number][]; finestre: MeshBasicMaterial }
 
-export function costruisciCitta(): Citta {
+export function costruisciCitta(pianta: Pianta): Citta {
   const caso = creaCaso(171), r = () => caso.numero(), fra = (a: number, b: number) => a + r() * (b - a);
   const scegli = <T>(xs: T[]) => xs[Math.floor(r() * xs.length)]!;
   const gruppo = new Group(), c = new Costruttore(), luci: [number, number, number, number, number][] = [];
@@ -110,8 +111,9 @@ export function costruisciCitta(): Citta {
 
   // Isolati della città: più alti dietro lo stadio, bassi davanti perché non coprano niente
   const case5 = [1, 2, 3, 4, 5].map((n) => col(`casa-${n}`)), tetti = [1, 2, 3].map((n) => col(`tetto-${n}`));
-  const vie = [...Object.values(VIE), INCROCIO].flatMap((k) => k.getSpacedPoints(30));
-  const libero = (x: number, z: number, m: number) => (x / (49 + m)) ** 2 + ((z - 6) / (43 + m)) ** 2 > 1 && vie.every((p) => Math.hypot(p.x - x, p.z - z) > 8.5 + m)
+  const radure = Object.values(pianta.posti).filter((p) => p.buca && p.id !== 'piazzale' && !/^strada_/.test(p.id));
+  const vie = [...Object.values(VIE), INCROCIO, ...Object.values(pianta.vie)].flatMap((k) => k.getSpacedPoints(30));
+  const libero = (x: number, z: number, m: number) => (x / (49 + m)) ** 2 + ((z - 6) / (43 + m)) ** 2 > 1 && vie.every((p) => Math.hypot(p.x - x, p.z - z) > 8.5 + m) && radure.every((p) => Math.hypot(p.x - x, p.z - 2 - z) > 14 + m)
     && terreno(x, z) < 0.3 && !(x < -56 && z > 8 && z < 62) && !(x < -52 && x > -92 && z < -20 && z > -78);
   for (let gx = -144; gx <= 144; gx += 15) for (let gz = -136; gz <= 118; gz += 15) {
     for (let k = 0; k < 2; k++) {

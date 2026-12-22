@@ -11,13 +11,16 @@ import { Attori } from './attori.ts';
 import { costruisciCitta, type Citta } from './citta3d.ts';
 import { Fumo } from './fumo3d.ts';
 import { Corteo, Partita, Spalti } from './gente3d.ts';
-import { POSTI, RIPRESE, VIE, type NomeRipresa, type Ripresa } from './luoghi.ts';
+import { Comparse, type Cose } from './comparse.ts';
+import { RIPRESE, VIE, type Ripresa } from './luoghi.ts';
+import type { Pianta } from './pianta.ts';
+import { costruisciLuoghi } from './scenografie.ts';
 import { col, comuni, Costruttore, libera, posa } from './materiali.ts';
 import type { Momento, Scena3D } from './regia.ts';
 import { costruisciStadio, type ClubDueColori, type Stadio3D } from './stadio3d.ts';
 
 export interface Riquadro { x: number; y: number; w: number; h: number }
-export interface StatoMondo { momento: Momento; scena: Scena3D; folla: Folla; livelli: Record<string, number | null>; accesi: string[]; presenze: Disposizione | null; cortina: boolean; film: boolean }
+export interface StatoMondo { momento: Momento; scena: Scena3D; folla: Folla; livelli: Record<string, number | null>; accesi: string[]; presenze: Disposizione | null; cortina: boolean; film: boolean; cose: Cose }
 
 const CAMPO = 46; // apertura verticale della camera, in gradi
 const LUCI = { 1: { sole: 2.5, cielo: 1.25, da: [-70, 46, 60], fari: 0, vetri: 0.55 }, 2: { sole: 0.9, cielo: 1.15, da: [50, 80, 40], fari: 1, vetri: 1 }, 3: { sole: 0.8, cielo: 1.0, da: [60, 70, -20], fari: 0.6, vetri: 0.9 } } as const;
@@ -25,13 +28,14 @@ const LUCI = { 1: { sole: 2.5, cielo: 1.25, da: [-70, 46, 60], fari: 0, vetri: 0
 export class Mondo {
   readonly #r: WebGLRenderer; readonly #scena = new Scene(); readonly #cam = new PerspectiveCamera(CAMPO, 1, 1, 900);
   readonly #sole = new DirectionalLight(); readonly #cielo = new HemisphereLight(); readonly #fari = new PointLight(0xffffff, 0, 95, 1.1);
-  readonly #volta: ShaderMaterial; #citta: Citta; #stadio: Stadio3D; #spalti: Spalti; #partita: Partita; #cortei: Record<string, Corteo>; #scorta: Corteo; #attori: Attori;
+  readonly #volta: ShaderMaterial; #citta: Citta; #stadio: Stadio3D; #spalti: Spalti; #partita: Partita; #cortei: Record<string, Corteo>; #scorta: Corteo; #attori: Attori; #comparse: Comparse; readonly #pianta: Pianta;
   #camini: Fumo; #fumogeni: Fumo; #cortina: Fumo; #api: Fumo; #segni: Record<string, { anello: Mesh; fascio: Mesh }> = {}; #tribuna: Mesh;
   #stato: StatoMondo | null = null; #firma = ''; #W = 1; #H = 1; #libero: Riquadro = { x: 0, y: 0, w: 1, h: 1 };
   #ora: Ripresa = RIPRESE.tutto; #da: Ripresa = RIPRESE.tutto; #a: Ripresa = RIPRESE.tutto; #k = 1; #giro = 0; #alza = 0; #zoom = 1; #deriva = 0;
   #nebbia = new Fog(0, 1, 2); #cupola: Mesh; #t = 0; #lenti = 0; #qualita: number;
 
-  constructor(tela: HTMLCanvasElement, club: { sx: ClubDueColori; dx: ClubDueColori }, fermo = false) {
+  constructor(tela: HTMLCanvasElement, pianta: Pianta, club: Record<string, ClubDueColori> & { sx: ClubDueColori; dx: ClubDueColori }, fermo = false) {
+    this.#pianta = pianta;
     this.#r = new WebGLRenderer({ canvas: tela, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: fermo }); // immagine ferma (riduci movimento): il disegno resta finché non cambia
     this.#r.shadowMap.enabled = true; this.#r.shadowMap.autoUpdate = false;
     this.#qualita = Math.min(2, window.devicePixelRatio || 1);
@@ -40,8 +44,9 @@ export class Mondo {
       fragmentShader: `uniform vec3 uAlto, uBasso; varying float vY; void main() { float k = floor(clamp(vY * 3.2, 0., 1.) * 7.) / 7.; gl_FragColor = vec4(mix(uBasso, uAlto, k), 1.);
         #include <colorspace_fragment>
       }` });
-    this.#citta = costruisciCitta(); this.#stadio = costruisciStadio(club); this.#spalti = new Spalti(club); this.#partita = new Partita(club); this.#attori = new Attori(club);
-    this.#cortei = { strada_cinderwick: new Corteo(VIE.strada_cinderwick!, 110, club.sx, 15), strada_larkspire: new Corteo(VIE.strada_larkspire!, 46, club.dx, 6) };
+    this.#citta = costruisciCitta(pianta); this.#stadio = costruisciStadio(club); this.#spalti = new Spalti(club); this.#partita = new Partita(club); this.#attori = new Attori(club, pianta); this.#comparse = new Comparse(pianta, club);
+    const lungo = pianta.id === 'e01' ? { strada_cinderwick: 110, strada_larkspire: 46 } as Record<string, number> : {};
+    this.#cortei = Object.fromEntries(Object.entries(pianta.vie).map(([id, via]) => { const n = lungo[id] ?? 80; return [id, new Corteo(via, n, club[`@${id}`]!, Math.round(n / 7.3))]; }));
     this.#scorta = new Corteo(VIE.strada_cinderwick!, 14, { primario: col('divisa'), secondario: col('divisa') }, 0, 5.4);
     this.#camini = new Fumo(this.#citta.ciminiere.map((dove) => ({ dove, largo: 0.8, sale: 24, lato: 7.5, n: 13, colore: col('fumo-chiaro'), vento: 0.55 })));
     this.#fumogeni = new Fumo([-9, -4, 1, 6].map((z) => ({ dove: [-27, 6, z], largo: 2.4, sale: 15, lato: 7, n: 18, colore: col('fumo-rosso'), vento: 0.3 })), 6); this.#fumogeni.quanto.value = 0;
@@ -53,9 +58,9 @@ export class Mondo {
     this.#tribuna = this.#fascio(4, 26); this.#tribuna.position.set(0, 9, -21); (this.#tribuna.material as ShaderMaterial).uniforms.uTinta!.value = col('--giallo');
     this.#cupola = new Mesh(new SphereGeometry(400, 24, 16), this.#volta); this.#cupola.frustumCulled = false; this.#cupola.renderOrder = -1; this.#scena.fog = this.#nebbia;
     this.#scena.add(this.#cupola, this.#sole, this.#cielo, this.#fari, this.#tribuna, this.#citta.gruppo, this.#stadio.gruppo, this.#orizzonte(), ...this.#spalti.lista, ...this.#partita.lista,
-      ...Object.values(this.#cortei).flatMap((x) => x.lista), ...this.#scorta.lista, this.#attori.gruppo, this.#camini.punti, this.#fumogeni.punti, this.#cortina.punti, this.#api.punti);
-    for (const [id, p] of Object.entries(POSTI)) {
-      const curva = id.startsWith('curva'), anello = new Mesh(new RingGeometry(curva ? 5 : 6.4, curva ? 6.4 : 8, 40).rotateX(-Math.PI / 2), new MeshBasicMaterial({ transparent: true, opacity: 0.85, depthWrite: false, side: DoubleSide, depthTest: !curva }));
+      ...Object.values(this.#cortei).flatMap((x) => x.lista), ...this.#scorta.lista, this.#attori.gruppo, this.#comparse.gruppo, costruisciLuoghi(pianta), this.#camini.punti, this.#fumogeni.punti, this.#cortina.punti, this.#api.punti);
+    for (const [id, p] of Object.entries(pianta.posti)) {
+      const curva = p.alto, anello = new Mesh(new RingGeometry(curva ? 5 : 6.4, curva ? 6.4 : 8, 40).rotateX(-Math.PI / 2), new MeshBasicMaterial({ transparent: true, opacity: 0.85, depthWrite: false, side: DoubleSide, depthTest: !curva }));
       anello.position.set(p.x, curva ? 15 : 0.35, p.z); const fascio = this.#fascio(curva ? 5.6 : 7, 30); fascio.position.set(p.x, curva ? 8 : 0.3, p.z);
       this.#segni[id] = { anello, fascio }; this.#scena.add(anello, fascio);
     }
@@ -77,7 +82,7 @@ export class Mondo {
 
   imposta(s: StatoMondo) {
     this.#stato = s;
-    const firma = JSON.stringify([s.momento, s.scena, s.folla, s.presenze, s.film]);
+    const firma = JSON.stringify([s.momento, s.scena, s.folla, s.presenze, s.film, s.cose]);
     if (firma !== this.#firma) { this.#firma = firma; this.#allestisci(s); }
     for (const [id, { anello, fascio }] of Object.entries(this.#segni)) {
       const liv = s.livelli[id] ?? null, acceso = s.accesi.includes(id), c = liv === null ? col('--giallo') : col(`--tensione-${liv}`);
@@ -98,10 +103,10 @@ export class Mondo {
     this.#spalti.imposta(quota, { sx: vivo * (1 + sc.fumo * 0.4 + (sc.capo ? 0.6 : 0)), dx: vivo * (sc.striscione ? 1.7 : 1) });
     (this.#spalti.maglie.dx.material as Material & { color: Color }).color = sc.buio ? new Color(0.16, 0.16, 0.26) : new Color(1, 1, 1);
     this.#partita.gente.visible = this.#partita.palla.visible = f === 'pieni';
-    for (const [id, k] of Object.entries(this.#cortei)) k.visibile(s.film && s.momento === 1 ? true : s.folla.cortei.some((x) => x.settore === id));
-    this.#scorta.visibile(sc.corteo === 'scortato' && this.#cortei.strada_cinderwick!.gente.visible);
+    for (const [id, k] of Object.entries(this.#cortei)) k.visibile(s.film && s.momento === 1 && this.#pianta.id === 'e01' ? true : s.folla.cortei.some((x) => x.settore === id));
+    this.#scorta.visibile(sc.corteo === 'scortato' && !!this.#cortei.strada_cinderwick?.gente.visible);
     this.#fumogeni.quanto.value = [0, 0.35, 0.62, 1][sc.fumo] ?? 0; this.#fumogeni.punti.visible = sc.fumo > 0; this.#tribuna.visible = sc.tribuna; this.#api.punti.visible = sc.api === 'sciame' || sc.api === 'ammainato';
-    this.#attori.scena(sc, s.momento); this.#attori.schiera(s.film ? null : s.presenze);
+    this.#attori.scena(sc, s.momento); this.#comparse.scena(s.cose); for (const x of this.#comparse.fumi) { x.misura.value = this.#camini.misura.value; x.luce(velo); } this.#attori.schiera(s.film ? null : s.presenze);
     this.#r.shadowMap.needsUpdate = true;
   }
 
@@ -110,8 +115,8 @@ export class Mondo {
     this.#libero = libero; this.#camera();
   }
   /** Inquadratura nuova: ci si arriva volando, o di scatto. */
-  inquadra(nome: NomeRipresa, scatto: boolean) {
-    const r: Ripresa = RIPRESE[nome]; this.#giro = this.#alza = 0; this.#zoom = 1; this.#deriva = 0;
+  inquadra(nome: string, scatto: boolean) {
+    const r = this.#pianta.riprese[nome] ?? this.#pianta.riprese.tutto!; this.#giro = this.#alza = 0; this.#zoom = 1; this.#deriva = 0;
     if (scatto) { this.#ora = this.#da = this.#a = r; this.#k = 1; } else { this.#da = this.#ora; this.#a = r; this.#k = 0; }
     this.#camera();
   }
@@ -129,11 +134,11 @@ export class Mondo {
     this.#cam.position.set(c.x + dist * Math.sin(az) * Math.cos(el), c.y + dist * Math.sin(el), c.z + dist * Math.cos(az) * Math.cos(el)); this.#cam.lookAt(c); this.#cam.updateProjectionMatrix(); this.#cam.updateMatrixWorld();
     // La foschia parte dietro a quello che si guarda: da vicino e da lontano il soggetto resta nitido
     this.#nebbia.near = dist + 45; this.#nebbia.far = dist + 260; this.#cupola.position.copy(this.#cam.position);
-    const punto = (this.#H * this.#r.getPixelRatio()) / (2 * tan); this.#camini.misura.value = this.#fumogeni.misura.value = this.#cortina.misura.value = this.#api.misura.value = punto; comuni.uPunto.value = 3 * this.#r.getPixelRatio();
+    const punto = (this.#H * this.#r.getPixelRatio()) / (2 * tan); this.#camini.misura.value = this.#fumogeni.misura.value = this.#cortina.misura.value = this.#api.misura.value = punto; for (const x of this.#comparse.fumi) x.misura.value = punto; comuni.uPunto.value = 3 * this.#r.getPixelRatio();
   }
   /** Dove cade un settore sullo schermo, in pixel della tela, con l'inquadratura «tutto» o con quella di adesso. */
   dove(id: string): { x: number; y: number } {
-    const p = POSTI[id]!, v = new Vector3(p.x, p.y + (id.startsWith('curva') ? 6 : 1), p.z).project(this.#cam);
+    const p = this.#pianta.posti[id]!, v = new Vector3(p.x, p.y + (p.alto ? 6 : 1), p.z).project(this.#cam);
     return { x: ((v.x + 1) / 2) * this.#W, y: ((1 - v.y) / 2) * this.#H };
   }
 
@@ -142,9 +147,9 @@ export class Mondo {
     const s = this.#stato; if (!s) return;
     this.#t += dt; comuni.uTempo.value = this.#t;
     if (this.#k < 1) { this.#k = Math.min(1, this.#k + dt / 1.15); this.#camera(); }
-    else if (vivo && this.#a !== RIPRESE.tutto) { this.#deriva = Math.sin(this.#t * 0.22) * 0.09; this.#camera(); }
-    const esce = s.momento === 3, K = this.#cortei.strada_cinderwick!, S = this.#cortei.strada_larkspire!, fermo = s.scena.corteo === 'fermo';
-    K.muovi(dt, 0.03, fermo ? 0.71 : 0.9, esce ? -1 : 1, fermo ? 0 : 1); this.#scorta.muovi(dt, 0.2, 0.84, esce ? -1 : 1, 1); S.muovi(dt, 0.05, 0.9, esce ? -1 : 1, 0.8);
+    else if (vivo && this.#a !== this.#pianta.riprese.tutto) { this.#deriva = Math.sin(this.#t * 0.22) * 0.09; this.#camera(); }
+    const esce = s.momento === 3, fermo = s.scena.corteo === 'fermo'; this.#scorta.muovi(dt, 0.2, 0.84, esce ? -1 : 1, 1); this.#comparse.muovi(this.#t);
+    for (const [id, k] of Object.entries(this.#cortei)) { const via = s.folla.cortei.find((x) => x.settore === id)?.verso === 'esce' || (this.#pianta.id === 'e01' && esce), sta = fermo && id === 'strada_cinderwick'; k.muovi(dt, 0.04, sta ? 0.71 : 0.9, via ? -1 : 1, sta ? 0 : 1); }
     this.#partita.muovi(this.#t, s.scena.gioco); this.#attori.muovi(this.#t);
     for (const [id, { anello }] of Object.entries(this.#segni)) anello.scale.setScalar(s.accesi.includes(id) && vivo ? 1 + 0.16 * (0.5 + 0.5 * Math.sin(this.#t * 4)) : 1);
   }
