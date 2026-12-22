@@ -38,11 +38,12 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
     const scena = [...casa.querySelectorAll<HTMLElement>(':scope > .scena')].at(-1), sotto = casa.classList.contains('in-film') || giu || !scena ? m.bottom - (giu ? 64 : 0) : m.bottom - scena.offsetHeight;
     return { W: m.width, H: m.height, r: { x: 0, y: sopra - m.top, w: m.width, h: Math.max(120, sotto - sopra) } };
   };
-  const comandi = () => { const e = palco.current?.querySelector<HTMLElement>('.palco-comandi'); return e ? { x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight } : undefined; };
+  const comandi = () => { const e = palco.current?.querySelector<HTMLElement>('.palco-comandi'); return e?.offsetWidth ? { x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight } : undefined; };
   const cartelli = () => {
     const el = palco.current, w = mondo.current; if (!el || !w) return;
     const { r } = libero(), v = getComputedStyle(el), n = (k: string) => parseFloat(v.getPropertyValue(k)) || 0;
-    el.toggleAttribute('data-stretto', false); if (generale && settori.length > 4 && r.h < 3 * n('--cartello-alto') + 6) el.toggleAttribute('data-stretto', true); // tre righe anche dove la scheda lascia poco spazio
+    el.toggleAttribute('data-stretto', false); const tre = 3 * n('--cartello-alto') + 6, tanti = generale && settori.length > 4; // tre righe anche dove la scheda lascia poco spazio
+    el.toggleAttribute('data-stretto', tanti && r.h < tre); el.toggleAttribute('data-senza-scena', tanti && 'larghi' in el.dataset && r.h < tre + n('--tocco-min'));
     el.style.setProperty('--libero-su', px(r.y)); el.style.setProperty('--libero-giu', px(r.y + r.h));
     const luoghi = settori.map((s) => ({ id: s.id, ...w.dove(s.id) })), visti = generale ? luoghi : luoghi.filter((q) => p.citato === q.id || p.accesi?.includes(q.id));
     const posti = disponiCartelli(visti, generale ? r : { ...r, h: Math.max(r.h, 90) }, n('--cartello-largo'), n('--cartello-alto'), r.h < 3.3 * n('--cartello-alto') ? 1 : 4, generale ? comandi() : undefined);
