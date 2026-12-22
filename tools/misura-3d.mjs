@@ -35,6 +35,7 @@ function guarda() {
   const xs = [...palco.querySelectorAll('.luogo:not([hidden])')].map((l) => ({ l, id: l.dataset.settore, pezzi: [...l.querySelectorAll('.cartello-nome, .tocco-pastiglia')].map(r) }));
   for (const { id, pezzi } of xs) for (const b of pezzi) if (b.left < -1 || b.right > W + 1 || b.top < su - 1 || b.bottom > Math.max(giu, su + 90) + 1) guai.push(`cartello fuori dallo spazio libero: ${id}`);
   for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) if (xs[i].pezzi.some((a) => xs[j].pezzi.some((b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1))) guai.push(`cartelli sovrapposti: ${xs[i].id} e ${xs[j].id}`);
+  for (const b of [...palco.querySelectorAll('.palco-comandi .palco-tasto')].filter(visto).map(r)) for (const { id, pezzi } of xs) if (pezzi.some((a) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)) guai.push(`cartello sotto un pulsante: ${id}`);
   // Un quadrato di 44 px dove il dito prende proprio quel settore (il punto o il nome)
   for (const { l, id } of xs) {
     const p = l.querySelector('.settore-punto'); if (p.disabled) continue;

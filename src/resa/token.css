@@ -146,7 +146,8 @@
   --tre-tram: #d7a52a;
   --tre-legno: #8a5a34;
   --cartello-largo: 132px; /* tre pastiglie da 44 */
-  --cartello-alto: 76px;
+  --cartello-alto: 88px; /* aria 20 + nome 24 + pastiglie 44 */
+  --comandi-largo: 84px;
   --cartello-nome: 24px;
   --cartello-aria: 20px; /* sopra il nome: col nome fa 44 px da toccare */
   --luogo-tocco: 92px;

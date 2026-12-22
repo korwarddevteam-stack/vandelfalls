@@ -31,6 +31,20 @@ main.tre .rapporto-sotto, main.tre .istruzione-sotto { display: block; }
 main.tre[data-schermata="sala"] .stasera .vignetta, main.tre[data-schermata="verbale"] .vignetta-cornice, main.tre[data-schermata="rapporto"] .vignetta-cornice { display: none; }
 main.tre[data-schermata="rapporto"] .elenco-settori li { padding-block: var(--spazio-1); }
 
+/* Schermi corti (375×667): titolo su una riga, messaggi più stretti, scheda un po' più alta: così la chiamata sta senza scorrere */
+@media (max-height: 700px) {
+  main.tre { --scheda-max: 68dvh; }
+  main.tre:not(#_) > .testata { margin-top: var(--spazio-1); }
+  main.tre > .fiducia { margin-top: var(--spazio-1); padding-block: 0; }
+  .palco:not(.generale) .palco-comandi .testo { display: none; }
+  .palco:not(.generale) .palco-comandi .palco-tasto { min-width: var(--tocco-min); justify-content: center; }
+  main.tre > .testata h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--testo-piccolo); }
+  main.tre > .scena { padding: var(--spazio-1) var(--spazio-3) var(--spazio-2); }
+  main.tre > .scena .messaggio { margin: var(--spazio-1) 0; padding: var(--spazio-2); }
+  main.tre > .scena .pulsante { margin: var(--spazio-1) 0; }
+  main.tre .opzioni { gap: var(--spazio-1); margin: var(--spazio-1) 0; }
+}
+
 /* Il palco */
 .palco { position: absolute; inset: 0; z-index: 1; overflow: hidden; touch-action: none; user-select: none; }
 .palco-tela { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -40,7 +54,7 @@ main.tre[data-schermata="rapporto"] .elenco-settori li { padding-block: var(--sp
 .palco .luogo-filo { position: absolute; left: var(--px); top: calc(var(--cy) + var(--cartello-aria) + var(--cartello-nome)); width: var(--bordo); height: max(0%, calc(var(--py) - var(--cy) - var(--cartello-aria) - var(--cartello-nome))); background: var(--nero); pointer-events: none; }
 .palco .cartello { position: absolute; left: var(--cx); top: var(--cy); width: var(--cartello-largo); padding-top: var(--cartello-aria); display: flex; flex-direction: column; align-items: center; pointer-events: none; transition: opacity 0.2s; }
 .palco[data-vola] .cartello, .palco[data-vola] .luogo-filo { opacity: 0; }
-.palco .cartello-nome { position: relative; left: auto; top: auto; transform: none; display: flex; align-items: center; justify-content: center; gap: var(--spazio-1); min-height: var(--cartello-nome); max-width: 100%; padding: var(--spazio-px) var(--spazio-2) var(--spazio-px) var(--spazio-1); background: var(--nero); color: var(--giallo); pointer-events: auto; text-align: left; line-height: 1.05; }
+.palco .cartello-nome { position: relative; left: auto; top: auto; transform: none; display: flex; align-items: center; justify-content: center; gap: var(--spazio-1); min-height: var(--cartello-nome); max-width: 100%; padding: 0 var(--spazio-2) 0 var(--spazio-1); background: var(--nero); color: var(--giallo); pointer-events: auto; text-align: left; line-height: 1; }
 .palco .cartello-nome::before { content: ''; position: absolute; inset: calc(-1 * var(--cartello-aria)) 0 0; }
 .palco .luogo.acceso .cartello-nome { background: var(--giallo); color: var(--nero); outline: var(--bordo) solid var(--nero); }
 .palco .luogo.ammesso .cartello-nome { outline: var(--bordo) solid var(--magenta); background: var(--bianco); color: var(--nero); }
@@ -62,7 +76,7 @@ main.tre[data-schermata="rapporto"] .elenco-settori li { padding-block: var(--sp
 .palco .tocco-pastiglia.mossa-in-mano .pastiglia { background: var(--magenta); color: var(--bianco); outline: var(--bordo) solid var(--bianco); }
 .palco .segni-effetto { left: auto; right: 0; bottom: auto; top: calc(-1 * var(--icona)); }
 .palco-comandi { position: absolute; z-index: 2; right: var(--spazio-2); top: calc(var(--libero-giu, 50%) - var(--tocco-min) - var(--spazio-2)); display: flex; gap: var(--spazio-2); }
-.palco.generale .palco-comandi { gap: var(--spazio-1); }
+.palco.generale .palco-comandi { gap: var(--spazio-1); right: auto; left: calc(50% - var(--comandi-largo) / 2); width: var(--comandi-largo); justify-content: center; }
 .palco-tasto { display: inline-flex; align-items: center; gap: var(--spazio-1); min-height: var(--tocco-min); padding: 0 var(--spazio-2); border: var(--bordo) solid var(--nero); background: var(--bianco); color: var(--nero); box-shadow: var(--ombra-premuto); font: 700 var(--testo-mini) var(--font-titoli); text-transform: uppercase; }
 .palco-tasto:active { transform: translate(var(--spinta), var(--spinta)); box-shadow: none; }
 .palco-tasto:focus-visible { outline: var(--bordo) solid var(--magenta); outline-offset: var(--spazio-px); }

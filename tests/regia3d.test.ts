@@ -35,16 +35,16 @@ describe('regia 3D dell\'episodio 1', () => {
     expect(scenaDi({ ondata: 1, scelte: [{ ondata: 1, chiamata: 'striscione', opzione: 'rimuovi' }] } as never).striscione).toBe(false);
   });
   it('ogni didascalia del film esiste nei testi', () => {
-    const testi = { ...(json('data/testi/it/regia-e01.json') as object), ...(json('data/testi/it/e01.json') as object), ...(json('data/testi/it/comune.json') as object) } as Record<string, string>;
+    const testi = { ...(json('data/testi/it/regia_e01.json') as object), ...(json('data/testi/it/e01.json') as object), ...(json('data/testi/it/comune.json') as object) } as Record<string, string>;
     for (const q of [...APERTURA, ...[1, 2, 3].flatMap(staccoDi)]) for (const k of [q.titolo, q.testo]) if (k) expect(testi[k], k).toBeTruthy();
     expect(ripresaDi('fumogeni_v', 'curva_cinderwick')).toBe('curva_cinderwick');
   });
 });
 
 describe('cartelli dei settori', () => {
-  const W = 132, H = 76, luoghi: Cartello[] = [{ id: 'a', x: 70, y: 150 }, { id: 'b', x: 290, y: 150 }, { id: 'c', x: 180, y: 260 }, { id: 'd', x: 40, y: 300 }, { id: 'e', x: 320, y: 300 }];
+  const W = 132, H = 88, luoghi: Cartello[] = [{ id: 'a', x: 70, y: 150 }, { id: 'b', x: 290, y: 150 }, { id: 'c', x: 180, y: 260 }, { id: 'd', x: 40, y: 300 }, { id: 'e', x: 320, y: 300 }];
   it.each([360, 375, 412])('a %i px non si toccano e stanno dentro lo spazio libero', (w) => {
-    const area = { x: 0, y: 100, w, h: 260 }, p = disponiCartelli(luoghi.map((l) => ({ ...l, x: (l.x * w) / 360 })), area, W, H), xs = Object.values(p);
+    const area = { x: 0, y: 100, w, h: 300 }, p = disponiCartelli(luoghi.map((l) => ({ ...l, x: (l.x * w) / 360 })), area, W, H), xs = Object.values(p);
     for (const a of xs) { expect(a.left).toBeGreaterThanOrEqual(0); expect(a.left + W).toBeLessThanOrEqual(w); expect(a.top).toBeGreaterThanOrEqual(area.y); expect(a.top + H).toBeLessThanOrEqual(area.y + area.h); }
     for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) expect(Math.abs(xs[i]!.left - xs[j]!.left) >= W || Math.abs(xs[i]!.top - xs[j]!.top) >= H, `${i}-${j}`).toBe(true);
   });

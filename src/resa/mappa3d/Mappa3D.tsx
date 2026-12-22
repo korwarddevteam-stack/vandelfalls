@@ -35,15 +35,16 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
   const libero = () => {
     const el = palco.current!, m = el.getBoundingClientRect(), casa = el.parentElement!;
     const sopra = [...casa.querySelectorAll(':scope > .testata, :scope > .fiducia')].reduce((a, x) => Math.max(a, x.getBoundingClientRect().bottom), m.top);
-    const scena = [...casa.querySelectorAll<HTMLElement>(':scope > .scena')].at(-1), sotto = vista.film || giu || !scena ? m.bottom - (giu ? 64 : 0) : m.bottom - scena.offsetHeight;
+    const scena = [...casa.querySelectorAll<HTMLElement>(':scope > .scena')].at(-1), sotto = casa.classList.contains('in-film') || giu || !scena ? m.bottom - (giu ? 64 : 0) : m.bottom - scena.offsetHeight;
     return { W: m.width, H: m.height, r: { x: 0, y: sopra - m.top, w: m.width, h: Math.max(120, sotto - sopra) } };
   };
+  const comandi = () => { const e = palco.current?.querySelector<HTMLElement>('.palco-comandi'); return e ? { x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight } : undefined; };
   const cartelli = () => {
     const el = palco.current, w = mondo.current; if (!el || !w) return;
     const { r } = libero(), v = getComputedStyle(el), n = (k: string) => parseFloat(v.getPropertyValue(k)) || 0;
     el.style.setProperty('--libero-su', px(r.y)); el.style.setProperty('--libero-giu', px(r.y + r.h));
     const luoghi = settori.map((s) => ({ id: s.id, ...w.dove(s.id) })), visti = generale ? luoghi : luoghi.filter((q) => p.citato === q.id || p.accesi?.includes(q.id));
-    const posti = disponiCartelli(visti, generale ? r : { ...r, h: Math.max(r.h, 90) }, n('--cartello-largo'), n('--cartello-alto'));
+    const posti = disponiCartelli(visti, generale ? r : { ...r, h: Math.max(r.h, 90) }, n('--cartello-largo'), n('--cartello-alto'), r.h < 3.3 * n('--cartello-alto') ? 1 : 4, generale ? comandi() : undefined);
     for (const q of luoghi) {
       const e = el.querySelector<HTMLElement>(`[data-settore="${q.id}"]`), c = posti[q.id]; if (!e) continue;
       e.hidden = !c; if (!c) continue;
@@ -134,8 +135,8 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
       })}
       {p.radio && <div className="solo-lettore" role="status">{p.radio}</div>}
       {!vista.film && <div className="palco-comandi">
-        {vista.ripresa !== 'tutto' && !giu && <button type="button" className="palco-tasto" data-azione="vista" aria-pressed={tutto} onClick={() => setTutto(!tutto)}><Icona di={tutto ? ZoomIn : IconaMappa} />{t(tutto ? 'regia.vicino' : 'regia.tutto')}</button>}
-        <button type="button" className="palco-tasto" data-azione="scheda" aria-expanded={!giu} onClick={() => p.setGiu(!giu)}><Icona di={giu ? Hand : Eye} />{t(giu ? 'regia.alza' : 'regia.abbassa')}</button>
+        {vista.ripresa !== 'tutto' && !giu && <button type="button" className="palco-tasto" data-azione="vista" aria-pressed={tutto} aria-label={t(tutto ? 'regia.vicino' : 'regia.tutto')} onClick={() => setTutto(!tutto)}><Icona di={tutto ? ZoomIn : IconaMappa} /><span className="testo">{t(tutto ? 'regia.vicino' : 'regia.tutto')}</span></button>}
+        <button type="button" className="palco-tasto" data-azione="scheda" aria-expanded={!giu} aria-label={t(giu ? 'regia.alza' : 'regia.abbassa')} onClick={() => p.setGiu(!giu)}><Icona di={giu ? Hand : Eye} /><span className="testo">{t(giu ? 'regia.alza' : 'regia.abbassa')}</span></button>
       </div>}
     </div>
   );

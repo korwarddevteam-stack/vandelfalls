@@ -1,5 +1,5 @@
 // Prova 3D (PO-171, D-287): accende la mappa 3D e il film sull'episodio 1. Esiste solo nella build di prova (VALMORA_3D=1): nella
-// build normale __PROVA_3D__ è falso, niente di tutto questo entra nel gioco e App si comporta come prima.
+// build normale __PROVA_3D__ è falso: il motore 3D non entra nel pacchetto e App si comporta come prima.
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Box, Map as IconaMappa } from 'lucide-react';
 import { faseDi, scelteDecisive, sceltaLeggibile } from './partita.ts';
@@ -53,9 +53,9 @@ export function useProva3D() {
       pezzi = { nome: 'film', testata: null, mappa: {}, corpo: <Film quadri={quadri} i={i} vai={setQuadro} sopra={passo === 'finale' ? t('regia.finale') : undefined} ultimo={passo === 'finale' ? 'regia.verbale' : passo === 'apertura' ? 'regia.gioca' : 'regia.avanti'} fine={() => setVisti((v) => [...v, passo])} /> };
     } else {
       const acceso = c.mappa?.accesi?.[0], ferma = c.eco && tornata !== c.eco, ultima = ic?.scelte.at(-1), detta = ultima ? sceltaLeggibile(m, ultima).chiamata : undefined;
-      const ripresa = chiamata ? ripresaDi(chiamata.id, chiamata.settore) : ferma && ultima ? ripresaDi(ultima.chiamata, detta?.settore) : c.schermata === 'briefing' && acceso ? ripresaDi('', acceso) : ['sala', 'tono'].includes(c.nome) ? 'stadio' : c.schermata === 'verbale' ? 'citta' : 'tutto';
+      const ripresa = chiamata ? ripresaDi(chiamata.id, chiamata.settore) : ferma && ultima ? ripresaDi(ultima.chiamata, detta?.settore) : c.schermata === 'briefing' && acceso ? ripresaDi('', acceso) : ['sala', 'rapporto'].includes(c.schermata) ? 'stadio' : c.schermata === 'verbale' ? 'citta' : 'tutto';
       const passata = c.schermata === 'rapporto' && ic ? { ondata: momento, scelte: ic.scelte.filter((x) => x.ondata <= momento) } : c.finale ? { ondata: 3, scelte: c.finale.scelte } : ic;
-      vista = { momento, scena: scenaDi(passata, chiamata?.id), ripresa, film: c.schermata === 'sala' || c.nome === 'tono' || c.schermata === 'verbale' };
+      vista = { momento, scena: scenaDi(passata, chiamata?.id), ripresa, film: c.schermata === 'sala' || c.schermata === 'rapporto' || c.schermata === 'verbale' };
       if (c.schermata === 'sala') pezzi = { ...c, corpo: <>{tasto}{c.corpo}</> };
     }
     const props = pezzi.mappa ?? {}, vuota = c.schermata === 'verbale' && !film;

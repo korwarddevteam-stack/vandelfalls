@@ -81,7 +81,7 @@ export interface Vista3D {
   presenze?: Disposizione | null;
 }
 
-/** Film d'apertura: cinque quadri, didascalie in data/testi/it/regia-e01.json. */
+/** Film d'apertura: cinque quadri, didascalie in data/testi/it/regia_e01.json. */
 export const APERTURA: Quadro[] = [
   { ripresa: 'citta', testo: 'home.premessa', cortina: true },
   { ripresa: 'fonderie', titolo: 'regia.kiln.titolo', testo: 'regia.kiln' },
