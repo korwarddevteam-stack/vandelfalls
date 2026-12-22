@@ -107,7 +107,7 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
   const suDito = (e: PointerEvent) => { dita.current.delete(e.pointerId); };
 
   return (
-    <div className={`palco${vista.film ? ' film' : ''}${generale ? ' generale' : ''}${p.mossa ? ' mossa' : ''}`} ref={palco} role="group" aria-label="Mappa tattica" data-mappa="3d" data-pronta={pronta || rotto ? 'si' : 'no'} data-ripresa={ripresa} data-momento={momento} data-scena3d={scena} data-cose={cose}
+    <div className={`palco${vista.film ? ' film' : ''}${generale ? ' generale' : ''}${p.mossa ? ' mossa' : ''}`} ref={palco} role="group" aria-label="Mappa tattica" data-mappa="3d" data-larghi={Object.keys(p.m.mappa.risorse).length > 3 || undefined} data-pronta={pronta || rotto ? 'si' : 'no'} data-ripresa={ripresa} data-momento={momento} data-scena3d={scena} data-cose={cose}
       onPointerDown={giuDito} onPointerMove={muoviDito} onPointerUp={suDito} onPointerCancel={suDito} onPointerLeave={suDito} onClickCapture={(e) => { if (mosso.current) { e.stopPropagation(); e.preventDefault(); mosso.current = false; } }}>
       <canvas className="palco-tela" ref={tela} aria-hidden="true" />
       {!vista.film && settori.map((s) => {

@@ -146,6 +146,7 @@
   --tre-tram: #d7a52a;
   --tre-legno: #8a5a34;
   --cartello-largo: 132px; /* tre pastiglie da 44 */
+  --cartello-largo-4: 172px; /* quattro pastiglie: due cartelli stanno affiancati a 360 */
   --cartello-alto: 88px; /* aria 20 + nome 24 + pastiglie 44 */
   --comandi-largo: 84px;
   --cartello-nome: 24px;

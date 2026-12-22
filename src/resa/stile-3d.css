@@ -52,7 +52,8 @@ main.tre[data-schermata="rapporto"] .elenco-settori li { padding-block: var(--sp
 .palco .luogo > .settore-punto { left: calc(var(--px) - var(--luogo-tocco) / 2); top: calc(var(--py) - var(--luogo-tocco) / 2); width: var(--luogo-tocco); height: var(--luogo-tocco); }
 .palco .luogo > .settore-punto::after { display: none; }
 .palco .luogo-filo { position: absolute; left: var(--px); top: calc(var(--cy) + var(--cartello-aria) + var(--cartello-nome)); width: var(--bordo); height: max(0%, calc(var(--py) - var(--cy) - var(--cartello-aria) - var(--cartello-nome))); background: var(--nero); pointer-events: none; }
-.palco .cartello { position: absolute; left: var(--cx); top: var(--cy); width: var(--cartello-largo); padding-top: var(--cartello-aria); display: flex; flex-direction: column; align-items: center; pointer-events: none; transition: opacity 0.2s; }
+.palco[data-larghi] { --cartello-largo: var(--cartello-largo-4); }
+.palco .cartello { position: absolute; z-index: 1; left: var(--cx); top: var(--cy); width: var(--cartello-largo); padding-top: var(--cartello-aria); display: flex; flex-direction: column; align-items: center; pointer-events: none; transition: opacity 0.2s; }
 .palco[data-vola] .cartello, .palco[data-vola] .luogo-filo { opacity: 0; }
 .palco .cartello-nome { position: relative; left: auto; top: auto; transform: none; display: flex; align-items: center; justify-content: center; gap: var(--spazio-1); min-height: var(--cartello-nome); max-width: 100%; padding: 0 var(--spazio-2) 0 var(--spazio-1); background: var(--nero); color: var(--giallo); pointer-events: auto; text-align: left; line-height: 1; }
 .palco .cartello-nome::before { content: ''; position: absolute; inset: calc(-1 * var(--cartello-aria)) 0 0; }

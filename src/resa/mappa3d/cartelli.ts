@@ -23,10 +23,11 @@ export function disponiCartelli(xs: Cartello[], area: Area, w: number, h: number
     }
     if (!urti) break;
   }
-  if (urti) { // poco spazio: posti fissi su due colonne, ognuno il più vicino possibile al suo luogo
-    const fondo = Math.min(area.y + area.h, fisso?.y ?? Infinity) - h - aria, su = area.y + aria, righe = Math.max(1, Math.floor((fondo - su) / (h + 1)) + 1), colonne = Math.max(1, Math.floor(area.w / (w + 1)));
-    const liberi = Array.from({ length: righe * colonne }, (_, i) => ({ l: colonne < 2 ? area.x + aria : area.x + aria + ((i % colonne) * (area.w - w - 2 * aria)) / (colonne - 1), t: righe < 2 ? su : su + (Math.floor(i / colonne) * (fondo - su)) / (righe - 1) }));
-    if (liberi.length >= xs.length) for (const c of [...xs].sort((a, b) => a.y - b.y)) {
+  if (urti) { // poco spazio: posti fissi in righe e colonne, ogni cartello il più vicino possibile al suo luogo
+    const su = area.y + aria, colonne = Math.max(1, Math.floor(area.w / (w + 1)));
+    const griglia = (fondo: number) => { const righe = Math.max(1, Math.floor((fondo - su) / (h + 1)) + 1); return Array.from({ length: righe * colonne }, (_, i) => ({ l: area.x + aria + (colonne < 2 ? 0 : ((i % colonne) * (area.w - w - 2 * aria)) / (colonne - 1)), t: su + (righe < 2 ? 0 : (Math.floor(i / colonne) * (fondo - su)) / (righe - 1)) })).filter((q) => !fisso || q.t + h <= fisso.y || q.t >= fisso.y + fisso.h || q.l + w <= fisso.x || q.l >= fisso.x + fisso.w); };
+    const sotto = area.y + area.h - h - aria, liberi = [Math.min(sotto, (fisso?.y ?? Infinity) - h - aria), sotto].map(griglia).find((x) => x.length >= xs.length) ?? [];
+    if (liberi.length) for (const c of [...xs].sort((a, b) => a.y - b.y)) {
       const d = (q: { l: number; t: number }) => Math.hypot(q.l + w / 2 - c.x, (q.t + h - c.y) * 1.5), q = liberi.reduce((a, b) => (d(b) < d(a) ? b : a));
       liberi.splice(liberi.indexOf(q), 1); Object.assign(box.find((b) => b.id === c.id)!, q);
     }

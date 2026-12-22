@@ -20,3 +20,9 @@ solo fatti scritti nei testi già approvati; didascalie d'apertura nuove solo co
 
 ## Uscita di ogni stagione
 Test della regia, `tools/misura-3d.mjs` a 360×760, 375×667 e 412×915 su ogni episodio, foto guardate, anteprima aggiornata.
+
+## Stato al 22/12/2026
+Fatti sul ramo: fondamenta e copione dei 36 episodi (`copione-s1.ts`, `copione-s2.ts`, `copione-s3.ts`; e01 resta in `regia.ts`).
+Guardiano: `tests/copione3d.test.ts` pretende ogni chiamata, variante e imprevisto con tutte le risposte, parole e settori esistenti, niente
+mezzi sugli spalti. Misura: `node tools/misura-3d.mjs --episodio eNN`.
+Aperti: via del PO alle didascalie d'apertura di e01; fluidità su telefono vero non misurata; aperture degli altri episodi col solo titolo.
