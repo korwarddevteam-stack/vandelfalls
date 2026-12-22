@@ -52,4 +52,12 @@ describe('cartelli dei settori', () => {
     for (const a of xs) { expect(a.left).toBeGreaterThanOrEqual(0); expect(a.left + W).toBeLessThanOrEqual(w); expect(a.top).toBeGreaterThanOrEqual(area.y); expect(a.top + H).toBeLessThanOrEqual(area.y + area.h); }
     for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) expect(Math.abs(xs[i]!.left - xs[j]!.left) >= W || Math.abs(xs[i]!.top - xs[j]!.top) >= H, `${i}-${j}`).toBe(true);
   });
+  it('con poco spazio e un pulsante in mezzo restano staccati (PO-171)', () => {
+    for (const h of [326, 335, 350, 370, 400]) {
+      const area = { x: 0, y: 108, w: 360, h }, fisso = { x: 116, y: 108 + h - 52, w: 128, h: 44 };
+      const dove = [{ id: 'a', x: 30, y: 130 }, { id: 'b', x: 335, y: 128 }, { id: 'c', x: 80, y: 190 }, { id: 'd', x: 285, y: 190 }, { id: 'e', x: 180, y: 108 + h * 0.72 }];
+      const xs = Object.values(disponiCartelli(dove, area, W, H, 4, fisso)), tocca = (p: { left: number; top: number }, l: number, t: number, w: number, k: number) => p.left < l + w - 1 && l < p.left + W - 1 && p.top < t + k - 1 && t < p.top + H - 1;
+      for (let i = 0; i < xs.length; i++) { expect(tocca(xs[i]!, fisso.x, fisso.y, fisso.w, fisso.h), `${h}: ${i} sul pulsante`).toBe(false); for (let j = i + 1; j < xs.length; j++) expect(tocca(xs[i]!, xs[j]!.left, xs[j]!.top, W, H), `${h}: ${i}-${j}`).toBe(false); }
+    }
+  });
 });

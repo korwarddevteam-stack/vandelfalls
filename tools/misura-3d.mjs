@@ -48,7 +48,7 @@ function guarda() {
     for (let y = y0; y <= y1 - 43 && !ok; y += 4) for (let x = x0; x <= x1 - 43 && !ok; x += 4) ok = [1, 22, 43].every((dy) => [1, 22, 43].every((dx) => mio(x + dx, y + dy)));
     if (!ok) guai.push(`settore senza 44 px liberi: ${id}`);
   }
-  const primo = [...document.querySelectorAll('main.tre .scena .pulsante:not([disabled])')].find(visto);
+  const pulsanti = [...document.querySelectorAll('main.tre .scena .pulsante:not([disabled])')].filter(visto), primo = pulsanti.find((e) => e.closest('.passi-nav')) ?? pulsanti[0]; // nel verbale il principale è «Avanti» fisso in basso; «Condividi» scorre col testo
   if (primo) { const b = r(primo); if (b.top < 0 || b.bottom > H + 1) guai.push(`pulsante principale fuori vista (${Math.round(b.bottom - H)} px sotto)`); }
   const risposte = [...document.querySelectorAll('main.tre .opzione')].filter(visto); if (risposte.length && r(risposte.at(-1)).bottom > H + 1) guai.push(`ultima risposta sotto lo schermo di ${Math.round(r(risposte.at(-1)).bottom - H)} px`);
   return guai;
