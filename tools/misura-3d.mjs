@@ -1,0 +1,88 @@
+// Guardiano della prova 3D (PO-171, D-287): gioca l'episodio 1 in Chromium sulla build di prova (VALMORA_3D=1 → dist-3d) e in
+// ogni schermata misura quello che serve per giocare col dito: niente scorrimento laterale, pulsanti da almeno 44 px, cartelli
+// staccati e dentro lo spazio libero, ogni settore con un quadrato di 44 px tutto suo, pulsante principale in vista, scena
+// disegnata, nessun errore in console. Non misura i fotogrammi al secondo: qui non c'è una scheda grafica vera.
+// Uso: node tools/misura-3d.mjs [--build dist-3d] [--larghezze 360,375,412] [--fino verbale] [--foto cartella] [--rosso tocco|cartelli]
+import { createServer } from 'node:http';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { extname, join, resolve } from 'node:path';
+import { chromium } from 'playwright-core';
+
+const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : process.argv[i + 1]; };
+const build = resolve(arg('build', 'dist-3d')), foto = arg('foto', ''), rosso = arg('rosso', ''), fino = arg('fino', 'verbale');
+const ALTEZZE = { 360: 760, 375: 667, 412: 915 }, TIPI = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+if (!existsSync(join(build, 'index.html'))) { console.error(`Manca ${build}: VALMORA_3D=1 npx vite build`); process.exit(2); }
+if (foto) mkdirSync(foto, { recursive: true });
+const server = createServer((q, s) => { const u = decodeURIComponent(q.url.split('?')[0]), p = join(build, u === '/' ? 'index.html' : u); if (!existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TIPI[extname(p)] ?? 'application/octet-stream' }); return s.end(readFileSync(p)); });
+await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+const ROSSI = { tocco: '.palco-tasto, .opzione { min-height: 20px !important; height: 20px !important; padding: 0 !important }', cartelli: '.palco .cartello { left: 0 !important; top: 200px !important }' };
+
+/** Nella pagina: i problemi della schermata che si vede adesso. */
+function guarda() {
+  const guai = [], W = innerWidth, H = innerHeight, palco = document.querySelector('.palco'), r = (e) => e.getBoundingClientRect();
+  const visto = (e) => { const b = r(e), c = getComputedStyle(e); return b.width > 0 && b.height > 0 && c.visibility !== 'hidden' && !e.closest('[hidden]'); };
+  if (document.documentElement.scrollWidth > W + 1) guai.push(`scorrimento laterale di ${document.documentElement.scrollWidth - W} px`);
+  if (!palco) return guai;
+  if (palco.dataset.pronta !== 'si') guai.push('scena non pronta');
+  for (const e of document.querySelectorAll('main.tre button')) {
+    if (!visto(e) || e.disabled) continue; const b = r(e);
+    if (e.classList.contains('settore-punto')) continue; // controllato sotto, insieme al nome
+    const cx = b.left + b.width / 2, cy = b.top + b.height / 2, preso = [[-21, 0], [21, 0], [0, -21], [0, 21]].every(([x, y]) => { const q = document.elementFromPoint(cx + x, cy + y); return q && (e === q || e.contains(q)); });
+    if ((b.width < 43.5 || b.height < 43.5) && !preso) guai.push(`pulsante piccolo ${Math.round(b.width)}×${Math.round(b.height)}: ${(e.getAttribute('aria-label') || e.textContent).slice(0, 40)}`);
+    if (b.left < -1 || b.right > W + 1) guai.push(`pulsante fuori dallo schermo: ${(e.getAttribute('aria-label') || e.textContent).slice(0, 40)}`);
+  }
+  const su = parseFloat(palco.style.getPropertyValue('--libero-su')) || 0, giu = parseFloat(palco.style.getPropertyValue('--libero-giu')) || H;
+  const xs = [...palco.querySelectorAll('.luogo:not([hidden])')].map((l) => ({ l, id: l.dataset.settore, pezzi: [...l.querySelectorAll('.cartello-nome, .tocco-pastiglia')].map(r) }));
+  for (const { id, pezzi } of xs) for (const b of pezzi) if (b.left < -1 || b.right > W + 1 || b.top < su - 1 || b.bottom > Math.max(giu, su + 90) + 1) guai.push(`cartello fuori dallo spazio libero: ${id}`);
+  for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) if (xs[i].pezzi.some((a) => xs[j].pezzi.some((b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1))) guai.push(`cartelli sovrapposti: ${xs[i].id} e ${xs[j].id}`);
+  // Un quadrato di 44 px dove il dito prende proprio quel settore (il punto o il nome)
+  for (const { l, id } of xs) {
+    const p = l.querySelector('.settore-punto'); if (p.disabled) continue;
+    const mio = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && l.contains(e) && !e.closest('.tocco-pastiglia'); }, n = r(l.querySelector('.cartello-nome')), z = r(p);
+    const x0 = Math.min(n.left, z.left), x1 = Math.max(n.right, z.right), y0 = Math.min(n.top - 20, z.top), y1 = Math.max(n.bottom, z.bottom); let ok = false;
+    for (let y = y0; y <= y1 - 43 && !ok; y += 4) for (let x = x0; x <= x1 - 43 && !ok; x += 4) ok = [1, 22, 43].every((dy) => [1, 22, 43].every((dx) => mio(x + dx, y + dy)));
+    if (!ok) guai.push(`settore senza 44 px liberi: ${id}`);
+  }
+  const primo = [...document.querySelectorAll('main.tre .scena .pulsante:not([disabled])')].find(visto);
+  if (primo) { const b = r(primo); if (b.top < 0 || b.bottom > H + 1) guai.push(`pulsante principale fuori vista (${Math.round(b.bottom - H)} px sotto)`); }
+  const risposte = [...document.querySelectorAll('main.tre .opzione')].filter(visto); if (risposte.length && r(risposte.at(-1)).bottom > H + 1) guai.push(`ultima risposta sotto lo schermo di ${Math.round(r(risposte.at(-1)).bottom - H)} px`);
+  return guai;
+}
+
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const SCHIERA = [['squadre', 'strada_cinderwick'], ['squadre', 'strada_cinderwick'], ['squadre', 'strada_larkspire'], ['squadre', 'piazzale'], ['steward', 'curva_cinderwick'], ['steward', 'curva_cinderwick'], ['steward', 'curva_larkspire'], ['steward', 'curva_larkspire'], ['steward', 'piazzale'], ['steward', 'piazzale'], ['mediatore', 'strada_cinderwick']];
+const esiti = [];
+await Promise.all(arg('larghezze', '360,375,412').split(',').map(Number).map(async (w) => {
+  const guai = [], viste = new Set(), p = await browser.newPage({ viewport: { width: w, height: ALTEZZE[w] ?? 800 }, deviceScaleFactor: Number(arg('dsf', '1')), reducedMotion: 'reduce', hasTouch: true });
+  p.on('console', (m) => m.type() === 'error' && guai.push(`console: ${m.text().slice(0, 160)}`)); p.on('pageerror', (e) => guai.push(`errore: ${e.message}`));
+  await p.addInitScript(() => { globalThis.__VALMORA_SECONDO_MS = 1; globalThis.__VALMORA_SEME_PARTITA = 1; });
+  await p.goto(`http://127.0.0.1:${server.address().port}/`); if (rosso) await p.addStyleTag({ content: ROSSI[rosso] });
+  const clic = (sel) => p.evaluate((s) => { const e = [...document.querySelectorAll(s)].find((x) => !x.disabled && x.getClientRects().length); e?.click(); return !!e; }, sel);
+  const controlla = async (nome) => { if (viste.has(nome)) return; viste.add(nome); await p.waitForSelector('main:not(.tre), .palco[data-pronta="si"]', { state: 'attached', timeout: 15000 }).catch(() => {}); await p.waitForTimeout(350); for (const g of await p.evaluate(guarda)) guai.push(`${nome}: ${g}`); if (foto) await p.screenshot({ path: join(foto, `${w}-${String(viste.size).padStart(2, '0')}-${nome}.png`) }); };
+  let ultima = '', fermi = 0;
+  for (let i = 0; i < 260; i++) {
+    await p.waitForTimeout(60);
+    const s = await p.evaluate(() => { const m = document.querySelector('main'); return { n: m?.dataset.schermata, o: m?.dataset.ondata, q: document.querySelector('.film-quadro')?.dataset.quadro?.replace('/', 'di') ?? document.querySelector('[data-messaggio^="chiamata-"]')?.dataset.messaggio?.slice(9) ?? '', firma: document.querySelector('main')?.innerText }; });
+    if (s.n === 'film' && !s.q) continue; // il film sta entrando
+    fermi = s.firma === ultima ? fermi + 1 : 0; ultima = s.firma; if (fermi > 25) { guai.push(`fermo su ${s.n}`); break; }
+    await controlla([s.n, s.o, s.q].filter(Boolean).join('-')); if (s.n === fino) break;
+    if (s.n === 'schieramento') {
+      if (await clic('[data-azione="conferma-davvero"]')) continue;
+      for (const [r, x] of SCHIERA) { await clic(`.unita[data-risorsa="${r}"][aria-pressed="false"]`); await p.waitForTimeout(20); await clic(`[data-settore="${x}"] .settore-punto`); await p.waitForTimeout(20); }
+      await controlla(`schierato-${s.o}`); await clic('[data-azione="conferma"]'); continue;
+    }
+    if (s.n === 'genere') { await clic('[data-genere]'); continue; }
+    if (s.n === 'titolo') { await p.getByRole('button', { name: 'Nuova partita' }).click(); continue; }
+    if (s.n === 'guida') { for (let g = 0; g < 9 && await clic('[data-azione="guida-avanti"]'); g++) await p.waitForTimeout(30); await clic('[data-azione="guida-fine"]'); continue; }
+    if (await clic('[data-azione="film-avanti"]') || await clic('[data-conferma]') || (s.n === 'chiamata' && await clic('.opzione')) || await clic('.scena [data-azione="avvia-episodio"]')) continue;
+    for (const a of ['passo', 'rapporto', 'avanti', 'inizia', 'prossimo', 'continua']) if (await clic(`.scena [data-azione="${a}"]`)) { s.fatto = true; break; }
+    if (!s.fatto) await clic('.scena button.pulsante');
+  }
+  if (!viste.has(fino) && ![...viste].some((v) => v.startsWith(fino))) guai.push(`non arriva a «${fino}»`);
+  esiti.push({ larghezza: w, schermate: viste.size, guai: [...new Set(guai)] }); await p.close();
+}));
+await browser.close(); server.close();
+for (const e of esiti) { console.log(`${e.larghezza} px: ${e.schermate} schermate, ${e.guai.length} problemi`); e.guai.forEach((g) => console.log(`  - ${g}`)); }
+const rossi = esiti.reduce((a, e) => a + e.guai.length, 0);
+if (rosso) { console.log(rossi ? `rosso «${rosso}»: visto` : `rosso «${rosso}»: CIECO`); process.exit(rossi ? 0 : 1); }
+process.exit(rossi ? 1 : 0);

@@ -102,6 +102,61 @@
   --mappa-tenda-2: #2f8f6b;
   --mappa-tenda-3: #e2a72e;
 
+  /* Prova 3D (PO-171, D-287): scena in tre dimensioni dell'episodio 1. Tre momenti di luce: tramonto, partita, notte */
+  --tre-inchiostro: #15121c;
+  --tre-cielo-alto-1: #3b2a66;  --tre-cielo-basso-1: #ff9a4d;  --tre-sole-1: #ffc48a;  --tre-ombra-1: #6a5a96;
+  --tre-cielo-alto-2: #0d1238;  --tre-cielo-basso-2: #5a3f86;  --tre-sole-2: #9fb0ff;  --tre-ombra-2: #3a4280;
+  --tre-cielo-alto-3: #060a22;  --tre-cielo-basso-3: #243066;  --tre-sole-3: #8ea2f0;  --tre-ombra-3: #323a78;
+  --tre-suolo: #4c5563;
+  --tre-erba: #5f8f4a;
+  --tre-erba-scura: #47733c;
+  --tre-asfalto: #353a47;
+  --tre-marciapiede: #a7a3a6;
+  --tre-piazzale: #9a92a0;
+  --tre-linea: #f5efdc;
+  --tre-mattone-1: #a8492f;
+  --tre-mattone-2: #8c3b2a;
+  --tre-mattone-3: #c0653f;
+  --tre-ferro: #59606e;
+  --tre-villa-1: #f4ead6;
+  --tre-villa-2: #dfe9f2;
+  --tre-villa-3: #f3dcc3;
+  --tre-tetto-villa: #3f74a8;
+  --tre-casa-1: #c9a27e;
+  --tre-casa-2: #b98468;
+  --tre-casa-3: #9aa3b2;
+  --tre-casa-4: #d8c39a;
+  --tre-casa-5: #8d7f95;
+  --tre-tetto-1: #94503d;
+  --tre-tetto-2: #6b5a66;
+  --tre-tetto-3: #b56a48;
+  --tre-cemento: #c9cad2;
+  --tre-cemento-scuro: #8c8f9c;
+  --tre-pelle: #e9b98f;
+  --tre-finestra: #ffd98a;
+  --tre-fumo-chiaro: #cfc7d6;
+  --tre-fumo-rosso: #ff5b2e;
+  --tre-divisa: #27345c;
+  --tre-gilet: #ffe11a;
+  --tre-mezzo: #30406e;
+  --tre-lampeggiante: #3fb8ff;
+  --tre-mezzo-bianco: #f4f4f0;
+  --tre-camion: #4d8b57;
+  --tre-gelati: #ff9ec4;
+  --tre-tram: #d7a52a;
+  --tre-legno: #8a5a34;
+  --cartello-largo: 132px; /* tre pastiglie da 44 */
+  --cartello-alto: 76px;
+  --cartello-nome: 24px;
+  --cartello-aria: 20px; /* sopra il nome: col nome fa 44 px da toccare */
+  --luogo-tocco: 92px;
+  --scheda-max: 62dvh;
+  --scheda-max-chiamata: 60dvh;
+  --film-fascia: 9dvh;
+  --film-testo: 18px;
+  --spia: 14px;
+  --punta-spia-1: 20%; --punta-spia-2: 40%; --punta-spia-3: 60%; --punta-spia-4: 80%;
+
   /* Vignette a fumetto (S-23, PO-078) */
   --vignetta-pelle: #f2c9a0;
   --vignetta-capelli: #3a2a20;

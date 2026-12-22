@@ -8,6 +8,7 @@ import './stile-c18.css';
 import './stile-home.css';
 import './stile-idee.css';
 import './stile-d283.css';
+import './stile-3d.css';
 import { App } from './App.tsx';
 import { Contenitore } from './errore.tsx';
 

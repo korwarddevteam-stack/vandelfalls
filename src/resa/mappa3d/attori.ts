@@ -1,0 +1,131 @@
+// Prova 3D (PO-171): chi entra in scena per una chiamata o per una scelta (regia.ts): mezzi, transenne, striscione, capo della
+// curva, e le unità schierate dal giocatore. Mezzi e divise sono inventati: nessuna livrea reale (REGOLE_PLAY §3).
+import { CanvasTexture, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, type Color, type CatmullRomCurve3 } from 'three';
+import type { Disposizione } from '../../logica/tipi.ts';
+import { token } from '../mappa/sfondo.ts';
+import { CONO, CUBO, TETTO, TUBO } from './citta3d.ts';
+import { Gruppo } from './gente3d.ts';
+import { INCROCIO, VIE } from './luoghi.ts';
+import { col, Costruttore, posa } from './materiali.ts';
+import type { Scena3D } from './regia.ts';
+import type { ClubDueColori } from './stadio3d.ts';
+
+/** Un mezzo lungo x: cassone, cabina, vetri, fascia, ruote. */
+function mezzo(o: { l: number; h: number; w: number; corpo: Color; fascia: Color; muso?: number; finestrini?: boolean }): Group {
+  const c = new Costruttore(), { l, h, w } = o, muso = o.muso ?? 0;
+  c.aggiungi(CUBO, o.corpo, posa(-muso / 2, 0.7, 0, l - muso, h, w)).aggiungi(CUBO, o.fascia, posa(-muso / 2, 1.3, 0, l - muso + 0.06, h * 0.2, w + 0.1), 0);
+  if (muso) c.aggiungi(CUBO, o.corpo, posa(l / 2 - muso / 2, 0.7, 0, muso, h * 0.55, w));
+  const vetro = col('inchiostro');
+  if (o.finestrini) for (let x = -l / 2 + 1.4; x < l / 2 - 0.6; x += 1.9) c.aggiungi(CUBO, vetro, posa(x, 0.7 + h * 0.5, 0, 1.4, h * 0.3, w + 0.12), 0);
+  else c.aggiungi(CUBO, vetro, posa(l / 2 - muso - 0.9, 0.7 + h * 0.5, 0, 1.5, h * 0.32, w + 0.12), 0);
+  for (const x of [-l * 0.32, l * 0.32]) c.aggiungi(CUBO, vetro, posa(x, 0, 0, 1.3, 1.2, w + 0.2), 0);
+  return c.fine();
+}
+
+
+function sullaVia(g: Group, via: CatmullRomCurve3, u: number, lato = 0, traverso = false) {
+  const p = via.getPointAt(u), t = via.getTangentAt(u);
+  g.position.set(p.x + t.z * lato, 0.15, p.z - t.x * lato); g.rotation.y = Math.atan2(-t.z, t.x) + (traverso ? Math.PI / 2 : 0);
+}
+
+function transenne(n: number): Group {
+  const c = new Costruttore(), rosso = col('--mappa-transenna'), bianco = col('--bianco');
+  for (let i = 0; i < n; i++) { const z = (i - (n - 1) / 2) * 2.7; c.aggiungi(CUBO, i % 2 ? rosso : bianco, posa(0, 1.1, z, 0.3, 1.1, 2.5), 0.14); for (const d of [-1, 1]) c.aggiungi(CUBO, rosso, posa(0, 0, z + d, 0.3, 1.2, 0.3), 0.1); }
+  return c.fine();
+}
+
+function striscione(): Mesh {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 224; const f = c.getContext('2d')!;
+  f.fillStyle = token('--mappa-cartellone'); f.fillRect(0, 0, 1024, 224); f.strokeStyle = token('--nero'); f.lineWidth = 14; f.strokeRect(7, 7, 1010, 210);
+  f.fillStyle = token('--nero'); f.textAlign = 'center'; f.textBaseline = 'middle'; f.font = ['700 98', `px ${getComputedStyle(document.documentElement).getPropertyValue('--font-titoli')}`].join('');
+  f.fillText('KILLJOY AD INTERIM', 512, 118, 960);
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 4;
+  const m = new Mesh(new PlaneGeometry(17, 3.7), new MeshBasicMaterial({ map: t, side: DoubleSide })); m.position.set(22.6, 3.6, 0); m.rotation.y = -Math.PI / 2;
+  return m;
+}
+
+/** Dove si mettono le unità di un settore: centro della fila, passo fra una e l'altra, da che parte guardano. */
+const SPIAZZI: Record<string, { x: number; y: number; z: number; dx: number; dz: number; giro: number; furgone?: [number, number, number] }> = {
+  curva_cinderwick: { x: -21.6, y: 0.3, z: 0, dx: 0, dz: 1.5, giro: -Math.PI / 2 },
+  curva_larkspire: { x: 21.6, y: 0.3, z: 0, dx: 0, dz: 1.5, giro: Math.PI / 2 },
+  piazzale: { x: 0, y: 0.15, z: 45.5, dx: 1.7, dz: 0, giro: 0, furgone: [-19, 40, 0.5] },
+  strada_cinderwick: { x: -33, y: 0.15, z: 61.5, dx: 1.5, dz: -0.55, giro: -0.4, furgone: [-46, 69, 0.4] },
+  strada_larkspire: { x: 33, y: 0.15, z: 61.5, dx: 1.5, dz: 0.55, giro: 0.4, furgone: [46, 69, 2.7] },
+};
+
+export class Attori {
+  readonly gruppo = new Group(); readonly unita = new Gruppo(110); readonly comparse = new Gruppo(130);
+  #lampi: Mesh[] = []; #pezzi: Record<string, Group | Mesh>; #furgoni: Record<string, Group> = {};
+  #divisa = col('divisa'); #gilet = col('gilet'); #neutri = [1, 2, 3].map((n) => col(`--mappa-folla-${n}`));
+  readonly club: { sx: ClubDueColori; dx: ClubDueColori };
+  constructor(club: { sx: ClubDueColori; dx: ClubDueColori }) {
+    this.club = club;
+    const giallo = col('--giallo'), bianco = col('mezzo-bianco'), blu = col('mezzo');
+    const furgone = (lampeggia = true) => { const g = mezzo({ l: 7.5, h: 3.3, w: 3.1, corpo: blu, fascia: giallo, muso: 1.6 }); if (lampeggia) this.#lampeggiante(g, 1, 4); return g; };
+    const pullman = () => mezzo({ l: 13, h: 3.9, w: 3.5, corpo: club.dx.primario, fascia: club.dx.secondario, finestrini: true });
+    const metti = <T extends Group | Mesh>(g: T, x: number, z: number, giro = 0) => { g.position.set(x, g.position.y || 0.15, z); g.rotation.y = giro || g.rotation.y; return g; };
+    const ambulanza = mezzo({ l: 7, h: 3.4, w: 3.1, corpo: bianco, fascia: col('--magenta'), muso: 1.5 }); this.#lampeggiante(ambulanza, 0.5, 4.1);
+    const gelati = mezzo({ l: 6, h: 3.4, w: 3, corpo: col('gelati'), fascia: bianco, muso: 1.2 });
+    { const c = new Costruttore(); c.aggiungi(CONO, col('--mappa-lastricato'), posa(0, 4.4, 0, 1.6, 2.2, 1.6, 0)).aggiungi(TUBO, bianco, posa(0, 6, 0, 1.9, 1.2, 1.9)); gelati.add(c.fine()); }
+    const tram = mezzo({ l: 19, h: 4.1, w: 3.5, corpo: col('tram'), fascia: bianco, finestrini: true });
+    const tv = mezzo({ l: 7, h: 3.3, w: 3, corpo: bianco, fascia: col('--ciano'), muso: 1.4 });
+    { const c = new Costruttore(); c.aggiungi(TUBO, col('ferro'), posa(-1.5, 4, 0, 0.4, 2, 0.4)).aggiungi(CONO, bianco, posa(-1.5, 5.4, 0, 3, 1.4, 3)); tv.add(c.fine()); }
+    const banco = new Costruttore(); banco.aggiungi(CUBO, col('legno'), posa(0, 0, 0, 4.6, 1.5, 1.8)).aggiungi(TETTO, club.sx.primario, posa(0, 4, 0, 5.4, 1.5, 3));
+    for (const x of [-2.2, 2.2]) banco.aggiungi(CUBO, col('legno'), posa(x, 0, -0.7, 0.25, 4, 0.25), 0.08);
+    for (let i = 0; i < 6; i++) banco.aggiungi(CUBO, i % 2 ? club.sx.secondario : club.sx.primario, posa(-1.9 + i * 0.76, 1.5, 0.4, 0.5, 0.2, 1.4), 0.06);
+    const capo = new Costruttore(); capo.aggiungi(CONO, bianco, posa(0.9, 5.2, 0, 1.4, 1.5, 1.4)).aggiungi(CUBO, col('ferro'), posa(-0.4, 0, 0, 2, 2.4, 3));
+    const porta = (aperta: boolean) => { const c = new Costruttore(); c.aggiungi(CUBO, col('inchiostro'), posa(0, 0, 0, 3.6, 4.8, 0.4)); c.aggiungi(CUBO, aperta ? col('--magenta') : col('ferro'), aperta ? posa(2.6, 0, 1.3, 0.3, 4.4, 3) : posa(0, 0, 0.3, 3, 4.4, 0.3)); return c.fine(); };
+    const bandierone = new Costruttore(); bandierone.aggiungi(CUBO, col('legno'), posa(0, 0, 0, 0.3, 11, 0.3), 0.08); for (let i = 0; i < 4; i++) bandierone.aggiungi(CUBO, i % 2 ? club.sx.secondario : club.sx.primario, posa(0, 5 + i * 1.5, 3.9, 0.25, 1.5, 7.4), i ? 0 : 0.1);
+    const [p1, p2] = [pullman(), pullman()], fila = new Group(); fila.add(p1, p2);
+    const posto = furgone(); const blocco = new Group(), tr = transenne(5); blocco.add(tr, posto); sullaVia(tr, VIE.strada_cinderwick!, 0.74); sullaVia(posto, VIE.strada_cinderwick!, 0.8, 0, true);
+    const chiuso = transenne(4); sullaVia(chiuso, INCROCIO, 0.5);
+    const rin = new Group(), r1 = furgone(), r2 = furgone(); r1.position.set(13, 0.15, 42); r1.rotation.y = 2.8; r2.position.set(22, 0.15, 38); r2.rotation.y = 2.6; rin.add(r1, r2);
+    const camion = mezzo({ l: 9.5, h: 4.1, w: 3.4, corpo: col('camion'), fascia: giallo, muso: 1.8 }); sullaVia(camion, VIE.strada_cinderwick!, 0.77); this.#lampeggiante(camion, 2, 5);
+    const guida = furgone(); sullaVia(guida, VIE.strada_cinderwick!, 0.88);
+    sullaVia(ambulanza, VIE.strada_larkspire!, 0.5, -1.5);
+    this.#pezzi = { pullman: fila, blocco, chiuso, rinforzi: rin, guida, camion, ambulanza, gelati: metti(gelati, 7, 40, 0.3), tram: metti(tram, 1, 53, 0.06), troupe: metti(tv, 15, 45, 2.7),
+      bancarella: metti(banco.fine(), -29, 47, 0.5), bandierone: metti(bandierone.fine(), -26.5, -3, 0.25), capo: metti(capo.fine(), -22.6, 0), forzata: metti(porta(true), -13.5, 29.2, -0.12), chiusa: metti(porta(false), -13.5, 29.2, -0.12), striscione: striscione() };
+    for (const [id, s] of Object.entries(SPIAZZI)) if (s.furgone) { const g = furgone(); g.position.set(s.furgone[0], 0.15, s.furgone[1]); g.rotation.y = s.furgone[2]; this.#furgoni[id] = g; }
+    this.gruppo.add(...Object.values(this.#pezzi), ...Object.values(this.#furgoni), this.unita.gente, this.comparse.gente);
+  }
+  #lampeggiante(g: Group, x: number, y: number) {
+    for (const s of [-1, 1]) { const l = new Mesh(new CylinderGeometry(0.42, 0.42, 0.6, 8), new MeshBasicMaterial({ color: col('lampeggiante') })); l.position.set(x, y, s * 0.8); g.add(l); this.#lampi.push(l); }
+  }
+
+  scena(s: Scena3D, momento: number) {
+    const p = this.#pezzi, si = (k: string, v: boolean) => { p[k]!.visible = v; };
+    si('pullman', !!s.pullman); si('blocco', s.corteo === 'fermo' && !s.rifiuti); si('guida', s.corteo === 'scortato'); si('chiuso', s.incrocio === 'chiuso'); si('rinforzi', s.rinforzi);
+    si('camion', s.rifiuti); si('ambulanza', s.ambulanza); si('gelati', s.gelati); si('tram', s.tram); si('troupe', s.troupe); si('bancarella', s.bancarella); si('capo', s.capo); si('bandierone', !!s.api && s.api !== 'ammainato');
+    si('forzata', s.porta === 'forzata'); si('chiusa', s.porta === 'chiusa'); si('striscione', s.striscione);
+    const [a, b] = (p.pullman as Group).children as [Group, Group], via = VIE.strada_larkspire!;
+    if (s.pullman === 'tornelli') { a.position.set(19, 0.15, 44); a.rotation.y = 0.35; b.position.set(17, 0.15, 38.5); b.rotation.y = 0.3; }
+    else if (s.pullman) { const [u, v] = s.pullman === 'lontani' ? [0.2, 0.33] : [0.62, 0.77]; sullaVia(a, via, u, 1.2); sullaVia(b, via, v, 1.2); }
+    // Comparse: gente sul piazzale e chi fa la scena
+    const xs: Parameters<Gruppo['metti']>[0] = [], n = [0, 18, 44, 84][s.piazzale] ?? 18;
+    for (let i = 0; i < n; i++) { const g = i * 2.39996, q = 3 + Math.sqrt(i) * 1.75; xs.push({ x: Math.cos(g) * q * 1.25, z: 39 + Math.sin(g) * q * 0.55, h: 2.5, colore: this.#neutri[i % 3]!, giro: momento === 3 ? 0 : Math.PI, salto: 0.05 }); }
+    if (s.porta === 'forzata') for (let i = 0; i < 9; i++) xs.push({ x: -13.5 + ((i % 3) - 1) * 0.9, z: 31 + i * 0.95, h: 2.5, colore: this.#neutri[i % 3]!, giro: Math.PI, salto: 0.14 });
+    if (s.porta === 'chiusa') for (const d of [-1.4, 1.4]) xs.push({ x: -13.5 + d, z: 31, h: 3, colore: this.#gilet });
+    if (s.capo) xs.push({ x: -23, y: 2.6, z: 0, h: 4.6, colore: col('inchiostro'), giro: Math.PI / 2, salto: 0.05 });
+    if (s.tribuna) xs.push({ x: 0, y: 11.6, z: -21.4, h: 3.6, colore: this.club.dx.primario, giro: 0 });
+    if (s.troupe) xs.push({ x: 11, z: 47.5, h: 3.1, colore: col('--ciano'), giro: -0.6 }, { x: 8.4, z: 49, h: 3.1, colore: col('--magenta'), giro: 2.3 });
+    if (s.bancarella) xs.push({ x: -29.6, z: 49.4, h: 2.8, colore: this.club.sx.primario, giro: 0.4 });
+    if (s.gelati) for (let i = 0; i < 12; i++) xs.push({ x: 6.6 - i * 1.15, z: 42.6 + (i % 2) * 0.4, h: 2.4, colore: this.#neutri[i % 3]!, giro: Math.PI / 2 });
+    if (s.incrocio) { const fin = s.incrocio === 'chiuso' ? 0.42 : s.incrocio === 'contatto' ? 0.97 : 0.62; for (let i = 0; i < 26; i++) { const u = fin - i * 0.017, q = INCROCIO.getPointAt(Math.max(0.02, u)); xs.push({ x: q.x, z: q.z + ((i * 7) % 5) - 2, h: 2.7, colore: i % 4 ? this.club.sx.primario : this.club.sx.secondario, giro: Math.PI / 2, salto: 0.15 }); } }
+    this.comparse.metti(xs);
+  }
+
+  /** Le unità schierate: squadre in divisa, steward col gilet, il mediatore da solo più avanti. */
+  schiera(d: Disposizione | null | undefined) {
+    const xs: Parameters<Gruppo['metti']>[0] = [];
+    for (const [id, s] of Object.entries(SPIAZZI)) {
+      const n = (r: string) => d?.[r]?.[id] ?? 0, fila: Color[] = [...Array<Color>(n('squadre') * 3).fill(this.#divisa), ...Array<Color>(n('steward') * 3).fill(this.#gilet)];
+      if (this.#furgoni[id]) this.#furgoni[id]!.visible = n('squadre') > 0;
+      const righe = Math.ceil(fila.length / 9);
+      fila.forEach((colore, i) => { const r = Math.floor(i / 9), k = (i % 9) - (Math.min(9, fila.length - r * 9) - 1) / 2; xs.push({ x: s.x + s.dx * k + Math.sin(s.giro) * r * -1.8, y: s.y, z: s.z + s.dz * k + (righe > 1 ? Math.cos(s.giro) * r * 1.8 : 0), h: 3.1, colore, giro: s.giro }); });
+      if (n('mediatore')) xs.push({ x: s.x + Math.sin(s.giro) * 2.6, y: s.y, z: s.z + Math.cos(s.giro) * 2.6 + 1, h: 3.6, colore: col('--ciano'), giro: s.giro });
+    }
+    this.unita.metti(xs);
+  }
+  muovi(t: number) { this.#lampi.forEach((l, i) => { l.scale.setScalar(Math.sin(t * 9 + i * Math.PI) > 0 ? 1.25 : 0.55); }); }
+}
+

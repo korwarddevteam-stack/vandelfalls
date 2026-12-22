@@ -1,0 +1,85 @@
+/* Prova 3D (PO-171, D-287): scena a tutto schermo, testata sopra, comandi in una scheda in basso. Vale solo con main.tre. */
+main.tre { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; max-width: var(--larghezza-max); margin: 0 auto; overflow: hidden; background: var(--tre-inchiostro); }
+main.tre:not(#_) > .testata { position: relative; z-index: 3; margin: var(--spazio-2) var(--spazio-3) 0; }
+main.tre > .testata .testata-n { font-size: var(--testo-titolo); padding: var(--spazio-1) var(--spazio-3); }
+main.tre > .testata h1 { font-size: var(--testo-base); }
+main.tre > .testata .tasto-home { box-shadow: var(--ombra-1); }
+main.tre > .fiducia { position: relative; z-index: 2; margin: var(--spazio-2) var(--spazio-3) 0; padding: var(--spazio-1) var(--spazio-2); background: var(--giallo); border: var(--bordo-fine) solid var(--nero); }
+main.tre > .versione-angolo { display: none; }
+
+/* La scheda dei comandi. Il giallo è pieno al 99,5% apposta: con un fondo del tutto opaco Chromium salta il disegno di un pezzo
+   di scena alto come la scheda (misurato in Chromium headless il 22/12: fascia nera sotto la testata, tela intera corretta) */
+main.tre > .scena { position: relative; z-index: 3; margin-top: auto; max-height: var(--scheda-max); overflow-y: auto; overscroll-behavior: contain; padding: var(--spazio-2) var(--spazio-4) var(--spazio-3); background: color-mix(in srgb, var(--giallo) 99.5%, transparent) var(--retino); background-size: var(--retino-passo); border-top: var(--bordo) solid var(--nero); }
+main.tre.giu > .scena { visibility: hidden; pointer-events: none; position: absolute; }
+main.tre > .scena .messaggio { margin: var(--spazio-2) 0; padding: var(--spazio-3); box-shadow: var(--ombra-1); border-radius: var(--raggio-2); }
+main.tre > .scena .messaggio::before { display: none; }
+main.tre > .scena .scheda { margin: var(--spazio-2) 0; }
+main.tre > .scena .passi { margin-bottom: var(--spazio-1); }
+main.tre > .scena .pulsante { margin: var(--spazio-2) 0; }
+main.tre > .scena .vassoio { margin: 0 0 var(--spazio-2); }
+main.tre > .scena .passi-nav { bottom: 0; }
+
+/* La chiamata: la scena 3D è già l'illustrazione, la vignetta non serve; le risposte sono strette */
+main.tre .chiamata-corpo > .vignetta, main.tre .chiamata-corpo > .vignetta-chi, main.tre .indicatore { display: none; }
+main.tre .chiamata-corpo { margin-top: var(--spazio-2); }
+main.tre .vice-a-margine { margin-top: var(--spazio-2); padding: var(--spazio-1) var(--spazio-2); }
+main.tre .opzioni { gap: var(--spazio-2); margin: var(--spazio-2) 0 var(--spazio-1); }
+main.tre .opzione { padding: var(--spazio-1) var(--spazio-2); font-size: var(--testo-piccolo); }
+main.tre .decidi-risposta { position: sticky; bottom: 0; }
+main.tre .avatar { width: var(--tasto-lettera); height: var(--tasto-lettera); }
+main.tre .rapporto-sotto, main.tre .istruzione-sotto { display: block; }
+main.tre[data-schermata="sala"] .stasera .vignetta, main.tre[data-schermata="verbale"] .vignetta-cornice, main.tre[data-schermata="rapporto"] .vignetta-cornice { display: none; }
+main.tre[data-schermata="rapporto"] .elenco-settori li { padding-block: var(--spazio-1); }
+
+/* Il palco */
+.palco { position: absolute; inset: 0; z-index: 1; overflow: hidden; touch-action: none; user-select: none; }
+.palco-tela { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.palco .luogo[hidden] { display: none; }
+.palco .luogo > .settore-punto { left: calc(var(--px) - var(--luogo-tocco) / 2); top: calc(var(--py) - var(--luogo-tocco) / 2); width: var(--luogo-tocco); height: var(--luogo-tocco); }
+.palco .luogo > .settore-punto::after { display: none; }
+.palco .luogo-filo { position: absolute; left: var(--px); top: calc(var(--cy) + var(--cartello-aria) + var(--cartello-nome)); width: var(--bordo); height: max(0%, calc(var(--py) - var(--cy) - var(--cartello-aria) - var(--cartello-nome))); background: var(--nero); pointer-events: none; }
+.palco .cartello { position: absolute; left: var(--cx); top: var(--cy); width: var(--cartello-largo); padding-top: var(--cartello-aria); display: flex; flex-direction: column; align-items: center; pointer-events: none; transition: opacity 0.2s; }
+.palco[data-vola] .cartello, .palco[data-vola] .luogo-filo { opacity: 0; }
+.palco .cartello-nome { position: relative; left: auto; top: auto; transform: none; display: flex; align-items: center; justify-content: center; gap: var(--spazio-1); min-height: var(--cartello-nome); max-width: 100%; padding: var(--spazio-px) var(--spazio-2) var(--spazio-px) var(--spazio-1); background: var(--nero); color: var(--giallo); pointer-events: auto; text-align: left; line-height: 1.05; }
+.palco .cartello-nome::before { content: ''; position: absolute; inset: calc(-1 * var(--cartello-aria)) 0 0; }
+.palco .luogo.acceso .cartello-nome { background: var(--giallo); color: var(--nero); outline: var(--bordo) solid var(--nero); }
+.palco .luogo.ammesso .cartello-nome { outline: var(--bordo) solid var(--magenta); background: var(--bianco); color: var(--nero); }
+.palco .luogo.vietato .cartello { opacity: var(--opaco-tenue); }
+/* Tensione: colore più forma, senza numeri (D-055, D-283): lo spicchio cresce, al massimo è una croce */
+.palco .spia { position: relative; flex: none; width: var(--spia); height: var(--spia); border: var(--bordo-fine) solid var(--bianco); border-radius: var(--raggio-tondo); background: conic-gradient(var(--nero) var(--quanta, 0%), var(--tinta, var(--bianco)) 0); outline: var(--spazio-px) solid var(--nero); }
+.palco .spia.liv-0 { --tinta: var(--tensione-0); }
+.palco .spia.liv-1 { --tinta: var(--tensione-1); --quanta: var(--punta-spia-1); }
+.palco .spia.liv-2 { --tinta: var(--tensione-2); --quanta: var(--punta-spia-2); }
+.palco .spia.liv-3 { --tinta: var(--tensione-3); --quanta: var(--punta-spia-3); }
+.palco .spia.liv-4 { --tinta: var(--tensione-4); --quanta: var(--punta-spia-4); }
+.palco .spia.liv-5 { --tinta: var(--tensione-5); }
+.palco .spia.liv-5::before, .palco .spia.liv-5::after { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - var(--spazio-px)); height: var(--bordo-fine); background: var(--nero); transform: rotate(45deg); }
+.palco .spia.liv-5::after { transform: rotate(-45deg); }
+.palco .cartello-unita { display: flex; pointer-events: auto; margin-top: calc(-1 * var(--spazio-px)); }
+.palco .tocco-pastiglia { place-items: start center; }
+.palco .pastiglia { min-height: calc(var(--pastiglia) + var(--spazio-1)); box-shadow: var(--ombra-premuto); }
+.palco .tocco-pastiglia.spostabile .pastiglia { outline: var(--bordo-fine) solid var(--magenta); }
+.palco .tocco-pastiglia.mossa-in-mano .pastiglia { background: var(--magenta); color: var(--bianco); outline: var(--bordo) solid var(--bianco); }
+.palco .segni-effetto { left: auto; right: 0; bottom: auto; top: calc(-1 * var(--icona)); }
+.palco-comandi { position: absolute; z-index: 2; right: var(--spazio-2); top: calc(var(--libero-giu, 50%) - var(--tocco-min) - var(--spazio-2)); display: flex; gap: var(--spazio-2); }
+.palco.generale .palco-comandi { gap: var(--spazio-1); }
+.palco-tasto { display: inline-flex; align-items: center; gap: var(--spazio-1); min-height: var(--tocco-min); padding: 0 var(--spazio-2); border: var(--bordo) solid var(--nero); background: var(--bianco); color: var(--nero); box-shadow: var(--ombra-premuto); font: 700 var(--testo-mini) var(--font-titoli); text-transform: uppercase; }
+.palco-tasto:active { transform: translate(var(--spinta), var(--spinta)); box-shadow: none; }
+.palco-tasto:focus-visible { outline: var(--bordo) solid var(--magenta); outline-offset: var(--spazio-px); }
+.cambia-mappa { margin: 0 0 var(--spazio-1) auto; display: flex; }
+.solo-lettore { position: absolute; width: var(--spazio-px); height: var(--spazio-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Il film */
+main.tre.in-film::before, main.tre.in-film::after { content: ''; position: absolute; left: 0; right: 0; height: var(--film-fascia); background: var(--nero); z-index: 2; pointer-events: none; }
+main.tre.in-film::before { top: 0; }
+main.tre.in-film::after { bottom: 0; }
+main.tre.in-film > .scena { position: absolute; inset: 0; max-height: none; margin: 0; padding: 0; background: none; border: 0; }
+.film-quadro { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--spazio-3); padding: var(--spazio-4) var(--spazio-4) var(--spazio-4); }
+.film-salta { position: absolute; right: var(--spazio-3); top: var(--spazio-3); }
+.film-didascalia { align-self: flex-start; max-width: 100%; padding: var(--spazio-3) var(--spazio-4); background: var(--bianco); border: var(--bordo) solid var(--nero); box-shadow: var(--ombra-2); animation: didascalia 0.35s 0.25s both; }
+.film-didascalia h2 { width: fit-content; margin: 0 0 var(--spazio-2); padding: var(--spazio-1) var(--spazio-3); background: var(--nero); color: var(--giallo); font-size: var(--testo-titolo); line-height: 1.05; transform: skew(var(--inclinazione)); }
+.film-didascalia p { margin: 0; font: 600 var(--film-testo) / 1.35 var(--font); }
+.film-didascalia .etichetta { margin: 0 0 var(--spazio-2); }
+.film-quadro > .pulsante { margin: 0 !important; }
+@keyframes didascalia { from { opacity: 0; translate: 0 30%; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .film-didascalia { animation: none; } .palco .cartello { transition: none; } }

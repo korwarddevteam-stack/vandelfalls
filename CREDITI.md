@@ -10,6 +10,7 @@ package.json compaia in entrambi.
 | `react`, `react-dom` | 19.3.0 | interfaccia | MIT | © Meta Platforms, Inc. and affiliates | https://github.com/facebook/react |
 | `pixi.js` | 8.22.0 | mappa tattica in WebGL | MIT | © 2013-2023 Mathew Groves, Chad Engler | https://github.com/pixijs/pixijs |
 | `@pixi/react` | 8.0.5 | PixiJS dentro React | MIT | © 2018 Patrick Brouwer | https://github.com/pixijs/pixi-react |
+| `three` | 0.188.0 | scena 3D dell'episodio 1 (prova, PO-171) | MIT | © 2010-2026 three.js authors | https://github.com/mrdoob/three.js |
 | `motion` | 14.1.0 | transizioni fra le scene | MIT | © 2024 Motion B.V. | https://github.com/motiondivision/motion |
 | `lucide-react` | 1.55.0 | icone dell'interfaccia | ISC (le icone derivate da Feather: MIT) | © 2026 Lucide Icons and Contributors; Feather © 2013-present Cole Bemis | https://github.com/lucide-icons/lucide |
 | `@capacitor/core`, `@capacitor/android` | 8.5.3 | app Android | MIT | © 2017-present Drifty Co. | https://github.com/ionic-team/capacitor |

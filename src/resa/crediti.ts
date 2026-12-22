@@ -7,6 +7,7 @@ export const CREDITI: Credito[] = [
   { nome: 'React, react-dom', uso: 'interfaccia', licenza: 'MIT', autori: '© Meta Platforms, Inc. and affiliates', fonte: 'https://github.com/facebook/react' },
   { nome: 'PixiJS (pixi.js)', uso: 'mappa tattica in WebGL', licenza: 'MIT', autori: '© 2013-2023 Mathew Groves, Chad Engler', fonte: 'https://github.com/pixijs/pixijs' },
   { nome: '@pixi/react', uso: 'PixiJS dentro React', licenza: 'MIT', autori: '© 2018 Patrick Brouwer', fonte: 'https://github.com/pixijs/pixi-react' },
+  { nome: 'three.js (three)', uso: 'scena 3D dell\'episodio 1 (prova)', licenza: 'MIT', autori: '© 2010-2026 three.js authors', fonte: 'https://github.com/mrdoob/three.js' },
   { nome: 'Motion (motion)', uso: 'transizioni fra le scene', licenza: 'MIT', autori: '© 2024 Motion B.V.', fonte: 'https://github.com/motiondivision/motion' },
   { nome: 'Lucide (lucide-react)', uso: 'icone dell\'interfaccia', licenza: 'ISC (alcune icone MIT, dal progetto Feather)', autori: '© 2026 Lucide Icons and Contributors; Feather © 2013-present Cole Bemis', fonte: 'https://github.com/lucide-icons/lucide' },
   { nome: 'Capacitor (@capacitor/core, @capacitor/android)', uso: 'app Android', licenza: 'MIT', autori: '© 2017-present Drifty Co.', fonte: 'https://github.com/ionic-team/capacitor' },
@@ -18,7 +19,7 @@ export const CREDITI: Credito[] = [
 /** Pacchetti npm coperti da ogni voce (per il test). */
 export const PACCHETTI: Record<string, string> = {
   react: 'React, react-dom', 'react-dom': 'React, react-dom', 'pixi.js': 'PixiJS (pixi.js)', '@pixi/react': '@pixi/react',
-  motion: 'Motion (motion)', 'lucide-react': 'Lucide (lucide-react)', '@capacitor/core': 'Capacitor (@capacitor/core, @capacitor/android)',
+  three: 'three.js (three)', motion: 'Motion (motion)', 'lucide-react': 'Lucide (lucide-react)', '@capacitor/core': 'Capacitor (@capacitor/core, @capacitor/android)',
   '@capacitor/android': 'Capacitor (@capacitor/core, @capacitor/android)', ajv: 'Ajv (ajv)',
   '@fontsource/space-grotesk': 'Space Grotesk (@fontsource/space-grotesk)', '@fontsource/inter': 'Inter (@fontsource/inter)',
 };

@@ -46,6 +46,7 @@ import { Fiducia } from './fiducia.tsx';
 import { useIndietroApp } from './indietro.ts';
 import { scenaOndata, type TestataApp } from './app-ondata.tsx';
 import { useMossa } from './mossa-ui.tsx';
+import { useProva3D } from './prova3d.tsx';
 import { rinunciaMossa, rispostaDaRiprendere } from '../logica/mossa.ts';
 
 type Schermata = 'titolo' | 'crediti' | 'privacy' | 'conferma' | 'genere' | 'guida' | 'citta' | 'sala' | 'briefing' | 'gioco' | 'rapporto' | 'verbale' | 'fischio' | 'epilogo';
@@ -116,6 +117,7 @@ export function App() {
   impostaGenere(sal?.genere ?? 'm');
   // D-241 idea B: la mossa fra una chiamata e l'altra, nella risposta (mossa-ui.tsx)
   const mossa = useMossa({ m: sal?.in_corso ? missione(sal.in_corso.missione) : null, ic: sal?.in_corso ?? null, attiva: schermata === 'gioco' && !!eco, icOra, conIc });
+  const prova = useProva3D(); // PO-171: mappa 3D dell'episodio 1, solo nella build di prova
   const nuova = (genere: Genere) => {
     const seme = nuovoSeme();
     const s: Salvataggio = { save_version: SAVE_VERSION, game_version: GAME_VERSION, seme, caso: seme, variabili: variabiliIniziali(dichiarate.values()), missioni_concluse: [], episodi: {}, genere, in_corso: null, rapporto_aperto: null };
@@ -252,19 +254,24 @@ export function App() {
       setScelta, setAvviso, setRiepilogoAperto, cambiaBozza, vola, mostraSegni, setEco, sospesa, icOra, conIc, alRapporto: () => setSchermata('rapporto') }));
   }
 
+  const tre = prova.monta({ m, ic, schermata, nome, testata, mappa, corpo, eco: schermata === 'gioco' ? eco : null, finale: schermata === 'verbale' ? esito?.ic ?? null : null });
+  if (tre) ({ nome, testata, mappa, corpo } = tre);
+  const tuttiSegni = mossa?.segni.length ? [...segni, ...mossa.segni] : segni;
+
   // Barra della fiducia (D-097): durante l'episodio, e (C15-07) anche in sala e briefing col valore da cui parte
   // il tentativo, e nel verbale col valore finale che decide le stelle. Rosso C34F01: solo gioco e rapporto.
   const altrove = !spento('C34F01');
   const fiducia = ic && (schermata === 'gioco' || schermata === 'rapporto') ? Number(ic.variabili.credito ?? 0)
     : altrove && !ic && sal && m && (schermata === 'sala' || schermata === 'briefing') ? Number(iniziaEpisodio(sal, m).variabili.credito ?? 0)
     : altrove && schermata === 'verbale' && esito && spento('C283V02') ? Number(esito.ic.variabili.credito ?? 0) : null;
-  const chiave = (nome === 'chiamata' || nome === 'risposta') && ic ? `${nome}-${ic.ondata}-${Object.keys(ic.risposte).length}` : `${nome}-${ic?.ondata ?? 0}`;
+  const chiave = nome === 'film' ? `film-${schermata}-${ic?.ondata ?? 0}` : (nome === 'chiamata' || nome === 'risposta') && ic ? `${nome}-${ic.ondata}-${Object.keys(ic.risposte).length}` : `${nome}-${ic?.ondata ?? 0}`;
   return (
     <MotionConfig reducedMotion="user">
-      <main data-schermata={nome} data-ondata={ic?.ondata ?? 0} className={ROSSI_CSS.filter((x) => spento(x)).map((x) => `rosso-${x.toLowerCase()}`).join(' ')}>
-        {mappa && m && testata && <Testata numero={due(m.episodio)} etichetta={testata.etichetta} titolo={testata.titolo} info={testata.info} home={mappaNascosta ? home : undefined} casaRiserva={schermata === 'gioco' && eco && mossa && !spento('C261H01') ? home : undefined} />}
-        {fiducia !== null && <Fiducia valore={fiducia} max={Number(dichiarate.get('credito')?.max ?? 10)} />}
-        {mappa && m && <Mappa m={m} home={home} nascosta={setMappaNascosta} segni={mossa?.segni.length ? [...segni, ...mossa.segni] : segni} ondata={schermata === 'rapporto' ? ic?.rapporti.at(-1)?.n : Math.min(ic?.ondata ?? 1, m.ondate.length)} {...mappa} />}
+      <main data-schermata={nome} data-ondata={ic?.ondata ?? 0} className={[...ROSSI_CSS.filter((x) => spento(x)).map((x) => `rosso-${x.toLowerCase()}`), ...(tre ? [tre.classe] : [])].join(' ')}>
+        {mappa && m && testata && <Testata numero={due(m.episodio)} etichetta={testata.etichetta} titolo={testata.titolo} info={testata.info} home={mappaNascosta || tre ? home : undefined} casaRiserva={schermata === 'gioco' && eco && mossa && !spento('C261H01') ? home : undefined} />}
+        {prova.ritorno(m, schermata)}
+        {fiducia !== null && nome !== 'film' && <Fiducia valore={fiducia} max={Number(dichiarate.get('credito')?.max ?? 10)} />}
+        {tre ? tre.palco(home, tuttiSegni) : mappa && m && <Mappa m={m} home={home} nascosta={setMappaNascosta} segni={tuttiSegni} ondata={schermata === 'rapporto' ? ic?.rapporti.at(-1)?.n : Math.min(ic?.ondata ?? 1, m.ondate.length)} {...mappa} />}
         <Voli voli={voli} finito={(id) => setVoli((v) => v.filter((x) => x.id !== id))} />
         {/* PO-097: versione su ogni schermata, in basso a destra, piccola e non toccabile. Rosso C38V01: niente. */}
         {!spento('C38V01') && <small className="versione-angolo" data-versione-angolo aria-hidden="true">v{GAME_VERSION}</small>}
