@@ -31,8 +31,8 @@ main.tre .rapporto-sotto, main.tre .istruzione-sotto { display: block; }
 main.tre[data-schermata="sala"] .stasera .vignetta, main.tre[data-schermata="verbale"] .vignetta-cornice, main.tre[data-schermata="rapporto"] .vignetta-cornice { display: none; }
 main.tre[data-schermata="rapporto"] .elenco-settori li { padding-block: var(--spazio-1); }
 
-/* Schermi corti (375×667): titolo su una riga, messaggi più stretti, scheda un po' più alta: così la chiamata sta senza scorrere */
-@media (max-height: 700px) {
+/* Schermi corti (375×667: larghi più di metà dell'altezza): titolo su una riga, messaggi più stretti, scheda un po' più alta: così la chiamata sta senza scorrere */
+@media (min-aspect-ratio: 1 / 2) {
   main.tre { --scheda-max: 68dvh; }
   main.tre:not(#_) > .testata { margin-top: var(--spazio-1); }
   main.tre > .fiducia { margin-top: var(--spazio-1); padding-block: 0; }
