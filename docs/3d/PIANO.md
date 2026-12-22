@@ -24,5 +24,6 @@ Test della regia, `tools/misura-3d.mjs` a 360×760, 375×667 e 412×915 su ogni 
 ## Stato al 22/12/2026
 Fatti sul ramo: fondamenta e copione dei 36 episodi (`copione-s1.ts`, `copione-s2.ts`, `copione-s3.ts`; e01 resta in `regia.ts`).
 Guardiano: `tests/copione3d.test.ts` pretende ogni chiamata, variante e imprevisto con tutte le risposte, parole e settori esistenti, niente
-mezzi sugli spalti. Misura: `node tools/misura-3d.mjs --episodio eNN`.
+mezzi sugli spalti. Misura: `node tools/misura-3d.mjs --episodio eNN`; il 22/12 sera 60 partite intere (36 episodi; a 375 px tutti quelli con 5 o più settori, più una
+fra 360 e 412 a turno): 0 problemi, bracci rossi «tocco» e «cartelli» visti.
 Aperti: via del PO alle didascalie d'apertura di e01; fluidità su telefono vero non misurata; aperture degli altri episodi col solo titolo.
