@@ -1,15 +1,19 @@
-// Guardiano della prova 3D (PO-171, D-287): gioca l'episodio 1 in Chromium sulla build di prova (VALMORA_3D=1 → dist-3d) e in
+// Guardiano della prova 3D (PO-171, D-287): gioca un episodio in Chromium sulla build di prova (VALMORA_3D=1 → dist-3d) e in
 // ogni schermata misura quello che serve per giocare col dito: niente scorrimento laterale, pulsanti da almeno 44 px, cartelli
 // staccati e dentro lo spazio libero, ogni settore con un quadrato di 44 px tutto suo, pulsante principale in vista, scena
 // disegnata, nessun errore in console. Non misura i fotogrammi al secondo: qui non c'è una scheda grafica vera.
-// Uso: node tools/misura-3d.mjs [--build dist-3d] [--larghezze 360,375,412] [--fino verbale] [--foto cartella] [--rosso tocco|cartelli]
+// L'episodio 1 si gioca da partita nuova, gli altri dalla città con un salvataggio di prova (come tools/foto-bozze.mjs).
+// Uso: node tools/misura-3d.mjs [--episodio e01] [--build dist-3d] [--larghezze 360,375,412] [--fino verbale] [--foto cartella] [--rosso tocco|cartelli]
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
+import { missioniDai, salvataggioTutti } from './foto-bozze.mjs';
 
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : process.argv[i + 1]; };
-const build = resolve(arg('build', 'dist-3d')), foto = arg('foto', ''), rosso = arg('rosso', ''), fino = arg('fino', 'verbale');
+const build = resolve(arg('build', 'dist-3d')), foto = arg('foto', ''), rosso = arg('rosso', ''), fino = arg('fino', 'verbale'), ep = arg('episodio', 'e01');
+const { missioni, v0 } = missioniDai('data'), missione = missioni.find((m) => m.id === ep);
+if (!missione) { console.error(`episodio sconosciuto: ${ep}`); process.exit(2); }
 const ALTEZZE = { 360: 760, 375: 667, 412: 915 }, TIPI = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 if (!existsSync(join(build, 'index.html'))) { console.error(`Manca ${build}: VALMORA_3D=1 npx vite build`); process.exit(2); }
 if (foto) mkdirSync(foto, { recursive: true });
@@ -51,7 +55,10 @@ function guarda() {
 }
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-const SCHIERA = [['squadre', 'strada_cinderwick'], ['squadre', 'strada_cinderwick'], ['squadre', 'strada_larkspire'], ['squadre', 'piazzale'], ['steward', 'curva_cinderwick'], ['steward', 'curva_cinderwick'], ['steward', 'curva_larkspire'], ['steward', 'curva_larkspire'], ['steward', 'piazzale'], ['steward', 'piazzale'], ['mediatore', 'strada_cinderwick']];
+// Ogni unità dove serve di più, a turno fra i settori dove ha effetto
+const SCHIERA = Object.entries(missione.mappa.risorse).flatMap(([r, x]) => { const dove = missione.mappa.settori.filter((s) => (x.efficacia[s.tipo] ?? 0) > 0 || !Object.keys(x.efficacia).length).sort((p, q) => (x.efficacia[q.tipo] ?? 0) - (x.efficacia[p.tipo] ?? 0)); return dove.length ? Array.from({ length: x.quantita }, (_, i) => [r, dove[i % dove.length].id]) : []; });
+// Salvataggio di prova: tutto superato tranne l'episodio da misurare, che così si apre come la prima volta
+const prova = salvataggioTutti(missioni, v0); prova.missioni_concluse = prova.missioni_concluse.filter((x) => x !== ep); delete prova.episodi[ep];
 const esiti = [];
 await Promise.all(arg('larghezze', '360,375,412').split(',').map(Number).map(async (w) => {
   const guai = [], viste = new Set(), p = await browser.newPage({ viewport: { width: w, height: ALTEZZE[w] ?? 800 }, deviceScaleFactor: Number(arg('dsf', '1')), reducedMotion: 'reduce', hasTouch: true });
@@ -59,6 +66,11 @@ await Promise.all(arg('larghezze', '360,375,412').split(',').map(Number).map(asy
   await p.addInitScript(() => { globalThis.__VALMORA_SECONDO_MS = 1; globalThis.__VALMORA_SEME_PARTITA = 1; });
   await p.goto(`http://127.0.0.1:${server.address().port}/`); if (rosso) await p.addStyleTag({ content: ROSSI[rosso] });
   const clic = (sel) => p.evaluate((s) => { const e = [...document.querySelectorAll(s)].find((x) => !x.disabled && x.getClientRects().length); e?.click(); return !!e; }, sel);
+  if (ep !== 'e01') {
+    await p.evaluate((v) => localStorage.setItem('vandelfalls-salvataggio', v), JSON.stringify(prova)); await p.reload(); if (rosso) await p.addStyleTag({ content: ROSSI[rosso] });
+    for (const passo of [['main button[data-azione="continua"], main .pulsante'], [`[data-stagione="${missione.stagione}"]`], [`[data-episodio="${ep}"] .settore-punto`], ['[data-azione="avvia-episodio"]']]) { await p.waitForSelector(passo[0], { state: 'attached', timeout: 6000 }).catch(() => guai.push(`manca ${passo[0]}`)); await p.waitForTimeout(120); await clic(passo[0]); }
+    await p.waitForSelector('main.tre', { state: 'attached', timeout: 15000 }).catch(() => guai.push('la mappa 3D non si apre'));
+  }
   const controlla = async (nome) => { if (viste.has(nome)) return; viste.add(nome); await p.waitForSelector('main:not(.tre), .palco[data-pronta="si"]', { state: 'attached', timeout: 15000 }).catch(() => {}); await p.waitForTimeout(350); for (const g of await p.evaluate(guarda)) guai.push(`${nome}: ${g}`); if (foto) await p.screenshot({ path: join(foto, `${w}-${String(viste.size).padStart(2, '0')}-${nome}.png`) }); };
   let ultima = '', fermi = 0;
   for (let i = 0; i < 260; i++) {
@@ -83,7 +95,7 @@ await Promise.all(arg('larghezze', '360,375,412').split(',').map(Number).map(asy
   esiti.push({ larghezza: w, schermate: viste.size, guai: [...new Set(guai)] }); await p.close();
 }));
 await browser.close(); server.close();
-for (const e of esiti) { console.log(`${e.larghezza} px: ${e.schermate} schermate, ${e.guai.length} problemi`); e.guai.forEach((g) => console.log(`  - ${g}`)); }
+for (const e of esiti) { console.log(`${ep}, ${e.larghezza} px: ${e.schermate} schermate, ${e.guai.length} problemi`); e.guai.forEach((g) => console.log(`  - ${g}`)); }
 const rossi = esiti.reduce((a, e) => a + e.guai.length, 0);
 if (rosso) { console.log(rossi ? `rosso «${rosso}»: visto` : `rosso «${rosso}»: CIECO`); process.exit(rossi ? 0 : 1); }
 process.exit(rossi ? 1 : 0);

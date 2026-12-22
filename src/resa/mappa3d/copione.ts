@@ -7,6 +7,8 @@ import type { InCorso } from '../../logica/missione.ts';
 import type { Missione } from '../../logica/tipi.ts';
 import type { Cose } from './comparse.ts';
 import { STAGIONE_1 } from './copione-s1.ts';
+import { STAGIONE_2 } from './copione-s2.ts';
+import { STAGIONE_3 } from './copione-s3.ts';
 
 export interface Battuta { prima: string; dopo: Record<string, string> }
 export type Copione = Record<string, Battuta>;
@@ -18,8 +20,7 @@ export function leggiCopione(testo: string): Copione {
   }
   return out;
 }
-const TESTI: Record<string, string> = { ...STAGIONE_1 }, letti = new Map<string, Copione>();
-export const conCopione = (ep: string) => ep in TESTI;
+const TESTI: Record<string, string> = { ...STAGIONE_1, ...STAGIONE_2, ...STAGIONE_3 }, letti = new Map<string, Copione>();
 export const copioneDi = (ep: string): Copione => { let c = letti.get(ep); if (!c) { c = leggiCopione(TESTI[ep] ?? ''); letti.set(ep, c); } return c; };
 /** Le varianti (D-241) raccontano lo stesso fatto: «fumogeni_v» vale «fumogeni». */
 export const battutaDi = (ep: string, id: string): Battuta | undefined => { const c = copioneDi(ep); return c[id] ?? c[id.replace(/_v$/, '')]; };
@@ -39,4 +40,9 @@ export function coseDi(m: Missione, ic: Pick<InCorso, 'ondata' | 'scelte'> | nul
   }
   if (aperta) metti(battutaDi(m.id, aperta.id)?.prima ?? '', aperta.settore, true);
   return cose;
+}
+/** Una chiamata senza settore si guarda dove il copione mette il fatto; dopo la risposta, dove ne mette il seguito. */
+export function doveGuardare(ep: string, chiamata: string, risposta?: string): string {
+  const b = battutaDi(ep, chiamata), dove = (x?: string) => /@(\w+)/.exec(x ?? '')?.[1];
+  return dove(risposta && b?.dopo[risposta]) ?? dove(b?.prima) ?? 'stadio';
 }

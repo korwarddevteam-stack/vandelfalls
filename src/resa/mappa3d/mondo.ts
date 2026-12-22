@@ -117,6 +117,7 @@ export class Mondo {
   /** Inquadratura nuova: ci si arriva volando, o di scatto. */
   inquadra(nome: string, scatto: boolean) {
     const r = this.#pianta.riprese[nome] ?? this.#pianta.riprese.tutto!; this.#giro = this.#alza = 0; this.#zoom = 1; this.#deriva = 0;
+    this.#camini.punti.visible = !this.#pianta.posti[nome]?.buca?.startsWith('dietro'); // dietro lo stadio le ciminiere sono addosso alla camera
     if (scatto) { this.#ora = this.#da = this.#a = r; this.#k = 1; } else { this.#da = this.#ora; this.#a = r; this.#k = 0; }
     this.#camera();
   }

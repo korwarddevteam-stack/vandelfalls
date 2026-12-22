@@ -101,7 +101,7 @@ export function costruisciCitta(pianta: Pianta): Citta {
   // Skyfield: ville chiare coi tetti azzurri sulla collina, cipressi
   const muri = [col('villa-1'), col('villa-2'), col('villa-3')], azzurro = col('tetto-villa');
   for (let i = 0; i < 46; i++) {
-    const [cx, cz] = i % 5 < 3 ? [100, 24] : [84, -58], a = i * 2.4, q = 9 + (i % 9) * 4, x = cx + Math.cos(a) * q, z = cz + Math.sin(a) * q * 0.9, y = terreno(x, z);
+    const [cx, cz] = i % 5 < 3 ? [100, 24] : [96, -62], a = i * 2.4, q = 9 + (i % 9) * 4, x = cx + Math.cos(a) * q, z = cz + Math.sin(a) * q * 0.9, y = terreno(x, z);
     if (x < 58 || (z > 50 && x < 100) || Math.hypot(x - 84, z - 76) < 13) continue;
     if (i % 3 === 2) { c.aggiungi(CONO, scura, posa(x, y - 0.4, z, 2.6, 8, 2.6), 0.2); continue; }
     const w = fra(6, 8.5), h = fra(4.5, 7), d = fra(5.5, 7.5);
@@ -113,7 +113,10 @@ export function costruisciCitta(pianta: Pianta): Citta {
   const case5 = [1, 2, 3, 4, 5].map((n) => col(`casa-${n}`)), tetti = [1, 2, 3].map((n) => col(`tetto-${n}`));
   const radure = Object.values(pianta.posti).filter((p) => p.buca && p.id !== 'piazzale' && !/^strada_/.test(p.id));
   const vie = [...Object.values(VIE), INCROCIO, ...Object.values(pianta.vie)].flatMap((k) => k.getSpacedPoints(30));
-  const libero = (x: number, z: number, m: number) => (x / (49 + m)) ** 2 + ((z - 6) / (43 + m)) ** 2 > 1 && vie.every((p) => Math.hypot(p.x - x, p.z - z) > 8.5 + m) && radure.every((p) => Math.hypot(p.x - x, p.z - 2 - z) > 14 + m)
+  // Fra la camera e il posto inquadrato niente case: la visuale resta sgombra
+  const visuali = Object.values(pianta.posti).filter((p) => (p.buca || p.tipo === 'retro') && p.id !== 'piazzale').map((p) => ({ p, az: pianta.riprese[p.id]!.az }));
+  const davantiA = (x: number, z: number, m: number) => visuali.some(({ p, az }) => { const dx = x - p.x, dz = z - p.z, lungo = dx * Math.sin(az) + dz * Math.cos(az); return lungo > 0 && lungo < 48 && Math.abs(dx * Math.cos(az) - dz * Math.sin(az)) < 13 + m; });
+  const libero = (x: number, z: number, m: number) => !davantiA(x, z, m) && (x / (49 + m)) ** 2 + ((z - 6) / (43 + m)) ** 2 > 1 && vie.every((p) => Math.hypot(p.x - x, p.z - z) > 8.5 + m) && radure.every((p) => Math.hypot(p.x - x, p.z - 2 - z) > 14 + m)
     && terreno(x, z) < 0.3 && !(x < -56 && z > 8 && z < 62) && !(x < -52 && x > -92 && z < -20 && z > -78);
   for (let gx = -144; gx <= 144; gx += 15) for (let gz = -136; gz <= 118; gz += 15) {
     for (let k = 0; k < 2; k++) {

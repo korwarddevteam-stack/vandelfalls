@@ -30,7 +30,7 @@ export const POSTI: Record<string, { x: number; y: number; z: number }> = {
 /** Altezza del terreno: la collina di Skyfield, a destra. */
 export function terreno(x: number, z: number): number {
   const colle = (cx: number, cz: number, r: number, h: number) => { const d = Math.hypot(x - cx, z - cz) / r; return d >= 1 ? 0 : h * (1 - d * d) ** 2; };
-  return Math.max(colle(104, 24, 50, 25), colle(88, -58, 48, 21));
+  return Math.max(colle(104, 24, 50, 25), colle(100, -62, 42, 21));
 }
 
 export interface Ripresa { centro: [number, number, number]; raggio: number; az: number; el: number }

@@ -3,22 +3,19 @@
 // ogni settore resta un pulsante vero col suo nome e la sua situazione.
 import { Eye, Hand, Lock, Map as IconaMappa, ZoomIn } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
-import { club as datiClub, quante, t } from '../dati.ts';
+import { quante, t } from '../dati.ts';
 import { Icona, iconaRisorsa } from '../icone.tsx';
 import type { MappaProps } from '../mappa/Mappa.tsx';
 import { follaDellOndata } from '../mappa/folla.ts';
-import { token } from '../mappa/sfondo.ts';
 import { parolaSegno, simboloSegno } from '../mappa/segni.ts';
 import { livello } from '../partita.ts';
 import { disponiCartelli } from './cartelli.ts';
-import { battutaDi, coseDi } from './copione.ts';
-import { col } from './materiali.ts';
+import { coloriDi } from './colori.ts';
+import { coseDi, doveGuardare } from './copione.ts';
 import { Mondo } from './mondo.ts';
 import { piantaDi } from './pianta.ts';
 import { luceDi, scenaDi, type Vista3D } from './regia.ts';
-import type { ClubDueColori } from './stadio3d.ts';
 
-const KILN = 'cinderwick_united', SKYFIELD = 'larkspire_athletic';
 const PAROLE = ['calma', 'tranquilla', 'mossa', 'tesa', 'molto tesa', 'critica'];
 const fermo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const px = (n: number) => [n, 'px'].join('');
@@ -28,17 +25,11 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
   const [tutto, setTutto] = useState(false), [pronta, setPronta] = useState(false), [rotto, setRotto] = useState(false);
   const dovuto = useRef(0);
   const { vista, giu } = p, settori = p.m.mappa.settori;
-  const generale = !vista.film && (tutto || vista.ripresa === 'tutto'), chi = vista.aperta?.id ?? vista.storia?.scelte.at(-1)?.chiamata ?? '';
-  const ripresa = tutto && !vista.film ? 'tutto' : vista.ripresa === 'fatto' ? /@(\w+)/.exec(battutaDi(p.m.id, chi)?.prima ?? '')?.[1] ?? 'stadio' : vista.ripresa;
+  const generale = !vista.film && (tutto || vista.ripresa === 'tutto'), detta = vista.aperta ? undefined : vista.storia?.scelte.at(-1);
+  const ripresa = tutto && !vista.film ? 'tutto' : vista.ripresa === 'fatto' ? doveGuardare(p.m.id, vista.aperta?.id ?? detta?.chiamata ?? '', detta?.opzione) : vista.ripresa;
   useEffect(() => setTutto(false), [vista.ripresa, vista.film]);
 
-  // I colori: due lati dello stadio, padroni di casa e ospiti, e chi tifa in ogni settore («@settore»)
-  const pianta = useMemo(() => piantaDi(p.m), [p.m]), colori = useMemo(() => {
-    const m = p.m, di = (id: string | undefined): ClubDueColori => { const c = datiClub.get(id ?? '')?.colori; return { primario: col('--mappa-folla-2').set(c?.primario ?? token('--mappa-folla-2')), secondario: col('--mappa-folla-1').set(c?.secondario ?? token('--mappa-folla-1')) }; };
-    const curva = (id: string) => m.mappa.settori.find((s) => s.id === id)?.club, ospiti = m.partita?.ospiti ?? curva('curva_ospiti') ?? pianta.club.dx, casa = m.partita?.casa ?? (ospiti === pianta.club.dx ? pianta.club.sx : pianta.club.dx);
-    const suo = (s: { id: string; club?: string }) => s.club ?? m.ondate.flatMap((o) => o.eventi).find((e) => e.settore === s.id && e.club)?.club ?? /_(cinderwick|larkspire)$/.exec(s.id)?.[0].replace('_cinderwick', KILN).replace('_larkspire', SKYFIELD);
-    return { sx: di(pianta.club.sx), dx: di(pianta.club.dx), kiln: di(KILN), sky: di(SKYFIELD), osp: di(ospiti), casa: di(casa), ...Object.fromEntries(m.mappa.settori.map((s) => [`@${s.id}`, di(suo(s))])) };
-  }, [p.m, pianta]);
+  const pianta = useMemo(() => piantaDi(p.m), [p.m]), colori = useMemo(() => coloriDi(p.m, pianta), [p.m, pianta]);
 
   // Lo spazio libero fra la testata e la scheda dei comandi: la camera inquadra lì, i cartelli stanno lì.
   const libero = () => {

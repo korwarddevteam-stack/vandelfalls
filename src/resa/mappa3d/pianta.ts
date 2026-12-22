@@ -17,7 +17,7 @@ const DIETRO = { 'dietro-sx': [v(-122, -62), v(-88, -46), v(-66, -40), v(-49, -3
 const viaDi = (b: Buca) => (b === 'davanti-sx' ? VIE.strada_cinderwick! : b === 'davanti-dx' ? VIE.strada_larkspire! : b === 'centro' ? new CatmullRomCurve3([v(-32, 53), v(-14, 47), v(14, 47), v(32, 53)]) : new CatmullRomCurve3(DIETRO[b]));
 const VISTA: Record<Buca, Ripresa> = {
   'davanti-sx': RIPRESE.strada_cinderwick, 'davanti-dx': RIPRESE.strada_larkspire, centro: RIPRESE.piazzale,
-  'dietro-sx': { centro: [-49, 3, -35], raggio: 18, az: -0.45, el: 0.5 }, 'dietro-dx': { centro: [49, 3, -35], raggio: 18, az: 0.45, el: 0.5 },
+  'dietro-sx': { centro: [-49, 2.5, -33], raggio: 15.5, az: -0.45, el: 0.5 }, 'dietro-dx': { centro: [49, 2.5, -33], raggio: 15.5, az: 0.45, el: 0.5 },
 };
 
 /** Tutti i modi di dare n buche a n luoghi: al massimo 5! = 120. */
@@ -53,7 +53,7 @@ export function piantaDi(m: Missione): Pianta {
     if (c < costo) { costo = c; meglio = prova; }
   }
   liberi.forEach((s, i) => {
-    const b = meglio[i]!, { x, z } = BUCHE[b]; metti(s.id, s.tipo, x, 0, z, { buca: b }, VISTA[b]);
+    const b = meglio[i]!, { x, z } = BUCHE[b]; metti(s.id, s.tipo, x, 0, z, { buca: b }, m.id === 'e01' ? VISTA[b] : { ...VISTA[b], raggio: Math.min(15.5, VISTA[b].raggio) });
     if (s.tipo === 'strada') vie[s.id] = viaDi(b);
   });
   riprese.tutto = Object.values(posti).some((p) => p.z < -30) ? { centro: [0, 0, 13], raggio: 58, az: 0, el: 0.92 } : RIPRESE.tutto;

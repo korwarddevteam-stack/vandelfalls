@@ -9,8 +9,9 @@ export function disponiCartelli(xs: Cartello[], area: Area, w: number, h: number
   const box = xs.map((c) => ({ id: c.id, l: c.x - w / 2, t: c.y - h - 12 }));
   const dentro = (b: { l: number; t: number }) => { b.l = Math.max(area.x + aria, Math.min(area.x + area.w - w - aria, b.l)); b.t = Math.max(area.y + aria, Math.min(area.y + area.h - h - aria, b.t)); };
   box.forEach(dentro);
+  let urti = 0;
   for (let giro = 0; giro < 240; giro++) {
-    let urti = 0;
+    urti = 0;
     if (fisso) for (const b of box) { const dx = b.l < fisso.x ? b.l + w - fisso.x : fisso.x + fisso.w - b.l, su = b.t + h + aria - fisso.y; if (dx > 0 && su > 0 && b.t < fisso.y + fisso.h) { urti++; if (dx < su) b.l += b.l < fisso.x ? -dx : dx; else b.t -= su; dentro(b); } }
     for (let i = 0; i < box.length; i++) for (let j = i + 1; j < box.length; j++) {
       const a = box[i]!, b = box[j]!, dx = w + aria - Math.abs(a.l - b.l), dy = h + aria - Math.abs(a.t - b.t);
@@ -21,6 +22,14 @@ export function disponiCartelli(xs: Cartello[], area: Area, w: number, h: number
       dentro(a); dentro(b);
     }
     if (!urti) break;
+  }
+  if (urti) { // poco spazio: posti fissi su due colonne, ognuno il più vicino possibile al suo luogo
+    const fondo = Math.min(area.y + area.h, fisso?.y ?? Infinity) - h - aria, su = area.y + aria, righe = Math.max(1, Math.floor((fondo - su) / (h + 1)) + 1), colonne = Math.max(1, Math.floor(area.w / (w + 1)));
+    const liberi = Array.from({ length: righe * colonne }, (_, i) => ({ l: colonne < 2 ? area.x + aria : area.x + aria + ((i % colonne) * (area.w - w - 2 * aria)) / (colonne - 1), t: righe < 2 ? su : su + (Math.floor(i / colonne) * (fondo - su)) / (righe - 1) }));
+    if (liberi.length >= xs.length) for (const c of [...xs].sort((a, b) => a.y - b.y)) {
+      const d = (q: { l: number; t: number }) => Math.hypot(q.l + w / 2 - c.x, (q.t + h - c.y) * 1.5), q = liberi.reduce((a, b) => (d(b) < d(a) ? b : a));
+      liberi.splice(liberi.indexOf(q), 1); Object.assign(box.find((b) => b.id === c.id)!, q);
+    }
   }
   return Object.fromEntries(box.map((b) => [b.id, { left: Math.round(b.l), top: Math.round(b.t) }]));
 }

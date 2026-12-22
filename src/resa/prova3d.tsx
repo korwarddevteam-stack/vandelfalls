@@ -16,8 +16,7 @@ import { webglDisponibile } from './mappa/webgl.ts';
 declare const __PROVA_3D__: boolean | undefined;
 export const PROVA_3D: boolean = typeof __PROVA_3D__ === 'boolean' && __PROVA_3D__;
 const Mappa3D = PROVA_3D ? lazy(() => import('./mappa3d/Mappa3D.tsx').then((x) => ({ default: x.Mappa3D }))) : null;
-const CHIAVE = 'vandelfalls-mappa-3d', ULTIMO = 12; // fin dove arriva il copione (src/resa/mappa3d/copione-*.ts)
-const in3D = (m: Missione) => m.episodio + (m.stagione - 1) * 12 <= ULTIMO;
+const CHIAVE = 'vandelfalls-mappa-3d';
 const conWebgl = PROVA_3D && typeof document !== 'undefined' && webglDisponibile();
 const leggi = () => { try { return localStorage.getItem(CHIAVE) !== 'no'; } catch { return true; } };
 
@@ -35,7 +34,7 @@ export function useProva3D() {
 
   const monta = (c: Contesto): (Pezzi & { palco: (home: () => void, segni: MappaProps['segni']) => ReactNode; classe: string }) | null => {
     const { m, ic } = c, dentro = ['sala', 'briefing', 'gioco', 'rapporto', 'verbale'].includes(c.schermata);
-    const attiva = conWebgl && !!Mappa3D && !!m && in3D(m) && dentro;
+    const attiva = conWebgl && !!Mappa3D && !!m && dentro;
     if (!dentro && visti.length) setVisti([]);
     if (c.eco !== eco) setEcoVisto(c.eco);
     if (!attiva || !m || !Mappa3D || !vuole) return null;
@@ -65,6 +64,6 @@ export function useProva3D() {
   };
   const tasto = <button type="button" className="palco-tasto cambia-mappa" data-azione="cambia-mappa" onClick={cambia}><Icona di={vuole ? IconaMappa : Box} />{t(vuole ? 'regia.a_2d' : 'regia.a_3d')}</button>;
   /** Con la mappa di prima, in sala operativa, il pulsante per tornare al 3D. */
-  const ritorno = (m: Missione | null, schermata: string) => (conWebgl && !vuole && m && in3D(m) && schermata === 'sala' ? tasto : null);
+  const ritorno = (m: Missione | null, schermata: string) => (conWebgl && !vuole && m && schermata === 'sala' ? tasto : null);
   return { monta, ritorno };
 }
