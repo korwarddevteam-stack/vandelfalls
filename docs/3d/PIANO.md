@@ -1,0 +1,22 @@
+# Il 3D in tutti i 36 episodi (PO-171, D-290) – piano di lavoro
+
+Ramo: `claude/project-thread-kwwoob`. Build di prova: `VALMORA_3D=1 npx vite build` → `dist-3d`. Misura: `node tools/misura-3d.mjs`.
+Anteprima: Cloudflare Pages, progetto `vandelfalls`, `--branch anteprima-3d` (mai `main`). Niente su main né nel gioco pubblicato senza il PO.
+
+## Fondamenta (una volta per tutti)
+1. `src/resa/mappa3d/pianta.ts` (pura, con test): dai settori della missione (id, tipo, posizione sulla mappa piatta) ai posti nella scena.
+   Fissi: curve a sinistra e a destra (la curva di casa dal suo lato, ospiti dall'altro), gemellati in fondo al centro, tribuna in fondo,
+   retro dietro la tribuna, tornelli e biglietteria davanti, piazzale davanti. Mobili: due posti davanti (±39, 56), due dietro (±46, −34),
+   uno davanti al centro; ogni luogo va al posto libero più vicino alla sua posizione sulla mappa piatta. e01 deve restare identico.
+2. `src/resa/mappa3d/scenografie.ts`: stazione, viale, piazza del municipio, concerto, mercato, fonderie e magazzini, banchine, quartiere,
+   parcheggi, casello, tangenziale, corso, banca, zona rossa, cantiere. Fondali di fantasia, nessun edificio reale.
+3. `src/resa/mappa3d/comparse.ts`: vocabolario delle cose che una chiamata porta in scena nel suo settore (gruppi per club, furgoni, transenne,
+   treno, pullman, fumo, fuoco, banco, camion, striscione, palco, animali…), sempre legate al settore e mai a coordinate assolute.
+4. La regia diventa dati per episodio (`data` non cambia: niente nei salvataggi): fatto della chiamata → che cosa resta dopo ogni risposta.
+
+## Regia
+Stagione 1, poi 2, poi 3. Per ogni episodio: ogni chiamata, variante e imprevisto con tutte le risposte (lo pretende il test, come per e01);
+solo fatti scritti nei testi già approvati; didascalie d'apertura nuove solo come proposta al PO.
+
+## Uscita di ogni stagione
+Test della regia, `tools/misura-3d.mjs` a 360×760, 375×667 e 412×915 su ogni episodio, foto guardate, anteprima aggiornata.
