@@ -151,6 +151,8 @@
   --comandi-largo: 84px;
   --cartello-nome: 24px;
   --cartello-aria: 20px; /* sopra il nome: col nome fa 44 px da toccare */
+  --cartello-aria-stretta: 12px; /* schermi corti con 5 o 6 settori: tre righe di cartelli */
+  --cartello-alto-stretto: 80px;
   --luogo-tocco: 92px;
   --scheda-max: 62dvh;
   --scheda-max-chiamata: 60dvh;

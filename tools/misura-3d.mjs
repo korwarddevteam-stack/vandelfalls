@@ -45,7 +45,7 @@ function guarda() {
     const p = l.querySelector('.settore-punto'); if (p.disabled) continue;
     const mio = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && l.contains(e) && !e.closest('.tocco-pastiglia'); }, n = r(l.querySelector('.cartello-nome')), z = r(p);
     const x0 = Math.min(n.left, z.left), x1 = Math.max(n.right, z.right), y0 = Math.min(n.top - 20, z.top), y1 = Math.max(n.bottom, z.bottom); let ok = false;
-    for (let y = y0; y <= y1 - 43 && !ok; y += 4) for (let x = x0; x <= x1 - 43 && !ok; x += 4) ok = [1, 22, 43].every((dy) => [1, 22, 43].every((dx) => mio(x + dx, y + dy)));
+    for (let y = y0; y <= y1 - 43 && !ok; y += 1) for (let x = x0; x <= x1 - 43 && !ok; x += 4) ok = [1, 22, 43].every((dy) => [1, 22, 43].every((dx) => mio(x + dx, y + dy)));
     if (!ok) guai.push(`settore senza 44 px liberi: ${id}`);
   }
   const pulsanti = [...document.querySelectorAll('main.tre .scena .pulsante:not([disabled])')].filter(visto), primo = pulsanti.find((e) => e.closest('.passi-nav')) ?? pulsanti[0]; // nel verbale il principale è «Avanti» fisso in basso; «Condividi» scorre col testo

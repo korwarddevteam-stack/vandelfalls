@@ -42,6 +42,7 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
   const cartelli = () => {
     const el = palco.current, w = mondo.current; if (!el || !w) return;
     const { r } = libero(), v = getComputedStyle(el), n = (k: string) => parseFloat(v.getPropertyValue(k)) || 0;
+    el.toggleAttribute('data-stretto', false); if (generale && settori.length > 4 && r.h < 3 * n('--cartello-alto') + 6) el.toggleAttribute('data-stretto', true); // tre righe anche dove la scheda lascia poco spazio
     el.style.setProperty('--libero-su', px(r.y)); el.style.setProperty('--libero-giu', px(r.y + r.h));
     const luoghi = settori.map((s) => ({ id: s.id, ...w.dove(s.id) })), visti = generale ? luoghi : luoghi.filter((q) => p.citato === q.id || p.accesi?.includes(q.id));
     const posti = disponiCartelli(visti, generale ? r : { ...r, h: Math.max(r.h, 90) }, n('--cartello-largo'), n('--cartello-alto'), r.h < 3.3 * n('--cartello-alto') ? 1 : 4, generale ? comandi() : undefined);
