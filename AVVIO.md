@@ -1,8 +1,8 @@
 # Avvio delle sessioni Vandel Falls (cloud)
 
-Il progetto lavora in cloud (D-011) sul repository github.com/antoniovairo-rgb/valmora.
+Il progetto lavora in cloud (D-011) sul repository github.com/korwarddevteam-stack/vandelfalls (privato, dal 2026-12-22: PO-170, D-286).
 
-- Sessione principale: l'unica con cui parla il PO, su claude.ai/code sul repo valmora, ramo main.
+- Sessione principale: l'unica con cui parla il PO, su claude.ai/code sul repo vandelfalls, ramo main.
 - Sessioni parallele (collaudatrice, sviluppatrice, rilascio): le apre e le dirige la sessione principale, ognuna sul suo ramo, con un prompt autosufficiente (base, perimetro, cosa non toccare, formato del rapporto, commit e push dopo ogni consegna).
 - Coordinamento: tramite rami su GitHub, docs/governo/ e coordination/handoffs/<ruolo>/.
 - Routine oraria: controlla le sessioni e riprende quelle ferme con lavoro da fare.

@@ -4,7 +4,7 @@ Da incollare in **Project settings → Memory → Project instructions** (limite
 
 ---
 
-Progetto: Vandel Falls – Cortina di fumo, gioco Android a missioni, offline. Repository antoniovairo-rgb/vandelfalls.
+Progetto: Vandel Falls – Cortina di fumo, gioco Android a missioni, offline. Repository korwarddevteam-stack/vandelfalls.
 
 Prima di ogni lavoro leggi CLAUDE.md, coordination/regole/consegna.md e coordination/handoffs/progetto/CONSEGNA.md (stato al passaggio nel progetto).
 
