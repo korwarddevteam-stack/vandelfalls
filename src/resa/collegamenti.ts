@@ -1,9 +1,8 @@
 // Indirizzi esterni usati dalla resa.
 
-/** Indirizzo pubblico del gioco (GitHub Pages), usato dalla condivisione del verbale (PO-074). UNICO punto dell'indirizzo
- *  (D-244, D-249): segue il nome del repository, che il PO ha rinominato in «vandelfalls» il 2026-10-28 (le Pages non
- *  reindirizzano il percorso vecchio: …/varcalda/ ora risponde 404). */
-export const URL_GIOCO = 'https://antoniovairo-rgb.github.io/vandelfalls/';
+/** Indirizzo pubblico del gioco (Cloudflare Pages, progetto «vandelfalls»), usato dalla condivisione del verbale (PO-074). UNICO punto dell'indirizzo
+ *  (D-244, D-249): dal 2026-12-22 il sito sta su Cloudflare e non più su GitHub Pages (PO-172, D-288). */
+export const URL_GIOCO = 'https://vandelfalls.pages.dev/';
 
 /** Condivisione (PO-074): pannello del telefono se c'è (Web Share API), altrimenti copia negli appunti.
  *  «annullato» se il giocatore chiude il pannello: non è un errore e non si mostra nulla. */
