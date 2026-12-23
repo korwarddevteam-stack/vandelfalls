@@ -62,7 +62,7 @@ export function useProva3D(schermata: string) {
       pezzi = { nome: 'epilogo', testata: null, mappa: {}, corpo: <Film quadri={quadri} i={i} vai={setQuadro} sopra={t(q.ripresa === 'bar' ? 'finale.fine' : 'finale.titolo')} ultimo="regia.citta" fine={e.fine} coda={<p className="riga numeri-carriera" data-numeri>{e.numeri.map((n) => <span key={n} className="etichetta">{n}</span>)}</p>} /> };
     } else if (SFONDI.includes(c.schermata)) { vista = sfondoDi(c.schermata as Sfondo, chi, giro); if (chiave !== c.schermata) setChiave(c.schermata); }
     else return null;
-    return { ...pezzi, classe, palco: () => <Suspense fallback={<div className="palco" data-mappa="3d" data-pronta="no" />}><Mappa3D m={missione('e01')} {...pezzi.mappa} vista={vista} giu={giu && c.schermata === 'guida' && !wizard.film} setGiu={setGiu} girata={girata} /></Suspense> };
+    return { ...pezzi, classe, palco: () => <Suspense fallback={<div className="palco" data-mappa="3d" data-pronta="no" />}><Mappa3D key="e01" m={missione('e01')} {...pezzi.mappa} vista={vista} giu={giu && c.schermata === 'guida' && !wizard.film} setGiu={setGiu} girata={girata} /></Suspense> };
   };
 
   const monta = (c: Contesto): (Pezzi & { palco: (home: () => void, segni: MappaProps['segni']) => ReactNode; classe: string }) | null => {
@@ -95,7 +95,7 @@ export function useProva3D(schermata: string) {
     }
     const props = pezzi.mappa ?? {}, vuota = (c.schermata === 'verbale' && !film) || c.schermata === 'fischio';
     return { ...pezzi, classe: `tre${film ? ' in-film' : c.nome === 'tono' ? ' tre-piena' : ''}${giu ? ' giu' : ''}`,
-      palco: (_home, segni) => <Suspense fallback={<div className="palco" data-mappa="3d" data-pronta="no" />}><Mappa3D m={m} {...props} vuota={vuota} segni={segni} vista={vista} giu={giu} setGiu={setGiu} /></Suspense> };
+      palco: (_home, segni) => <Suspense fallback={<div className="palco" data-mappa="3d" data-pronta="no" />}><Mappa3D key={m.id} m={m} {...props} vuota={vuota} segni={segni} vista={vista} giu={giu} setGiu={setGiu} /></Suspense> };
   };
   const tasto = <button type="button" className="palco-tasto cambia-mappa" data-azione="cambia-mappa" onClick={cambia}><Icona di={vuole ? IconaMappa : Box} />{t(vuole ? 'regia.a_2d' : 'regia.a_3d')}</button>;
   /** Con la mappa di prima, in sala operativa, il pulsante per tornare al 3D. */

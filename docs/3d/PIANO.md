@@ -27,4 +27,18 @@ Guardiano: `tests/copione3d.test.ts` pretende ogni chiamata, variante e imprevis
 mezzi sugli spalti. Misura: `node tools/misura-3d.mjs --episodio eNN`; il 22/12 sera 60 partite intere (36 episodi; a 375 px tutti quelli con 5 o più settori, più una
 fra 360 e 412 a turno): 0 problemi, bracci rossi «tocco» e «cartelli» visti.
 Frasi nuove di e01 (data/testi/it/regia_e01.json) approvate dal PO il 23/12 (D-291); gli altri episodi si aprono col solo titolo.
-Aperti: fluidità su telefono vero non misurata; scelta del PO se portare il 3D nel gioco.
+Il 23/12 il PO dà il via al 3D nel gioco pubblicato (D-293), dopo il rituale di rilascio.
+
+## Fuori dagli episodi (PO-173, D-292)
+La città di e01 fa da sfondo a tutto il resto; `sfondi.ts` dice che cosa si inquadra, `[data-finestra]` nelle schermate è lo spazio libero.
+- Schermata iniziale: la camera gira fra stadio, sala operativa e città (ferma con «riduci movimento»).
+- `sala3d.ts` e `personaggi.ts`: la sala con la vetrina vera sulla città, chi gioca e il vice, quattro umori; anche in sala operativa, a fine
+  ondata e al verbale. L'ultimo quadro del finale è il bar.
+- `Wizard.tsx`: guida in otto passi, quattro da giocare. «Avanti» va sempre (nessun vicolo cieco); non tocca partita né salvataggio.
+  Testi nuovi in `data/testi/it/guida3d.json`, da approvare dal PO. La vede una volta anche chi aveva già visto la guida di prima.
+- `PuntiCitta.tsx`: gli episodi piantati sulla città; girano con la scena.
+Guardiani: `tests/schermate3d.test.ts`; `tools/misura-3d.mjs` gioca la guida e controlla gli episodi sulla città.
+Difetto trovato il 23/12: dalla città a un episodio diverso dall'1 la scena si bloccava (motore della pianta di prima); ora ogni episodio ha
+il suo motore (`key` in prova3d.tsx) e la misura lo vede (e13, e14 rossi prima, verdi dopo).
+
+Aperti: fluidità sul telefono confermata dal PO a parole («Va bene da cellulare»), non misurata.
