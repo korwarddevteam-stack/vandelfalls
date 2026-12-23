@@ -26,4 +26,5 @@ Fatti sul ramo: fondamenta e copione dei 36 episodi (`copione-s1.ts`, `copione-s
 Guardiano: `tests/copione3d.test.ts` pretende ogni chiamata, variante e imprevisto con tutte le risposte, parole e settori esistenti, niente
 mezzi sugli spalti. Misura: `node tools/misura-3d.mjs --episodio eNN`; il 22/12 sera 60 partite intere (36 episodi; a 375 px tutti quelli con 5 o più settori, più una
 fra 360 e 412 a turno): 0 problemi, bracci rossi «tocco» e «cartelli» visti.
-Aperti: via del PO alle didascalie d'apertura di e01; fluidità su telefono vero non misurata; aperture degli altri episodi col solo titolo.
+Frasi nuove di e01 (data/testi/it/regia_e01.json) approvate dal PO il 23/12 (D-291); gli altri episodi si aprono col solo titolo.
+Aperti: fluidità su telefono vero non misurata; scelta del PO se portare il 3D nel gioco.
