@@ -36,7 +36,7 @@ describe('regia 3D dell\'episodio 1', () => {
     expect(scenaDi({ ondata: 1, scelte: [{ ondata: 1, chiamata: 'striscione', opzione: 'rimuovi' }] } as never).striscione).toBe(false);
   });
   it('ogni didascalia del film esiste nei testi', () => {
-    const testi = { ...(json('data/testi/it/regia_e01.json') as object), ...(json('data/testi/it/e01.json') as object), ...(json('data/testi/it/comune.json') as object) } as Record<string, string>;
+    const testi = { ...(json('data/testi/it/regia_e01.json') as object), ...(json('data/testi/it/e01.json') as object), ...(json('data/testi/it/comune.json') as object), ...(json('data/testi/it/aperture3d.json') as object) } as Record<string, string>;
     for (let i = 1; i <= 36; i++) {
       const id = `e${String(i).padStart(2, '0')}`, m = json(`data/missioni/${id}.json`) as Missione, suoi = { ...testi, ...(json(`data/testi/it/${id}.json`) as object) } as Record<string, string>;
       for (const q of [...aperturaDi(m), ...m.ondate.flatMap((_, n) => staccoDi(m, n + 1))]) for (const k of [q.titolo, q.testo]) if (k) expect(suoi[k], k).toBeTruthy();

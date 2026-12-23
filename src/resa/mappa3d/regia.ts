@@ -92,14 +92,21 @@ export interface Vista3D {
   /** film: niente cartelli dei settori, la scena occupa tutto lo schermo */ film?: boolean;
 }
 
-/** Film d'apertura. Episodio 1: quattro quadri, didascalie in data/testi/it/regia_e01.json; gli altri: il titolo sulla città nel fumo. */
+/** Film d'apertura. Episodio 1: quattro quadri, didascalie in data/testi/it/regia_e01.json; gli altri: due (aperturaDi). */
 export const APERTURA: Quadro[] = [
   { ripresa: 'citta', testo: 'home.premessa', cortina: true },
   { ripresa: 'fonderie', titolo: 'regia.kiln.titolo', testo: 'regia.kiln' },
   { ripresa: 'collina', titolo: 'regia.skyfield.titolo', testo: 'regia.skyfield' },
   { ripresa: 'stadio', titolo: 'e01.titolo', testo: 'regia.derby' },
 ];
-export const aperturaDi = (m: Missione): Quadro[] => (m.id === 'e01' ? APERTURA : [{ ripresa: 'citta', titolo: `${m.id}.titolo`, cortina: true }]);
+/** Gli altri episodi (PO-174): il titolo sulla città, poi il posto della serata. Didascalie in data/testi/it/aperture3d.json. */
+export const POSTO_APERTURA: Record<string, string> = {
+  e02: 'stazione', e03: 'quartiere', e04: 'mercato', e05: 'tornelli', e06: 'piazza_concerto', e07: 'viale_stazione', e08: 'curva_cinderwick', e09: 'tangenziale', e10: 'curva_larkspire', e11: 'quartiere', e12: 'piazza_comune', e13: 'piazza_concerto', e14: 'biglietteria', e15: 'stazione', e16: 'magazzino', e17: 'piazza_municipio', e18: 'retro_tribuna', e19: 'magazzino', e20: 'strada_cinderwick', e21: 'ex_fonderia', e22: 'piazza_municipio', e23: 'casello', e24: 'piazza_municipio', e25: 'zona_rossa', e26: 'tribuna_autorita', e27: 'curva_gemellati', e28: 'banchine', e29: 'banchine', e30: 'piazza_municipio', e31: 'tribuna_autorita', e32: 'strada_larkspire', e33: 'tornelli', e34: 'tribuna_autorita', e35: 'perimetro_banca', e36: 'cantiere_stadio_nuovo',
+};
+export const aperturaDi = (m: Missione): Quadro[] => (m.id === 'e01' ? APERTURA : [
+  { ripresa: 'citta', titolo: `${m.id}.titolo`, testo: `apertura.${m.id}.1`, cortina: true },
+  { ripresa: POSTO_APERTURA[m.id] ?? 'stadio', testo: `apertura.${m.id}.2` },
+]);
 /** Stacco all'inizio di ogni ondata: il momento della giornata, coi testi già approvati («eNN.ondataN», «.i»). Si guarda il posto
  *  del primo fatto dell'ondata; a partita in corso, lo stadio. */
 export function staccoDi(m: Missione, n: number): Quadro[] {

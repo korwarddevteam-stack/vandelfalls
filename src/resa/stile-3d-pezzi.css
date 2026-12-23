@@ -28,7 +28,9 @@ main.tre .barra-schieramento { background: none; }
 /* Le unità: figure in rilievo su una pedana */
 main.tre .vassoio .unita { position: relative; overflow: visible; }
 main.tre .vassoio .figura3d { width: var(--tre-figura-chi); height: var(--tre-figura-chi); margin: calc(-1 * var(--spazio-5)) 0 0; }
-main.tre .vassoio { padding-top: var(--spazio-3); }
+main.tre .vassoio { padding-top: var(--spazio-2); }
+main.tre .avviso + .vassoio { padding-top: var(--spazio-3); }
+main.tre > .scena > .avviso, main.tre > .scena .avviso { border-width: var(--tre-tratto); border-radius: var(--raggio-2); }
 main.tre .pastiglia { border-radius: var(--raggio-2); background-image: var(--tre-luce); }
 main.tre .pastiglia .figura3d { width: var(--tre-figura-segno); height: var(--tre-figura-segno); margin: calc(-1 * var(--spazio-1)) calc(-1 * var(--spazio-px)) 0 calc(-1 * var(--bordo)); }
 main.tre .volo .figura3d { width: var(--tre-figura-chi); height: var(--tre-figura-chi); margin: calc(-1 * var(--spazio-4)) 0 0; }
@@ -38,7 +40,7 @@ main.tre .avatar:has(.figura3d) { position: relative; width: var(--tocco-min); h
 main.tre .avatar.vice:has(.figura3d) { background: var(--tre-luce) var(--magenta); }
 main.tre .avatar .figura3d { position: absolute; left: 50%; bottom: calc(-1 * var(--spazio-px)); translate: -50% 0; width: var(--tre-figura-chi); height: var(--tre-figura-chi); border-radius: 0 0 var(--tre-figura-chi) var(--tre-figura-chi); max-width: none; }
 main.tre .chi .orologio { top: auto; bottom: calc(-1 * var(--spazio-1)); left: calc(var(--tocco-min) - var(--spazio-3)); width: var(--icona); height: var(--icona); border-width: var(--tre-tratto); box-shadow: none; }
-main.tre .intanto .figura3d { display: inline-block; vertical-align: middle; }
+main.tre .intanto .figura3d { display: inline-block; vertical-align: middle; width: var(--tre-figura-segno); height: var(--tre-figura-segno); margin-block: calc(-1 * var(--spazio-2)); }
 main.tre .wizard .scheda .tenue:has(.figura3d) { display: flex; align-items: center; gap: var(--spazio-2); }
 
 /* Nuova partita: si tocca il personaggio */

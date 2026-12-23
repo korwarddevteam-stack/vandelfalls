@@ -1,6 +1,8 @@
 // PO-173 (D-292): guida giocabile e sfondi 3D delle schermate fuori dagli episodi.
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import type { Missione } from '../src/logica/tipi.ts';
+import { aperturaDi } from '../src/resa/mappa3d/regia.ts';
 import { RIPRESE } from '../src/resa/mappa3d/luoghi.ts';
 import { NOMI_FIGURE } from '../src/resa/mappa3d/figure3d.ts';
 import { figuraFonte } from '../src/resa/ritratti.tsx';
@@ -52,4 +54,12 @@ describe('figure 3D al posto delle icone (D-295)', () => {
     for (const r of ['squadre', 'steward', 'mediatore', 'transenne', 'vice', 'radio']) expect(NOMI_FIGURE).toContain(r);
   });
   it('la stessa fonte ha sempre la stessa faccia', () => { expect(figuraFonte('comando', chiDi('comando'))).toBe(figuraFonte('comando', chiDi('comando'))); });
+});
+
+it('ogni episodio dal 2 al 36 si apre con due quadri, sul posto della sua serata (PO-174)', () => {
+  for (let n = 2; n <= 36; n++) {
+    const id = `e${String(n).padStart(2, '0')}`, m = JSON.parse(readFileSync(`data/missioni/${id}.json`, 'utf8')) as Missione, q = aperturaDi(m);
+    expect(q, id).toHaveLength(2); expect(m.mappa.settori.map((s) => s.id), id).toContain(q[1]!.ripresa);
+    for (const x of q) { const s = testi[x.testo!]; expect(s, `${id} ${x.testo}`).toBeTruthy(); expect(s!.length, `${id} lunga`).toBeLessThanOrEqual(100); }
+  }
 });
