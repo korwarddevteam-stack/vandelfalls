@@ -164,3 +164,7 @@ Cartella: `store/it-IT/`. Rigenerare: `npx vite build && node tools/store/immagi
 | `testi.json` | nome, descrizione breve, descrizione completa | 25 / 78 / 1231 caratteri | 30 / 80 / 4000 (answer 9859152 e 9866151) |
 
 Il PO incolla i testi e carica le immagini nella pagina **Main store listing** della Play Console (nome da answer 9859152, letta il 2026-10-21). Il menu esatto che porta alla pagina: Non posso confermarlo, la pagina non lo elenca.
+
+## Versione web (Cloudflare Pages, D-288, D-293)
+
+Dal 0.73.0 si pubblica la build col 3D: `VALMORA_3D=1 npx vite build` → `dist-3d`, poi `npx wrangler pages deploy dist-3d --project-name vandelfalls --branch main` (wrangler fuori dal repository). `dist` è la stessa versione con la mappa piatta: serve alle catene, che controllano quello che si vede con «Mappa di prima» o senza WebGL; la build pubblicata la controlla il passo «tre-d».

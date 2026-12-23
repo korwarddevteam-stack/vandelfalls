@@ -35,7 +35,7 @@ La città di e01 fa da sfondo a tutto il resto; `sfondi.ts` dice che cosa si inq
 - `sala3d.ts` e `personaggi.ts`: la sala con la vetrina vera sulla città, chi gioca e il vice, quattro umori; anche in sala operativa, a fine
   ondata e al verbale. L'ultimo quadro del finale è il bar.
 - `Wizard.tsx`: guida in otto passi, quattro da giocare. «Avanti» va sempre (nessun vicolo cieco); non tocca partita né salvataggio.
-  Testi nuovi in `data/testi/it/guida3d.json`, da approvare dal PO. La vede una volta anche chi aveva già visto la guida di prima.
+  Testi nuovi in `data/testi/it/guida3d.json`, approvati dal PO il 23/12 (D-294). La vede una volta anche chi aveva già visto la guida di prima.
 - `PuntiCitta.tsx`: gli episodi piantati sulla città; girano con la scena.
 Guardiani: `tests/schermate3d.test.ts`; `tools/misura-3d.mjs` gioca la guida e controlla gli episodi sulla città.
 Difetto trovato il 23/12: dalla città a un episodio diverso dall'1 la scena si bloccava (motore della pianta di prima); ora ogni episodio ha
