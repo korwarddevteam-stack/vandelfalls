@@ -2,7 +2,7 @@
 // Prestazioni (D-006): un'ombra sola ridisegnata quando cambia qualcosa, risoluzione che scende da sola se il telefono non tiene
 // il passo, 30 fotogrammi al secondo a camera ferma, niente disegno con la pagina nascosta.
 import {
-  AdditiveBlending, BackSide, BoxGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial, PerspectiveCamera, PointLight,
+  AdditiveBlending, BackSide, Color, CylinderGeometry, DirectionalLight, DoubleSide, Fog, HemisphereLight, Mesh, MeshBasicMaterial, PerspectiveCamera, PointLight,
   RingGeometry, Scene, ShaderMaterial, SphereGeometry, Vector3, WebGLRenderer, type Material,
 } from 'three';
 import type { Disposizione } from '../../logica/tipi.ts';
@@ -15,7 +15,7 @@ import { Comparse, type Cose } from './comparse.ts';
 import { RIPRESE, VIE, type Ripresa } from './luoghi.ts';
 import type { Pianta } from './pianta.ts';
 import { costruisciLuoghi } from './scenografie.ts';
-import { col, comuni, Costruttore, libera, posa } from './materiali.ts';
+import { col, comuni, libera } from './materiali.ts';
 import type { Momento, Scena3D } from './regia.ts';
 import { costruisciStadio, type ClubDueColori, type Stadio3D } from './stadio3d.ts';
 
@@ -39,9 +39,17 @@ export class Mondo {
     this.#r = new WebGLRenderer({ canvas: tela, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: fermo }); // immagine ferma (riduci movimento): il disegno resta finché non cambia
     this.#r.shadowMap.enabled = true; this.#r.shadowMap.autoUpdate = false;
     this.#qualita = Math.min(2, window.devicePixelRatio || 1);
-    this.#volta = new ShaderMaterial({ side: BackSide, depthWrite: false, fog: false, uniforms: { uAlto: { value: new Color() }, uBasso: { value: new Color() } },
-      vertexShader: 'varying float vY; void main() { vY = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: `uniform vec3 uAlto, uBasso; varying float vY; void main() { float k = floor(clamp(vY * 3.2, 0., 1.) * 7.) / 7.; gl_FragColor = vec4(mix(uBasso, uAlto, k), 1.);
+    this.#volta = new ShaderMaterial({ side: BackSide, depthWrite: false, fog: false, uniforms: { uAlto: { value: new Color() }, uBasso: { value: new Color() }, uAstro: { value: new Color() }, uDa: { value: new Vector3(0, 1, 0) }, uNotte: { value: 0 }, uTempo: comuni.uTempo },
+      vertexShader: 'varying vec3 vD; void main() { vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: `uniform vec3 uAlto, uBasso, uAstro, uDa; uniform float uNotte, uTempo; varying vec3 vD;
+        float caso(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }
+        float rumore(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(caso(i), caso(i + vec2(1., 0.)), f.x), mix(caso(i + vec2(0., 1.)), caso(i + 1.), f.x), f.y); }
+        void main() { vec3 d = normalize(vD); float k = floor(clamp(d.y * 3.2, 0., 1.) * 9.) / 9.; vec3 c = mix(uBasso, uAlto, k);
+          float a = acos(clamp(dot(d, normalize(uDa)), -1., 1.)); c += uAstro * (.32 * smoothstep(.5, .06, a)); c = mix(c, uAstro, 1. - smoothstep(.052, .056, a));
+          vec2 g = vec2(atan(d.x, d.z) * 38., d.y * 46.), q = fract(g) - .5; float s = caso(floor(g)); c += uNotte * step(.955, s) * smoothstep(.16, .02, length(q)) * step(.03, d.y) * (.55 + .45 * sin(uTempo * 1.6 + s * 90.));
+          vec2 n = vec2(atan(d.x, d.z) * 3.2 + uTempo * .006, d.y * 13.); float nube = rumore(n) * .6 + rumore(n * 2.3) * .3 + rumore(n * 5.1) * .1, banda = smoothstep(.02, .12, d.y) * smoothstep(.62, .25, d.y);
+          c = mix(c, mix(uBasso, uAstro, .35) * mix(1.06, .62, uNotte), step(.57, nube) * banda * .5); c = mix(c, mix(uBasso, uAstro, .6) * mix(1.1, .75, uNotte), step(.66, nube) * banda * .5);
+          gl_FragColor = vec4(c, 1.);
         #include <colorspace_fragment>
       }` });
     this.#citta = costruisciCitta(pianta); this.#stadio = costruisciStadio(club); this.#spalti = new Spalti(club); this.#partita = new Partita(club); this.#attori = new Attori(club, pianta); this.#comparse = new Comparse(pianta, club);
@@ -57,7 +65,7 @@ export class Mondo {
     this.#fari.position.set(0, 34, 0);
     this.#tribuna = this.#fascio(4, 26); this.#tribuna.position.set(0, 9, -21); (this.#tribuna.material as ShaderMaterial).uniforms.uTinta!.value = col('--giallo');
     this.#cupola = new Mesh(new SphereGeometry(400, 24, 16), this.#volta); this.#cupola.frustumCulled = false; this.#cupola.renderOrder = -1; this.#scena.fog = this.#nebbia;
-    this.#scena.add(this.#cupola, this.#sole, this.#cielo, this.#fari, this.#tribuna, this.#citta.gruppo, this.#stadio.gruppo, this.#orizzonte(), ...this.#spalti.lista, ...this.#partita.lista,
+    this.#scena.add(this.#cupola, this.#sole, this.#cielo, this.#fari, this.#tribuna, this.#citta.gruppo, this.#stadio.gruppo, ...this.#spalti.lista, ...this.#partita.lista,
       ...Object.values(this.#cortei).flatMap((x) => x.lista), ...this.#scorta.lista, this.#attori.gruppo, this.#comparse.gruppo, costruisciLuoghi(pianta), this.#camini.punti, this.#fumogeni.punti, this.#cortina.punti, this.#api.punti);
     for (const [id, p] of Object.entries(pianta.posti)) {
       const curva = p.alto, anello = new Mesh(new RingGeometry(curva ? 5 : 6.4, curva ? 6.4 : 8, 40).rotateX(-Math.PI / 2), new MeshBasicMaterial({ transparent: true, opacity: 0.85, depthWrite: false, side: DoubleSide, depthTest: !curva }));
@@ -73,13 +81,6 @@ export class Mondo {
       fragmentShader: 'uniform vec3 uTinta; uniform float uForza; varying float vK; void main() { gl_FragColor = vec4(uTinta, uForza * (1. - vK) * (1. - vK)); }' });
     return new Mesh(new CylinderGeometry(r, r, h, 28, 1, true).translate(0, h / 2, 0), m);
   }
-  /** Profilo della città lontana, che la nebbia scurisce. */
-  #orizzonte(): Group {
-    const c = new Costruttore(), g = new BoxGeometry(1, 1, 1).translate(0, 0.5, 0), t = [col('tetto-2'), col('casa-5')];
-    for (let i = 0; i < 80; i++) { const a = (i / 80) * Math.PI * 2, r = 172 + ((i * 37) % 30), h = 10 + ((i * 53) % 34); c.aggiungi(g, t[i % 2]!, posa(Math.cos(a) * r, -1, Math.sin(a) * r, 13, h, 13, -a), 0); }
-    return c.fine(false);
-  }
-
   imposta(s: StatoMondo) {
     this.#stato = s;
     const firma = JSON.stringify([s.momento, s.scena, s.folla, s.presenze, s.film, s.cose]);
@@ -96,8 +97,10 @@ export class Mondo {
     const l = LUCI[s.momento], c = (x: string) => col(`${x}-${s.momento}`), notte = s.momento > 1;
     this.#sole.color = c('sole'); this.#sole.intensity = l.sole; this.#sole.position.set(l.da[0], l.da[1], l.da[2]); this.#cielo.color = c('sole').lerp(new Color(1, 1, 1), 0.55); this.#cielo.groundColor = c('ombra'); this.#cielo.intensity = l.cielo;
     this.#volta.uniforms.uAlto!.value = c('cielo-alto'); this.#volta.uniforms.uBasso!.value = c('cielo-basso'); this.#nebbia.color = c('cielo-basso');
-    this.#fari.color = col('--mappa-faro'); this.#fari.intensity = 95 * l.fari; this.#stadio.coni.opacity = 0.05 * l.fari; this.#stadio.lampade.color = l.fari ? col('--mappa-faro') : col('cemento-scuro');
-    this.#citta.finestre.color = col('finestra').lerp(col('inchiostro'), 1 - l.vetri); comuni.uSole.value = notte ? 0.4 : 1;
+    this.#volta.uniforms.uAstro!.value = c('sole'); this.#volta.uniforms.uNotte!.value = notte ? 1 : 0; (this.#volta.uniforms.uDa!.value as Vector3).set(...(notte ? [0.55, 0.3, -1] : [-0.75, 0.16, -1]) as [number, number, number]);
+    this.#fari.color = col('--mappa-faro'); this.#fari.intensity = 95 * l.fari; this.#stadio.coni.opacity = 0.05 * l.fari; this.#stadio.notte(l.fari > 0); this.#stadio.lampade.color = l.fari ? col('--mappa-faro') : col('cemento-scuro');
+    this.#citta.finestre.color = col('finestra').lerp(col('inchiostro'), 1 - l.vetri); comuni.uSole.value = notte ? 0.4 : 1; comuni.uOrlo.value.copy(c('cielo-basso')).multiplyScalar(notte ? 0.5 : 0.35);
+    const lume = s.momento === 1 ? 0 : 1; this.#citta.arredo.pozze.opacity = 0.6 * lume; this.#citta.arredo.aloni.opacity = 0.55 * lume; this.#citta.arredo.bulbi.color = col(lume ? 'lampione' : 'cemento');
     const velo = notte ? new Color(0.62, 0.62, 0.86) : new Color(1, 0.94, 0.88); this.#camini.luce(velo); this.#cortina.luce(velo); this.#fumogeni.luce(new Color(1, 1, 1));
     const sc = s.scena, f = s.folla.spalti, quota = f === 'pieni' ? 1 : f === 'arrivo' ? 0.5 : f === 'deflusso' ? 0.24 : 0, vivo = f === 'pieni' ? 0.34 : 0.1;
     this.#spalti.imposta(quota, { sx: vivo * (1 + sc.fumo * 0.4 + (sc.capo ? 0.6 : 0)), dx: vivo * (sc.striscione ? 1.7 : 1) });
@@ -151,7 +154,7 @@ export class Mondo {
     else if (vivo && this.#a !== this.#pianta.riprese.tutto) { this.#deriva = Math.sin(this.#t * 0.22) * 0.09; this.#camera(); }
     const esce = s.momento === 3, fermo = s.scena.corteo === 'fermo'; this.#scorta.muovi(dt, 0.2, 0.84, esce ? -1 : 1, 1); this.#comparse.muovi(this.#t);
     for (const [id, k] of Object.entries(this.#cortei)) { const via = s.folla.cortei.find((x) => x.settore === id)?.verso === 'esce' || (this.#pianta.id === 'e01' && esce), sta = fermo && id === 'strada_cinderwick'; k.muovi(dt, 0.04, sta ? 0.71 : 0.9, via ? -1 : 1, sta ? 0 : 1); }
-    this.#partita.muovi(this.#t, s.scena.gioco); this.#attori.muovi(this.#t);
+    this.#partita.muovi(this.#t, s.scena.gioco); this.#stadio.muovi(this.#t); this.#attori.muovi(this.#t);
     for (const [id, { anello }] of Object.entries(this.#segni)) anello.scale.setScalar(s.accesi.includes(id) && vivo ? 1 + 0.16 * (0.5 + 0.5 * Math.sin(this.#t * 4)) : 1);
   }
   disegna() { this.#r.render(this.#scena, this.#cam); }

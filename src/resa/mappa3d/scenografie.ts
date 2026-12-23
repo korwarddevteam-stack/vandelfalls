@@ -3,19 +3,23 @@
 // di fantasia, nessun luogo reale (REGOLE_PLAY §3).
 import { CylinderGeometry, Group, Mesh, MeshBasicMaterial, PlaneGeometry, type Color } from 'three';
 import { CONO, CUBO, nastro, TETTO, TUBO } from './citta3d.ts';
+import { selciato } from './arredo3d.ts';
 import { col, Costruttore, fumetto, posa } from './materiali.ts';
 import type { Pianta, Posto } from './pianta.ts';
 
 interface Tavolozza { c: Costruttore; box: (t: Color, x: number, y: number, z: number, w: number, h: number, d: number, giro?: number, tratto?: number) => void; tubo: (t: Color, x: number, y: number, z: number, r: number, h: number) => void; k: (n: string) => Color; aggiungi: (o: Group | Mesh) => void }
 type Fondale = (t: Tavolozza) => void;
 
-const suolo = (t: Tavolozza, colore: Color, r = 13) => { const m = new Mesh(new CylinderGeometry(r, r, 0.14, 36), fumetto({ color: colore })); m.position.y = 0.05; m.receiveShadow = true; t.aggiungi(m); };
+const suolo = (t: Tavolozza, colore: Color, r = 13) => { // lastricato col cordolo chiaro
+  const m = new Mesh(new CylinderGeometry(r, r, 0.14, 48), fumetto({ color: colore, map: selciato(5) })), o = new Mesh(new CylinderGeometry(r + 0.7, r + 0.7, 0.1, 48), fumetto({ color: t.k('marciapiede') }));
+  m.position.y = 0.05; o.position.y = 0.04; m.receiveShadow = o.receiveShadow = true; t.aggiungi(m); t.aggiungi(o);
+};
 const vetrata = (t: Tavolozza, x: number, y: number, z: number, w: number, h: number) => { const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: col('finestra') })); m.position.set(x, y, z); t.aggiungi(m); };
 const casetta = (t: Tavolozza, i: number, x: number, z: number, w: number, h: number, d: number) => {
   t.box(t.k(`casa-${(i % 5) + 1}`), x, 0, z, w, h, d); t.c.aggiungi(TETTO, t.k(`tetto-${(i % 3) + 1}`), posa(x, h, z, w, 2.2, d + 0.8));
   t.box(t.k('inchiostro'), x - w * 0.22, 0, z + d / 2, 1.1, 2.2, 0.15, 0, 0); for (let y = 3.2; y < h - 1; y += 2.4) for (const f of [-0.25, 0.25]) vetrata(t, x + w * f, y + 0.4, z + d / 2 + 0.09, 1, 1.3);
 };
-const auto = (t: Tavolozza, colore: Color, x: number, z: number, giro = 0) => { t.box(colore, x, 0.35, z, 4, 1.1, 1.9, giro, 0.12); t.box(t.k('inchiostro'), x, 1.4, z, 2.1, 0.8, 1.6, giro, 0.1); };
+const auto = (t: Tavolozza, colore: Color, x: number, z: number, giro = 0) => { t.box(colore, x, 0.35, z, 4, 1.1, 1.9, giro, 0.12); t.box(t.k('inchiostro'), x, 1.4, z, 2.1, 0.7, 1.6, giro, 0.1); t.box(colore, x, 2.1, z, 1.9, 0.14, 1.5, giro, 0.04); for (const d of [-1.2, 1.2]) t.box(t.k('inchiostro'), x + d * Math.cos(giro), 0, z - d * Math.sin(giro), 0.8, 0.8, 2.05, giro, 0); };
 const lampione = (t: Tavolozza, x: number, z: number) => { t.tubo(t.k('ferro'), x, 0, z, 0.3, 5.6); t.box(t.k('--giallo'), x, 5.5, z, 1, 0.6, 1, 0, 0.12); };
 
 const FONDALI: Record<string, Fondale> = {

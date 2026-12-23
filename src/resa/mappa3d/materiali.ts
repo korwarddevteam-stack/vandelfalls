@@ -10,7 +10,7 @@ import { token } from '../mappa/sfondo.ts';
 export const col = (nome: string) => new Color(token(nome.startsWith('--') ? nome : `--tre-${nome}`));
 
 /** Valori condivisi da tutti i materiali: tempo, quanto è forte il sole (il retino si vede dove il sole non arriva). */
-export const comuni = { uTempo: { value: 0 }, uSole: { value: 1 }, uPunto: { value: 5 } };
+export const comuni = { uTempo: { value: 0 }, uSole: { value: 1 }, uPunto: { value: 5 }, uOrlo: { value: new Color(0, 0, 0) } };
 
 let gradini: DataTexture | null = null;
 function scala() {
@@ -25,14 +25,15 @@ const RETINO = `#include <opaque_fragment>
     float buio = 1. - smoothstep(.02, .34 * uSole + .03, luce);
     vec2 q = mat2(.7071, -.7071, .7071, .7071) * gl_FragCoord.xy / uPunto;
     float r = .40 * buio, d = length(fract(q) - .5);
-    gl_FragColor.rgb *= 1. - .30 * step(.02, r) * (1. - smoothstep(r - .1, r + .1, d)); }`;
+    gl_FragColor.rgb *= 1. - .30 * step(.02, r) * (1. - smoothstep(r - .1, r + .1, d));
+    float orlo = pow(1. - clamp(dot(normalize(normal), normalize(vViewPosition)), 0., 1.), 3.); gl_FragColor.rgb += uOrlo * orlo * (.4 + diffuseColor.rgb); }`;
 
 /** Materiale a gradini col retino nelle ombre. */
 export function fumetto(opz: ConstructorParameters<typeof MeshToonMaterial>[0] = {}, vertice?: (s: { vertexShader: string; uniforms: Record<string, unknown> }) => void) {
   const m = new MeshToonMaterial({ gradientMap: scala(), ...opz });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, comuni);
-    s.fragmentShader = `uniform float uSole, uPunto;\n${s.fragmentShader}`.replace('#include <opaque_fragment>', RETINO);
+    s.fragmentShader = `uniform float uSole, uPunto; uniform vec3 uOrlo;\n${s.fragmentShader}`.replace('#include <opaque_fragment>', RETINO);
     vertice?.(s);
   };
   m.customProgramCacheKey = () => `fumetto${vertice ? vertice.toString().length : ''}`;
@@ -51,9 +52,10 @@ export class Costruttore {
     q.computeBoundingBox();
     const b = q.boundingBox!, centro = b.getCenter(new Vector3()), lati = b.getSize(new Vector3());
     const s = [0, 1, 2].map((k) => (lati.getComponent(k) + 2 * tratto) / Math.max(0.01, lati.getComponent(k)));
+    const terra = lati.y > 2.4 ? Math.max(5, lati.y) : 0; // ombra di contatto: le cose alte si scuriscono verso terra
     for (let k = 0; k < pos.count; k++) {
       const x = pos.getX(k), y = pos.getY(k), z = pos.getZ(k);
-      this.#p.push(x, y, z); this.#n.push(nor.getX(k), nor.getY(k), nor.getZ(k)); this.#c.push(colore.r, colore.g, colore.b);
+      this.#p.push(x, y, z); this.#n.push(nor.getX(k), nor.getY(k), nor.getZ(k)); const o = terra ? 0.66 + 0.34 * Math.min(1, (y - b.min.y) / Math.min(terra, lati.y)) : 1; this.#c.push(colore.r * o, colore.g * o, colore.b * o);
       if (tratto > 0) this.#i.push(centro.x + (x - centro.x) * s[0]!, centro.y + (y - centro.y) * s[1]!, centro.z + (z - centro.z) * s[2]!);
     }
     q.dispose();
