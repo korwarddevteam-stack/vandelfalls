@@ -136,6 +136,9 @@
   --tre-pelle-1: #f0c09a;  --tre-pelle-2: #d79a6c;  --tre-pelle-3: #a86f48;  --tre-pelle-4: #74492f;
   --tre-capelli-1: #2b1d18;  --tre-capelli-2: #5a3a22;  --tre-capelli-3: #b98a4a;  --tre-capelli-4: #8d8a90;
   --tre-finestra: #ffd98a;
+  --tre-divisa-vice: #2d2a35;
+  --tre-muro-sala: #6b6f8c;
+  --tre-pavimento-sala: #4a4152;
   --tre-vetro-spento: #4a5878;
   --tre-lampione: #ffc067;
   --tre-fumo-chiaro: #cfc7d6;
@@ -289,6 +292,9 @@
   --home-logo-icona: 48px; /* PO-140: logo più compatto per far posto alla vignetta */
   --home-vignetta-max: 210px; /* PO-140: oltre, a 360 il ritaglio taglierebbe Malvasi (vignetta 320×180 in slice) */
   --home-vignetta-min: 96px;
+  --punto3d: 54px; /* PO-173: bandierina dell'episodio sulla città 3D (tocco ≥ 44) */
+  --punto3d-asta: 10px;
+  --tacca-guida: 14px;
 
   --font-titoli: "Space Grotesk", Inter, system-ui, sans-serif; /* D-257: i simboli che Space Grotesk non ha (▲ ▼ ★) da Inter, non dal sistema */
   --font: Inter, system-ui, sans-serif;

@@ -14,7 +14,7 @@ import { t } from '../dati.ts';
 import { Icona } from '../icone.tsx';
 import { VignettaHome } from '../vignette-home.tsx';
 
-export function Titolo(p: { puoRiprendere: boolean; nuova: () => void; riprendi: () => void; crediti: () => void; privacy: () => void; avviso?: string | null; sal: Salvataggio | null; importata: (s: Salvataggio) => void }) {
+export function Titolo(p: { puoRiprendere: boolean; nuova: () => void; riprendi: () => void; crediti: () => void; privacy: () => void; avviso?: string | null; sal: Salvataggio | null; importata: (s: Salvataggio) => void; /** PO-173: guida giocabile 3D, al posto delle pagine */ guida?: (() => void) | undefined }) {
   const [daImportare, setDaImportare] = useState<Salvataggio | null>(null);
   const [errore, setErrore] = useState<string | null>(null);
   const [importata, setImportata] = useState(false);
@@ -52,7 +52,7 @@ export function Titolo(p: { puoRiprendere: boolean; nuova: () => void; riprendi:
   </>);
   const riprendi = p.puoRiprendere && <button className="pulsante" onClick={p.riprendi}><Icona di={RotateCcw} />Riprendi</button>;
   const nuova = <button className={`pulsante${p.puoRiprendere ? ' secondario' : ''}`} onClick={p.nuova}><Icona di={Play} />Nuova partita</button>;
-  const tastoGuida = <button className="pulsante secondario" data-azione="guida" onClick={() => setGuida(true)}><Icona di={BookOpen} />{t('guida.titolo')}</button>;
+  const tastoGuida = <button className="pulsante secondario" data-azione="guida" onClick={() => (p.guida ? p.guida() : setGuida(true))}><Icona di={BookOpen} />{t('guida.titolo')}</button>;
   // PO-140 (D-179, proposta A): vignetta di sala e stadio, frase-obiettivo, premessa; azioni secondarie e versione nel
   // menu «Altro» (sempre nel DOM, nascosto: l'importazione resta raggiungibile dagli avvisi). Rosso C140H01: la home di prima.
   if (!spento('C140H01')) return (
@@ -63,7 +63,7 @@ export function Titolo(p: { puoRiprendere: boolean; nuova: () => void; riprendi:
       </div>
       {avvisi}
       {p.avviso && <p className="avviso buono" role="status" data-avviso-aggiornamento>{p.avviso}</p>}
-      <figure className="home-vignetta" data-home-vignetta>
+      <figure className="home-vignetta" data-home-vignetta data-finestra>
         <VignettaHome genere={p.sal?.genere === 'f' ? 'f' : 'm'} didascalia={t('home.didascalia')} />
         <figcaption className="home-didascalia">{t('home.didascalia')}</figcaption>
       </figure>

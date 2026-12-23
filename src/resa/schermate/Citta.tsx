@@ -8,6 +8,7 @@ import { VignettaHome } from '../vignette-home.tsx';
 import { prossimoEpisodio, statoEpisodio, type StatoEpisodio } from '../episodi.ts';
 import { Icona } from '../icone.tsx';
 import { bozza, MappaCitta } from '../mappa/MappaCitta.tsx';
+import { PuntiCitta } from '../mappa3d/PuntiCitta.tsx';
 import { spento } from '../../interruttori.ts';
 import { Stelle } from '../stelle.tsx';
 import { Sfida } from '../stemma.tsx';
@@ -28,7 +29,7 @@ const DESCRIZIONE: Record<StatoEpisodio, string> = {
  *  D-265 (PO-158): niente più cielo vuoto, la striscia si inquadra sui personaggi; resta un po' di notte dietro il bordo alto. */
 const CIELO_STRISCIA = 122, CIELO_RAVVICINATA = 24;
 
-export function Citta(p: { sal: Salvataggio; scelto: Missione | null; scegli: (id: string) => void; avvia: (m: Missione) => void; home?: () => void; epilogo?: () => void }) {
+export function Citta(p: { sal: Salvataggio; scelto: Missione | null; scegli: (id: string) => void; avvia: (m: Missione) => void; home?: () => void; epilogo?: () => void; /** PO-173: gli episodi si scelgono sulla città 3D */ tre?: boolean }) {
   const [rigioca, setRigioca] = useState<string | null>(null);
   const tutte = missioni.map((m) => ({ m, stato: statoEpisodio(p.sal, m), stelle: p.sal.episodi[m.id]?.migliore?.stelle ?? null }));
   // PO-044: una stagione alla volta (quella dell'episodio scelto, cambiabile); rosso __NO_C13M01 = tutte insieme
@@ -43,13 +44,13 @@ export function Citta(p: { sal: Salvataggio; scelto: Missione | null; scegli: (i
   // D-243 (C52-01/02): con la striscia la scheda sotto la mappa (o l'invito) ha la stessa altezza in ogni stato, da token: la
   // striscia, che prende lo spazio libero, e la mappa non si spostano più. «Rileggi l'epilogo» sta nella scheda, accanto al
   // pulsante. Rosso C242M01: la scheda cresce col contenuto e l'epilogo sta sotto, come prima (la mappa salta fino a 110 px).
-  const compatta = !(spento('C210C01') || finestraBassa) && !spento('C242M01');
+  const compatta = p.tre || !(spento('C210C01') || finestraBassa) && !spento('C242M01');
   const epilogo = compatta ? p.epilogo : undefined;
   return (
     <>
       {/* D-210 (PO-140 fase 2, scelta del PO): in testa la striscia della home al posto della testata; la stagione la dicono
           i tasti Stagione N (aria-pressed), il titolo resta per il lettore di schermo. Rosso C210C01: la testata di prima */}
-      {spento('C210C01') || finestraBassa ? <Testata numero={`S${stagione}`} etichetta={`Stagione ${stagione} · mappa della città`} titolo="Vandel Falls" /> : <>
+      {p.tre ? <h1 className="solo-lettore">{`Vandel Falls · stagione ${stagione} · mappa della città`}</h1> : spento('C210C01') || finestraBassa ? <Testata numero={`S${stagione}`} etichetta={`Stagione ${stagione} · mappa della città`} titolo="Vandel Falls" /> : <>
         <h1 className="solo-lettore">{`Vandel Falls · stagione ${stagione} · mappa della città`}</h1>
         <figure className="home-vignetta citta-striscia" data-citta-striscia>
           {/* PO-149 (D-237): sugli schermi alti la striscia prende lo spazio libero (come la vignetta della home, PO-092) e cresce
@@ -69,7 +70,7 @@ export function Citta(p: { sal: Salvataggio; scelto: Missione | null; scegli: (i
           ))}
         </div>
       )}
-      <MappaCitta voci={voci} scelto={p.scelto?.id ?? null} scegli={p.scegli} />
+      {p.tre ? <PuntiCitta voci={voci} scelto={p.scelto?.id ?? null} scegli={p.scegli} /> : <MappaCitta voci={voci} scelto={p.scelto?.id ?? null} scegli={p.scegli} />}
       {v ? (
         <SchedaEpisodio m={v.m} stato={v.stato} stelle={v.stelle} tentativi={p.sal.episodi[v.m.id]?.tentativi ?? 0} compatta={compatta} epilogo={epilogo}
           azione={() => (v.stato === 'superato' ? setRigioca(v.m.id) : p.avvia(v.m))}

@@ -40,6 +40,10 @@ function guarda() {
   for (const { id, pezzi } of xs) for (const b of pezzi) if (b.left < -1 || b.right > W + 1 || b.top < su - 1 || b.bottom > Math.max(giu, su + 90) + 1) guai.push(`cartello fuori dallo spazio libero: ${id}`);
   for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) if (xs[i].pezzi.some((a) => xs[j].pezzi.some((b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1))) guai.push(`cartelli sovrapposti: ${xs[i].id} e ${xs[j].id}`);
   for (const b of [...palco.querySelectorAll('.palco-comandi .palco-tasto')].filter(visto).map(r)) for (const { id, pezzi } of xs) if (pezzi.some((a) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)) guai.push(`cartello sotto un pulsante: ${id}`);
+  // PO-173: gli episodi sulla città: ognuno dentro lo schermo e nessuno sopra un altro
+  const punti = [...document.querySelectorAll('.punto3d')].map((e) => ({ id: e.dataset.episodio, b: r(e) }));
+  if (punti.length && !document.querySelector('.punti3d[data-pronti]')) guai.push('episodi sulla città non pronti');
+  punti.forEach((a, i) => { if (a.b.left < -1 || a.b.right > W + 1 || a.b.top < 0) guai.push(`episodio fuori dallo schermo: ${a.id}`); for (const c of punti.slice(i + 1)) if (a.b.left < c.b.right && c.b.left < a.b.right && a.b.top < c.b.bottom && c.b.top < a.b.bottom) guai.push(`episodi sovrapposti: ${a.id} e ${c.id}`); });
   // Un quadrato di 44 px dove il dito prende proprio quel settore (il punto o il nome)
   for (const { l, id } of xs) {
     const p = l.querySelector('.settore-punto'); if (p.disabled) continue;
@@ -68,7 +72,7 @@ await Promise.all(arg('larghezze', '360,375,412').split(',').map(Number).map(asy
   const clic = (sel) => p.evaluate((s) => { const e = [...document.querySelectorAll(s)].find((x) => !x.disabled && x.getClientRects().length); e?.click(); return !!e; }, sel);
   if (ep !== 'e01') {
     await p.evaluate((v) => localStorage.setItem('vandelfalls-salvataggio', v), JSON.stringify(prova)); await p.reload(); if (rosso) await p.addStyleTag({ content: ROSSI[rosso] });
-    for (const passo of [['main button[data-azione="continua"], main .pulsante'], [`[data-stagione="${missione.stagione}"]`], [`[data-episodio="${ep}"] .settore-punto`], ['[data-azione="avvia-episodio"]']]) { await p.waitForSelector(passo[0], { state: 'attached', timeout: 6000 }).catch(() => guai.push(`manca ${passo[0]}`)); await p.waitForTimeout(120); await clic(passo[0]); }
+    for (const passo of [['main button[data-azione="continua"], main .pulsante'], [`[data-stagione="${missione.stagione}"]`], [`[data-episodio="${ep}"] .settore-punto, button[data-episodio="${ep}"]`], ['[data-azione="avvia-episodio"]']]) { await p.waitForSelector(passo[0], { state: 'attached', timeout: 6000 }).catch(() => guai.push(`manca ${passo[0]}`)); await p.waitForTimeout(120); await clic(passo[0]); }
     await p.waitForSelector('main.tre', { state: 'attached', timeout: 15000 }).catch(() => guai.push('la mappa 3D non si apre'));
   }
   const controlla = async (nome) => { if (viste.has(nome)) return; viste.add(nome); await p.waitForSelector('main:not(.tre), .palco[data-pronta="si"]', { state: 'attached', timeout: 15000 }).catch(() => {}); await p.waitForTimeout(350); for (const g of await p.evaluate(guarda)) guai.push(`${nome}: ${g}`); if (foto) await p.screenshot({ path: join(foto, `${w}-${String(viste.size).padStart(2, '0')}-${nome}.png`) }); };
@@ -86,7 +90,17 @@ await Promise.all(arg('larghezze', '360,375,412').split(',').map(Number).map(asy
     }
     if (s.n === 'genere') { await clic('[data-genere]'); continue; }
     if (s.n === 'titolo') { await p.getByRole('button', { name: 'Nuova partita' }).click(); continue; }
-    if (s.n === 'guida') { for (let g = 0; g < 9 && await clic('[data-azione="guida-avanti"]'); g++) await p.waitForTimeout(30); await clic('[data-azione="guida-fine"]'); continue; }
+    if (s.n === 'guida') { // PO-173: la guida giocata davvero, prova per prova
+      for (let g = 1; g < 10; g++) {
+        const passo = await p.evaluate(() => document.querySelector('[data-passo]')?.dataset.passo ?? ''); if (!passo) break; await controlla(`guida-${g}-${passo}`);
+        if (passo === 'gira') { await p.mouse.move(w / 2, 200); await p.mouse.down(); await p.mouse.move(w / 2 + 60, 205, { steps: 4 }); await p.mouse.up(); }
+        if (passo === 'schiera') await clic('[data-risorsa]'); if (passo === 'settore' || passo === 'schiera') { await p.waitForTimeout(40); await clic('[data-settore="piazzale"] .settore-punto'); }
+        if (passo === 'chiamata') await clic(`[data-opzione="${w === 375 ? 'aspetta' : 'apri'}"]`);
+        if (['gira', 'settore', 'schiera', 'chiamata'].includes(passo)) { await p.waitForTimeout(80); if (!await p.evaluate(() => 'fatta' in document.querySelector('[data-passo]').dataset)) guai.push(`guida: la prova «${passo}» non riesce`); await controlla(`guida-${g}-${passo}-fatta`); }
+        if (await clic('[data-azione="guida-fine"]')) break; await clic('[data-azione="guida-avanti"]'); await p.waitForTimeout(80);
+      }
+      continue;
+    }
     if (await clic('[data-azione="film-avanti"]') || await clic('[data-conferma]') || (s.n === 'chiamata' && await clic('.opzione')) || await clic('.scena [data-azione="avvia-episodio"]')) continue;
     for (const a of ['passo', 'rapporto', 'avanti', 'inizia', 'prossimo', 'continua']) if (await clic(`.scena [data-azione="${a}"]`)) { s.fatto = true; break; }
     if (!s.fatto) await clic('.scena button.pulsante');

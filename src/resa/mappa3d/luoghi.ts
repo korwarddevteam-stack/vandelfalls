@@ -45,6 +45,13 @@ export const RIPRESE = {
   tribuna: { centro: [0, 11, -20], raggio: 15, az: 0.15, el: 0.42 },
   campo: { centro: [0, 4, 0], raggio: 31, az: -0.35, el: 0.6 },
   incrocio: { centro: [6, 1, 56], raggio: 23, az: -0.2, el: 0.62 },
+  // sala operativa (sala3d.ts): di fronte, sul vice, dalla porta
+  sala: { centro: [0, 32.05, 112], raggio: 1.75, az: 0.02, el: 0.1 },
+  sala_vice: { centro: [0.6, 32.4, 112], raggio: 1.2, az: -0.22, el: 0.1 },
+  sala_larga: { centro: [0, 32.6, 110.5], raggio: 3.3, az: 0.24, el: 0.12 },
+  bar: { centro: [0, 32.05, 112], raggio: 1.9, az: 0.12, el: 0.13 },
+  // la città da scegliere: tutta, dall'alto
+  panorama: { centro: [0, 0, 14], raggio: 62, az: 0, el: 0.92 },
   // film
   fonderie: { centro: [-86, 12, 50], raggio: 25, az: 0.65, el: 0.2 },
   collina: { centro: [92, 16, 26], raggio: 27, az: -0.7, el: 0.22 },

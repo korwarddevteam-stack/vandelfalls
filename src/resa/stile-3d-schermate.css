@@ -1,0 +1,61 @@
+/* 3D (PO-173): le schermate fuori dagli episodi sopra la scena. main.tre-piena: niente scheda gialla a tutta larghezza, la scena
+   si vede dietro; [data-finestra] è lo spazio libero dove la camera inquadra. */
+main.tre.tre-piena > .scena { flex: 1; min-height: 0; max-height: none; margin: 0; display: flex; flex-direction: column; background: none; border: 0; pointer-events: none; padding: var(--spazio-3) var(--spazio-4); }
+main.tre.tre-piena > .scena > * { pointer-events: auto; flex: none; }
+main.tre.tre-piena [data-finestra] { flex: 1 1 var(--home-vignetta-min); min-height: var(--home-vignetta-min); margin: 0; border: 0; box-shadow: none; background: none; }
+main.tre.tre-piena [data-finestra] > .vignetta { display: none; }
+main.tre.tre-piena .scheda { box-shadow: var(--ombra-1); }
+main.tre-piena .tenue:not(.scheda *):not(.home-altro *) { width: fit-content; padding: var(--spazio-1) var(--spazio-2); background: var(--nero); color: var(--bianco); }
+
+.vetro { display: none; }
+main.tre.tre-piena .vetro { display: block; pointer-events: none; }
+
+/* Schermata iniziale */
+main.tre[data-schermata="titolo"] .home-logo { margin: 0; }
+main.tre[data-schermata="titolo"] .home-vignetta { pointer-events: none; }
+main.tre[data-schermata="titolo"] .home-didascalia { display: none; }
+main.tre[data-schermata="titolo"] .home-obiettivo { margin: 0; }
+main.tre[data-schermata="titolo"] .home-premessa { margin: 0 0 var(--spazio-1); padding: var(--spazio-2) var(--spazio-3); background: var(--bianco); border: var(--bordo) solid var(--nero); }
+main.tre[data-schermata="titolo"] > .scena > .pulsante { margin: var(--spazio-1) 0 !important; }
+main.tre[data-schermata="titolo"] > .scena > .home-riga { margin: var(--spazio-1) 0; }
+main.tre[data-schermata="titolo"] .home-riga > .pulsante { margin: 0; }
+main.tre[data-schermata="titolo"] .avviso-finzione { margin: var(--spazio-1) 0 0; font-size: var(--testo-mini); }
+main.tre[data-schermata="titolo"] .home-altro { margin: var(--spazio-1) 0; }
+
+/* Nuova partita: i comandi in fondo, sopra si vedono i personaggi */
+main.tre:is([data-schermata="genere"], [data-schermata="conferma"]) > .scena > .testata { margin: 0; }
+main.tre:is([data-schermata="genere"], [data-schermata="conferma"]) > .scena > .scheda { margin: 0; }
+/* Crediti e privacy si leggono: il testo scorre sopra la città */
+main.tre:is([data-schermata="crediti"], [data-schermata="privacy"]) > .scena { overflow-y: auto; pointer-events: auto; }
+
+/* La città da scegliere */
+main.tre[data-schermata="citta"] > .scena { padding: var(--spazio-2) var(--spazio-3) var(--spazio-3); }
+main.tre[data-schermata="citta"] .stagioni .pulsante { margin: 0; }
+main.tre[data-schermata="citta"] .punti3d { position: relative; margin: 0 calc(-1 * var(--spazio-3)); pointer-events: none; }
+.punto3d { position: absolute; left: calc(var(--px, 0) - var(--punto3d) / 2); top: calc(var(--py, 0) - var(--punto3d) - var(--punto3d-asta)); width: var(--punto3d); height: var(--punto3d); display: grid; justify-items: center; align-content: center; padding: 0; border: var(--bordo) solid var(--nero); background: var(--bianco); color: var(--nero); box-shadow: var(--ombra-premuto); pointer-events: auto; opacity: 0; transition: opacity 0.2s; }
+.punti3d[data-pronti] .punto3d { opacity: 1; }
+.punto3d::after { content: ''; position: absolute; left: calc(50% - var(--bordo-fine)); top: 100%; width: calc(var(--bordo-fine) * 2); height: calc(var(--punto3d-asta) + var(--bordo)); background: var(--nero); }
+.punto3d-testa { font: 700 var(--testo-grande) / 1 var(--font-titoli); }
+.punto3d-segno .icona, .punto3d-segno svg { width: var(--icona-piccola); height: var(--icona-piccola); display: block; }
+.punto3d .stelle.piccole { gap: 0; background: none; border: 0; padding: 0; }
+.punto3d.disponibile { background: var(--giallo); }
+.punto3d.da_rigiocare { background: var(--magenta); color: var(--bianco); }
+.punto3d.futuro { background: var(--tre-divisa); color: var(--bianco); }
+.punto3d.acceso { z-index: 1; background: var(--nero); color: var(--giallo); outline: var(--bordo) solid var(--giallo); }
+.punto3d:focus-visible { outline: var(--bordo) solid var(--magenta); outline-offset: var(--spazio-px); }
+
+/* La guida giocabile */
+.wizard-tacche { display: flex; gap: var(--spazio-1); }
+.wizard-tacche > span { width: var(--tacca-guida); height: var(--spazio-1); border: var(--spazio-px) solid var(--nero); background: var(--bianco); }
+.wizard-tacche > .piena { background: var(--magenta); }
+.film-didascalia .wizard-tacche { margin-bottom: var(--spazio-2); }
+main.tre .wizard .guida-azioni { position: static; margin: 0; }
+main.tre .wizard .guida-azioni .pulsante { margin: 0; }
+.wizard.prova { display: grid; gap: var(--spazio-2); }
+.wizard.prova > .riga { justify-content: space-between; }
+main.tre > .scena .wizard.prova .scheda, main.tre > .scena .wizard.prova .vassoio, main.tre .wizard.prova .opzioni { margin: 0; }
+.wizard.prova .etichetta.fatta { display: inline-flex; align-items: center; gap: var(--spazio-1); background: var(--colore-bene); color: var(--bianco); }
+.wizard.prova h2, .wizard.prova .scheda p { margin: var(--spazio-1) 0 0; }
+
+/* Il tono a fine ondata: la sala, senza comandi */
+main.tre[data-schermata="tono"] .tono-ondata { display: block; }

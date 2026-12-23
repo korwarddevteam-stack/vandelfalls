@@ -20,7 +20,7 @@ const PAROLE = ['calma', 'tranquilla', 'mossa', 'tesa', 'molto tesa', 'critica']
 const fermo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const px = (n: number) => [n, 'px'].join('');
 
-export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: (si: boolean) => void }) {
+export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: (si: boolean) => void; /** la scena è stata girata col dito (guida) */ girata?: () => void }) {
   const palco = useRef<HTMLDivElement>(null), tela = useRef<HTMLCanvasElement>(null), mondo = useRef<Mondo | null>(null);
   const [tutto, setTutto] = useState(false), [pronta, setPronta] = useState(false), [rotto, setRotto] = useState(false);
   const dovuto = useRef(0);
@@ -32,15 +32,28 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
   const pianta = useMemo(() => piantaDi(p.m), [p.m]), colori = useMemo(() => coloriDi(p.m, pianta), [p.m, pianta]);
 
   // Lo spazio libero fra la testata e la scheda dei comandi: la camera inquadra lì, i cartelli stanno lì.
+  // Dove la schermata lascia una «finestra» (data-finestra: schermata iniziale, guida, città) si inquadra lì dentro.
   const libero = () => {
-    const el = palco.current!, m = el.getBoundingClientRect(), casa = el.parentElement!;
+    const el = palco.current!, m = el.getBoundingClientRect(), casa = el.parentElement!, vetro = [...casa.querySelectorAll<HTMLElement>(':scope > .scena [data-finestra]')].at(-1);
+    if (vetro?.offsetWidth) { let x = 0, y = 0; for (let q: HTMLElement | null = vetro; q && q !== casa; q = q.offsetParent as HTMLElement | null) { x += q.offsetLeft; y += q.offsetTop; } return { W: m.width, H: m.height, r: { x: 0, y, w: m.width, h: Math.max(120, vetro.offsetHeight) } }; }
     const sopra = [...casa.querySelectorAll(':scope > .testata, :scope > .fiducia')].reduce((a, x) => Math.max(a, x.getBoundingClientRect().bottom), m.top);
     const scena = [...casa.querySelectorAll<HTMLElement>(':scope > .scena')].at(-1), sotto = casa.classList.contains('in-film') || giu || !scena ? m.bottom - (giu ? 64 : 0) : m.bottom - scena.offsetHeight;
     return { W: m.width, H: m.height, r: { x: 0, y: sopra - m.top, w: m.width, h: Math.max(120, sotto - sopra) } };
   };
   const comandi = () => { const e = palco.current?.querySelector<HTMLElement>('.palco-comandi'); return e?.offsetWidth ? { x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight } : undefined; };
+  // I segnaposto degli episodi (data-punto="x,y" in centesimi della finestra): fissati a terra a camera ferma, poi girano con la città
+  const terra = useRef<{ firma: string; posti: Record<string, [number, number]> }>({ firma: '', posti: {} });
+  const segnaposto = (w: Mondo, el: HTMLElement) => {
+    const vetro = el.parentElement!.querySelector<HTMLElement>('[data-finestra][data-segnaposto]'); if (!vetro) return;
+    const { r } = libero(), punti = [...vetro.querySelectorAll<HTMLElement>('[data-punto]')], firma = [r.y, r.w, r.h, ...punti.map((q) => q.dataset.punto)].join(), g = terra.current;
+    if (w.inVolo) { vetro.toggleAttribute('data-pronti', false); g.firma = ''; return; }
+    if (g.firma !== firma && !w.girata) { g.firma = firma; g.posti = Object.fromEntries(punti.map((q) => { const [a, b] = q.dataset.punto!.split(',').map(Number); return [q.dataset.punto!, w.aTerra(r.x + 30 + ((r.w - 60) * a!) / 100, r.y + 58 + ((r.h - 64) * b!) / 100)]; })); }
+    for (const q of punti) { const s = g.posti[q.dataset.punto!]; if (!s) continue; const o = w.aSchermo(...s); q.style.setProperty('--px', px(o.x - r.x)); q.style.setProperty('--py', px(o.y - r.y)); }
+    vetro.toggleAttribute('data-pronti', true);
+  };
   const cartelli = () => {
     const el = palco.current, w = mondo.current; if (!el || !w) return;
+    segnaposto(w, el);
     const { r } = libero(), v = getComputedStyle(el), n = (k: string) => parseFloat(v.getPropertyValue(k)) || 0;
     el.toggleAttribute('data-stretto', false); const tre = 3 * n('--cartello-alto') + 6, tanti = generale && settori.length > 4; // tre righe anche dove la scheda lascia poco spazio
     el.toggleAttribute('data-stretto', tanti && r.h < tre); el.toggleAttribute('data-senza-scena', tanti && 'larghi' in el.dataset && r.h < tre + n('--tocco-min'));
@@ -79,18 +92,18 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
   const ridis = useRef(ridisegna); ridis.current = ridisegna;
 
   const { ondata, storia, aperta } = vista, piena = useMemo(() => follaDellOndata(p.m, ondata), [p.m, ondata]), momento = luceDi(p.m, ondata, piena), folla = p.vuota ? { spalti: 'vuoti' as const, cortei: [] } : piena;
-  const uno = p.m.id === 'e01', base = scenaDi(uno ? storia : null, uno ? aperta?.id : undefined), scena = JSON.stringify(settori.some((s) => s.id === 'piazzale') ? base : { ...base, piazzale: 0 }), cose = JSON.stringify(coseDi(p.m, storia, aperta));
+  const uno = p.m.id === 'e01', base = scenaDi(uno ? storia : null, uno ? aperta?.id : undefined), scena = JSON.stringify({ ...(settori.some((s) => s.id === 'piazzale') ? base : { ...base, piazzale: 0 }), ...vista.scena }), cose = JSON.stringify(coseDi(p.m, storia, aperta));
   const livelli = Object.fromEntries(settori.map((s) => [s.id, p.tensione ? livello(p.tensione[s.id] ?? 0) : null]));
-  const stato = JSON.stringify([momento, scena, folla, livelli, p.accesi, p.presenze, vista.cortina, vista.film, cose, pronta]);
+  const stato = JSON.stringify([momento, scena, folla, livelli, p.accesi, p.presenze, vista.cortina, vista.film, cose, pronta, vista.chi, vista.umore, vista.umoreVice, vista.spento]);
   useEffect(() => {
-    mondo.current?.imposta({ momento, scena: JSON.parse(scena), folla, livelli, accesi: p.accesi ?? [], presenze: p.presenze ?? null, cortina: !!vista.cortina, film: !!vista.film, cose: JSON.parse(cose) }); ridis.current();
+    mondo.current?.imposta({ momento, scena: JSON.parse(scena), folla, livelli, accesi: p.accesi ?? [], presenze: p.presenze ?? null, cortina: !!vista.cortina, film: !!vista.film, cose: JSON.parse(cose), chi: vista.chi, umore: vista.umore, umoreVice: vista.umoreVice, spento: vista.spento ?? 0 }); ridis.current();
   }, [stato]);
   const primaRipresa = useRef(true);
-  useEffect(() => { if (!pronta) return; ridis.current(); mondo.current?.inquadra(ripresa, fermo() || primaRipresa.current); primaRipresa.current = false; ridis.current(); }, [ripresa, pronta]);
+  useEffect(() => { if (!pronta) return; ridis.current(); mondo.current?.inquadra(ripresa, fermo() || primaRipresa.current || !!vista.taglio); primaRipresa.current = false; ridis.current(); }, [ripresa, pronta]);
   useLayoutEffect(() => { ridis.current(); });
   useEffect(() => { // la scheda dei comandi cambia altezza: la scena si riadatta
     const casa = palco.current?.parentElement; if (!casa) return;
-    const ro = new ResizeObserver(() => ridis.current()), segui = () => { ro.disconnect(); ro.observe(casa); for (const x of casa.children) if (!x.contains(palco.current)) ro.observe(x); ridis.current(); };
+    const ro = new ResizeObserver(() => ridis.current()), segui = () => { ro.disconnect(); ro.observe(casa); for (const x of casa.querySelectorAll('[data-finestra]')) ro.observe(x); for (const x of casa.children) if (!x.contains(palco.current)) ro.observe(x); ridis.current(); };
     const mo = new MutationObserver(segui); mo.observe(casa, { childList: true }); segui(); void document.fonts?.ready.then(() => ridis.current());
     return () => { ro.disconnect(); mo.disconnect(); };
   }, []);
@@ -99,11 +112,11 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
   const dita = useRef(new Map<number, { x: number; y: number }>()), mosso = useRef(false);
   const giuDito = (e: PointerEvent) => { if (!dita.current.size) mosso.current = false; dita.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); };
   const muoviDito = (e: PointerEvent) => {
-    const q = dita.current.get(e.pointerId), w = mondo.current; if (!q || !w || vista.film) return;
+    const q = dita.current.get(e.pointerId), w = mondo.current; if (!q || !w || (vista.film && !vista.gira)) return;
     const dx = e.clientX - q.x, dy = e.clientY - q.y; if (!mosso.current && Math.hypot(dx, dy) < 9) return;
     mosso.current = true;
     if (dita.current.size > 1) { const altro = [...dita.current].find(([k]) => k !== e.pointerId)![1], d = (a: { x: number; y: number }) => Math.max(20, Math.hypot(a.x - altro.x, a.y - altro.y)); w.ingrandisci(d({ x: e.clientX, y: e.clientY }) / d(q)); }
-    else w.ruota(dx, dy);
+    else { w.ruota(dx, dy); p.girata?.(); }
     dita.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); cartelli(); if (fermo()) w.disegna();
   };
   const suDito = (e: PointerEvent) => { dita.current.delete(e.pointerId); };

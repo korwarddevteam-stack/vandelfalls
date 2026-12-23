@@ -41,6 +41,13 @@ export function PassoFineStagione(p: { f: DatiFine }) {
   );
 }
 
+/** Il finale in ordine: ogni filo con la sua tavola (e la riga di D-197), la carriera, i numeri. Lo usa la prova 3D (PO-173). */
+export function datiFinale(e: DatiEpilogo, fiducia: number, max: number) {
+  const valore = (id: string) => e.scelte.find((f) => f.id === id)?.valore, somma = (k: 'superati' | 'episodi') => e.stagioni.reduce((s, x) => s + x[k], 0);
+  const fili = tavoleFinale().filter(([, id]) => valore(id) !== undefined).map(([tavola, id]) => { const riga = Object.entries(righeFinale()).find(([f, x]) => x === tavola && valore(f) !== undefined); return { tavola, valore: String(valore(id)), riga: riga ? { id: riga[0], valore: String(valore(riga[0])) } : undefined }; });
+  return { fili, carriera: e.carriera, numeri: [`★ ${e.stelle} su ${e.massimo}`, `${somma('superati')} episodi su ${somma('episodi')}`, `Fiducia ${fiducia}/${max}`] };
+}
+
 /** Schermata di epilogo dopo il verbale dell'ultimo episodio: carriera, le sei scelte, le stelle; poi la città. */
 export function Epilogo(p: { e: DatiEpilogo; citta: () => void; home?: () => void; genere?: 'm' | 'f'; fiducia?: number; fiduciaMax?: number }) {
   // D-165, D-171: parte 2 a tavole grandi, una per filo, e parte 3 al bar. Rosso C165T01: l'epilogo a schede di D-161.

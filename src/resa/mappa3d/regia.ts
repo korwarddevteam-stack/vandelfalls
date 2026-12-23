@@ -3,6 +3,8 @@
 // calcola; dopo una ricarica la scena è la stessa. I fatti sono quelli dei testi già approvati (data/testi/it/e01.json).
 import type { InCorso } from '../../logica/missione.ts';
 import type { Missione } from '../../logica/tipi.ts';
+import type { ChiInSala } from './sala3d.ts';
+import type { Umore } from './personaggi.ts';
 import type { Folla } from '../mappa/folla.ts';
 
 /** Che cosa c'è in scena oltre a stadio, città e gente. */
@@ -80,10 +82,12 @@ export function luceDi(m: Missione, ondata: number, folla: Folla): Momento {
   const n = folla.spalti === 'pieni' ? 2 : folla.spalti === 'deflusso' ? 3 : folla.spalti === 'arrivo' ? 1 : ondata === 1 ? 1 : ondata >= m.ondate.length ? 3 : 2;
   return n === 1 && m.mappa.ora === 'notte' ? 2 : n;
 }
-export interface Quadro { ripresa: string; titolo?: string; testo?: string; /** cortina di fumo davanti */ cortina?: boolean; /** scena com'era a quella scelta */ scelta?: number }
+export interface Quadro { ripresa: string; titolo?: string; testo?: string; /** seconda riga, più piccola */ sotto?: string; /** cortina di fumo davanti */ cortina?: boolean; /** scena com'era a quella scelta */ scelta?: number }
 export interface Vista3D {
   ondata: number; ripresa: string; cortina?: boolean;
   /** le scelte che la scena racconta */ storia: Pick<InCorso, 'ondata' | 'scelte'> | null; /** la chiamata a cui si sta rispondendo */ aperta?: { id: string; settore?: string | undefined } | undefined;
+  /** chi c'è in sala operativa e come sta */ chi?: ChiInSala; umore?: Umore; umoreVice?: Umore;
+  /** luci che si spengono, 0-1 */ spento?: number; /** la scena si gira col dito anche senza cartelli */ gira?: boolean; /** ci si arriva di taglio, senza volo */ taglio?: boolean; /** ritocchi alla scena (guida) */ scena?: Partial<Scena3D>;
   /** film: niente cartelli dei settori, la scena occupa tutto lo schermo */ film?: boolean;
 }
 

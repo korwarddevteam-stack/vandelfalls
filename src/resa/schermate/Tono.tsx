@@ -18,7 +18,7 @@ export function Tono(p: { tono: TonoOndata; genere: 'm' | 'f'; n: number; avanti
     return () => { clearTimeout(id); removeEventListener('keydown', tasto); };
   }, []);
   return (
-    <div className="tono-ondata" data-tono-scena={p.tono} onClick={() => avanti.current()}>
+    <div className="tono-ondata" data-tono-scena={p.tono} onClick={() => avanti.current()} data-finestra>
       <p className="tenue">Fine dell'ondata {p.n}</p>
       <VignettaOndata tono={p.tono} genere={p.genere} fissa />
     </div>
