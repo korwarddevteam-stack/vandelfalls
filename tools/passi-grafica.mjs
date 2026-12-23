@@ -1,5 +1,6 @@
 // Passi della catena «grafica». Ognuno restituisce l'elenco dei problemi.
-import { execSync } from 'node:child_process';
+import { execFile, execSync } from 'node:child_process';
+import { promisify } from 'node:util';
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { controllaToken, controllaGiro, controllaEmail } from './controlli-grafica.mjs';
 import { controllaNome } from './nome-d244.mjs';
@@ -52,6 +53,18 @@ export const PASSI_GRAFICA = {
   caratteri: async () => (await import('./caratteri.mjs')).giraCaratteri('dist'),
   // S-22 (C14-01): il gioco installato funziona offline (service worker), su http://localhost
   offline: () => giraOffline('dist'),
+  // PO-173 (D-293): la build che si pubblica ha il 3D (VALMORA_3D=1 → dist-3d). «dist» resta la mappa piatta, che chi gioca ritrova
+  // con «Mappa di prima» o senza WebGL. Qui: build, email e nome vecchio, offline, una partita intera di e01 con la guida e la città.
+  'tre-d': async () => {
+    execSync('npx vite build', { env: { ...process.env, VALMORA_3D: '1' }, stdio: 'ignore' });
+    const f = Object.fromEntries(['dist-3d/index.html', 'dist-3d/sw.js', ...readdirSync('dist-3d/assets').filter((x) => /\.(js|css|html)$/.test(x)).map((x) => `dist-3d/assets/${x}`)].map((p) => [p, readFileSync(p, 'utf8')]));
+    const guai = [...controllaEmail(f), ...controllaNome(f), ...await giraOffline('dist-3d')];
+    if (!Object.keys(f).some((p) => p.includes('Mappa3D'))) guai.push('tre-d: il 3D non è nella build da pubblicare');
+    const misura = (...a) => promisify(execFile)('node', ['tools/misura-3d.mjs', '--episodio', 'e01', ...a]).then((r) => [true, r.stdout], (e) => [false, `${e.stdout}${e.stderr}`]);
+    const [bene, testo] = await misura('--larghezze', larghezzeGiro().join(',')); if (!bene) guai.push(`tre-d: ${testo.slice(0, 1500)}`);
+    for (const rosso of ['tocco', 'cartelli']) if (!(await misura('--larghezze', String(larghezzeGiro()[0]), '--rosso', rosso, '--fino', 'schieramento'))[0]) guai.push(`tre-d/${rosso} è cieco`);
+    return guai;
+  },
   'bracci-rossi-grafica': async () => {
     const ciechi = [], compiti = [];
     // offline: ogni rosso del service worker e del contenitore d'errore va visto (S-22)

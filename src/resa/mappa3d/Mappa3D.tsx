@@ -20,7 +20,7 @@ const PAROLE = ['calma', 'tranquilla', 'mossa', 'tesa', 'molto tesa', 'critica']
 const fermo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const px = (n: number) => [n, 'px'].join('');
 
-export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: (si: boolean) => void; /** la scena è stata girata col dito (guida) */ girata?: () => void }) {
+export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: (si: boolean) => void; /** la scena è stata girata col dito (guida) */ girata?: (() => void) | undefined; /** il motore non parte: si torna alla mappa di prima */ guasto: () => void }) {
   const palco = useRef<HTMLDivElement>(null), tela = useRef<HTMLCanvasElement>(null), mondo = useRef<Mondo | null>(null);
   const [tutto, setTutto] = useState(false), [pronta, setPronta] = useState(false), [rotto, setRotto] = useState(false);
   const dovuto = useRef(0);
@@ -71,7 +71,7 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
   // Il motore: nasce una volta, muore quando si esce dall'episodio
   useEffect(() => {
     let w: Mondo;
-    try { w = new Mondo(tela.current!, pianta, colori, fermo()); } catch (e) { console.warn(`3D non disponibile: ${(e as Error).message}`); setRotto(true); return; }
+    try { w = new Mondo(tela.current!, pianta, colori, fermo()); } catch (e) { console.warn(`3D non disponibile: ${(e as Error).message}`); setRotto(true); p.guasto(); return; }
     mondo.current = w; setPronta(true);
     let id = 0, prima = 0, ultimo = 0, volava = false;
     const giro = (ora: number) => {

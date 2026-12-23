@@ -15,7 +15,7 @@ import { pazienza } from './attese.mjs';
 const TIPI = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.webmanifest': 'application/manifest+json' };
 
 export async function giraOffline(build = 'dist', rossi = (process.env.VALMORA_ROSSI ?? '').split(',').filter(Boolean)) {
-  const radice = resolve(build);
+  const radice = resolve(build), lento = /3d$/.test(build) ? 6 : 1; // il 3D qui lo disegna la CPU: si aspetta di più, i controlli sono gli stessi
   let rete = true, versioneFinta = null, sparito = null; // sparito: file che il server non ha più (rilascio nuovo)
   const srv = createServer((q, r) => {
     if (!rete) { r.destroy(); return; }
@@ -29,10 +29,10 @@ export async function giraOffline(build = 'dist', rossi = (process.env.VALMORA_R
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
   const URL = `http://localhost:${srv.address().port}/`;
   const percorso = process.env.VALMORA_CHROME ?? (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
-  const browser = pazienza(await chromium.launch({ executablePath: percorso }));
+  const browser = pazienza(await chromium.launch({ executablePath: percorso, ...(/3d$/.test(build) ? { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : {}) }));
   const problemi = [];
   const atteso = (cosa, ok) => { if (!ok) problemi.push(`offline: ${cosa}`); };
-  const scena = (p, n) => p.waitForFunction((n) => { const s = document.querySelectorAll('.scena'); return s.length === 1 && s[0].dataset.scena === n && getComputedStyle(s[0]).opacity === '1'; }, n, { timeout: 8000 });
+  const scena = (p, n) => p.waitForFunction((n) => { const s = document.querySelectorAll('.scena'); return s.length === 1 && s[0].dataset.scena === n && getComputedStyle(s[0]).opacity === '1'; }, n, { timeout: 8000 * lento });
   async function contesto() {
     const ctx = await browser.newContext({ viewport: { width: 360, height: 760 }, reducedMotion: 'reduce' });
     if (rossi.length) await ctx.addInitScript((xs) => { for (const x of xs) globalThis[`__NO_${x}`] = true; }, rossi);
@@ -45,7 +45,7 @@ export async function giraOffline(build = 'dist', rossi = (process.env.VALMORA_R
   const offline = async (ctx) => { rete = false; await ctx.setOffline(true); };
   const nuova = async (p) => {
     await p.getByRole('button', { name: 'Nuova partita' }).click(); await scena(p, 'genere'); await p.click('[data-genere="m"]');
-    await p.waitForFunction(() => ['guida', 'citta'].includes(document.querySelector('.scena')?.dataset.scena) || document.querySelector('[data-errore-carica]'), null, { timeout: 8000 }).catch(() => {});
+    await p.waitForFunction(() => ['guida', 'citta'].includes(document.querySelector('.scena')?.dataset.scena) || document.querySelector('[data-errore-carica]'), null, { timeout: 8000 * lento }).catch(() => {});
     if (await p.locator('[data-azione="guida-salta"]').count()) await p.click('[data-azione="guida-salta"]');
   };
   try {
@@ -53,7 +53,7 @@ export async function giraOffline(build = 'dist', rossi = (process.env.VALMORA_R
       const { ctx, p } = await contesto(); await offline(ctx); await p.reload(); await scena(p, 'titolo');
       await nuova(p);
       const citta = await scena(p, 'citta').then(() => true, () => false);
-      const mappa = citta && await p.waitForSelector('.mappa[data-pronta="si"]', { timeout: 5000 }).then(() => true, () => false);
+      const mappa = citta && await p.waitForSelector('.mappa[data-pronta="si"], .palco[data-pronta="si"]', { timeout: 5000 * lento }).then(() => true, () => false);
       atteso(`O1 home online, poi offline «Nuova partita»: città ${citta ? 'sì' : 'no'}, mappa ${mappa ? 'sì' : 'no'}, errori: ${p.errori.slice(0, 2).join(' | ')}`, citta && mappa && !p.errori.length);
       // O2: offline uno script che manca non deve ricevere la pagina
       const r = await p.evaluate(() => fetch('./assets/non-esiste.js').then((x) => x.headers.get('content-type') ?? 'nessun tipo', () => 'errore di rete'));
@@ -62,18 +62,18 @@ export async function giraOffline(build = 'dist', rossi = (process.env.VALMORA_R
     }
     { // O3: modulo della città tolto dalla cache → avviso con «Riprova»
       const { ctx, p } = await contesto();
-      await p.evaluate(async () => { for (const n of await caches.keys()) { const c = await caches.open(n); for (const r of await c.keys()) if (/StratoCitta/.test(r.url)) await c.delete(r); } });
-      await offline(ctx); await p.reload(); await scena(p, 'titolo'); await nuova(p); await p.waitForTimeout(1500);
+      await p.evaluate(async () => { for (const n of await caches.keys()) { const c = await caches.open(n); for (const r of await c.keys()) if (/StratoCitta|Mappa3D/.test(r.url)) await c.delete(r); } });
+      await offline(ctx); await p.reload(); await scena(p, 'titolo'); await nuova(p); await p.waitForTimeout(1500 * lento);
       const avviso = (await p.locator('[data-errore-carica] [data-azione="riprova"]').count()) === 1;
-      const conMappa = (await p.locator('.mappa[data-pronta="si"]').count()) === 1; // senza WebGL la città non carica il modulo
+      const conMappa = (await p.locator('.mappa[data-pronta="si"], .palco[data-pronta="si"]').count()) === 1; // senza WebGL la città non carica il modulo
       atteso('O3 modulo mancante offline: niente «Riprova», pagina bianca', avviso || conMappa);
       await ctx.close();
     }
     { // O5 (C16-03): online, scheda della build vecchia aperta, il server non ha più il modulo della città (404)
       const { ctx, p } = await contesto();
-      sparito = /StratoCitta/;
+      sparito = /StratoCitta|Mappa3D/;
       await nuova(p);
-      const citta = await p.waitForSelector('.mappa[data-pronta="si"]', { timeout: 6000 }).then(() => true, () => false);
+      const citta = await p.waitForSelector('.mappa[data-pronta="si"], .palco[data-pronta="si"]', { timeout: 6000 * lento }).then(() => true, () => false);
       atteso(`O5 online durante un rilascio: modulo vecchio 404 sul server ma in cache, la città ${citta ? 'si apre' : 'non si apre'} (C16-03)`, citta && !(await p.locator('[data-errore-carica]').count()));
       await ctx.close();
     }
