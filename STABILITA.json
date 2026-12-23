@@ -160739,6 +160739,200 @@
         }
       ],
       "esito": "verde"
+    },
+    {
+      "catena": "grafica",
+      "data": "2026-12-23T02:28:48.332Z",
+      "commit": "5ead253",
+      "modifiche_non_committate": false,
+      "larghezze": "412",
+      "passi_scelti": "altezze",
+      "passi": [
+        {
+          "passo": "altezze",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            4523.6
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
+    },
+    {
+      "catena": "grafica",
+      "data": "2026-12-23T02:28:46.297Z",
+      "commit": "5ead253",
+      "modifiche_non_committate": false,
+      "larghezze": "375",
+      "passi_scelti": "altezze",
+      "passi": [
+        {
+          "passo": "altezze",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            4559.5
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
+    },
+    {
+      "catena": "grafica",
+      "data": "2026-12-23T02:28:44.430Z",
+      "commit": "5ead253",
+      "modifiche_non_committate": false,
+      "larghezze": "360",
+      "passi_scelti": "altezze",
+      "passi": [
+        {
+          "passo": "altezze",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            5393.8
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
+    },
+    {
+      "catena": "grafica",
+      "data": "2026-12-23T03:58:38.950Z",
+      "commit": "5ead253",
+      "modifiche_non_committate": false,
+      "larghezze": "360",
+      "passi_scelti": "bracci-rossi-grafica",
+      "passi": [
+        {
+          "passo": "bracci-rossi-grafica",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            1387.7
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
+    },
+    {
+      "catena": "grafica",
+      "data": "2026-12-23T04:21:47.195Z",
+      "commit": "5ead253",
+      "modifiche_non_committate": false,
+      "larghezze": "375",
+      "passi_scelti": "bracci-rossi-grafica",
+      "passi": [
+        {
+          "passo": "bracci-rossi-grafica",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            65.2
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
+    },
+    {
+      "catena": "grafica",
+      "data": "2026-12-23T04:22:53.041Z",
+      "commit": "5ead253",
+      "modifiche_non_committate": false,
+      "larghezze": "412",
+      "passi_scelti": "bracci-rossi-grafica",
+      "passi": [
+        {
+          "passo": "bracci-rossi-grafica",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            68.4
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
+    },
+    {
+      "catena": "grafica",
+      "data": "2026-12-23T04:24:02.030Z",
+      "commit": "5ead253",
+      "modifiche_non_committate": false,
+      "larghezze": "360,375,412",
+      "passi_scelti": "token,build,email,foto,schieramenti,offline,caratteri",
+      "passi": [
+        {
+          "passo": "token",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.1
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "build",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            1.9
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "email",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.5
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "foto",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            1135.5
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "schieramenti",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            786.8
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "offline",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            10.6
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "caratteri",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.9
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
     }
   ]
 }
