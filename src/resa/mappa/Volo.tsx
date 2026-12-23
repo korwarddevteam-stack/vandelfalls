@@ -1,7 +1,8 @@
 // Unità che «vola» dal vassoio al settore quando la schieri (D-066): solo decorazione, il conteggio
 // sulla mappa cambia subito. Con «riduci movimento» non parte (MotionConfig la salta).
 import { motion } from 'motion/react';
-import { Icona, iconaRisorsa } from '../icone.tsx';
+import { iconaRisorsa } from '../icone.tsx';
+import { Figura } from '../ritratti.tsx';
 
 export interface Volo { id: number; risorsa: string; da: { x: number; y: number }; a: { x: number; y: number } }
 
@@ -14,7 +15,7 @@ export function Voli(p: { voli: Volo[]; finito: (id: number) => void }) {
           animate={{ x: v.a.x, y: v.a.y, scale: 1, rotate: 0 }}
           transition={{ type: 'spring', stiffness: 260, damping: 20 }}
           onAnimationComplete={() => p.finito(v.id)}>
-          <Icona di={iconaRisorsa(v.risorsa)} />+1
+          <Figura nome={v.risorsa} di={iconaRisorsa(v.risorsa)} />+1
         </motion.div>
       ))}
     </>

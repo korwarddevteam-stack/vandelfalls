@@ -8,6 +8,7 @@ import { disponibili, type InCorso } from '../../logica/missione.ts';
 import type { Disposizione, Missione } from '../../logica/tipi.ts';
 import { t, quante } from '../dati.ts';
 import { Icona, iconaRisorsa } from '../icone.tsx';
+import { Figura } from '../ritratti.tsx';
 import { useFuocoTitolo } from '../fuoco-titolo.ts';
 
 /** C14-11 (D-037): dove rende l'unità, coi settori di questa missione: «Rende di più: …; normale: …; qui non serve: …».
@@ -134,7 +135,7 @@ export function Schieramento(p: {
                   Al posto dello «0» resta un segnaposto invisibile: senza, con tutte le unità finite il vassoio scendeva da 70 a
                   50 px e «Conferma» saliva sotto il dito (revisione R1; rosso C283E04: niente segnaposto).
                   Rosso C283E01: icona e «0», sbiadita come prima */}
-              {libere <= 0 && !spento('C283E01') ? <strong className="tutte" data-tutte={r}><Icona di={Check} />tutte</strong> : <Icona di={iconaRisorsa(r)} />}
+              {libere <= 0 && !spento('C283E01') ? <strong className="tutte" data-tutte={r}><Icona di={Check} />tutte</strong> : <Figura nome={r} di={iconaRisorsa(r)} />}
               <span className="unita-nome">{t(`risorsa.${r}`)}</span>{(libere > 0 || spento('C283E01')) ? <strong>{libere}</strong> : !spento('C283E04') && <strong className="posto" aria-hidden="true">0</strong>}
               {riposo > 0 && <span className="unita-extra" data-riposo={r}><Icona di={Moon} />{riposo}</span>}
               {montate > 0 && <span className="unita-extra" data-montate={r}><Icona di={Lock} />{montate}</span>}

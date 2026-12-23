@@ -295,6 +295,20 @@
   --punto3d: 54px; /* PO-173: bandierina dell'episodio sulla città 3D (tocco ≥ 44) */
   --punto3d-asta: 10px;
   --tacca-guida: 14px;
+  /* PO-173 (D-295): comandi in rilievo sopra la scena 3D: luce dall'alto, spessore in basso, si abbassano al tocco */
+  --tre-spessore: 5px;
+  --tre-pulsante: inset 0 2px 0 rgba(255, 255, 255, 0.75), inset 0 -3px 0 rgba(0, 0, 0, 0.18), 0 var(--tre-spessore) 0 var(--nero), 0 9px 12px rgba(0, 0, 0, 0.35);
+  --tre-pulsante-giu: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 1px 0 var(--nero);
+  --tre-scheda: inset 0 2px 0 var(--bianco), inset 0 -3px 0 rgba(0, 0, 0, 0.1), 0 4px 0 var(--nero), 0 12px 18px rgba(0, 0, 0, 0.4);
+  --tre-luce: linear-gradient(rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 48%, rgba(0, 0, 0, 0.09));
+  --tre-carta: linear-gradient(var(--bianco), #eceaf4);
+  --tre-velo: linear-gradient(transparent, rgba(21, 18, 28, 0.62) 26px, rgba(21, 18, 28, 0.86) 45%);
+  --tre-lettura: rgba(21, 18, 28, 0.55);
+  --tre-tratto: 2px;
+  --raggio-fumetto-2: 14px;
+  --tre-figura: 38px;
+  --tre-figura-chi: 52px;
+  --tre-figura-segno: 26px;
 
   --font-titoli: "Space Grotesk", Inter, system-ui, sans-serif; /* D-257: i simboli che Space Grotesk non ha (▲ ▼ ★) da Inter, non dal sistema */
   --font: Inter, system-ui, sans-serif;

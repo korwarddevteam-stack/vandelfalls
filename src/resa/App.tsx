@@ -174,7 +174,7 @@ export function App() {
     const stato = n > 1 ? riprendiDallOndata(x.ic, n) : null;
     return stato ? { n, vai: () => { nuovaBozza(); setEsito(null); setScelto(x.m.id); conIc(stato, { rapporto_aperto: null }); setSchermata('gioco'); } } : null;
   };
-  const titolo = <Titolo avviso={aggiornato} puoRiprendere={!!sal} nuova={() => setSchermata(sal && !spento('C05R02') ? 'conferma' : 'genere')} riprendi={riprendi} crediti={() => setSchermata('crediti')} privacy={() => setSchermata('privacy')} sal={sal} importata={aggiorna} guida={prova.attiva ? () => { setGuidaDaHome(true); setSchermata('guida'); } : undefined} />;
+  const titolo = <Titolo avviso={aggiornato} puoRiprendere={!!sal} nuova={() => setSchermata(sal && !spento('C05R02') ? 'conferma' : 'genere')} riprendi={riprendi} crediti={() => setSchermata('crediti')} privacy={() => setSchermata('privacy')} sal={sal} importata={aggiorna} guida={prova.attiva ? () => { setGuidaDaHome(true); setSchermata('guida'); } : undefined} mappa={prova.tasto} />;
   if (schermata === 'crediti') corpo = <Crediti indietro={() => setSchermata('titolo')} />;
   else if (schermata === 'privacy') corpo = <Privacy indietro={() => setSchermata('titolo')} />; // PO-145
   else if (schermata === 'conferma') corpo = <ConfermaNuova si={() => setSchermata('genere')} no={() => setSchermata('titolo')} />;

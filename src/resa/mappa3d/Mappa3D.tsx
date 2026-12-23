@@ -5,6 +5,8 @@ import { Eye, Hand, Lock, Map as IconaMappa, ZoomIn } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { quante, t } from '../dati.ts';
 import { Icona, iconaRisorsa } from '../icone.tsx';
+import { Figura } from '../ritratti.tsx';
+import { preparaRitratti } from './figure3d.ts';
 import type { MappaProps } from '../mappa/Mappa.tsx';
 import { follaDellOndata } from '../mappa/folla.ts';
 import { parolaSegno, simboloSegno } from '../mappa/segni.ts';
@@ -36,6 +38,7 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
   const libero = () => {
     const el = palco.current!, m = el.getBoundingClientRect(), casa = el.parentElement!, vetro = [...casa.querySelectorAll<HTMLElement>(':scope > .scena [data-finestra]')].at(-1);
     if (vetro?.offsetWidth) { let x = 0, y = 0; for (let q: HTMLElement | null = vetro; q && q !== casa; q = q.offsetParent as HTMLElement | null) { x += q.offsetLeft; y += q.offsetTop; } return { W: m.width, H: m.height, r: { x: 0, y, w: m.width, h: Math.max(120, vetro.offsetHeight) } }; }
+    if (casa.classList.contains('tre-piena')) return { W: m.width, H: m.height, r: { x: 0, y: 0, w: m.width, h: m.height } }; // si legge sopra la scena: la città riempie lo schermo
     const sopra = [...casa.querySelectorAll(':scope > .testata, :scope > .fiducia')].reduce((a, x) => Math.max(a, x.getBoundingClientRect().bottom), m.top);
     const scena = [...casa.querySelectorAll<HTMLElement>(':scope > .scena')].at(-1), sotto = casa.classList.contains('in-film') || giu || !scena ? m.bottom - (giu ? 64 : 0) : m.bottom - scena.offsetHeight;
     return { W: m.width, H: m.height, r: { x: 0, y: sopra - m.top, w: m.width, h: Math.max(120, sotto - sopra) } };
@@ -59,7 +62,7 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
     el.toggleAttribute('data-stretto', tanti && r.h < tre); el.toggleAttribute('data-senza-scena', tanti && 'larghi' in el.dataset && r.h < tre + n('--tocco-min'));
     el.style.setProperty('--libero-su', px(r.y)); el.style.setProperty('--libero-giu', px(r.y + r.h));
     const luoghi = settori.map((s) => ({ id: s.id, ...w.dove(s.id) })), visti = generale ? luoghi : luoghi.filter((q) => p.citato === q.id || p.accesi?.includes(q.id));
-    const posti = disponiCartelli(visti, generale ? r : { ...r, h: Math.max(r.h, 90) }, n('--cartello-largo'), n('--cartello-alto'), r.h < 3.3 * n('--cartello-alto') ? 1 : 4, generale ? comandi() : undefined);
+    const posti = disponiCartelli(visti, generale ? r : { ...r, h: Math.max(r.h, 90) }, n('--cartello-largo'), vista.esito ? n('--cartello-aria') + n('--cartello-nome') + 4 : n('--cartello-alto'), r.h < 3.3 * n('--cartello-alto') ? 1 : 4, generale ? comandi() : undefined);
     for (const q of luoghi) {
       const e = el.querySelector<HTMLElement>(`[data-settore="${q.id}"]`), c = posti[q.id]; if (!e) continue;
       e.hidden = !c; if (!c) continue;
@@ -72,7 +75,7 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
   useEffect(() => {
     let w: Mondo;
     try { w = new Mondo(tela.current!, pianta, colori, fermo()); } catch (e) { console.warn(`3D non disponibile: ${(e as Error).message}`); setRotto(true); p.guasto(); return; }
-    mondo.current = w; setPronta(true);
+    mondo.current = w; setPronta(true); preparaRitratti();
     let id = 0, prima = 0, ultimo = 0, volava = false;
     const giro = (ora: number) => {
       id = requestAnimationFrame(giro);
@@ -137,11 +140,11 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
             <div className="cartello">
               <span className="cartello-nome settore-nome" aria-hidden="true" onClick={tocca}><span className={`spia${liv !== null ? ` liv-${liv}` : ''}`} data-livello={liv ?? ''} />{nome}</span>
               {(qui.length > 0 || fisse.length > 0) && <span className="cartello-unita">
-                {fisse.map(([r, n]) => <span key={`f-${r}`} className="tocco-pastiglia" data-fissa={`${r}@${s.id}`}><span className="pastiglia fissa"><Icona di={Lock} /><Icona di={iconaRisorsa(r)} />{n}</span></span>)}
+                {fisse.map(([r, n]) => <span key={`f-${r}`} className="tocco-pastiglia" data-fissa={`${r}@${s.id}`}><span className="pastiglia fissa"><Icona di={Lock} /><Figura nome={r} di={iconaRisorsa(r)} />{n}</span></span>)}
                 {qui.map(([r, n]) => { const k = `${r}@${s.id}`; return (
                   <button key={r} type="button" data-presenza={k} className={`tocco-pastiglia${p.mossa?.inMano === k ? ' mossa-in-mano' : ''}${p.mossa?.spostabili.includes(k) ? ' spostabile' : ''}`} disabled={!p.onTogli || (!!p.mossa && !p.mossa.spostabili.includes(k))} aria-pressed={p.mossa ? p.mossa.inMano === k : undefined}
                     aria-label={p.mossa ? `${t('mossa.sposta')} ${t(`risorsa.${r}`)} da ${nome}, ${quante(n, r)}` : `ritira ${t(`risorsa.${r}`)} da ${nome}`} onClick={() => p.onTogli?.(r, s.id)}>
-                    <span className="pastiglia"><Icona di={iconaRisorsa(r)} />{n}</span></button>); })}
+                    <span className="pastiglia"><Figura nome={r} di={iconaRisorsa(r)} />{n}</span></button>); })}
               </span>}
               {(p.segni ?? []).some((x) => x.settore === s.id) && <span className="segni-effetto" role="status">{(p.segni ?? []).filter((x) => x.settore === s.id).map((x, i) => <span key={`${x.tipo}-${i}`} className={`segno-effetto ${x.tipo} ${x.verso}`} aria-label={`${nome}: ${parolaSegno(x)}`}>{simboloSegno(x)}</span>)}</span>}
             </div>
@@ -149,7 +152,7 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
         );
       })}
       {p.radio && <div className="solo-lettore" role="status">{p.radio}</div>}
-      {!vista.film && <div className="palco-comandi">
+      {!vista.film && !vista.esito && <div className="palco-comandi">
         {vista.ripresa !== 'tutto' && !giu && <button type="button" className="palco-tasto" data-azione="vista" aria-pressed={tutto} aria-label={t(tutto ? 'regia.vicino' : 'regia.tutto')} onClick={() => setTutto(!tutto)}><Icona di={tutto ? ZoomIn : IconaMappa} /><span className="testo">{t(tutto ? 'regia.vicino' : 'regia.tutto')}</span></button>}
         <button type="button" className="palco-tasto" data-azione="scheda" aria-expanded={!giu} aria-label={t(giu ? 'regia.alza' : 'regia.abbassa')} onClick={() => p.setGiu(!giu)}><Icona di={giu ? Hand : Eye} /><span className="testo">{t(giu ? 'regia.alza' : 'regia.abbassa')}</span></button>
       </div>}

@@ -90,11 +90,10 @@ export function useProva3D(schermata: string) {
       pezzi = { nome: 'film', testata: null, mappa: {}, corpo: <Film quadri={quadri} i={i} vai={setQuadro} sopra={passo === 'finale' ? t('regia.finale') : undefined} ultimo={passo === 'finale' ? 'regia.verbale' : passo === 'apertura' ? 'regia.gioca' : 'regia.avanti'} fine={() => setVisti((v) => [...v, passo])} /> };
     } else {
       const acceso = c.mappa?.accesi?.[0], ferma = c.eco && tornata !== c.eco, ultima = ic?.scelte.at(-1), detta = ultima ? sceltaLeggibile(m, ultima).chiamata : undefined;
-      const ripresa = chiamata ? ripresaDi(m.id, chiamata.id, chiamata.settore) : ferma && ultima ? ripresaDi(m.id, ultima.chiamata, detta?.settore) : c.schermata === 'briefing' && acceso ? ripresaDi(m.id, '', acceso) : c.schermata === 'sala' || c.schermata === 'verbale' || c.nome === 'tono' ? 'sala' : c.schermata === 'rapporto' || c.schermata === 'fischio' ? 'stadio' : 'tutto';
+      const ripresa = chiamata ? ripresaDi(m.id, chiamata.id, chiamata.settore) : ferma && ultima ? ripresaDi(m.id, ultima.chiamata, detta?.settore) : c.schermata === 'briefing' && acceso ? ripresaDi(m.id, '', acceso) : c.schermata === 'sala' || c.schermata === 'verbale' || c.nome === 'tono' ? 'sala' : c.schermata === 'fischio' ? 'stadio' : 'tutto';
       const passata = c.schermata === 'rapporto' && ic ? { ondata, scelte: ic.scelte.filter((x) => x.ondata <= ondata) } : c.finale ? { ondata: ondate, scelte: c.finale.scelte } : ic;
-      vista = { ondata, storia: passata, aperta: chiamata ? { id: chiamata.id, settore: chiamata.settore } : undefined, ripresa, film: c.schermata === 'sala' || c.schermata === 'rapporto' || c.schermata === 'verbale' || c.schermata === 'fischio',
+      vista = { ondata, storia: passata, esito: c.schermata === 'rapporto' && c.nome !== 'tono', aperta: chiamata ? { id: chiamata.id, settore: chiamata.settore } : undefined, ripresa, film: c.schermata === 'sala' || c.schermata === 'verbale' || c.schermata === 'fischio',
         chi, taglio: ripresa === 'sala', spento: c.spento ?? 0, ...(c.nome === 'tono' && c.tonoOndata ? UMORI_ONDATA[c.tonoOndata] : c.schermata === 'verbale' && c.tonoEsito ? UMORI_ESITO[c.tonoEsito] : { umore: 'calmo' as const }) };
-      if (c.schermata === 'sala') pezzi = { ...c, corpo: <>{tasto}{c.corpo}</> };
     }
     const props = pezzi.mappa ?? {}, vuota = (c.schermata === 'verbale' && !film) || c.schermata === 'fischio';
     return { ...pezzi, classe: `tre${film ? ' in-film' : c.nome === 'tono' ? ' tre-piena' : ''}${giu ? ' giu' : ''}`,
@@ -103,5 +102,5 @@ export function useProva3D(schermata: string) {
   const tasto = <button type="button" className="palco-tasto cambia-mappa" data-azione="cambia-mappa" onClick={cambia}><Icona di={vuole ? IconaMappa : Box} />{t(vuole ? 'regia.a_2d' : 'regia.a_3d')}</button>;
   /** Con la mappa di prima, in sala operativa, il pulsante per tornare al 3D. */
   const ritorno = (m: Missione | null, schermata: string) => (conWebgl && !vuole && m && schermata === 'sala' ? tasto : null);
-  return { monta, ritorno, attiva: attiva3d, guidaNuova: attiva3d && !guida3dVista() };
+  return { monta, ritorno, tasto: conWebgl ? tasto : null, attiva: attiva3d, guidaNuova: attiva3d && !guida3dVista() };
 }

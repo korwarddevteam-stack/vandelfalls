@@ -1,0 +1,62 @@
+/* 3D (PO-173, D-295): i pezzi dell'interfaccia in rilievo sopra la scena: pulsanti, schede, unità, chi parla. Vale solo con main.tre. */
+.figura3d { display: none; }
+main.tre .figura3d { display: block; flex: none; width: var(--tre-figura); height: var(--tre-figura); object-fit: contain; pointer-events: none; user-select: none; }
+main.tre .figura3d + .icona { display: none; }
+
+/* Pulsanti */
+main.tre :is(.pulsante, .opzione, .unita, .palco-tasto, .tasto-home) { border-width: var(--tre-tratto); border-radius: var(--raggio-2); background-image: var(--tre-luce); box-shadow: var(--tre-pulsante); }
+main.tre :is(.pulsante, .opzione, .unita, .palco-tasto, .tasto-home):active:not(:disabled) { transform: translateY(var(--spinta)); box-shadow: var(--tre-pulsante-giu); }
+main.tre .opzione.esaurita, main.tre .unita:disabled { box-shadow: var(--tre-pulsante-giu); }
+main.tre .opzione .tasto { border-radius: var(--raggio-1); }
+main.tre .opzioni { gap: calc(var(--spazio-2) + var(--spazio-px)); }
+
+/* Schede e messaggi */
+main.tre :is(.messaggio, .scheda, .home-altro, .film-didascalia) { border-width: var(--tre-tratto); border-radius: var(--raggio-fumetto-2); background: var(--tre-carta) var(--bianco); color: var(--nero); box-shadow: var(--tre-scheda); }
+main.tre .messaggio.scelta { background: var(--tre-luce) var(--ciano); }
+main.tre .messaggio.vice { border-left: var(--spazio-2) solid var(--magenta); }
+main.tre .scheda .scheda { box-shadow: none; }
+
+/* Testata e fiducia */
+main.tre .testata-t { border-width: var(--tre-tratto); border-radius: var(--raggio-2); background: var(--tre-carta) var(--bianco); color: var(--nero); box-shadow: var(--tre-scheda); }
+main.tre .testata-n { border-radius: var(--raggio-2); box-shadow: 0 var(--bordo) 0 var(--giallo); }
+main.tre > .fiducia { border-radius: var(--raggio-2); background: var(--tre-luce) var(--giallo); color: var(--nero); box-shadow: var(--tre-scheda); }
+
+/* Il testo che sta fuori dalle schede è chiaro sul velo */
+main.tre > .scena > :is(.tenue, .riposo), main.tre > .scena :is(.nota-unita, .in-mano) { color: var(--bianco); }
+main.tre .barra-schieramento { background: none; }
+
+/* Le unità: figure in rilievo su una pedana */
+main.tre .vassoio .unita { position: relative; overflow: visible; }
+main.tre .vassoio .figura3d { width: var(--tre-figura-chi); height: var(--tre-figura-chi); margin: calc(-1 * var(--spazio-5)) 0 0; }
+main.tre .vassoio { padding-top: var(--spazio-3); }
+main.tre .pastiglia { border-radius: var(--raggio-2); background-image: var(--tre-luce); }
+main.tre .pastiglia .figura3d { width: var(--tre-figura-segno); height: var(--tre-figura-segno); margin: calc(-1 * var(--spazio-1)) calc(-1 * var(--spazio-px)) 0 calc(-1 * var(--bordo)); }
+main.tre .volo .figura3d { width: var(--tre-figura-chi); height: var(--tre-figura-chi); margin: calc(-1 * var(--spazio-4)) 0 0; }
+
+/* Chi parla: il busto esce dal riquadro */
+main.tre .avatar:has(.figura3d) { position: relative; width: var(--tocco-min); height: var(--tocco-min); border-width: var(--tre-tratto); overflow: visible; border-radius: var(--raggio-tondo); background: var(--tre-luce) var(--ciano); transform: none; }
+main.tre .avatar.vice:has(.figura3d) { background: var(--tre-luce) var(--magenta); }
+main.tre .avatar .figura3d { position: absolute; left: 50%; bottom: calc(-1 * var(--spazio-px)); translate: -50% 0; width: var(--tre-figura-chi); height: var(--tre-figura-chi); border-radius: 0 0 var(--tre-figura-chi) var(--tre-figura-chi); max-width: none; }
+main.tre .chi .orologio { top: auto; bottom: calc(-1 * var(--spazio-1)); left: calc(var(--tocco-min) - var(--spazio-3)); width: var(--icona); height: var(--icona); border-width: var(--tre-tratto); box-shadow: none; }
+main.tre .intanto .figura3d { display: inline-block; vertical-align: middle; }
+main.tre .wizard .scheda .tenue:has(.figura3d) { display: flex; align-items: center; gap: var(--spazio-2); }
+
+/* Nuova partita: si tocca il personaggio */
+main.tre.tre-piena .scelta-figura { display: flex; }
+main.tre .scelta-figura > button { pointer-events: auto; flex: 1; min-width: 0; border: 0; background: none; cursor: pointer; }
+
+/* Con «Altro» aperto, nei crediti e nella privacy la città riempie lo schermo e il testo ci sta sopra */
+main.tre:has(.home-altro:not([hidden])) [data-finestra] { display: none; }
+main.tre:has(.home-altro:not([hidden])) > .scena, main.tre:is([data-schermata="crediti"], [data-schermata="privacy"]) > .scena { background: var(--tre-lettura); }
+
+/* Le bandierine della città */
+main.tre .punto3d { border-width: var(--tre-tratto); border-radius: var(--raggio-2); background-image: var(--tre-luce); box-shadow: var(--tre-pulsante); }
+main.tre .cartello-nome { border-radius: var(--raggio-1); }
+main.tre[data-schermata="citta"] .stagioni .pulsante { padding-inline: var(--spazio-1); font-size: var(--testo-mini); white-space: nowrap; }
+main.tre[data-schermata="citta"] .scheda.compatta .scheda-azioni:has(> :nth-child(2)) .testo-pulsante { white-space: normal; overflow: visible; font-size: var(--testo-mini); line-height: var(--linea-stretta); }
+main.tre > .scena .istruzione-sotto { width: fit-content; padding: var(--spazio-1) var(--spazio-2); border-radius: var(--raggio-1); background: var(--nero); color: var(--bianco); }
+main.tre .messaggio.risposta-unica .intanto strong { vertical-align: middle; }
+main.tre > .scena .fiducia { color: var(--bianco); }
+/* Sotto i pulsanti fissi in fondo non spunta il testo che scorre */
+main.tre > .scena :is(.passi-nav, .decidi-risposta)::before { content: ''; position: absolute; z-index: -1; inset: 50% calc(-1 * var(--spazio-4)) calc(-1 * var(--spazio-5)); background: var(--tre-inchiostro); }
+main.tre > .scena .decidi-risposta { z-index: 4; }

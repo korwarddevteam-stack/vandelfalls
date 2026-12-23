@@ -41,4 +41,9 @@ Guardiani: `tests/schermate3d.test.ts`; `tools/misura-3d.mjs` gioca la guida e c
 Difetto trovato il 23/12: dalla città a un episodio diverso dall'1 la scena si bloccava (motore della pianta di prima); ora ogni episodio ha
 il suo motore (`key` in prova3d.tsx) e la misura lo vede (e13, e14 rossi prima, verdi dopo).
 
+## Revisione 2D → 3D (D-295)
+Comandi in rilievo sopra la scena (`stile-3d-pezzi.css`), ritratti 3D di unità e persone (`figure3d.ts` li disegna una volta, `ritratti.tsx` li
+consegna ai pannelli), rapporto di fine ondata sulla città (`esito` in regia.ts). «Mappa di prima» sta in «Altro».
+Guardiano: contrasto di ogni scritta in `tools/misura-3d.mjs` (rosso `leggibile`).
+
 Aperti: fluidità sul telefono confermata dal PO a parole («Va bene da cellulare»), non misurata.

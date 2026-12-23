@@ -7,9 +7,9 @@ main.tre > .testata .tasto-home { box-shadow: var(--ombra-1); }
 main.tre > .fiducia { position: relative; z-index: 2; margin: var(--spazio-2) var(--spazio-3) 0; padding: var(--spazio-1) var(--spazio-2); background: var(--giallo); border: var(--bordo-fine) solid var(--nero); }
 main.tre > .versione-angolo { display: none; }
 
-/* La scheda dei comandi. Il giallo è pieno al 99,5% apposta: con un fondo del tutto opaco Chromium salta il disegno di un pezzo
-   di scena alto come la scheda (misurato in Chromium headless il 22/12: fascia nera sotto la testata, tela intera corretta) */
-main.tre > .scena { position: relative; z-index: 3; margin-top: auto; max-height: var(--scheda-max); overflow-y: auto; overscroll-behavior: contain; padding: var(--spazio-2) var(--spazio-4) var(--spazio-3); background: color-mix(in srgb, var(--giallo) 99.5%, transparent) var(--retino); background-size: var(--retino-passo); border-top: var(--bordo) solid var(--nero); }
+/* I comandi galleggiano sopra la scena (D-295): niente foglio giallo, un velo scuro che sale dal basso e pezzi in rilievo (stile-3d-pezzi.css).
+   Il velo non è mai del tutto opaco: con un fondo opaco Chromium salta un pezzo di scena alto come la scheda (misurato il 22/12) */
+main.tre > .scena { position: relative; z-index: 3; margin-top: auto; max-height: var(--scheda-max); overflow-y: auto; overscroll-behavior: contain; padding: var(--spazio-3) var(--spazio-4) var(--spazio-3); background: var(--tre-velo); }
 main.tre.giu > .scena { visibility: hidden; pointer-events: none; position: absolute; }
 main.tre > .scena .messaggio { margin: var(--spazio-2) 0; padding: var(--spazio-3); box-shadow: var(--ombra-1); border-radius: var(--raggio-2); }
 main.tre > .scena .messaggio::before { display: none; }
@@ -85,6 +85,7 @@ main.tre[data-schermata="rapporto"] .elenco-settori li { padding-block: var(--sp
 .palco-tasto:active { transform: translate(var(--spinta), var(--spinta)); box-shadow: none; }
 .palco-tasto:focus-visible { outline: var(--bordo) solid var(--magenta); outline-offset: var(--spazio-px); }
 .cambia-mappa { margin: 0 0 var(--spazio-1) auto; display: flex; }
+.home-altro .cambia-mappa { margin: var(--spazio-3) 0 var(--spazio-4); width: 100%; justify-content: center; }
 .solo-lettore { position: absolute; width: var(--spazio-px); height: var(--spazio-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Il film */

@@ -11,8 +11,9 @@ import type { Decisione } from '../../logica/sospesa.ts';
 import { t } from '../dati.ts';
 import { Icona, iconaFonte } from '../icone.tsx';
 import { LETTERE, Mittente } from './Fumetto.tsx';
+import { Figura, figuraFonte } from '../ritratti.tsx';
 import { Messaggio } from './Scena.tsx';
-import { iconaChi, VignettaChiamata } from '../vignette-chiamata.tsx';
+import { chiDi, iconaChi, VignettaChiamata } from '../vignette-chiamata.tsx';
 import { urgente } from '../vignette-evento.tsx';
 import { altoNellaPagina, scorriPerIntero } from '../vista.ts';
 import { EffettiOpzione, quandoCosta } from '../effetti-opzione.tsx';
@@ -94,7 +95,7 @@ export function Chiamata(p: { m: Missione; ic: InCorso; c: TChiamata; numero: nu
       {imprevistoQui && !asciutto && <p className="avviso-imprevisto" data-imprevisto={p.c.id} role="status">Imprevisto: interrompe le chiamate</p>}
       <Messaggio key={p.c.id} classe={`radio ultimo${imprevistoQui ? ' imprevisto' : ''}`} dati={`chiamata-${p.c.id}`}>
         {/* C22-09: l'avatar segue la stessa regola dell'icona accanto alla vignetta (prima: 222/498 chiamate con l'icona generica). Rosso C59A01 */}
-        <Mittente icona={(!spento('C59A01') && iconaChi(p.c.fonte)) || iconaFonte(p.c.fonte)} nome={t(`fonte.${p.c.fonte}`)} etichetta={p.c.settore ? t(`settore.${p.c.settore}`) : undefined} timbro={urgenteQui ? 'Urgente!' : undefined} urgenza={urgenteQui && !spento('C51O01')} />
+        <Mittente chi={figuraFonte(p.c.fonte, chiDi(p.c.fonte))} icona={(!spento('C59A01') && iconaChi(p.c.fonte)) || iconaFonte(p.c.fonte)} nome={t(`fonte.${p.c.fonte}`)} etichetta={p.c.settore ? t(`settore.${p.c.settore}`) : undefined} timbro={urgenteQui ? 'Urgente!' : undefined} urgenza={urgenteQui && !spento('C51O01')} />
         {/* C18-05: «Rispondi» dentro il fumetto, sotto il mittente: fisso in basso copriva il testo. Rosso C42R01: fisso. */}
         {serve && !spento('C42R01') && indicatore}
         {/* PO-089 (scelta A del PO): vignetta piccola a sinistra del testo, dentro il fumetto */}
@@ -159,7 +160,7 @@ export function Risposta(p: { m: Missione; ic: InCorso; o: Opzione; avanti: () =
       {!inFondo && p.istruzione}
       <Messaggio classe="vice risposta-unica" dati="risposta">
         <p className="testo-radio scelta-riga" data-scelta>{t(p.o.testo)}</p>
-        {p.o.risposta && <p className="intanto"><strong><Icona di={Coffee} />Intanto…</strong> {t(p.o.risposta)}</p>}
+        {p.o.risposta && <p className="intanto"><strong><Figura nome="vice" di={Coffee} />Intanto…</strong> {t(p.o.risposta)}</p>}
         <RapportoCosto m={p.m} ic={p.ic} o={p.o} sotto />
         {inFondo && p.istruzione}
       </Messaggio>
@@ -169,7 +170,7 @@ export function Risposta(p: { m: Missione; ic: InCorso; o: Opzione; avanti: () =
   return (
     <>
       <Messaggio classe="scelta" dati="scelta"><p className="testo-radio">{t(p.o.testo)}</p></Messaggio>
-      {p.o.risposta && <Messaggio ritardo={0.15} classe="vice" dati="risposta"><Mittente icona={Coffee} nome="Intanto…" vice /><p>{t(p.o.risposta)}</p></Messaggio>}
+      {p.o.risposta && <Messaggio ritardo={0.15} classe="vice" dati="risposta"><Mittente chi="vice" icona={Coffee} nome="Intanto…" vice /><p>{t(p.o.risposta)}</p></Messaggio>}
       <button className="pulsante" data-azione="continua" onClick={p.avanti}>Avanti<Icona di={ChevronRight} /></button>
     </>
   );
@@ -207,13 +208,13 @@ export function Chiusura(p: { m: Missione; ic: InCorso; chiudi: () => void }) {
       {morsi.length ? <Messaggio classe="radio ultimo" dati="radio-dopo">
         {/* C54-01 (D-253): con due morsi il fumetto faceva scorrere la chiusura (54 px a 360×640, 27 a 375×667): senza la riga
             del mittente, che il costo in testa a ogni messaggio sostituisce. Rosso C253C01: la riga resta. */}
-        {spento('C253C01') && <Mittente icona={Radio} nome="Centrale" timbro="In corso" />}
+        {spento('C253C01') && <Mittente chi="radio" icona={Radio} nome="Centrale" timbro="In corso" />}
         {/* più morsi nello stesso fumetto: due fumetti a 360×760 facevano scorrere la pagina di 22 px (e02 ondata 4) */}
         {morsi.map((x) => <p key={`${x.chiamata}/${x.opzione}`} className={spento('C253C01') ? 'testo-radio' : 'costo'} data-radio-dopo>
           {/* C54-04 (D-253): il morso dice cosa è costato, una parola sul tipo di effetto. Rosso C253C02: solo il racconto. */}
           {!spento('C253C02') && <strong data-costo-morso>{x.dopo.effetti.map(costoMorso).join(' · ')}. </strong>}{t(x.dopo.rapporto)}</p>)}
       </Messaggio> : <Messaggio classe="radio ultimo">
-        <Mittente icona={Radio} nome="Centrale" timbro="In corso" />
+        <Mittente chi="radio" icona={Radio} nome="Centrale" timbro="In corso" />
         <p className="testo-radio">La radio tace. Le unità sono ai loro posti: l'ondata fa il suo corso.</p>
       </Messaggio>}
       <button className="pulsante" data-azione="rapporto" onClick={p.chiudi}><Icona di={FileText} />Leggi il rapporto</button>

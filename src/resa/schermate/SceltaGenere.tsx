@@ -24,7 +24,8 @@ export function SceltaGenere(p: { scegli: (g: Genere) => void; indietro: () => v
   return (
     <>
       <Testata numero="?" etichetta="Nuova partita" titolo="Chi prende servizio oggi?" />
-      <div className="vetro" data-finestra />
+      {/* PO-173 (D-295): sopra la scena si sceglie anche toccando il personaggio; i pulsanti col nome restano per tutti */}
+      <div className="vetro scelta-figura" data-finestra>{(['f', 'm'] as const).map((g) => <button key={g} type="button" data-figura-genere={g} tabIndex={-1} aria-hidden="true" onClick={() => p.scegli(g)} />)}</div>
       <div className="scheda"><p>Cambiano solo le parole con cui gli altri si rivolgono a te. Vale per tutta la partita.</p></div>
       <button className="pulsante" data-genere="f" onClick={() => p.scegli('f')}><Icona di={UserRound} />La nuova responsabile ad interim</button>
       <button className="pulsante" data-genere="m" onClick={() => p.scegli('m')}><Icona di={UserRound} />Il nuovo responsabile ad interim</button>

@@ -3,7 +3,7 @@
 // staccati e dentro lo spazio libero, ogni settore con un quadrato di 44 px tutto suo, pulsante principale in vista, scena
 // disegnata, nessun errore in console. Non misura i fotogrammi al secondo: qui non c'è una scheda grafica vera.
 // L'episodio 1 si gioca da partita nuova, gli altri dalla città con un salvataggio di prova (come tools/foto-bozze.mjs).
-// Uso: node tools/misura-3d.mjs [--episodio e01] [--build dist-3d] [--larghezze 360,375,412] [--fino verbale] [--foto cartella] [--rosso tocco|cartelli]
+// Uso: node tools/misura-3d.mjs [--episodio e01] [--build dist-3d] [--larghezze 360,375,412] [--fino verbale] [--foto cartella] [--rosso tocco|cartelli|leggibile]
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
@@ -19,12 +19,23 @@ if (!existsSync(join(build, 'index.html'))) { console.error(`Manca ${build}: VAL
 if (foto) mkdirSync(foto, { recursive: true });
 const server = createServer((q, s) => { const u = decodeURIComponent(q.url.split('?')[0]), p = join(build, u === '/' ? 'index.html' : u); if (!existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TIPI[extname(p)] ?? 'application/octet-stream' }); return s.end(readFileSync(p)); });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
-const ROSSI = { tocco: '.palco-tasto, .opzione { min-height: 20px !important; height: 20px !important; padding: 0 !important }', cartelli: '.palco .cartello { left: 0 !important; top: 200px !important }' };
+const ROSSI = { tocco: '.palco-tasto, .opzione { min-height: 20px !important; height: 20px !important; padding: 0 !important }', cartelli: '.palco .cartello { left: 0 !important; top: 200px !important }',
+  leggibile: 'main.tre :is(.scheda, .messaggio) p { color: #fff !important }' };
 
 /** Nella pagina: i problemi della schermata che si vede adesso. */
 function guarda() {
   const guai = [], W = innerWidth, H = innerHeight, palco = document.querySelector('.palco'), r = (e) => e.getBoundingClientRect();
   const visto = (e) => { const b = r(e), c = getComputedStyle(e); return b.width > 0 && b.height > 0 && c.visibility !== 'hidden' && !e.closest('[hidden]'); };
+  // Ogni scritta si legge (PO-173, WCAG 1.4.3: 4,5:1; 3:1 se grande): colore contro il primo fondo pieno che ha dietro, il velo scuro se non ne ha
+  const rgb = (c) => { const m = c.match(/[\d.]+/g)?.map(Number); return m && (m[3] ?? 1) > 0.9 && c.startsWith('rgb') ? m : null; };
+  const lume = (m) => { const [a, b, c] = m.slice(0, 3).map((v) => { const q = v / 255; return q <= 0.03928 ? q / 12.92 : ((q + 0.055) / 1.055) ** 2.4; }); return 0.2126 * a + 0.7152 * b + 0.0722 * c; };
+  for (const e of document.querySelectorAll('main.tre > :is(.scena, .testata, .fiducia) *')) {
+    if (!visto(e) || !e.checkVisibility({ opacityProperty: true }) || e.closest('.solo-lettore, :disabled, [aria-hidden="true"].riserva') || ![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) continue;
+    let fondo = null; for (let q = e; q && !fondo && !q.matches('main'); q = q.parentElement) fondo = rgb(getComputedStyle(q).backgroundColor);
+    const s = getComputedStyle(e), testo = rgb(s.color); if (!testo) continue;
+    const [p, q] = [lume(testo), lume(fondo ?? [48, 45, 58])].sort((x, y) => y - x), k = (p + 0.05) / (q + 0.05), grande = parseFloat(s.fontSize) >= 24 || (parseFloat(s.fontSize) >= 18.6 && Number(s.fontWeight) >= 700);
+    if (k < (grande ? 3 : 4.5)) guai.push(`scritta poco leggibile (${k.toFixed(1)}:1): «${e.textContent.trim().slice(0, 30)}» .${e.className}`);
+  }
   if (document.documentElement.scrollWidth > W + 1) guai.push(`scorrimento laterale di ${document.documentElement.scrollWidth - W} px`);
   if (!palco) return guai;
   if (palco.dataset.pronta !== 'si') guai.push('scena non pronta');

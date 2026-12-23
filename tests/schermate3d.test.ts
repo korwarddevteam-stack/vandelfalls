@@ -2,6 +2,9 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { RIPRESE } from '../src/resa/mappa3d/luoghi.ts';
+import { NOMI_FIGURE } from '../src/resa/mappa3d/figure3d.ts';
+import { figuraFonte } from '../src/resa/ritratti.tsx';
+import { chiDi } from '../src/resa/vignette-chiamata.tsx';
 import { quadriFinale, SFONDI, sfondoDi, GIRO_HOME, type Sfondo } from '../src/resa/mappa3d/sfondi.ts';
 import { avantiGuida, contiGuida, GUIDA_INIZIO, indietroGuida, PASSI_GUIDA } from '../src/resa/mappa3d/Wizard.tsx';
 
@@ -39,4 +42,14 @@ describe('sfondi 3D', () => {
     expect(fili.length).toBeGreaterThan(6);
     for (const c of ['confermato', 'prorogato', 'sostituito', null]) { const q = quadriFinale(fili, c); expect(q.at(-1)!.ripresa).toBe('bar'); for (const x of q) { expect(RIPRESE).toHaveProperty(x.ripresa); expect(testi[x.titolo!], x.titolo).toBeTruthy(); expect(testi[x.testo!], x.testo).toBeTruthy(); } }
   });
+});
+
+describe('figure 3D al posto delle icone (D-295)', () => {
+  it('ogni unità e ogni fonte dei dati ha una figura che il motore disegna', () => {
+    const dati = readdirSync('data', { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.json')).map((f) => readFileSync(`data/${f}`, 'utf8')).join('\n');
+    const fonti = new Set([...dati.matchAll(/"fonte": *"([^"]+)"/g)].map((m) => m[1]!)); expect(fonti.size).toBeGreaterThan(30);
+    for (const f of fonti) expect(NOMI_FIGURE, f).toContain(figuraFonte(f, chiDi(f)));
+    for (const r of ['squadre', 'steward', 'mediatore', 'transenne', 'vice', 'radio']) expect(NOMI_FIGURE).toContain(r);
+  });
+  it('la stessa fonte ha sempre la stessa faccia', () => { expect(figuraFonte('comando', chiDi('comando'))).toBe(figuraFonte('comando', chiDi('comando'))); });
 });

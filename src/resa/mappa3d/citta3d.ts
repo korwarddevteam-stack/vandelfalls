@@ -40,6 +40,8 @@ export function costruisciCitta(pianta: Pianta): Citta {
   }
   piano.setAttribute('color', new BufferAttribute(tinte, 3)); piano.computeVertexNormals();
   const terra = new Mesh(piano, fumetto({ vertexColors: true, map: selciato(70) })); terra.receiveShadow = true; gruppo.add(terra);
+  // Campagna tutt'attorno: con poco posto libero la camera si allontana e guarda anche oltre il bordo della città
+  const campagna = new Mesh(new PlaneGeometry(1600, 1600).rotateX(-Math.PI / 2), fumetto({ color: scura })); campagna.position.y = -0.4; gruppo.add(campagna);
 
   // Piazzale e strade
   const largo = new Mesh(new CylinderGeometry(1, 1, 0.12, 56).scale(47, 1, 41).translate(0, 0, 6), fumetto({ color: col('piazzale'), map: selciato(9) }));

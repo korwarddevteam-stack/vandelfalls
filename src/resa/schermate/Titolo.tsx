@@ -1,6 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { BookOpen, Ellipsis, Heart, Info, Lightbulb, Play, RotateCcw, ShieldCheck, Smartphone } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { GAME_VERSION } from '../../versione.ts';
 import { spento } from '../../interruttori.ts';
 import { BUILD } from '../build.ts';
@@ -14,7 +14,7 @@ import { t } from '../dati.ts';
 import { Icona } from '../icone.tsx';
 import { VignettaHome } from '../vignette-home.tsx';
 
-export function Titolo(p: { puoRiprendere: boolean; nuova: () => void; riprendi: () => void; crediti: () => void; privacy: () => void; avviso?: string | null; sal: Salvataggio | null; importata: (s: Salvataggio) => void; /** PO-173: guida giocabile 3D, al posto delle pagine */ guida?: (() => void) | undefined }) {
+export function Titolo(p: { puoRiprendere: boolean; nuova: () => void; riprendi: () => void; crediti: () => void; privacy: () => void; avviso?: string | null; sal: Salvataggio | null; importata: (s: Salvataggio) => void; /** PO-173: guida giocabile 3D, al posto delle pagine */ /** PO-173: passa dal 3D alla mappa dall'alto e ritorno (telefoni lenti) */ mappa?: ReactNode; guida?: (() => void) | undefined }) {
   const [daImportare, setDaImportare] = useState<Salvataggio | null>(null);
   const [errore, setErrore] = useState<string | null>(null);
   const [importata, setImportata] = useState(false);
@@ -75,7 +75,7 @@ export function Titolo(p: { puoRiprendere: boolean; nuova: () => void; riprendi:
         <button ref={tastoAltro} type="button" className="pulsante piccolo home-tasto-altro" data-azione="altro" aria-expanded={altro} aria-controls="home-altro" onClick={() => setAltro((x) => !x)}><Icona di={Ellipsis} />{t('home.altro')}</button>
       </div>
       <div id="home-altro" className="home-altro" data-altro hidden={!altro} onKeyDown={(e) => { if (e.key === 'Escape') { setAltro(false); tastoAltro.current?.focus(); } }}>
-        {secondari}{versione}
+        {secondari}{p.mappa}{versione}
       </div>
       <p className="tenue avviso-finzione">{t('gioco.avviso')}</p>
     </>

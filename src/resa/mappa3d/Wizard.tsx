@@ -6,6 +6,7 @@ import { useState, type ReactNode } from 'react';
 import { t } from '../dati.ts';
 import { Fiducia } from '../fiducia.tsx';
 import { Icona, iconaRisorsa } from '../icone.tsx';
+import { Figura } from '../ritratti.tsx';
 import { useIndietro } from '../indietro.ts';
 import type { MappaProps } from '../mappa/Mappa.tsx';
 import type { Vista3D } from './regia.ts';
@@ -78,11 +79,11 @@ function Passi(p: { s: StatoGuida; passo: Passo; setS: (f: (x: StatoGuida) => St
       <div className="scheda">
         <span className={`etichetta${fatta ? ' fatta' : ''}`}>{fatta ? <><Icona di={Check} />{t('guida3d.fatto')}</> : t('guida3d.prova')}</span>
         <h2>{t(`guida3d.${passo}.t`)}</h2>
-        {passo === 'chiamata' && !fatta && <p className="tenue"><Icona di={Radio} /> {t('guida3d.chiamata.chi')}</p>}
+        {passo === 'chiamata' && !fatta && <p className="tenue"><Figura nome="radio" di={Radio} /> {t('guida3d.chiamata.chi')}</p>}
         <p role="status">{t(detto)}</p>
       </div>
       {passo === 'schiera' && !fatta && <div className="vassoio" role="group" aria-label="Unità da schierare">
-        <button type="button" className={`unita${s.inMano ? ' scelta' : ''}`} data-risorsa={UNITA} aria-pressed={s.inMano} onClick={() => p.setS((x) => ({ ...x, inMano: !x.inMano }))}><Icona di={iconaRisorsa(UNITA)} /><span className="unita-nome">{t(`risorsa.${UNITA}`)}</span><strong>1</strong></button></div>}
+        <button type="button" className={`unita${s.inMano ? ' scelta' : ''}`} data-risorsa={UNITA} aria-pressed={s.inMano} onClick={() => p.setS((x) => ({ ...x, inMano: !x.inMano }))}><Figura nome={UNITA} di={iconaRisorsa(UNITA)} /><span className="unita-nome">{t(`risorsa.${UNITA}`)}</span><strong>1</strong></button></div>}
       {passo === 'chiamata' && !fatta && <div className="opzioni">{(['apri', 'aspetta'] as const).map((x) => (
         <button type="button" key={x} className="opzione" data-opzione={x} onClick={() => rispondi(x)}><span className="tasto" aria-hidden="true">{x === 'apri' ? 'A' : 'B'}</span><span className="opzione-testo">{t(`guida3d.chiamata.${x}`)}</span></button>))}</div>}
       {comandi}

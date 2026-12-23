@@ -21,7 +21,7 @@ export function Sala(p: { m: Missione; avanti: () => void }) {
       passi={[<div key="sfida" className="scheda stasera" data-stasera><p className="etichetta">Stasera</p><VignettaApertura m={p.m} />{sfida}</div>, ...battute.map((x, i) => (
         <Fragment key={i}>
           <Messaggio classe="vice" dati={`vice-${i + 1}`}>
-            {i === 0 && <Mittente icona={Coffee} nome="Il vice" vice />}
+            {i === 0 && <Mittente icona={Coffee} nome="Il vice" vice chi="vice" />}
             <p className={i === 0 ? 'testo-vice' : undefined}>{t(x)}</p>
           </Messaggio>
         </Fragment>
