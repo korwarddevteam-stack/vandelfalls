@@ -63,8 +63,8 @@ function guarda() {
     for (let y = y0; y <= y1 - 43 && !ok; y += 1) for (let x = x0; x <= x1 - 43 && !ok; x += 4) ok = [1, 22, 43].every((dy) => [1, 22, 43].every((dx) => mio(x + dx, y + dy)));
     if (!ok) guai.push(`settore senza 44 px liberi: ${id}`);
   }
-  const pulsanti = [...document.querySelectorAll('main.tre .scena .pulsante:not([disabled])')].filter(visto), primo = pulsanti.find((e) => e.closest('.passi-nav')) ?? pulsanti[0]; // nel verbale il principale è «Avanti» fisso in basso; «Condividi» scorre col testo
-  if (primo) { const b = r(primo); if (b.top < 0 || b.bottom > H + 1) guai.push(`pulsante principale fuori vista (${Math.round(b.bottom - H)} px sotto)`); }
+  const pulsanti = [...document.querySelectorAll('main.tre .scena .pulsante:not([disabled])')].filter(visto), primo = pulsanti.find((e) => e.closest('.passi-nav')) ?? pulsanti[0]; // nel verbale il principale è «Avanti» fisso in basso; «Condividi» scorre col testo, e all'ultimo passo anche i pulsanti finali (C17-22)
+  if (primo && !primo.closest('[data-ultimo="si"]')) { const b = r(primo); if (b.top < 0 || b.bottom > H + 1) guai.push(`pulsante principale fuori vista (${Math.round(b.bottom - H)} px sotto)`); }
   const risposte = [...document.querySelectorAll('main.tre .opzione')].filter(visto); if (risposte.length && r(risposte.at(-1)).bottom > H + 1) guai.push(`ultima risposta sotto lo schermo di ${Math.round(r(risposte.at(-1)).bottom - H)} px`);
   return guai;
 }
@@ -93,7 +93,15 @@ await Promise.all(arg('larghezze', '360,375,412').split(',').map(Number).map(asy
     const s = await p.evaluate(() => { const m = document.querySelector('main'); return { n: m?.dataset.schermata, o: m?.dataset.ondata, q: document.querySelector('.film-quadro')?.dataset.quadro?.replace('/', 'di') ?? document.querySelector('[data-messaggio^="chiamata-"]')?.dataset.messaggio?.slice(9) ?? '', firma: document.querySelector('main')?.innerText }; });
     if (s.n === 'film' && !s.q) continue; // il film sta entrando
     fermi = s.firma === ultima ? fermi + 1 : 0; ultima = s.firma; if (fermi > 25) { guai.push(`fermo su ${s.n}`); break; }
-    await controlla([s.n, s.o, s.q].filter(Boolean).join('-')); if (s.n === fino) break;
+    await controlla([s.n, s.o, s.q].filter(Boolean).join('-'));
+    if (s.n === fino) { // PO-174: il verbale fino in fondo (fine stagione compresa), poi il fischio e il finale dove ci sono
+      for (let k = 2; s.n === 'verbale' && k < 9 && await clic('.scena [data-azione="passo"]'); k++) { await p.waitForTimeout(80); await controlla(`verbale-passo-${k}`); }
+      if (s.n === 'verbale' && missione.episodio === 36 && await clic('.scena [data-azione="epilogo"]')) for (let k = 1; k < 12; k++) {
+        await p.waitForTimeout(400); const n = await p.evaluate(() => `${document.querySelector('main')?.dataset.schermata}`); if (!['fischio', 'epilogo'].includes(n)) break;
+        await controlla(`${n}-${k}`); if (!(await clic('[data-azione="film-avanti"]') || await clic('.scena [data-azione="avanti"]'))) break;
+      }
+      break;
+    }
     if (s.n === 'schieramento') {
       if (await clic('[data-azione="conferma-davvero"]')) continue;
       for (const [r, x] of SCHIERA) { await clic(`.unita[data-risorsa="${r}"][aria-pressed="false"]`); await p.waitForTimeout(20); await clic(`[data-settore="${x}"] .settore-punto`); await p.waitForTimeout(20); }

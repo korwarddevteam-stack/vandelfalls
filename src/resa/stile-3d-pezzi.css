@@ -22,7 +22,7 @@ main.tre .testata-n { border-radius: var(--raggio-2); box-shadow: 0 var(--bordo)
 main.tre > .fiducia { border-radius: var(--raggio-2); background: var(--tre-luce) var(--giallo); color: var(--nero); box-shadow: var(--tre-scheda); }
 
 /* Il testo che sta fuori dalle schede è chiaro sul velo */
-main.tre > .scena > :is(.tenue, .riposo), main.tre > .scena :is(.nota-unita, .in-mano) { color: var(--bianco); }
+main.tre > .scena > :is(.tenue, .riposo), main.tre .passo > .tenue, main.tre [data-fine-stagione] > .tenue, main.tre > .scena :is(.nota-unita, .in-mano) { color: var(--bianco); }
 main.tre .barra-schieramento { background: none; }
 
 /* Le unità: figure in rilievo su una pedana */
@@ -62,3 +62,9 @@ main.tre > .scena .fiducia { color: var(--bianco); }
 /* Sotto i pulsanti fissi in fondo non spunta il testo che scorre */
 main.tre > .scena :is(.passi-nav, .decidi-risposta)::before { content: ''; position: absolute; z-index: -1; inset: 50% calc(-1 * var(--spazio-4)) calc(-1 * var(--spazio-5)); background: var(--tre-inchiostro); }
 main.tre > .scena .decidi-risposta { z-index: 4; }
+/* Fuori dalle schede: titoli e pallini dei passi si vedono sul velo */
+main.tre > .scena h2:not(:is(.scheda, .messaggio, .film-didascalia, .home-altro) *) { color: var(--bianco); }
+main.tre .passi li.fatto { background: var(--giallo); }
+main.tre .avviso { padding: var(--spazio-1) var(--spazio-2); font-size: var(--testo-piccolo); line-height: var(--linea-stretta); }
+main.tre > .scena > .avviso { margin: var(--spazio-1) 0; }
+main.tre .tono-ondata > .tenue { width: fit-content; padding: var(--spazio-1) var(--spazio-2); background: var(--nero); color: var(--bianco); }
