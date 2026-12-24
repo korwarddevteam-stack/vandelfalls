@@ -35,9 +35,9 @@
 //   SAVE_VERSION 4 invariata. Provini approvati dal PO.
 //   guardiano: tools/foto-d283.mjs (giro d283 nel passo altezze, bracci a 360) e po149 (fallito); rossi C283P01, C283A01, C283E01-04,
 //   C283N01, C283V01-03, C283C01, C283F01.
-// 0.73.0 – tutto il gioco in 3D (PO-171, PO-173; D-287…D-293). La 0.72.0 (pastiglie ferme) resta ferma per scelta del PO (D-289).
+// 0.73.0 – tutto il gioco in 3D (PO-171, PO-173, PO-174; D-287…D-298). La 0.72.0 (pastiglie ferme) resta ferma per scelta del PO (D-289).
 //   causa: «Rendi il gioco più 3D», «deve avere anche le scene iniziali 3D, deve spiegare il gioco con un wizard».
 //   misura: 60 partite automatiche intere, 36 episodi, a 360/375/412 (tools/misura-3d.mjs): vedi docs/3d/PIANO.md; offline O1-O4 verde anche
 //   sulla build 3D; senza WebGL, o se il 3D non si carica, si gioca con la mappa di prima. SAVE_VERSION 4 invariata.
-//   guardiano: passo «tre-d» della catena grafica (rossi «tocco» e «cartelli»); tests/regia3d, pianta3d, copione3d, schermate3d.
+//   guardiano: passo «tre-d» della catena grafica (rossi «tocco», «cartelli», «leggibile» e «vuota»); tests/regia3d, pianta3d, copione3d, schermate3d.
 export const GAME_VERSION = '0.73.0';
