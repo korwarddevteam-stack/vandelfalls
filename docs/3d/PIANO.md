@@ -63,6 +63,6 @@ Solo nella versione 3D: con la mappa di prima le schermate restano quelle (D-289
   diverse il giorno dopo. Non tocca storia, stelle o registro.
 - Carriera (`Carriera.tsx`): una casella per episodio, i totali, le serate.
 Salvataggio: campi facoltativi `serata`, `serate`, `episodi.X.obiettivi`; SAVE_VERSION 4 invariata.
-Testi nuovi in `data/testi/it/carriera.json`, da approvare. Guardiano: `tests/serata.test.ts`.
+Testi nuovi in `data/testi/it/carriera.json`, approvati dal PO il 24/12 (D-305). Guardiano: `tests/serata.test.ts`.
 
 Aperti: fluidità sul telefono confermata dal PO a parole («Va bene da cellulare»), non misurata.
