@@ -1,6 +1,6 @@
 /* 3D su schermi larghi (PO-175): computer, tablet e telefono coricato. La città riempie tutto lo schermo, i comandi stanno in un
    pannello a destra; Mappa3D.tsx legge --colonna e inquadra a sinistra. Sotto questa misura non cambia nulla. */
-@media (min-aspect-ratio: 1 / 1) and (min-width: 700px) {
+@media (min-aspect-ratio: 5 / 4) {
   main.tre { --colonna: var(--pannello); --scheda-max: 100dvh; max-width: none; }
   main.tre:is([data-schermata="verbale"], [data-schermata="tono"], [data-schermata="rapporto"], [data-schermata="fischio"]) { --scheda-max: 100dvh; }
   main.tre > :is(.testata, .fiducia, .scena):not(#_) { box-sizing: border-box; align-self: flex-end; width: calc(var(--colonna) - 2 * var(--spazio-3)); margin-right: var(--spazio-3); }

@@ -47,7 +47,7 @@ function guarda() {
   }
   for (const e of document.querySelectorAll('main.tre .scheda')) if (visto(e) && ![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && ![...e.children].some((x) => visto(x) && !x.matches('.etichetta'))) guai.push(`scheda vuota: «${e.textContent.trim().slice(0, 30)}»`); // PO-174
   // PO-175: su schermo largo la città riempie la finestra; il fondo dei pulsanti fissi resta attaccato ai pulsanti, non alla pagina
-  const casa = document.querySelector('main.tre'); if (innerWidth >= innerHeight && innerWidth >= 700 && casa && casa.clientWidth < innerWidth - 20) guai.push(`la scena non riempie lo schermo: ${casa.clientWidth} px su ${innerWidth}`);
+  const casa = document.querySelector('main.tre'); if (innerWidth >= innerHeight * 1.25 && casa && casa.clientWidth < innerWidth - 20) guai.push(`la scena non riempie lo schermo: ${casa.clientWidth} px su ${innerWidth}`);
   for (const e of document.querySelectorAll('main.tre > .scena :is(.passi-nav, .decidi-risposta)')) if (visto(e) && getComputedStyle(e).position === 'static') guai.push(`fondo dei pulsanti steso sulla pagina: .${e.className}`);
   // PO-176: niente scorrimento dove non serve. Di lato mai; in giù solo dove il testo è davvero più lungo dello spazio
   for (const e of document.querySelectorAll('html, body, #app, #app *')) {

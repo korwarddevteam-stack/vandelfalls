@@ -61,7 +61,7 @@ export class Mondo {
     this.#scorta = new Corteo(VIE.strada_cinderwick!, 14, { primario: col('divisa'), secondario: col('divisa') }, 0, 5.4);
     this.#camini = new Fumo(this.#citta.ciminiere.map((dove) => ({ dove, largo: 0.8, sale: 24, lato: 7.5, n: 13, colore: col('fumo-chiaro'), vento: 0.55 })));
     this.#fumogeni = new Fumo([-9, -4, 1, 6].map((z) => ({ dove: [-27, 6, z], largo: 2.4, sale: 15, lato: 7, n: 18, colore: col('fumo-rosso'), vento: 0.3 })), 6); this.#fumogeni.quanto.value = 0;
-    this.#cortina = new Fumo([-34, -12, 12, 34].map((x) => ({ dove: [x, 2, 34], largo: 13, sale: 30, lato: 26, n: 12, colore: col('fumo-chiaro'), vento: 0.1 })), 7);
+    this.#cortina = new Fumo([-34, -12, 12, 34].map((x) => ({ dove: [x, 2, 34], largo: 13, sale: 30, lato: 26, n: 22, colore: col('fumo-chiaro'), vento: 0.1 })), 7, true);
     this.#api = new Fumo([{ dove: [-25.8, 10, 0.8], largo: 1.8, sale: 2.6, lato: 0.75, n: 60, colore: col('--giallo'), vento: 0.3 }], 8); this.#api.punti.visible = false;
     this.#sole.castShadow = true; this.#sole.shadow.mapSize.set(2048, 2048); this.#sole.shadow.bias = -0.0008; this.#sole.shadow.normalBias = 0.5;
     Object.assign(this.#sole.shadow.camera, { left: -115, right: 115, top: 100, bottom: -100, near: 1, far: 320 });
