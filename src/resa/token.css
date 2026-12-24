@@ -4,6 +4,7 @@
    ombre piatte. Mappa aerea al tramonto (D-067): i suoi colori stanno qui sotto, «--mappa-*». */
 /* Misura vera (px) anche quando il pannello segue la finestra: la legge Mappa3D.tsx */
 @property --colonna { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --cartello-largo { syntax: '<length>'; inherits: true; initial-value: 132px; }
 :root {
   /* Fumetto */
   --giallo: #ffd400;
@@ -273,7 +274,7 @@
   --largo-titolo: clamp(26px, 3.2dvh, 36px);
   --largo-film: clamp(18px, 2.3dvh, 26px);
   --film-largo: clamp(560px, 72dvh, 900px);
-  --cartello-largo-ampio: 176px;
+  --cartello-largo-ampio: clamp(176px, 25dvh, 260px);
   --tocco-min: 44px;
   --settore: 44px;
   --pastiglia: 24px;

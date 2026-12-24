@@ -20,7 +20,7 @@
   main.tre.giu .palco .palco-comandi { right: var(--spazio-4); }
 
   /* Dove la schermata lascia una finestra, la finestra è tutta la parte a sinistra */
-  main.tre.tre-piena > .scena:not(#_) { flex: 1; justify-content: flex-end; }
+  main.tre.tre-piena > .scena:not(#_) { flex: 1; justify-content: safe flex-end; }
   main.tre.tre-piena > .scena [data-finestra]:not(.home-vignetta) { position: absolute; inset: 0 var(--colonna) 0 0; margin: 0; }
   main.tre.tre-piena > .scena .tono-ondata[data-finestra] { inset: 0; padding: var(--spazio-5); }
   main.tre[data-schermata="tono"] .palco::after { display: none; }
