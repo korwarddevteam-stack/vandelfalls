@@ -111,7 +111,7 @@ await Promise.all(arg('larghezze', '360,375,412').split(',').map(Number).map(asy
   let ultima = '', fermi = 0, inSerata = false; // PO-178 C: con «--serata si», dopo il verbale: carriera e serata a sorpresa fino in fondo
   for (let i = 0; i < 260; i++) {
     await p.waitForTimeout(60);
-    const s = await p.evaluate(() => { const m = document.querySelector('main'); return { n: m?.dataset.schermata, o: m?.dataset.ondata, q: document.querySelector('.film-quadro')?.dataset.quadro?.replace('/', 'di') ?? document.querySelector('[data-messaggio^="chiamata-"]')?.dataset.messaggio?.slice(9) ?? '', firma: document.querySelector('main')?.innerText }; });
+    const s = await p.evaluate(() => { const m = document.querySelector('main'); return { n: m?.dataset.schermata, o: m?.dataset.ondata, q: document.querySelector('.film-quadro')?.dataset.quadro?.replace('/', 'di') ?? document.querySelector('[data-messaggio^="chiamata-"]')?.dataset.messaggio?.slice(9) ?? (m?.dataset.schermata === 'sala' ? document.querySelector('.scena .passi')?.dataset.passo?.replace('/', 'di') : null) ?? '', firma: document.querySelector('main')?.innerText }; });
     if (s.n === 'film' && !s.q) continue; // il film sta entrando
     fermi = s.firma === ultima ? fermi + 1 : 0; ultima = s.firma; if (fermi > 25) { guai.push(`fermo su ${s.n}`); break; }
     await controlla([inSerata ? 'serata' : '', s.n, s.o, s.q].filter(Boolean).join('-'));
