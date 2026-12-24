@@ -16,9 +16,10 @@ export function Sala(p: { m: Missione; avanti: () => void }) {
   const [passo, setPasso] = useState(0);
   const battute = p.m.introduzione ?? [`testi:${p.m.id}.introduzione`];
   const sfida = Sfida({ m: p.m }); // la sfida della serata è il primo passo, se ci sono club
+  // Serate senza sfida (e04, e11, e17, e30, e35): nel 3D la vignetta non c'è e la scheda restava vuota (PO-174): dice il fatto della serata
   return (
     <Passi nome="Sala operativa" passo={passo} vai={setPasso}
-      passi={[<div key="sfida" className="scheda stasera" data-stasera><p className="etichetta">Stasera</p><VignettaApertura m={p.m} />{sfida}</div>, ...battute.map((x, i) => (
+      passi={[<div key="sfida" className="scheda stasera" data-stasera><p className="etichetta">Stasera</p><VignettaApertura m={p.m} />{sfida ?? <p className="stasera-fatto">{t(`testi:${p.m.id}.ondata1.i`)}</p>}</div>, ...battute.map((x, i) => (
         <Fragment key={i}>
           <Messaggio classe="vice" dati={`vice-${i + 1}`}>
             {i === 0 && <Mittente icona={Coffee} nome="Il vice" vice chi="vice" />}

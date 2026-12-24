@@ -95,7 +95,7 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
   const ridis = useRef(ridisegna); ridis.current = ridisegna;
 
   const { ondata, storia, aperta } = vista, piena = useMemo(() => follaDellOndata(p.m, ondata), [p.m, ondata]), momento = luceDi(p.m, ondata, piena), folla = p.vuota ? { spalti: 'vuoti' as const, cortei: [] } : piena;
-  const uno = p.m.id === 'e01', base = scenaDi(uno ? storia : null, uno ? aperta?.id : undefined), scena = JSON.stringify({ ...(settori.some((s) => s.id === 'piazzale') ? base : { ...base, piazzale: 0 }), ...vista.scena }), cose = JSON.stringify(coseDi(p.m, storia, aperta));
+  const uno = p.m.id === 'e01', base = scenaDi(uno ? storia : null, uno ? aperta?.id : undefined), scena = JSON.stringify({ ...(settori.some((s) => s.id === 'piazzale') ? base : { ...base, piazzale: 0 }), ...vista.scena }), cose = JSON.stringify(vista.cose ?? coseDi(p.m, storia, aperta));
   const livelli = Object.fromEntries(settori.map((s) => [s.id, p.tensione ? livello(p.tensione[s.id] ?? 0) : null]));
   const stato = JSON.stringify([momento, scena, folla, livelli, p.accesi, p.presenze, vista.cortina, vista.film, cose, pronta, vista.chi, vista.umore, vista.umoreVice, vista.spento]);
   useEffect(() => {

@@ -86,7 +86,7 @@ export function useProva3D(schermata: string) {
     let pezzi: Pezzi = c, vista: Vista3D;
     if (film) {
       const i = Math.min(quadro, quadri.length - 1), q = quadri[i]!, scelte = q.scelta === undefined ? null : c.finale!.scelte.slice(0, q.scelta + 1), quale = scelte?.at(-1)?.ondata ?? ondata;
-      vista = { ondata: quale, storia: scelte ? { ondata: quale, scelte } : ic, ripresa: q.ripresa, cortina: q.cortina, film: true };
+      vista = { ondata: quale, storia: scelte ? { ondata: quale, scelte } : ic, ripresa: q.ripresa, cortina: q.cortina, film: true, cose: q.cose, ...(q.ripresa === 'sala' ? { chi, taglio: true, umore: 'calmo' as const } : {}) };
       pezzi = { nome: 'film', testata: null, mappa: {}, corpo: <Film quadri={quadri} i={i} vai={setQuadro} sopra={passo === 'finale' ? t('regia.finale') : undefined} ultimo={passo === 'finale' ? 'regia.verbale' : passo === 'apertura' ? 'regia.gioca' : 'regia.avanti'} fine={() => setVisti((v) => [...v, passo])} /> };
     } else {
       const acceso = c.mappa?.accesi?.[0], ferma = c.eco && tornata !== c.eco, ultima = ic?.scelte.at(-1), detta = ultima ? sceltaLeggibile(m, ultima).chiamata : undefined;

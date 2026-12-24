@@ -6,6 +6,8 @@ import type { Missione } from '../../logica/tipi.ts';
 import type { ChiInSala } from './sala3d.ts';
 import type { Umore } from './personaggi.ts';
 import type { Folla } from '../mappa/folla.ts';
+import type { Cose } from './comparse.ts';
+import { battutaDi } from './copione.ts';
 
 /** Che cosa c'è in scena oltre a stadio, città e gente. */
 export interface Scena3D {
@@ -82,9 +84,9 @@ export function luceDi(m: Missione, ondata: number, folla: Folla): Momento {
   const n = folla.spalti === 'pieni' ? 2 : folla.spalti === 'deflusso' ? 3 : folla.spalti === 'arrivo' ? 1 : ondata === 1 ? 1 : ondata >= m.ondate.length ? 3 : 2;
   return n === 1 && m.mappa.ora === 'notte' ? 2 : n;
 }
-export interface Quadro { ripresa: string; titolo?: string; testo?: string; /** seconda riga, più piccola */ sotto?: string; /** cortina di fumo davanti */ cortina?: boolean; /** scena com'era a quella scelta */ scelta?: number }
+export interface Quadro { ripresa: string; titolo?: string; testo?: string; /** seconda riga, più piccola */ sotto?: string; /** cortina di fumo davanti */ cortina?: boolean; /** scena com'era a quella scelta */ scelta?: number; /** che cosa si vede in quel posto */ cose?: Cose }
 export interface Vista3D {
-  ondata: number; ripresa: string; cortina?: boolean;
+  ondata: number; ripresa: string; cortina?: boolean; /** gente e mezzi messi dal quadro */ cose?: Cose | undefined;
   /** le scelte che la scena racconta */ storia: Pick<InCorso, 'ondata' | 'scelte'> | null; /** la chiamata a cui si sta rispondendo */ aperta?: { id: string; settore?: string | undefined } | undefined;
   /** chi c'è in sala operativa e come sta */ chi?: ChiInSala; umore?: Umore; umoreVice?: Umore;
   /** luci che si spengono, 0-1 */ spento?: number; /** la scena si gira col dito anche senza cartelli */ gira?: boolean; /** ci si arriva di taglio, senza volo */ taglio?: boolean; /** ritocchi alla scena (guida) */ scena?: Partial<Scena3D>;
@@ -100,17 +102,35 @@ export const APERTURA: Quadro[] = [
   { ripresa: 'stadio', titolo: 'e01.titolo', testo: 'regia.derby' },
 ];
 /** Gli altri episodi (PO-174): il titolo sulla città, poi il posto della serata. Didascalie in data/testi/it/aperture3d.json. */
+/** Per ogni episodio: il posto e che cosa ci si vede (parole di comparse.ts). */
 export const POSTO_APERTURA: Record<string, string> = {
-  e02: 'stazione', e03: 'quartiere', e04: 'mercato', e05: 'tornelli', e06: 'piazza_concerto', e07: 'viale_stazione', e08: 'curva_cinderwick', e09: 'tangenziale', e10: 'curva_larkspire', e11: 'quartiere', e12: 'piazza_comune', e13: 'piazza_concerto', e14: 'biglietteria', e15: 'stazione', e16: 'magazzino', e17: 'piazza_municipio', e18: 'retro_tribuna', e19: 'magazzino', e20: 'strada_cinderwick', e21: 'ex_fonderia', e22: 'piazza_municipio', e23: 'casello', e24: 'piazza_municipio', e25: 'zona_rossa', e26: 'tribuna_autorita', e27: 'curva_gemellati', e28: 'banchine', e29: 'banchine', e30: 'piazza_municipio', e31: 'tribuna_autorita', e32: 'strada_larkspire', e33: 'tornelli', e34: 'tribuna_autorita', e35: 'perimetro_banca', e36: 'cantiere_stadio_nuovo',
+  e02: 'stazione fila:osp:22', e03: 'quartiere gente:n:8', e04: 'mercato gente:n:20 gente:kiln:12 bandiera:kiln', e05: 'tornelli steward:6 fila:n:16', e06: 'piazza_concerto folla:n:40',
+  e07: 'viale_stazione gente:osp:16', e08: 'curva_cinderwick', e09: 'tangenziale grigio auto:3', e10: 'curva_larkspire', e11: 'quartiere fila:kiln:22',
+  e12: 'piazza_comune fila:n:18', e13: 'piazza_concerto folla:n:44', e14: 'biglietteria fila:n:26', e15: 'stazione gente:osp:16 gente:kiln:10', e16: 'magazzino tizio:kiln',
+  e17: 'piazza_municipio folla:n:50', e18: 'retro_tribuna tizio', e19: 'magazzino scura', e20: 'strada_cinderwick', e21: 'ex_fonderia gente:kiln:12',
+  e22: 'piazza_municipio fila:kiln:26', e23: 'casello pullman:osp:3', e24: 'sala', e25: 'zona_rossa auto:4', e26: 'tribuna_autorita',
+  e27: 'curva_gemellati', e28: 'banchine polizia:6', e29: 'banchine scura polizia:4', e30: 'piazza_municipio folla:kiln:40 bandiera:kiln', e31: 'tribuna_autorita',
+  e32: 'strada_larkspire fila:sky:24', e33: 'tornelli polizia:6 fila:n:14', e34: 'tribuna_autorita', e35: 'perimetro_banca gente:n:16 auto:3', e36: 'cantiere_stadio_nuovo',
 };
-export const aperturaDi = (m: Missione): Quadro[] => (m.id === 'e01' ? APERTURA : [
-  { ripresa: 'citta', titolo: `${m.id}.titolo`, testo: `apertura.${m.id}.1`, cortina: true },
-  { ripresa: POSTO_APERTURA[m.id] ?? 'stadio', testo: `apertura.${m.id}.2` },
-]);
+export const aperturaDi = (m: Missione): Quadro[] => {
+  if (m.id === 'e01') return APERTURA;
+  const [ripresa = 'stadio', ...cose] = (POSTO_APERTURA[m.id] ?? 'stadio').split(' ');
+  return [{ ripresa: 'citta', titolo: `${m.id}.titolo`, testo: `apertura.${m.id}.1`, cortina: true }, { ripresa, testo: `apertura.${m.id}.2`, ...(cose.length ? { cose: { [ripresa]: cose } } : {}) }];
+};
+/** Chi può già essere lì quando l'ondata comincia. */
+const ATTESA = /\b(gente|folla|fila|festa|banda|pullman|pulmini)\b/;
+/** Le ondate il cui testo parla di gente o mezzi che nessun fatto mette in quel posto. */
+const STACCHI: Record<string, string> = {
+  'e04.3': 'fila:kiln:20', 'e06.4': 'folla:n:40', 'e08.4': 'fila:kiln:24', 'e09.4': 'fila:osp:20', 'e12.4': 'folla:kiln:30', 'e13.4': 'auto:4 gente:n:14',
+  'e16.4': 'grigio', 'e19.2': 'polizia:8 furgone', 'e19.4': 'fila:kiln:20', 'e23.4': 'pullman:osp:2', 'e32.4': 'fila:kiln:26',
+};
 /** Stacco all'inizio di ogni ondata: il momento della giornata, coi testi già approvati («eNN.ondataN», «.i»). Si guarda il posto
  *  del primo fatto dell'ondata; a partita in corso, lo stadio. */
 export function staccoDi(m: Missione, n: number): Quadro[] {
   const primo = m.ondate[n - 1]?.eventi[0], settore = primo && primo.tipo !== 'curva' ? primo.settore : 'stadio';
   const ripresa = m.id === 'e01' ? (n === 1 ? 'citta' : n === 2 ? 'stadio' : 'incrocio') : settore;
-  return [{ ripresa, titolo: `${m.id}.ondata${n}`, testo: `${m.id}.ondata${n}.i` }];
+  // Il posto non resta vuoto (PO-174): la gente e i mezzi del primo fatto dell'ondata in quel posto, senza il fatto stesso
+  const fatto = m.id === 'e01' ? undefined : m.ondate[n - 1]?.chiamate?.find((c) => c.settore === ripresa && ATTESA.test(battutaDi(m.id, c.id)?.prima ?? ''));
+  const cose = STACCHI[`${m.id}.${n}`]?.split(' ') ?? (fatto ? battutaDi(m.id, fatto.id)!.prima.split(/\s+/).filter((x) => ATTESA.test(x) && !x.includes('@')) : []);
+  return [{ ripresa, titolo: `${m.id}.ondata${n}`, testo: `${m.id}.ondata${n}.i`, ...(cose.length ? { cose: { [ripresa]: cose } } : {}) }];
 }

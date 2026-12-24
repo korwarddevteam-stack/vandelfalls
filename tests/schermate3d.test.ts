@@ -2,7 +2,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Missione } from '../src/logica/tipi.ts';
-import { aperturaDi } from '../src/resa/mappa3d/regia.ts';
+import { COSE } from '../src/resa/mappa3d/comparse.ts';
+import { aperturaDi, staccoDi } from '../src/resa/mappa3d/regia.ts';
 import { RIPRESE } from '../src/resa/mappa3d/luoghi.ts';
 import { NOMI_FIGURE } from '../src/resa/mappa3d/figure3d.ts';
 import { figuraFonte } from '../src/resa/ritratti.tsx';
@@ -59,7 +60,8 @@ describe('figure 3D al posto delle icone (D-295)', () => {
 it('ogni episodio dal 2 al 36 si apre con due quadri, sul posto della sua serata (PO-174)', () => {
   for (let n = 2; n <= 36; n++) {
     const id = `e${String(n).padStart(2, '0')}`, m = JSON.parse(readFileSync(`data/missioni/${id}.json`, 'utf8')) as Missione, q = aperturaDi(m);
-    expect(q, id).toHaveLength(2); expect(m.mappa.settori.map((s) => s.id), id).toContain(q[1]!.ripresa);
+    expect(q, id).toHaveLength(2); expect(['sala', ...m.mappa.settori.map((s) => s.id)], id).toContain(q[1]!.ripresa);
+    for (const x of [q[1]!, ...m.ondate.flatMap((_, k) => staccoDi(m, k + 1))]) for (const [dove, xs] of Object.entries(x.cose ?? {})) { expect(dove, id).toBe(x.ripresa); for (const y of xs) expect(COSE[y.split(':')[0]!], `${id} ${y}`).toBeTypeOf('function'); }
     for (const x of q) { const s = testi[x.testo!]; expect(s, `${id} ${x.testo}`).toBeTruthy(); expect(s!.length, `${id} lunga`).toBeLessThanOrEqual(100); }
   }
 });
