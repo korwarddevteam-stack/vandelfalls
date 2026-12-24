@@ -5,6 +5,7 @@
 import type { Genere } from '../dati/testi.ts';
 import type { Registro } from '../logica/episodi.ts';
 import type { InCorso } from '../logica/missione.ts';
+import type { Serata, Serate } from '../logica/serata.ts';
 
 // 2 – in_corso diventa lo stato della missione a scene (missione.ts, D-053); i v1 ripartono dalla missione;
 //     nuovo campo «episodi» = registro della mappa degli episodi (episodi.ts, D-059…D-062);
@@ -42,6 +43,9 @@ export interface Salvataggio {
   sconfitta?: InCorso | null;
   /** C17-16: schieramento non ancora confermato (unità messe sulla mappa), per non perderlo a una ricarica. Facoltativo. */
   bozza?: { missione: string; ondata: number; d: Record<string, Record<string, number>> } | null;
+  /** PO-178 C: la serata a sorpresa in corso (in_corso è la sua ondata) e il registro delle serate. Facoltativi, SAVE_VERSION invariata. */
+  serata?: Serata | null;
+  serate?: Serate | null;
 }
 
 type Grezzo = Record<string, unknown>;
@@ -104,6 +108,16 @@ function controllaVoce(id: string, x: unknown): string[] {
   if (m !== null && !(oggetto(m) && typeof m.esito === 'string' && typeof m.fallita === 'boolean' && [0, 1, 2, 3].includes(m.stelle as number))) p.push(`episodi.${id}.migliore malformato`);
   if (!oggetto(x.variabili_prima)) p.push(`episodi.${id}.variabili_prima non è un oggetto`);
   if (x.variabili_dopo !== null && !oggetto(x.variabili_dopo)) p.push(`episodi.${id}.variabili_dopo non è un oggetto né null`);
+  if (x.obiettivi !== undefined && !(Array.isArray(x.obiettivi) && x.obiettivi.every((o) => typeof o === 'string'))) p.push(`episodi.${id}.obiettivi non è un elenco di testi`);
+  return p;
+}
+
+const intero = (n: unknown) => Number.isInteger(n) && (n as number) >= 0;
+function controllaSerate(s: Grezzo): string[] {
+  const p: string[] = [], a = s.serata as Grezzo | null | undefined, b = s.serate as Grezzo | null | undefined;
+  if (a !== undefined && a !== null && !(oggetto(a) && typeof a.giorno === 'string' && Array.isArray(a.punti) && a.punti.every(intero) && Array.isArray(a.tappe)
+    && a.tappe.length > a.punti.length && a.tappe.every((x) => oggetto(x) && typeof x.missione === 'string' && intero(x.ondata)))) p.push('serata malformata');
+  if (b !== undefined && b !== null && !(oggetto(b) && typeof b.ultimo === 'string' && [b.giocate, b.migliore, b.punti].every(intero))) p.push('serate malformate');
   return p;
 }
 
@@ -137,6 +151,7 @@ export function controllaSalvataggio(s: Grezzo): string[] {
   const b = s.bozza as Grezzo | null | undefined;
   if (b !== undefined && b !== null && !(oggetto(b) && typeof b.missione === 'string' && Number.isInteger(b.ondata) && oggetto(b.d)
     && Object.values(b.d as Grezzo).every((x) => oggetto(x) && Object.values(x as Grezzo).every((n) => Number.isInteger(n) && (n as number) >= 0)))) p.push('bozza malformata');
+  p.push(...controllaSerate(s));
   return p;
 }
 

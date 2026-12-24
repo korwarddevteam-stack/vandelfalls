@@ -12,10 +12,11 @@ import { VignettaOndata } from '../vignette-gioco.tsx';
 import { Icona } from '../icone.tsx';
 import { spento } from '../../interruttori.ts';
 import { livello, statoSettore } from '../partita.ts';
+import { Stelle } from '../stelle.tsx';
 import { impegnateDaRisposte } from '../causa.ts';
 import type { InCorso } from '../../logica/missione.ts';
 
-export function Rapporto(p: { m: Missione; r: RapportoOndata; ultima: boolean; prossime: Record<string, number>; avanti: () => void; scelte?: InCorso['scelte'] }) {
+export function Rapporto(p: { m: Missione; r: RapportoOndata; ultima: boolean; prossime: Record<string, number>; avanti: () => void; scelte?: InCorso['scelte']; /** PO-178 C: ondata della serata a sorpresa: i suoi punti, e se è l'ultima */ serata?: { punti: number; ultima: boolean } | undefined }) {
   // PO-059: protagonista e vice con l'espressione della tensione più alta a fine ondata. Rosso C96P01: niente vignetta.
   const tono = tonoOndata(p.m.mappa.settori.map((s) => livello(p.r.tensione[s.id] ?? 0)), Object.values(p.r.scoperto).filter((n) => n > 0).length);
   const riposo = Object.entries(p.r.aRiposo).filter(([, n]) => n > 0);
@@ -50,7 +51,7 @@ export function Rapporto(p: { m: Missione; r: RapportoOndata; ultima: boolean; p
     <>
       {!spento('C96P01') && <div className="vignetta-cornice" data-tono={tono}><VignettaOndata tono={tono} genere={genereAttuale() === 'f' ? 'f' : 'm'} /></div>}
       {/* C18-09: la riga della fiducia prima dei settori: in fondo finiva sotto il pulsante fisso. Rosso C42F01: in fondo. */}
-      {!spento('C42F01') && fiducia}
+      {p.serata ? <div className="serata-stelle"><Stelle n={p.serata.punti} /></div> : !spento('C42F01') && fiducia}
       <div className="scheda">
       <ul className="elenco-settori">
         {p.m.mappa.settori.map((s) => {
@@ -79,7 +80,8 @@ export function Rapporto(p: { m: Missione; r: RapportoOndata; ultima: boolean; p
         <p className="tenue" data-disponibili="prossima">Disponibili nella prossima ondata: {Object.entries(p.prossime).map(([r, n]) => quante(n, r)).join(', ')}</p>
       )}
       <button className="pulsante" data-azione="avanti" onClick={p.avanti}>
-        {p.ultima ? <><Icona di={FileText} />Leggi il verbale</> : <>Prossima ondata<Icona di={ChevronRight} /></>}
+        {p.serata ? <>{t(p.serata.ultima ? 'serata.chiudi' : 'serata.prossima')}<Icona di={ChevronRight} /></>
+          : p.ultima ? <><Icona di={FileText} />Leggi il verbale</> : <>Prossima ondata<Icona di={ChevronRight} /></>}
       </button>
     </>
   );

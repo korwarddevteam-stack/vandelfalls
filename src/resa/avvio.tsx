@@ -12,6 +12,7 @@ import './stile-3d.css';
 import './stile-3d-schermate.css';
 import './stile-3d-pezzi.css';
 import './stile-3d-largo.css';
+import './stile-3d-carriera.css';
 import { App } from './App.tsx';
 import { Contenitore } from './errore.tsx';
 import { preparaSuoni } from './suoni.ts';

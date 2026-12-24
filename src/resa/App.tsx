@@ -15,7 +15,7 @@ import { dichiarate, genereAttuale, impostaGenere, missione, missioni, testoSe }
 import type { Genere } from '../dati/testi.ts';
 import { ConfermaNuova, SceltaGenere } from './schermate/SceltaGenere.tsx';
 import { Guida } from './schermate/Guida.tsx';
-import { chiudiEpisodio, iniziaEpisodio, prossimoEpisodio } from './episodi.ts';
+import { chiudiEpisodio, iniziaEpisodio, prossimoEpisodio, soglieDi } from './episodi.ts';
 import type { Risultato } from '../logica/episodi.ts';
 import { Mappa, type MappaProps } from './mappa/Mappa.tsx';
 import { centro, Voli, type Volo } from './mappa/Volo.tsx';
@@ -47,9 +47,14 @@ import { useIndietroApp } from './indietro.ts';
 import { scenaOndata, type TestataApp } from './app-ondata.tsx';
 import { useMossa } from './mossa-ui.tsx';
 import { segnaGuida3d, useProva3D } from './prova3d.tsx';
+import { Obiettivi } from './schermate/Obiettivi.tsx';
+import { Serata } from './schermate/Serata.tsx';
+import { Carriera } from './schermate/Carriera.tsx';
+import { apriTappa, chiudiTappa, serataDiOggi, testataSerata } from './serata-app.ts';
+import { puntiOndata, type Serata as DatiSerata } from '../logica/serata.ts';
 import { rinunciaMossa, rispostaDaRiprendere } from '../logica/mossa.ts';
 
-type Schermata = 'titolo' | 'crediti' | 'privacy' | 'conferma' | 'genere' | 'guida' | 'citta' | 'sala' | 'briefing' | 'gioco' | 'rapporto' | 'verbale' | 'fischio' | 'epilogo';
+type Schermata = 'titolo' | 'crediti' | 'privacy' | 'conferma' | 'genere' | 'guida' | 'citta' | 'sala' | 'briefing' | 'gioco' | 'rapporto' | 'verbale' | 'fischio' | 'epilogo' | 'serata' | 'carriera';
 
 // Interruttori rossi che agiscono sul CSS (token.css): C05R06 testi a 10 px e nomi sul bordo, C05R07 etichetta
 // lunga, C05N01 stato del rapporto che va a capo sotto il nome.
@@ -74,7 +79,8 @@ export function App() {
   const nuovaBozza = () => { setStoria([]); setBozza({}); };
   const annulla = () => { if (!storia.length || spento('C17C02')) return; setBozza(storia.at(-1)!); salvaBozza(storia.at(-1)!); setStoria(storia.slice(0, -1)); setAvviso(null); };
   const [scelta, setScelta] = useState<string | null>(null);
-  const [esito, setEsito] = useState<{ m: Missione; e: EsitoMissione; r: Risultato; migliore: boolean; ic: InCorso } | null>(null);
+  const [esito, setEsito] = useState<{ m: Missione; e: EsitoMissione; r: Risultato; migliore: boolean; ic: InCorso; nuovi?: string[] } | null>(null);
+  const [serataFinita, setSerataFinita] = useState<DatiSerata | null>(null); // PO-178 C: il risultato della serata appena chiusa
   const [scelto, setScelto] = useState<string | null>(null);
   const [spenti, setSpenti] = useState(0); // D-165: settori spenti dal fischio dell'ultimo derby // episodio scelto sulla mappa della città
   // PO-083: l'ondata da cui ripartire si calcola una volta a fine episodio (fino a ~0,7 s misurati su computer), non a ogni disegno
@@ -155,6 +161,11 @@ export function App() {
   };
   const giocaEpisodio = (id: string) => { setScelto(id); setSchermata('sala'); };
 
+  // PO-178 C: serata a sorpresa, solo nel 3D. «inSerata» = l'ondata in corso è una sua tappa.
+  const inSerata = sal?.in_corso && sal.serata ? sal.serata : null;
+  const giocaSerata = () => { const s = ultimo.current, x = s && serataDiOggi(s); if (!s || !x || s.in_corso) return; nuovaBozza(); setEco(null); setSerataFinita(null); aggiorna(apriTappa(s, x)); setSchermata('gioco'); };
+  const obiettiviDi = (x: Missione, nuovi?: string[]) => { const s = soglieDi(x.id); return prova.attiva && s ? <Obiettivi key="obiettivi" soglie={s} ondate={x.ondate.length} presi={sal?.episodi[x.id]?.obiettivi ?? []} nuovi={nuovi} /> : undefined; };
+
   const ic = sal?.in_corso ?? null;
   const m = ic ? missione(ic.missione) : scelto ? missione(scelto) : null;
   let nome: string = schermata;
@@ -183,7 +194,7 @@ export function App() {
   else if (schermata === 'verbale' && esito && sal) {
     // D-283 (D-10, M-8): nel verbale la barra della fiducia sta sotto la testata, come nelle altre schermate (prima sopra,
     // perché la testata del verbale è nella scena). Rosso C283V02: sopra la testata, come prima.
-    corpo = <Verbale m={esito.m} esito={esito.e} risultato={esito.r} migliore={esito.migliore}
+    corpo = <Verbale obiettivi={esito.r.fallita ? undefined : obiettiviDi(esito.m, esito.nuovi)} m={esito.m} esito={esito.e} risultato={esito.r} migliore={esito.migliore}
       fiducia={!spento('C34F01') && !spento('C283V02') ? <Fiducia valore={Number(esito.ic.variabili.credito ?? 0)} max={Number(dichiarate.get('credito')?.max ?? 10)} /> : undefined}
       rigioca={() => giocaEpisodio(esito.m.id)} citta={() => alla_citta(sal)} home={home} riparti={ripartenza(esito)}
       prossimo={prossimoEpisodio(sal) ? () => giocaEpisodio(prossimoEpisodio(sal)!.id) : undefined}
@@ -201,8 +212,13 @@ export function App() {
     corpo = <Fischio settori={n} spenti={spenti} spegni={(k) => setSpenti((x) => Math.min(n + 1, k < 0 ? x + 1 : k))} avanti={() => setSchermata('epilogo')} />;
   } else if (schermata === 'citta' && sal && !ic) {
     const fine = ultimoEpisodio(missioni);
-    corpo = <Citta tre={prova.attiva} sal={sal} scelto={m} scegli={setScelto} avvia={(x) => giocaEpisodio(x.id)} home={home}
+    corpo = <Citta tre={prova.attiva} serata={serataDiOggi(sal) ? () => { setSerataFinita(null); setSchermata('serata'); } : null} carriera={() => setSchermata('carriera')} sal={sal} scelto={m} scegli={setScelto} avvia={(x) => giocaEpisodio(x.id)} home={home}
       epilogo={fine && superato(sal.episodi, fine.id) && !spento('C161E01') ? () => setSchermata('epilogo') : undefined} />;
+  }
+  else if (schermata === 'serata' && sal && !ic && (serataFinita ?? serataDiOggi(sal))) {
+    corpo = <Serata s={(serataFinita ?? serataDiOggi(sal))!} finita={!!serataFinita} serate={sal.serate ?? null} gioca={giocaSerata} citta={() => alla_citta(sal)} home={home} />;
+  } else if (schermata === 'carriera' && sal && !ic) {
+    corpo = <Carriera sal={sal} vai={(id) => { setScelto(id); setSchermata('citta'); }} citta={() => alla_citta(sal)} home={home} />;
   }
   else if (schermata === 'titolo' || !sal || !m) { nome = 'titolo'; corpo = titolo; }
   else if (schermata === 'sala') {
@@ -210,7 +226,7 @@ export function App() {
     // C17-17: in sala non pulsa niente (non c'è ancora una chiamata). Rosso C35S01: tutti accesi, come prima.
     mappa = { accesi: spento('C35S01') ? m.mappa.settori.map((s) => s.id) : [] };
     testata = { etichetta: 'Sala operativa', titolo: t(m.titolo) };
-    corpo = <Sala m={m} avanti={() => { setVisti(Math.min(1, m.briefing.length)); setSchermata('briefing'); }} />;
+    corpo = <Sala m={m} obiettivi={obiettiviDi(m)} avanti={() => { setVisti(Math.min(1, m.briefing.length)); setSchermata('briefing'); }} />;
   } else if (schermata === 'briefing') {
     const ultimo = m.briefing[visti - 1];
     mappa = { accesi: ultimo?.settore ? [ultimo.settore] : [] };
@@ -232,14 +248,20 @@ export function App() {
     // Interruttore rosso C10S02: colore dalla sola tensione.
     mappa = { tensione: spento('C10S02') ? r.tensione : Object.fromEntries(Object.entries(r.tensione).map(([k, v]) => [k, (r.scoperto[k] ?? 0) > 0 ? Math.max(v, 3) : v])) };
     testata = { etichetta: `Rapporto · ondata ${r.n} di ${m.ondate.length}`, titolo: `Rapporto dell'ondata ${r.n}` };
-    corpo = <Rapporto m={m} r={r} scelte={ic.scelte} ultima={fine} prossime={fine ? {} : disponibili(m, ic)} avanti={() => {
+    corpo = <Rapporto m={m} r={r} scelte={ic.scelte} ultima={fine || !!inSerata} serata={inSerata ? { punti: puntiOndata(m, r), ultima: inSerata.punti.length === inSerata.tappe.length - 1 } : undefined} prossime={fine || inSerata ? {} : disponibili(m, ic)} avanti={() => {
       const ora = icOra();
       if (!ora) return; // episodio già chiuso (doppio tocco)
+      if (ultimo.current?.serata) { // PO-178 C: la prossima ondata della serata, o il suo risultato
+        if (!ora.rapporti.length) return; // tappa già chiusa (doppio tocco): la prossima non è ancora giocata
+        const x = chiudiTappa(ultimo.current, ora); nuovaBozza(); aggiorna(x.salvataggio);
+        if (x.finita) setSerataFinita(x.finita);
+        setSchermata(x.finita ? 'serata' : 'gioco'); return;
+      }
       if (!missioneFinita(m, ora)) { conIc(ora, { rapporto_aperto: null }); nuovaBozza(); setSchermata('gioco'); return; }
       const e = concludiMissione(m, ora, dichiarate);
-      const chiuso = chiudiEpisodio(ultimo.current!, m, e); // registro, stelle, variabili (D-059…D-062)
+      const chiuso = chiudiEpisodio(ultimo.current!, m, e, ora); // registro, stelle, variabili (D-059…D-062)
       aggiorna({ ...chiuso.salvataggio, rapporto_aperto: null, sconfitta: chiuso.risultato.fallita && !spento('C35R01') ? ora : null });
-      setEsito({ m, e, r: chiuso.risultato, migliore: chiuso.migliore, ic: ora });
+      setEsito({ m, e, r: chiuso.risultato, migliore: chiuso.migliore, ic: ora, nuovi: chiuso.nuovi });
       setSchermata('verbale');
     }} />;
   } else if (!ic) { nome = 'titolo'; corpo = titolo; }
@@ -255,6 +277,8 @@ export function App() {
       setScelta, setAvviso, setRiepilogoAperto, cambiaBozza, vola, mostraSegni, setEco, sospesa, icOra, conIc, alRapporto: () => setSchermata('rapporto') }));
   }
 
+  if (inSerata && testata) testata = testataSerata(testata, inSerata);
+
   const tre = prova.monta({ m, ic, schermata, nome, testata, mappa, corpo, eco: schermata === 'gioco' ? eco : null, finale: schermata === 'verbale' ? esito?.ic ?? null : null,
     tonoOndata: m && ic?.rapporti.length ? tonoOndata(m.mappa.settori.map((x) => livello(ic.rapporti.at(-1)!.tensione[x.id] ?? 0)), Object.values(ic.rapporti.at(-1)!.scoperto).filter((x) => x > 0).length) : undefined,
     tonoEsito: esito ? (esito.r.fallita ? 'fallita' : tono(esito.m, esito.e.esito)) : undefined, spento: m && schermata === 'fischio' ? spenti / (m.mappa.settori.length + 1) : 0,
@@ -266,7 +290,7 @@ export function App() {
   // Barra della fiducia (D-097): durante l'episodio, e (C15-07) anche in sala e briefing col valore da cui parte
   // il tentativo, e nel verbale col valore finale che decide le stelle. Rosso C34F01: solo gioco e rapporto.
   const altrove = !spento('C34F01');
-  const fiducia = ic && (schermata === 'gioco' || schermata === 'rapporto') ? Number(ic.variabili.credito ?? 0)
+  const fiducia = inSerata ? null : ic && (schermata === 'gioco' || schermata === 'rapporto') ? Number(ic.variabili.credito ?? 0)
     : altrove && !ic && sal && m && (schermata === 'sala' || schermata === 'briefing') ? Number(iniziaEpisodio(sal, m).variabili.credito ?? 0)
     : altrove && schermata === 'verbale' && esito && spento('C283V02') ? Number(esito.ic.variabili.credito ?? 0) : null;
   const chiave = nome === 'film' ? `film-${schermata}-${ic?.ondata ?? 0}` : (nome === 'chiamata' || nome === 'risposta') && ic ? `${nome}-${ic.ondata}-${Object.keys(ic.risposte).length}` : `${nome}-${ic?.ondata ?? 0}`;

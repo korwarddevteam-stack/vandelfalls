@@ -8,13 +8,15 @@ import type { Quadro, Vista3D } from './regia.ts';
 export const GIRO_HOME = ['stadio', 'sala', 'citta', 'sala_larga'] as const;
 export const PASSO_HOME = 7000; // millisecondi per inquadratura (solo resa)
 
-export type Sfondo = 'titolo' | 'crediti' | 'privacy' | 'conferma' | 'genere' | 'citta';
-export const SFONDI: readonly string[] = ['titolo', 'crediti', 'privacy', 'conferma', 'genere', 'citta'] satisfies Sfondo[];
+export type Sfondo = 'titolo' | 'crediti' | 'privacy' | 'conferma' | 'genere' | 'citta' | 'serata' | 'carriera';
+export const SFONDI: readonly string[] = ['titolo', 'crediti', 'privacy', 'conferma', 'genere', 'citta', 'serata', 'carriera'] satisfies Sfondo[];
 
 export function sfondoDi(schermata: Sfondo, chi: 'm' | 'f', giro: number): Vista3D {
   const base: Vista3D = { ondata: 2, storia: null, ripresa: 'stadio', film: true, chi };
   if (schermata === 'citta') return { ...base, ondata: 1, ripresa: 'panorama', gira: true };
   if (schermata === 'genere') return { ...base, ripresa: 'sala', chi: 'scelta', umore: 'fiero' };
+  if (schermata === 'serata') return { ...base, ripresa: 'stadio', festa: true };
+  if (schermata === 'carriera') return { ...base, ripresa: 'sala', umore: 'fiero', umoreVice: 'fiero', parla: true };
   if (schermata === 'conferma') return { ...base, ripresa: 'sala_vice', umore: 'teso' };
   if (schermata === 'titolo') return { ...base, ripresa: GIRO_HOME[giro % GIRO_HOME.length]!, festa: true, parla: true };
   return { ...base, ripresa: 'citta' };

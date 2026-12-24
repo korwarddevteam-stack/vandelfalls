@@ -155,7 +155,7 @@ describe('il seme nasce all\'episodio e a ogni ripartenza, e si salva', () => {
         for (let c = chiamateAperte(mm, ic)[0]; c; c = chiamateAperte(mm, ic)[0]) ic = rispondi(mm, ic, c.id, b.scegli(mm, ic, c), dichiarate);
         ic = chiudiOndata(mm, ic, dichiarate);
       }
-      expect(chiudiEpisodio(s, mm, concludiMissione(mm, ic, dichiarate)).salvataggio.episodi[mm.id]!.tentativi).toBe(s.episodi[mm.id]!.tentativi + 1);
+      expect(chiudiEpisodio(s, mm, concludiMissione(mm, ic, dichiarate), ic).salvataggio.episodi[mm.id]!.tentativi).toBe(s.episodi[mm.id]!.tentativi + 1);
     }
   });
 });

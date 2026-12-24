@@ -38,7 +38,7 @@ function finisci(s: Salvataggio, m: Missione, ic: InCorso, strategia = 'attenta'
     for (let c = chiamateAperte(m, ic)[0]; c; c = chiamateAperte(m, ic)[0]) ic = rispondi(m, ic, c.id, gioc.scegli(m, ic, c), dichiarate);
     ic = chiudiOndata(m, ic, dichiarate);
   }
-  return chiudiEpisodio(s, m, concludiMissione(m, ic, dichiarate));
+  return chiudiEpisodio(s, m, concludiMissione(m, ic, dichiarate), ic);
 }
 
 const REALI = 'tests/salvataggi-reali';

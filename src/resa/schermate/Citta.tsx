@@ -1,5 +1,5 @@
 // Mappa della città degli episodi (D-061): scegli un episodio sulla mappa e lo avvii o lo rigiochi.
-import { BookOpen, Play, RotateCcw } from 'lucide-react';
+import { BookOpen, Play, RotateCcw, Sparkles, Trophy } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { Missione } from '../../logica/tipi.ts';
 import type { Salvataggio } from '../../salvataggi/salvataggio.ts';
@@ -29,7 +29,7 @@ const DESCRIZIONE: Record<StatoEpisodio, string> = {
  *  D-265 (PO-158): niente più cielo vuoto, la striscia si inquadra sui personaggi; resta un po' di notte dietro il bordo alto. */
 const CIELO_STRISCIA = 122, CIELO_RAVVICINATA = 24;
 
-export function Citta(p: { sal: Salvataggio; scelto: Missione | null; scegli: (id: string) => void; avvia: (m: Missione) => void; home?: () => void; epilogo?: () => void; /** PO-173: gli episodi si scelgono sulla città 3D */ tre?: boolean }) {
+export function Citta(p: { sal: Salvataggio; scelto: Missione | null; scegli: (id: string) => void; avvia: (m: Missione) => void; home?: () => void; epilogo?: () => void; /** PO-173: gli episodi si scelgono sulla città 3D */ tre?: boolean; /** PO-178 C, solo nel 3D: serata a sorpresa (null = non ancora aperta) e carriera */ serata?: (() => void) | null; carriera?: () => void }) {
   const [rigioca, setRigioca] = useState<string | null>(null);
   const tutte = missioni.map((m) => ({ m, stato: statoEpisodio(p.sal, m), stelle: p.sal.episodi[m.id]?.migliore?.stelle ?? null }));
   // PO-044: una stagione alla volta (quella dell'episodio scelto, cambiabile); rosso __NO_C13M01 = tutte insieme
@@ -70,6 +70,10 @@ export function Citta(p: { sal: Salvataggio; scelto: Missione | null; scegli: (i
           ))}
         </div>
       )}
+      {p.tre && p.carriera && <div className="extra-citta" data-extra>
+        <button type="button" className="pulsante piccolo" data-azione="serata" disabled={!p.serata} title={p.serata ? undefined : t('serata.chiusa')} onClick={() => p.serata?.()}><Icona di={Sparkles} />{t('serata.titolo')}</button>
+        <button type="button" className="pulsante piccolo" data-azione="carriera" onClick={p.carriera}><Icona di={Trophy} />{t('carriera.titolo')}</button>
+      </div>}
       {p.tre ? <PuntiCitta voci={voci} scelto={p.scelto?.id ?? null} scegli={p.scegli} /> : <MappaCitta voci={voci} scelto={p.scelto?.id ?? null} scegli={p.scegli} />}
       {v ? (
         <SchedaEpisodio m={v.m} stato={v.stato} stelle={v.stelle} tentativi={p.sal.episodi[v.m.id]?.tentativi ?? 0} compatta={compatta} epilogo={epilogo}

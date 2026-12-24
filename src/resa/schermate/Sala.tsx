@@ -2,7 +2,7 @@
 // passo (S-10); sulla mappa
 // si accendono i settori. Se l'introduzione manca nei dati si vede la chiave, senza crash.
 import { ChevronRight, Coffee } from 'lucide-react';
-import { Fragment, useState } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import type { Missione } from '../../logica/tipi.ts';
 import { t } from '../dati.ts';
 import { Icona } from '../icone.tsx';
@@ -12,7 +12,7 @@ import { Mittente } from './Fumetto.tsx';
 import { Passi } from './Passi.tsx';
 import { Messaggio } from './Scena.tsx';
 
-export function Sala(p: { m: Missione; avanti: () => void }) {
+export function Sala(p: { m: Missione; avanti: () => void; /** PO-178 C: gli obiettivi dell'episodio, solo nel 3D */ obiettivi?: ReactNode }) {
   const [passo, setPasso] = useState(0);
   const battute = p.m.introduzione ?? [`testi:${p.m.id}.introduzione`];
   const sfida = Sfida({ m: p.m }); // la sfida della serata è il primo passo, se ci sono club
@@ -26,7 +26,7 @@ export function Sala(p: { m: Missione; avanti: () => void }) {
             <p className={i === 0 ? 'testo-vice' : undefined}>{t(x)}</p>
           </Messaggio>
         </Fragment>
-      ))]}
+      )), ...(p.obiettivi ? [<Fragment key="obiettivi">{p.obiettivi}</Fragment>] : [])]}
       fine={<button className="pulsante" data-azione="avanti" onClick={p.avanti}>Ascolta le fonti<Icona di={ChevronRight} /></button>} />
   );
 }

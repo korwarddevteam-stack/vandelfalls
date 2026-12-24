@@ -21,7 +21,7 @@ function tentativo(s: Salvataggio, mm: Missione, strategia: string) {
     for (let c = chiamateAperte(mm, ic)[0]; c; c = chiamateAperte(mm, ic)[0]) ic = rispondi(mm, ic, c.id, g.scegli(mm, ic, c), dichiarate);
     ic = chiudiOndata(mm, ic, dichiarate);
   }
-  return chiudiEpisodio(s, mm, concludiMissione(mm, ic, dichiarate));
+  return chiudiEpisodio(s, mm, concludiMissione(mm, ic, dichiarate), ic);
 }
 
 describe('episodi nella resa', () => {

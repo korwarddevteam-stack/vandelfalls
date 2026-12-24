@@ -12,7 +12,7 @@ import { iniziaMissione, type InCorso } from './missione.ts';
 import type { Dichiarazione, Disposizione, Missione, Variabili } from './tipi.ts';
 
 /** La parte del salvataggio che dipende dai dati di gioco. */
-export interface Partita { variabili: Variabili; episodi: Registro; in_corso: InCorso | null; rapporto_aperto: number | null }
+export interface Partita { variabili: Variabili; episodi: Registro; in_corso: InCorso | null; rapporto_aperto: number | null; serata?: unknown }
 
 /** Variabili con in più ogni dichiarata che manca, al suo valore iniziale; quelle presenti restano. */
 export function completaVariabili(v: Variabili, dichiarate: Iterable<Dichiarazione>): Variabili {
@@ -67,6 +67,8 @@ export function riparaInCorso<S extends Partita>(s: S, missioni: Missione[], dic
   const m = missioni.find((x) => x.id === ic.missione);
   const motivi = incompatibilita(ic, m);
   if (!motivi.length) return { salvataggio: s, motivi };
+  // PO-178 C: una serata a sorpresa non riparte da un episodio: si chiude, e resta quello che c'era prima
+  if (s.serata) return { salvataggio: { ...s, in_corso: null, serata: null, rapporto_aperto: null }, motivi };
   const da_capo = m ? iniziaMissione(m, variabiliDiPartenza(s.episodi, m.id, s.variabili), dichiarate, ic.seme ?? 0) : null; // D-241: stesso seme
   return { salvataggio: { ...s, in_corso: da_capo, rapporto_aperto: null }, motivi };
 }

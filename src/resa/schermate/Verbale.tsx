@@ -21,7 +21,7 @@ import { due, Testata } from './Fumetto.tsx';
 
 export function Verbale(p: { fiducia?: ReactNode; m: Missione; esito: EsitoMissione; risultato: Risultato; migliore: boolean; rigioca: () => void; citta: () => void; prossimo?: () => void; riparti?: { n: number; vai: () => void } | null; home?: () => void;
   /** D-164: riepilogo della stagione appena chiusa (ultimo episodio di e12, e24); D-161: apre l'epilogo dopo l'ultimo episodio */
-  fineStagione?: FineStagione | null; epilogo?: () => void }) {
+  fineStagione?: FineStagione | null; epilogo?: () => void; /** PO-178 C: gli obiettivi presi, solo nel 3D */ obiettivi?: ReactNode }) {
   const [passo, setPasso] = useState(0);
   const [condivisione, setCondivisione] = useState<string | null>(null);
   // PO-074: testo + link al gioco, dal pannello del telefono o copiato negli appunti
@@ -105,7 +105,7 @@ export function Verbale(p: { fiducia?: ReactNode; m: Missione; esito: EsitoMissi
     <>
       <Testata numero={due(p.m.episodio)} etichetta="Verbale" titolo={<span className={tono(p.m, p.esito.esito)} data-esito={p.esito.esito.id}>{t(`esito.${p.esito.esito.id}`)}</span>} home={p.home} />
       {p.fiducia}
-      <Passi nome="Verbale" compatto={fine !== mappa} passo={passo} vai={setPasso} passi={[esito, ...bilancio, fonti, ...stagione]}
+      <Passi nome="Verbale" compatto={fine !== mappa} passo={passo} vai={setPasso} passi={[esito, ...(p.obiettivi ? [p.obiettivi] : []), ...bilancio, fonti, ...stagione]}
         fine={fine} />
     </>
   );

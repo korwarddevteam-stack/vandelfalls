@@ -1,0 +1,36 @@
+/* PO-178 pacchetto C: obiettivi, serata a sorpresa e carriera, sopra la scena 3D. */
+.obiettivi ul, .serata-tappe, .carriera-stagione ol { list-style: none; margin: 0; padding: 0; }
+.obiettivi li { display: flex; align-items: center; gap: var(--spazio-2); padding-block: var(--spazio-1); line-height: var(--linea-stretta); }
+.obiettivi li .icona { flex: none; }
+.obiettivi li.preso { font-weight: 700; color: var(--colore-bene); }
+.obiettivi li[data-nuovo] { animation: obiettivo-nuovo 0.6s ease-out 0.3s backwards; }
+@keyframes obiettivo-nuovo { from { opacity: 0; transform: scale(1.25); } }
+
+main.tre .extra-citta { display: flex; gap: var(--spazio-2); margin-top: var(--spazio-1); }
+main.tre .extra-citta .pulsante { flex: 1 1 0; margin: 0; padding-inline: var(--spazio-1); font-size: var(--testo-mini); white-space: nowrap; }
+
+main.tre .serata-punti { margin: 0; text-align: center; font-size: var(--testo-grande); }
+main.tre .serata-punti strong { font: 700 var(--testo-titolo) / 1 var(--font-titoli); }
+.serata-tappe li { padding-block: var(--spazio-1); border-top: var(--bordo-fine) solid var(--nero); }
+.serata-tappe small { display: block; }
+main.tre .serata > .riga.tenue, main.tre .carriera > .riga.tenue { margin-bottom: 0; font-size: var(--testo-piccolo); }
+
+.serata-stelle { width: fit-content; margin: 0 auto var(--spazio-1); padding: var(--spazio-1) var(--spazio-3); background: var(--bianco); border: var(--bordo) solid var(--nero); border-radius: var(--raggio-fumetto-2); }
+main.tre[data-schermata="carriera"] .vetro[data-finestra] { flex-basis: 0; min-height: 0; }
+main.tre[data-schermata="carriera"] > .scena { padding-block: var(--spazio-2); }
+main.tre[data-schermata="carriera"] > .scena > .testata, main.tre .carriera { margin-bottom: var(--spazio-2); }
+main.tre .carriera { padding-block: var(--spazio-2); }
+main.tre[data-schermata="carriera"] > .scena > .pulsante { margin: 0; }
+main.tre .carriera .numeri-carriera { flex-wrap: wrap; justify-content: center; gap: var(--spazio-1); margin: 0; }
+main.tre .carriera .numeri-carriera .etichetta { font-size: var(--testo-mini); }
+.carriera-stagione > .riga { margin: var(--spazio-1) 0; line-height: 1; }
+.carriera-stagione ol { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--spazio-1); }
+.carriera-stagione button { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--spazio-1); width: 100%; min-height: var(--tocco-min); padding: 0; border: var(--bordo-fine) solid var(--nero); background: var(--bianco); color: var(--nero); font: 700 var(--testo-base) / 1 var(--font-titoli); cursor: pointer; }
+.carriera-stagione button:disabled { opacity: 0.45; cursor: default; }
+.carriera-stagione button .icona { width: var(--icona-piccola); height: var(--icona-piccola); }
+.carriera-stagione button[data-stelle="1"] { background: linear-gradient(to top, var(--giallo) 33%, var(--bianco) 33%); }
+.carriera-stagione button[data-stelle="2"] { background: linear-gradient(to top, var(--giallo) 66%, var(--bianco) 66%); }
+.carriera-stagione button[data-stelle="3"] { background: var(--giallo); }
+@media (min-aspect-ratio: 5 / 4) { .carriera-stagione ol { grid-template-columns: repeat(12, 1fr); } .carriera-stagione button { min-height: var(--tocco-min); min-width: 0; } }
+main.tre[data-schermata="serata"] .verbale-fine > .verbale-riga > .pulsante { flex: 1 1 auto; width: auto; margin: 0; }
+main.tre[data-schermata="serata"] .verbale-fine > .verbale-riga > .pulsante.icona:not(.con-parola) { flex: none; width: var(--tocco-min); padding: 0; }
