@@ -22,8 +22,6 @@
   main.tre[data-schermata="tono"] .palco::after { display: none; }
   main.tre[data-schermata="citta"] > .scena > .scheda { margin-top: auto; }
 
-  /* I pulsanti fissi in fondo tengono il loro fondo dentro il pannello: qui .scena è statica, senza questo il fondo coprirebbe tutto lo schermo */
-  main.tre > .scena:not(#_) .decidi-risposta { position: sticky; bottom: 0; }
   .palco { --cartello-largo: var(--cartello-largo-ampio); }
   .palco[data-larghi] { --cartello-largo: var(--cartello-largo-ampio); }
 

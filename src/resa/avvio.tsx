@@ -14,5 +14,7 @@ import './stile-3d-pezzi.css';
 import './stile-3d-largo.css';
 import { App } from './App.tsx';
 import { Contenitore } from './errore.tsx';
+import { preparaSuoni } from './suoni.ts';
 
+preparaSuoni();
 createRoot(document.getElementById('app')!).render(<Contenitore><App /></Contenitore>);

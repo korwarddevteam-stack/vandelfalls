@@ -3,7 +3,7 @@
 // staccati e dentro lo spazio libero, ogni settore con un quadrato di 44 px tutto suo, pulsante principale in vista, scena
 // disegnata, nessun errore in console. Non misura i fotogrammi al secondo: qui non c'è una scheda grafica vera.
 // L'episodio 1 si gioca da partita nuova, gli altri dalla città con un salvataggio di prova (come tools/foto-bozze.mjs).
-// Uso: node tools/misura-3d.mjs [--episodio e01] [--build dist-3d] [--larghezze 360,375,412] [--fino verbale] [--foto cartella] [--rosso tocco|cartelli|leggibile|vuota]
+// Uso: node tools/misura-3d.mjs [--episodio e01] [--build dist-3d] [--larghezze 360,375,412] [--fino verbale] [--foto cartella] [--rosso tocco|cartelli|leggibile|vuota|scorre|largo]
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
@@ -20,7 +20,8 @@ if (foto) mkdirSync(foto, { recursive: true });
 const server = createServer((q, s) => { const u = decodeURIComponent(q.url.split('?')[0]), p = join(build, u === '/' ? 'index.html' : u); if (!existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TIPI[extname(p)] ?? 'application/octet-stream' }); return s.end(readFileSync(p)); });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const ROSSI = { tocco: '.palco-tasto, .opzione { min-height: 20px !important; height: 20px !important; padding: 0 !important }', cartelli: '.palco .cartello { left: 0 !important; top: 200px !important }',
-  vuota: '.stasera > :not(.etichetta) { display: none !important }', leggibile: 'main.tre :is(.scheda, .messaggio) p { color: #fff !important }' };
+  vuota: '.stasera > :not(.etichetta) { display: none !important }', leggibile: 'main.tre :is(.scheda, .messaggio) p { color: #fff !important }',
+  scorre: 'main.tre > .scena :is(.passi-nav, .decidi-risposta)::before { inset: 50% -16px -24px !important }', largo: 'main.tre { max-width: 480px !important }' }; // com'era prima di PO-176 e di PO-175
 
 /** Nella pagina: aspetta che la schermata sia ferma (pulsanti e cartelli allo stesso posto per 5 letture di fila), al massimo 8 secondi:
  *  a macchina carica 350 ms non bastavano e si misurava l'entrata a metà (PO-174). Un difetto vero resta lì anche da fermo. */
@@ -45,6 +46,9 @@ function guarda() {
     if (k < (grande ? 3 : 4.5)) guai.push(`scritta poco leggibile (${k.toFixed(1)}:1): «${e.textContent.trim().slice(0, 30)}» .${e.className}`);
   }
   for (const e of document.querySelectorAll('main.tre .scheda')) if (visto(e) && ![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && ![...e.children].some((x) => visto(x) && !x.matches('.etichetta'))) guai.push(`scheda vuota: «${e.textContent.trim().slice(0, 30)}»`); // PO-174
+  // PO-175: su schermo largo la città riempie la finestra; il fondo dei pulsanti fissi resta attaccato ai pulsanti, non alla pagina
+  const casa = document.querySelector('main.tre'); if (innerWidth >= innerHeight && innerWidth >= 700 && casa && casa.clientWidth < innerWidth - 20) guai.push(`la scena non riempie lo schermo: ${casa.clientWidth} px su ${innerWidth}`);
+  for (const e of document.querySelectorAll('main.tre > .scena :is(.passi-nav, .decidi-risposta)')) if (visto(e) && getComputedStyle(e).position === 'static') guai.push(`fondo dei pulsanti steso sulla pagina: .${e.className}`);
   // PO-176: niente scorrimento dove non serve. Di lato mai; in giù solo dove il testo è davvero più lungo dello spazio
   for (const e of document.querySelectorAll('html, body, #app, #app *')) {
     const c = getComputedStyle(e), giuPx = e.scrollHeight - e.clientHeight, latoPx = e.scrollWidth - e.clientWidth, radice = e === document.documentElement;

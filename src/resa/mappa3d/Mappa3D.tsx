@@ -17,6 +17,9 @@ import { coseDi, doveGuardare } from './copione.ts';
 import { Mondo } from './mondo.ts';
 import { piantaDi } from './pianta.ts';
 import { luceDi, scenaDi, type Vista3D } from './regia.ts';
+import { TastoSuoni } from '../TastoSuoni.tsx';
+import { suona, sottofondo } from '../suoni.ts';
+import { effettoDi, fondoDi, type Istante } from './sonoro.ts';
 
 const PAROLE = ['calma', 'tranquilla', 'mossa', 'tesa', 'molto tesa', 'critica'];
 const fermo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -44,7 +47,7 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
     if (casa.classList.contains('tre-piena')) return { W: m.width, H: m.height, r: { x: 0, y: 0, w: m.width, h: m.height } }; // si legge sopra la scena: la città riempie lo schermo
     const sopra = [...casa.querySelectorAll(':scope > .testata, :scope > .fiducia')].reduce((a, x) => Math.max(a, x.getBoundingClientRect().bottom), m.top);
     const scena = [...casa.querySelectorAll<HTMLElement>(':scope > .scena')].at(-1), sotto = casa.classList.contains('in-film') || giu || !scena ? m.bottom - (giu ? 64 : 0) : m.bottom - scena.offsetHeight;
-    return { W: m.width, H: m.height, r: { x: 0, y: sopra - m.top, w: m.width, h: Math.max(120, sotto - sopra) } };
+    return { W: m.width, H: m.height, r: { x: 0, y: sopra - m.top, w: m.width, h: Math.max(80, sotto - sopra) } };
   };
   const comandi = () => { const e = palco.current?.querySelector<HTMLElement>('.palco-comandi'); return e?.offsetWidth ? { x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight } : undefined; };
   // I segnaposto degli episodi (data-punto="x,y" in centesimi della finestra): fissati a terra a camera ferma, poi girano con la città
@@ -104,6 +107,15 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
   useEffect(() => {
     mondo.current?.imposta({ momento, scena: JSON.parse(scena), folla, livelli, accesi: p.accesi ?? [], presenze: p.presenze ?? null, cortina: !!vista.cortina, film: !!vista.film, cose: JSON.parse(cose), chi: vista.chi, umore: vista.umore, umoreVice: vista.umoreVice, spento: vista.spento ?? 0 }); ridis.current();
   }, [stato]);
+  // Che cosa si sente (PO-175): il fondo segue la scena, gli effetti i cambi di schermata
+  const istante = useRef<Istante | null>(null), fondo = JSON.stringify(fondoDi(ripresa, folla));
+  useEffect(() => { sottofondo(JSON.parse(fondo)); }, [fondo]);
+  useEffect(() => () => sottofondo({ folla: 0, cori: 0, citta: 0, sala: 0 }), []);
+  useEffect(() => {
+    const casa = palco.current?.parentElement; if (!casa) return;
+    const ora = { schermata: casa.dataset.schermata ?? '', chiamata: aperta?.id ?? '', urgente: !!casa.querySelector('.scena .timbro'), ripresa, umore: vista.umore ?? '' }, quale = effettoDi(istante.current, ora);
+    istante.current = ora; if (quale) suona(quale);
+  });
   const primaRipresa = useRef(true);
   useEffect(() => { if (!pronta) return; ridis.current(); mondo.current?.inquadra(ripresa, fermo() || primaRipresa.current || !!vista.taglio); primaRipresa.current = false; ridis.current(); }, [ripresa, pronta]);
   useLayoutEffect(() => { ridis.current(); });
@@ -157,6 +169,7 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
       {p.radio && <div className="solo-lettore" role="status">{p.radio}</div>}
       {!vista.film && !vista.esito && <div className="palco-comandi">
         {vista.ripresa !== 'tutto' && !giu && <button type="button" className="palco-tasto" data-azione="vista" aria-pressed={tutto} aria-label={t(tutto ? 'regia.vicino' : 'regia.tutto')} onClick={() => setTutto(!tutto)}><Icona di={tutto ? ZoomIn : IconaMappa} /><span className="testo">{t(tutto ? 'regia.vicino' : 'regia.tutto')}</span></button>}
+        {!generale && <TastoSuoni />}
         <button type="button" className="palco-tasto" data-azione="scheda" aria-expanded={!giu} aria-label={t(giu ? 'regia.alza' : 'regia.abbassa')} onClick={() => p.setGiu(!giu)}><Icona di={giu ? Hand : Eye} /><span className="testo">{t(giu ? 'regia.alza' : 'regia.abbassa')}</span></button>
       </div>}
     </div>

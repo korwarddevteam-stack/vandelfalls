@@ -62,7 +62,7 @@ main.tre > .scena .fiducia { color: var(--bianco); }
 /* Sotto i pulsanti fissi in fondo non spunta il testo che scorre */
 main.tre > .scena :is(.passi-nav, .decidi-risposta)::before { content: ''; position: absolute; z-index: -1; inset: 50% 0 0; background: var(--tre-inchiostro); box-shadow: 0 0 0 var(--spazio-5) var(--tre-inchiostro); } /* l'ombra copre senza allungare la scheda: prima sporgeva di 24 px e la faceva scorrere (PO-176) */
 main.tre > .scena:not(#_) .passi-nav[data-ultimo] { position: relative; bottom: auto; } /* il suo fondo resta dietro ai pulsanti */
-main.tre > .scena .decidi-risposta { z-index: 4; }
+main.tre > .scena:not(#_) .decidi-risposta { position: sticky; bottom: 0; z-index: 4; }
 /* Fuori dalle schede: titoli e pallini dei passi si vedono sul velo */
 main.tre > .scena h2:not(:is(.scheda, .messaggio, .film-didascalia, .home-altro) *) { color: var(--bianco); }
 main.tre .passi li.fatto { background: var(--giallo); }
@@ -78,3 +78,5 @@ main.tre > .scena:has(.decidi-risposta) .messaggio { margin-block: var(--spazio-
 main.tre > .scena:has(.decidi-risposta) .opzioni { gap: var(--spazio-1); margin-block: var(--spazio-1); }
 main.tre > .scena:not(#_) .passi-nav[data-ultimo] .pulsante { flex: 1 1 auto; padding-inline: var(--spazio-2); font-size: var(--testo-piccolo); } /* «Alla mappa della città» su una o due righe, non quattro */
 main.tre[data-schermata="verbale"] .scheda:has(.tenue) { margin-block: var(--spazio-1); }
+main.tre > .scena:has(.decidi-risposta) { --scheda-max: 76dvh; } /* quattro risposte su uno schermo corto (e31, 375 px) */
+.palco-comandi [data-azione="suoni"] { min-width: var(--tocco-min); justify-content: center; }

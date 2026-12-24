@@ -61,8 +61,8 @@ export const PASSI_GRAFICA = {
     const guai = [...controllaEmail(f), ...controllaNome(f), ...await giraOffline('dist-3d')];
     if (!Object.keys(f).some((p) => p.includes('Mappa3D'))) guai.push('tre-d: il 3D non è nella build da pubblicare');
     const misura = (...a) => promisify(execFile)('node', ['tools/misura-3d.mjs', '--episodio', 'e01', ...a]).then((r) => [true, r.stdout], (e) => [false, `${e.stdout}${e.stderr}`]);
-    const [bene, testo] = await misura('--larghezze', larghezzeGiro().join(',')); if (!bene) guai.push(`tre-d: ${testo.slice(0, 1500)}`);
-    for (const rosso of ['tocco', 'cartelli', 'leggibile', 'vuota']) if (!(await misura('--larghezze', String(larghezzeGiro()[0]), '--rosso', rosso, '--fino', 'schieramento'))[0]) guai.push(`tre-d/${rosso} è cieco`);
+    const [bene, testo] = await misura('--larghezze', [...larghezzeGiro(), 1575].join(',')); /* 1575: computer (PO-175) */ if (!bene) guai.push(`tre-d: ${testo.slice(0, 1500)}`);
+    for (const rosso of ['tocco', 'cartelli', 'leggibile', 'vuota', 'scorre', 'largo']) if (!(await misura('--larghezze', String(rosso === 'largo' ? 1575 : larghezzeGiro()[0]), '--rosso', rosso, '--fino', 'schieramento'))[0]) guai.push(`tre-d/${rosso} è cieco`);
     return guai;
   },
   'bracci-rossi-grafica': async () => {
