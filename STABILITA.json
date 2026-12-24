@@ -162859,26 +162859,6 @@
     },
     {
       "catena": "grafica",
-      "data": "2026-12-24T11:42:14.485Z",
-      "commit": "4a9477e7",
-      "modifiche_non_committate": false,
-      "larghezze": "360,375,412",
-      "passi_scelti": "tre-d",
-      "passi": [
-        {
-          "passo": "tre-d",
-          "esito": "verde",
-          "tentativi": 1,
-          "secondi": [
-            723.5
-          ],
-          "problemi": []
-        }
-      ],
-      "esito": "verde"
-    },
-    {
-      "catena": "grafica",
       "data": "2026-12-24T11:15:58.810Z",
       "commit": "4a9477e7",
       "modifiche_non_committate": false,
@@ -162945,6 +162925,26 @@
           "tentativi": 1,
           "secondi": [
             0.9
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
+    },
+    {
+      "catena": "grafica",
+      "data": "2026-12-24T11:42:14.485Z",
+      "commit": "4a9477e7",
+      "modifiche_non_committate": false,
+      "larghezze": "360,375,412",
+      "passi_scelti": "tre-d",
+      "passi": [
+        {
+          "passo": "tre-d",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            723.5
           ],
           "problemi": []
         }
@@ -163313,6 +163313,87 @@
         }
       ],
       "esito": "verde"
+    },
+    {
+      "catena": "grafica",
+      "data": "2026-12-24T15:55:27.108Z",
+      "commit": "c5e5a147",
+      "modifiche_non_committate": false,
+      "larghezze": "360,375,412",
+      "passi_scelti": "tre-d",
+      "passi": [
+        {
+          "passo": "tre-d",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            1246.9
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
+    },
+    {
+      "catena": "grafica",
+      "data": "2026-12-24T16:30:24.579Z",
+      "commit": "c5e5a147",
+      "modifiche_non_committate": false,
+      "larghezze": "360,375,412",
+      "passi_scelti": "token,build,email,offline,caratteri,schieramenti",
+      "passi": [
+        {
+          "passo": "token",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.2
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "build",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            3.3
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "email",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            1.1
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "schieramenti",
+          "esito": "rosso",
+          "tentativi": 3,
+          "secondi": [
+            1657,
+            1581.7,
+            1529.1
+          ],
+          "problemi": [
+            "360px: e01 ondata 3 360×760: la disposizione cambia ripartendo da un altro stato (C33-04): piazzale:sotto-sx/sopra/ strada_larkspire:sotto/sopra/"
+          ],
+          "precedenti": [
+            [
+              "360px: e16 ondata 2 360×760: la disposizione cambia ripartendo da un altro stato (C33-04): magazzino:sotto-dx/sopra/calc(var(--nome-max) strada_cinderwick:sopra/sotto/calc(var(--nome-max) 0.6)",
+              "375px: e22 ondata 4 375×812 con le unità: lo schieramento non si apre in 15 s (controllo mancante)",
+              "375px: 375×812 con le unità: 141 schieramenti aperti su 142"
+            ],
+            [
+              "360px: e01 ondata 3 360×760: la disposizione cambia ripartendo da un altro stato (C33-04): piazzale:sotto-sx/sopra/ strada_larkspire:sotto/sopra/"
+            ]
+          ]
+        }
+      ],
+      "esito": "rosso"
     }
   ]
 }

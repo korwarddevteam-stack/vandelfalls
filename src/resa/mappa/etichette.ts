@@ -58,6 +58,10 @@ export function disponiEtichette(contenitore: HTMLElement, prima: Prima | null =
   // risultato, che cambiava col numero di giri: 2/426 ondate fra due giri uguali). Rosso C102D01: dallo stato di prima.
   if (!spento('C102D01')) for (const s of settori) { s.setAttribute('data-unita', UNITA[0]); s.querySelector<HTMLElement>('.settore-nome')?.style.removeProperty('max-width'); }
   for (const s of settori) { const n = s.querySelector<HTMLElement>('.settore-nome'); n?.style.removeProperty('--nome-dx'); n?.style.removeProperty('--nome-dy'); } // C128-02
+  // PO-179: anche lo spostamento delle unità (--unita-dx/--unita-dy, D-271) restava dal calcolo prima, e i settori disposti per primi
+  // vedevano le unità degli altri fuori posto: a ingressi uguali due disposizioni (e01 ondata 3 a 360, quando i caratteri arrivano
+  // prima della mappa: 11 giri su 12 rossi in C33-04). Con «prima» le rimette metti(). Rosso C75U01: restano, com'era.
+  if (!spento('C75U01')) for (const s of settori) { const g = s.querySelector<HTMLElement>('.settore-unita'); g?.style.removeProperty('--unita-dx'); g?.style.removeProperty('--unita-dy'); }
   const punti = settori.map((s) => s.querySelector('.settore-punto')!.getBoundingClientRect() as Rett);
   // D-191: con la mappa abbassata (fino a 160 px) i nomi in alto finivano sotto il pulsante «Home» dell'angolo: per i nomi
   // e le unità è un ostacolo come i punti (in coda, così gli indici dei settori restano gli stessi). Rosso C191H01: no.

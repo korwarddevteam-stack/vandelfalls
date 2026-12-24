@@ -51,6 +51,8 @@
 //   misura: processore rallentato 4 volte, rete 9 Mbit/s, 4 coppie alternate prima/dopo nello stesso momento: prima cosa visibile 1,76 → 0,32 s, pulsanti
 //   1,76 → 1,51 s, città 10,3 → 8,4 s (senza scheda grafica: i tempi veri vanno visti su un telefono). SAVE_VERSION 4 invariata.
 //   guardiano: tests/tastiera (Invio non preme mai ciò che cancella); passo «tre-d».
+//   mappa di prima: il posto di nomi e unità dipendeva anche dal calcolo precedente (C75U01, e01 ondata 3 a 360: 10 aperture rosse su 24,
+//   ora 0 su 36). guardiano: C33-04 nel passo schieramenti.
 // 0.76.0 – scene più vive (PO-178 pacchetto B, PO-179).
 //   causa: dopo una risposta la scena cambiava di scatto e i volti stavano fermi; il tempo raccontato dalle chiamate non si vedeva.
 //   misura: la scena mossa a mano a passi di 0,05 s (quadri prima/durante/dopo una risposta): mezzi, gente e fumo passano da uno stato all'altro in
