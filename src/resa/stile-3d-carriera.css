@@ -31,6 +31,6 @@ main.tre .carriera .numeri-carriera .etichetta { font-size: var(--testo-mini); }
 .carriera-stagione button[data-stelle="1"] { background: linear-gradient(to top, var(--giallo) 33%, var(--bianco) 33%); }
 .carriera-stagione button[data-stelle="2"] { background: linear-gradient(to top, var(--giallo) 66%, var(--bianco) 66%); }
 .carriera-stagione button[data-stelle="3"] { background: var(--giallo); }
-@media (min-aspect-ratio: 5 / 4) { .carriera-stagione ol { grid-template-columns: repeat(12, 1fr); } .carriera-stagione button { min-height: var(--tocco-min); min-width: 0; } }
+@media (min-aspect-ratio: 2 / 1) { main.tre[data-schermata="carriera"] > .scena { overflow-y: auto; justify-content: safe flex-end; } } /* telefono coricato: 36 caselle da toccare non ci stanno, qui si scorre */
 main.tre[data-schermata="serata"] .verbale-fine > .verbale-riga > .pulsante { flex: 1 1 auto; width: auto; margin: 0; }
 main.tre[data-schermata="serata"] .verbale-fine > .verbale-riga > .pulsante.icona:not(.con-parola) { flex: none; width: var(--tocco-min); padding: 0; }
