@@ -36,7 +36,7 @@ function guarda() {
     const [p, q] = [lume(testo), lume(fondo ?? [48, 45, 58])].sort((x, y) => y - x), k = (p + 0.05) / (q + 0.05), grande = parseFloat(s.fontSize) >= 24 || (parseFloat(s.fontSize) >= 18.6 && Number(s.fontWeight) >= 700);
     if (k < (grande ? 3 : 4.5)) guai.push(`scritta poco leggibile (${k.toFixed(1)}:1): «${e.textContent.trim().slice(0, 30)}» .${e.className}`);
   }
-  for (const e of document.querySelectorAll('main.tre .scheda')) if (visto(e) && ![...e.children].some((x) => visto(x) && !x.matches('.etichetta'))) guai.push(`scheda vuota: «${e.textContent.trim().slice(0, 30)}»`); // PO-174
+  for (const e of document.querySelectorAll('main.tre .scheda')) if (visto(e) && ![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && ![...e.children].some((x) => visto(x) && !x.matches('.etichetta'))) guai.push(`scheda vuota: «${e.textContent.trim().slice(0, 30)}»`); // PO-174
   if (document.documentElement.scrollWidth > W + 1) guai.push(`scorrimento laterale di ${document.documentElement.scrollWidth - W} px`);
   if (!palco) return guai;
   if (palco.dataset.pronta !== 'si') guai.push('scena non pronta');
