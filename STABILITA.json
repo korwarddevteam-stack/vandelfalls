@@ -162646,6 +162646,54 @@
         }
       ],
       "esito": "verde"
+    },
+    {
+      "catena": "governo",
+      "data": "2026-12-24T10:52:25.872Z",
+      "commit": "844aec6e",
+      "modifiche_non_committate": true,
+      "passi": [
+        {
+          "passo": "documenti",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "backlog",
+          "esito": "rosso",
+          "tentativi": 3,
+          "secondi": [
+            0,
+            0,
+            0
+          ],
+          "problemi": [
+            "PO-173: id doppio",
+            "PO-174: id doppio",
+            "PO-178: tipo «valutazione» non ammesso",
+            "PO-178: stato «DA FARE – dopo la 0.74.0: proposte in ordine di priorità, sceglie il PO» non ammesso"
+          ],
+          "precedenti": [
+            [
+              "PO-173: id doppio",
+              "PO-174: id doppio",
+              "PO-178: tipo «valutazione» non ammesso",
+              "PO-178: stato «DA FARE – dopo la 0.74.0: proposte in ordine di priorità, sceglie il PO» non ammesso"
+            ],
+            [
+              "PO-173: id doppio",
+              "PO-174: id doppio",
+              "PO-178: tipo «valutazione» non ammesso",
+              "PO-178: stato «DA FARE – dopo la 0.74.0: proposte in ordine di priorità, sceglie il PO» non ammesso"
+            ]
+          ]
+        }
+      ],
+      "esito": "rosso"
     }
   ]
 }
