@@ -96,7 +96,11 @@ const SCHIERA = Object.entries(missione.mappa.risorse).flatMap(([r, x]) => { con
 // Salvataggio di prova: tutto superato tranne l'episodio da misurare, che così si apre come la prima volta
 const prova = salvataggioTutti(missioni, v0); prova.missioni_concluse = prova.missioni_concluse.filter((x) => x !== ep); delete prova.episodi[ep];
 const esiti = [];
-await Promise.all(arg('larghezze', '360,375,412').split(',').map(Number).map(async (w) => {
+// Due larghezze alla volta: quattro scene 3D disegnate insieme dal processore si fermavano a vicenda (0.75.0: «fermo su chiamata» a
+// macchina carica, a larghezze sempre diverse, verde al giro dopo)
+const coda = arg('larghezze', '360,375,412').split(',').map(Number);
+await Promise.all([0, 1].map(async () => { for (let w = coda.shift(); w; w = coda.shift()) await gira(w); }));
+async function gira(w) {
   const guai = [], viste = new Set(), p = await browser.newPage({ viewport: { width: w, height: ALTEZZE[w] ?? 800 }, deviceScaleFactor: Number(arg('dsf', '1')), reducedMotion: 'reduce', hasTouch: true });
   p.on('console', (m) => m.type() === 'error' && guai.push(`console: ${m.text().slice(0, 160)}`)); p.on('pageerror', (e) => guai.push(`errore: ${e.message}`));
   await p.addInitScript(() => { globalThis.__VALMORA_SECONDO_MS = 1; globalThis.__VALMORA_SEME_PARTITA = 1; });
@@ -110,7 +114,8 @@ await Promise.all(arg('larghezze', '360,375,412').split(',').map(Number).map(asy
   const controlla = async (nome) => { if (viste.has(nome)) return; viste.add(nome); await p.waitForSelector('main:not(.tre), .palco[data-pronta="si"]', { state: 'attached', timeout: 15000 }).catch(() => {}); await p.waitForTimeout(350); await p.evaluate(ferma); for (const g of await p.evaluate(guarda)) guai.push(`${nome}: ${g}`); if (foto) await p.screenshot({ path: join(foto, `${w}-${String(viste.size).padStart(2, '0')}-${nome}.png`) }); };
   let ultima = '', fermi = 0, inSerata = false; // PO-178 C: con «--serata si», dopo il verbale: carriera e serata a sorpresa fino in fondo
   for (let i = 0; i < 260; i++) {
-    await p.waitForTimeout(60);
+    // «Fermo» si conta in quadri disegnati dalla pagina, non in tempo: a macchina carica 25 letture passavano prima di un quadro solo
+    await p.waitForTimeout(60); await p.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok()))));
     const s = await p.evaluate(() => { const m = document.querySelector('main'); return { n: m?.dataset.schermata, o: m?.dataset.ondata, q: document.querySelector('.film-quadro')?.dataset.quadro?.replace('/', 'di') ?? document.querySelector('[data-messaggio^="chiamata-"]')?.dataset.messaggio?.slice(9) ?? (m?.dataset.schermata === 'sala' ? document.querySelector('.scena .passi')?.dataset.passo?.replace('/', 'di') : null) ?? '', firma: document.querySelector('main')?.innerText }; });
     if (s.n === 'film' && !s.q) continue; // il film sta entrando
     fermi = s.firma === ultima ? fermi + 1 : 0; ultima = s.firma; if (fermi > 25) { guai.push(`fermo su ${s.n}`); break; }
@@ -136,7 +141,7 @@ await Promise.all(arg('larghezze', '360,375,412').split(',').map(Number).map(asy
       await controlla(`schierato-${s.o}`); await clic('[data-azione="conferma"]'); continue;
     }
     if (s.n === 'genere') { await clic('[data-genere]'); continue; }
-    if (s.n === 'titolo') { await p.getByRole('button', { name: 'Nuova partita' }).click(); continue; }
+    if (s.n === 'titolo') { await p.getByRole('button', { name: 'Nuova partita' }).evaluate((e) => e.click()); continue; }
     if (s.n === 'guida') { // PO-173: la guida giocata davvero, prova per prova
       for (let g = 1; g < 10; g++) {
         const passo = await p.evaluate(() => document.querySelector('[data-passo]')?.dataset.passo ?? ''); if (!passo) break; await controlla(`guida-${g}-${passo}`);
@@ -154,7 +159,7 @@ await Promise.all(arg('larghezze', '360,375,412').split(',').map(Number).map(asy
   }
   if (!viste.has(fino) && ![...viste].some((v) => v.startsWith(fino))) guai.push(`non arriva a «${fino}»`);
   esiti.push({ larghezza: w, schermate: viste.size, guai: [...new Set(guai)] }); await p.close();
-}));
+}
 await browser.close(); server.close();
 for (const e of esiti) { console.log(`${ep}, ${e.larghezza} px: ${e.schermate} schermate, ${e.guai.length} problemi`); e.guai.forEach((g) => console.log(`  - ${g}`)); }
 const rossi = esiti.reduce((a, e) => a + e.guai.length, 0);

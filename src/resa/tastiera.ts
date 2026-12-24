@@ -20,15 +20,23 @@ export function comandoDi(e: { key: string; ctrlKey?: boolean; altKey?: boolean;
 const pronto = (e: HTMLElement) => !!e.offsetWidth && !(e as HTMLButtonElement).disabled && getComputedStyle(e).visibility !== 'hidden';
 const primo = (azioni: string[]) => { for (const a of azioni) { const e = [...document.querySelectorAll<HTMLElement>(`main [data-azione="${a}"]`)].find(pronto); if (e) return e; } return null; };
 
+/** PO-148: scelta una risposta con Invio (dal Tab), un secondo Invio involontario non la conferma: si conferma col pulsante, con la
+ *  freccia destra o riscegliendo con la lettera. Chi sceglie con A, B, C, coi numeri o col mouse conferma con Invio. */
+export const confermaConInvio = (tasto: string, sceltaConInvio: boolean): boolean => tasto !== 'Enter' || !sceltaConInvio;
+
 export function preparaTastiera() {
+  let sceltaConInvio = false;
+  addEventListener('pointerdown', () => { sceltaConInvio = false; }, true);
   addEventListener('keydown', (e) => {
     const qui = document.activeElement as HTMLElement | null, k = comandoDi(e); if (!k || e.defaultPrevented || qui?.matches('input, textarea, select')) return;
-    if (k.tipo === 'risposta') { const o = document.querySelectorAll<HTMLElement>('main .opzione')[k.quale]; if (o && pronto(o)) { o.click(); e.preventDefault(); } }
+    if (k.tipo === 'risposta') { const o = document.querySelectorAll<HTMLElement>('main .opzione')[k.quale]; if (o && pronto(o)) { sceltaConInvio = false; o.click(); e.preventDefault(); } }
     else if (k.tipo === 'schermo') cambiaSchermo();
     else if (k.tipo === 'indietro') { if (primo(['annulla-risposta'])) primo(['annulla-risposta'])!.click(); else if (e.key === 'ArrowLeft') primo(['indietro', 'guida-indietro'])?.click(); else eseguiIndietro(); }
     else {
       const chiede = primo(['conferma-risposta']), suo = qui?.matches(':focus-visible') && qui.matches('main button') && pronto(qui) && !qui.matches('.opzione'); // chi si muove col Tab preme quello che ha scelto
       if (suo && !(chiede && !qui!.closest('.decidi-risposta'))) { if (e.key === 'ArrowRight') return; return; }
+      if (!chiede) sceltaConInvio = e.key === 'Enter' && !!qui?.matches('.opzione');
+      else if (!confermaConInvio(e.key, sceltaConInvio)) { e.preventDefault(); return; }
       const b = chiede ?? primo(AVANTI); if (b) { b.click(); e.preventDefault(); }
     }
   });
