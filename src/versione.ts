@@ -51,4 +51,9 @@
 //   misura: processore rallentato 4 volte, rete 9 Mbit/s, 4 coppie alternate prima/dopo nello stesso momento: prima cosa visibile 1,76 → 0,32 s, pulsanti
 //   1,76 → 1,51 s, città 10,3 → 8,4 s (senza scheda grafica: i tempi veri vanno visti su un telefono). SAVE_VERSION 4 invariata.
 //   guardiano: tests/tastiera (Invio non preme mai ciò che cancella); passo «tre-d».
-export const GAME_VERSION = '0.75.0';
+// 0.76.0 – scene più vive (PO-178 pacchetto B, PO-179).
+//   causa: dopo una risposta la scena cambiava di scatto e i volti stavano fermi; il tempo raccontato dalle chiamate non si vedeva.
+//   misura: la scena mossa a mano a passi di 0,05 s (quadri prima/durante/dopo una risposta): mezzi, gente e fumo passano da uno stato all'altro in
+//   1,5-2,4 s e finiscono esattamente al loro posto; con «riduci movimento» si va subito alla fine. SAVE_VERSION 4 invariata.
+//   guardiano: tests/passaggi3d; passo «tre-d».
+export const GAME_VERSION = '0.76.0';
