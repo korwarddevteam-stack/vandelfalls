@@ -62,7 +62,7 @@ export function useProva3D(schermata: string) {
     } else if (c.schermata === 'epilogo' && c.epilogo) {
       const e = c.epilogo, quadri = quadriFinale(e.fili, e.carriera), i = Math.min(quadro, quadri.length - 1), q = quadri[i]!, prima = quadri[i - 1]?.ripresa ?? '';
       if (chiave !== 'epilogo') setChiave('epilogo');
-      vista = { ondata: q.ripresa === 'bar' ? 3 : 2, storia: null, ripresa: q.ripresa, film: true, chi, umore: 'fiero', umoreVice: 'fiero', taglio: /^(sala|bar)/.test(q.ripresa) !== /^(sala|bar)/.test(prima) }; classe = 'tre in-film';
+      vista = { ondata: q.ripresa === 'bar' ? 3 : 2, storia: null, ripresa: q.ripresa, film: true, chi, umore: 'fiero', umoreVice: 'fiero', festa: true, taglio: /^(sala|bar)/.test(q.ripresa) !== /^(sala|bar)/.test(prima) }; classe = 'tre in-film';
       pezzi = { nome: 'epilogo', testata: null, mappa: {}, corpo: <Film quadri={quadri} i={i} vai={setQuadro} sopra={t(q.ripresa === 'bar' ? 'finale.fine' : 'finale.titolo')} ultimo="regia.citta" fine={e.fine} coda={<p className="riga numeri-carriera" data-numeri>{e.numeri.map((n) => <span key={n} className="etichetta">{n}</span>)}</p>} /> };
     } else if (SFONDI.includes(c.schermata)) { vista = sfondoDi(c.schermata as Sfondo, chi, giro); if (chiave !== c.schermata) setChiave(c.schermata); }
     else return null;
@@ -94,7 +94,7 @@ export function useProva3D(schermata: string) {
       const ripresa = chiamata ? ripresaDi(m.id, chiamata.id, chiamata.settore) : ferma && ultima ? ripresaDi(m.id, ultima.chiamata, detta?.settore) : c.schermata === 'briefing' && acceso ? ripresaDi(m.id, '', acceso) : c.schermata === 'sala' || c.schermata === 'verbale' || c.nome === 'tono' ? 'sala' : c.schermata === 'fischio' ? 'stadio' : 'tutto';
       const passata = c.schermata === 'rapporto' && ic ? { ondata, scelte: ic.scelte.filter((x) => x.ondata <= ondata) } : c.finale ? { ondata: ondate, scelte: c.finale.scelte } : ic;
       vista = { ondata, storia: passata, esito: c.schermata === 'rapporto' && c.nome !== 'tono', aperta: chiamata ? { id: chiamata.id, settore: chiamata.settore } : undefined, ripresa, film: c.schermata === 'sala' || c.schermata === 'verbale' || c.schermata === 'fischio',
-        chi, taglio: ripresa === 'sala', spento: c.spento ?? 0, ...(c.nome === 'tono' && c.tonoOndata ? UMORI_ONDATA[c.tonoOndata] : c.schermata === 'verbale' && c.tonoEsito ? UMORI_ESITO[c.tonoEsito] : { umore: 'calmo' as const }) };
+        chi, taglio: ripresa === 'sala', spento: c.spento ?? 0, festa: c.schermata === 'verbale' && c.tonoEsito === 'bene', ...(c.nome === 'tono' && c.tonoOndata ? UMORI_ONDATA[c.tonoOndata] : c.schermata === 'verbale' && c.tonoEsito ? UMORI_ESITO[c.tonoEsito] : { umore: 'calmo' as const }) };
     }
     const props = pezzi.mappa ?? {}, vuota = (c.schermata === 'verbale' && !film) || c.schermata === 'fischio';
     return { ...pezzi, classe: `tre${film ? ' in-film' : c.nome === 'tono' ? ' tre-piena' : ''}${giu ? ' giu' : ''}`,

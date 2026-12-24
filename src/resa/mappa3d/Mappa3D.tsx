@@ -47,7 +47,7 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
     if (casa.classList.contains('tre-piena')) return { W: m.width, H: m.height, r: { x: 0, y: 0, w: m.width, h: m.height } }; // si legge sopra la scena: la città riempie lo schermo
     const sopra = [...casa.querySelectorAll(':scope > .testata, :scope > .fiducia')].reduce((a, x) => Math.max(a, x.getBoundingClientRect().bottom), m.top);
     const scena = [...casa.querySelectorAll<HTMLElement>(':scope > .scena')].at(-1), sotto = casa.classList.contains('in-film') || giu || !scena ? m.bottom - (giu ? 64 : 0) : m.bottom - scena.offsetHeight;
-    return { W: m.width, H: m.height, r: { x: 0, y: sopra - m.top, w: m.width, h: Math.max(80, sotto - sopra) } };
+    return { W: m.width, H: m.height, r: { x: 0, y: sopra - m.top, w: m.width, h: Math.max(generale ? 120 : 80, sotto - sopra) } };
   };
   const comandi = () => { const e = palco.current?.querySelector<HTMLElement>('.palco-comandi'); return e?.offsetWidth ? { x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight } : undefined; };
   // I segnaposto degli episodi (data-punto="x,y" in centesimi della finestra): fissati a terra a camera ferma, poi girano con la città
@@ -103,9 +103,9 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
   const { ondata, storia, aperta } = vista, piena = useMemo(() => follaDellOndata(p.m, ondata), [p.m, ondata]), momento = luceDi(p.m, ondata, piena), folla = p.vuota ? { spalti: 'vuoti' as const, cortei: [] } : piena;
   const uno = p.m.id === 'e01', base = scenaDi(uno ? storia : null, uno ? aperta?.id : undefined), scena = JSON.stringify({ ...(settori.some((s) => s.id === 'piazzale') ? base : { ...base, piazzale: 0 }), ...vista.scena }), cose = JSON.stringify(vista.cose ?? coseDi(p.m, storia, aperta));
   const livelli = Object.fromEntries(settori.map((s) => [s.id, p.tensione ? livello(p.tensione[s.id] ?? 0) : null]));
-  const stato = JSON.stringify([momento, scena, folla, livelli, p.accesi, p.presenze, vista.cortina, vista.film, cose, pronta, vista.chi, vista.umore, vista.umoreVice, vista.spento]);
+  const stato = JSON.stringify([momento, scena, folla, livelli, p.accesi, p.presenze, vista.cortina, vista.film, cose, pronta, vista.chi, vista.umore, vista.umoreVice, vista.spento, vista.festa]);
   useEffect(() => {
-    mondo.current?.imposta({ momento, scena: JSON.parse(scena), folla, livelli, accesi: p.accesi ?? [], presenze: p.presenze ?? null, cortina: !!vista.cortina, film: !!vista.film, cose: JSON.parse(cose), chi: vista.chi, umore: vista.umore, umoreVice: vista.umoreVice, spento: vista.spento ?? 0 }); ridis.current();
+    mondo.current?.imposta({ momento, scena: JSON.parse(scena), folla, livelli, accesi: p.accesi ?? [], presenze: p.presenze ?? null, cortina: !!vista.cortina, film: !!vista.film, cose: JSON.parse(cose), chi: vista.chi, umore: vista.umore, umoreVice: vista.umoreVice, spento: vista.spento ?? 0, festa: !!vista.festa }); ridis.current();
   }, [stato]);
   // Che cosa si sente (PO-175): il fondo segue la scena, gli effetti i cambi di schermata
   const istante = useRef<Istante | null>(null), fondo = JSON.stringify(fondoDi(ripresa, folla));
@@ -117,7 +117,7 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
     istante.current = ora; if (quale) suona(quale);
   });
   const primaRipresa = useRef(true);
-  useEffect(() => { if (!pronta) return; ridis.current(); mondo.current?.inquadra(ripresa, fermo() || primaRipresa.current || !!vista.taglio); primaRipresa.current = false; ridis.current(); }, [ripresa, pronta]);
+  useEffect(() => { if (!pronta) return; ridis.current(); if (mondo.current?.inquadra(ripresa, fermo() || primaRipresa.current || !!vista.taglio) && !fermo()) tela.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }); primaRipresa.current = false; ridis.current(); }, [ripresa, pronta]);
   useLayoutEffect(() => { ridis.current(); });
   useEffect(() => { // la scheda dei comandi cambia altezza: la scena si riadatta
     const casa = palco.current?.parentElement; if (!casa) return;

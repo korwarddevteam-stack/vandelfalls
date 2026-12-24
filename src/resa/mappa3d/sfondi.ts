@@ -16,7 +16,7 @@ export function sfondoDi(schermata: Sfondo, chi: 'm' | 'f', giro: number): Vista
   if (schermata === 'citta') return { ...base, ondata: 1, ripresa: 'panorama', gira: true };
   if (schermata === 'genere') return { ...base, ripresa: 'sala', chi: 'scelta', umore: 'fiero' };
   if (schermata === 'conferma') return { ...base, ripresa: 'sala_vice', umore: 'teso' };
-  if (schermata === 'titolo') return { ...base, ripresa: GIRO_HOME[giro % GIRO_HOME.length]! };
+  if (schermata === 'titolo') return { ...base, ripresa: GIRO_HOME[giro % GIRO_HOME.length]!, festa: true };
   return { ...base, ripresa: 'citta' };
 }
 

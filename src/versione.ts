@@ -40,4 +40,10 @@
 //   misura: 60 partite automatiche intere, 36 episodi, a 360/375/412 (tools/misura-3d.mjs): vedi docs/3d/PIANO.md; offline O1-O4 verde anche
 //   sulla build 3D; senza WebGL, o se il 3D non si carica, si gioca con la mappa di prima. SAVE_VERSION 4 invariata.
 //   guardiano: passo «tre-d» della catena grafica (rossi «tocco», «cartelli», «leggibile» e «vuota»); tests/regia3d, pianta3d, copione3d, schermate3d.
-export const GAME_VERSION = '0.73.0';
+// 0.74.0 – il 3D a tutto schermo sul computer, i suoni, più vita nelle scene, via gli scroll inutili (PO-175, PO-176; D-300).
+//   causa: «migliora più che puoi la grafica ed il gioco», «occhio agli scroll, ove non necessari!». Sul computer il gioco era una colonna di
+//   480 px fra due bande gialle; il fondo dei pulsanti fissi sporgeva di 24 px e faceva scorrere quasi ogni schermata; la colonna di luce
+//   copriva la scena da vicino; nella schermata iniziale la camera volava attraverso la sala.
+//   misura: tools/misura-3d.mjs con le barre visibili: e01 a 1575 px da 50 segnalazioni a 0. SAVE_VERSION 4 invariata.
+//   guardiano: passo «tre-d» anche a 1575 px, rossi «scorre» e «largo»; tests/sonoro.
+export const GAME_VERSION = '0.74.0';

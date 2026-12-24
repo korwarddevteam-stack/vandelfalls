@@ -91,6 +91,7 @@ export interface Vista3D {
   /** chi c'è in sala operativa e come sta */ chi?: ChiInSala; umore?: Umore; umoreVice?: Umore;
   /** luci che si spengono, 0-1 */ spento?: number; /** la scena si gira col dito anche senza cartelli */ gira?: boolean; /** ci si arriva di taglio, senza volo */ taglio?: boolean; /** ritocchi alla scena (guida) */ scena?: Partial<Scena3D>;
   /** rapporto di fine ondata: solo i nomi dei settori con la loro situazione, niente comandi */ esito?: boolean;
+  /** piovono coriandoli sullo stadio (schermata iniziale, serata riuscita, finale) */ festa?: boolean;
   /** film: niente cartelli dei settori, la scena occupa tutto lo schermo */ film?: boolean;
 }
 
