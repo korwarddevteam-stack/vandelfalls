@@ -50,5 +50,5 @@ describe('traffico', () => {
 });
 
 it('la faccia del vice segue fiducia e tensione', () => {
-  expect([facciaVice([{ aggiungi: 'fiducia', valore: 1 }, { tensione: 'x', valore: 1 }]), facciaVice([{ tensione: 'x', valore: 1 }]), facciaVice([])]).toEqual(['vice-bene', 'vice-male', 'vice']);
+  expect([facciaVice([{ aggiungi: 'credito', valore: 1 }, { tensione: 'x', valore: 1 }]), facciaVice([{ tensione: 'x', valore: 1 }]), facciaVice([])]).toEqual(['vice-bene', 'vice-male', 'vice']);
 });

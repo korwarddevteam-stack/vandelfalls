@@ -27,6 +27,6 @@ export function Figura(p: { nome: string; di: LucideIcon; /** appena compare muo
 
 /** Che faccia fa il vice alla risposta: conta quello che cambia subito (la fiducia vale il doppio). */
 export function facciaVice(effetti: readonly EffettoMissione[]): 'vice' | 'vice-bene' | 'vice-male' {
-  const conto = effetti.reduce((a, e) => a + ('aggiungi' in e ? (e.aggiungi === 'fiducia' ? e.valore * 2 : 0) : 'tensione' in e || 'pressione' in e ? -e.valore : 0), 0);
+  const conto = effetti.reduce((a, e) => a + ('aggiungi' in e ? (e.aggiungi === 'credito' ? e.valore * 2 : 0) : 'tensione' in e || 'pressione' in e ? -e.valore : 0), 0);
   return conto > 0 ? 'vice-bene' : conto < 0 ? 'vice-male' : 'vice';
 }
