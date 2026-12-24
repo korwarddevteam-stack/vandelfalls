@@ -46,4 +46,9 @@
 //   copriva la scena da vicino; nella schermata iniziale la camera volava attraverso la sala.
 //   misura: tools/misura-3d.mjs con le barre visibili: e01 a 1575 px da 50 segnalazioni a 0. SAVE_VERSION 4 invariata.
 //   guardiano: passo «tre-d» anche a 1575 px, rossi «scorre» e «largo»; tests/sonoro.
-export const GAME_VERSION = '0.74.0';
+// 0.75.0 – più comoda e più rapida (PO-178, pacchetto A; D-302).
+//   causa: la città 3D appariva dopo circa 7-10 s su un telefono lento simulato, a schermo vuoto per 1,7 s; al computer niente tastiera e testi da 12 px.
+//   misura: processore rallentato 4 volte, rete 9 Mbit/s, 4 coppie alternate prima/dopo nello stesso momento: prima cosa visibile 1,76 → 0,32 s, pulsanti
+//   1,76 → 1,51 s, città 10,3 → 8,4 s (senza scheda grafica: i tempi veri vanno visti su un telefono). SAVE_VERSION 4 invariata.
+//   guardiano: tests/tastiera (Invio non preme mai ciò che cancella); passo «tre-d».
+export const GAME_VERSION = '0.75.0';
