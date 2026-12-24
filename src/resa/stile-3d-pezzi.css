@@ -80,3 +80,4 @@ main.tre > .scena:not(#_) .passi-nav[data-ultimo] .pulsante { flex: 1 1 auto; pa
 main.tre[data-schermata="verbale"] .scheda:has(.tenue) { margin-block: var(--spazio-1); }
 main.tre > .scena:has(.decidi-risposta) { --scheda-max: 76dvh; } /* quattro risposte su uno schermo corto (e31, 375 px) */
 .palco-comandi [data-azione="suoni"] { min-width: var(--tocco-min); justify-content: center; }
+main.tre > .scena:not(#_) .passi-nav[data-ultimo] .pulsante.icona { flex: none; min-width: var(--tocco-min); }
