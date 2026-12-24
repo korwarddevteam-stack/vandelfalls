@@ -163112,6 +163112,45 @@
         }
       ],
       "esito": "verde"
+    },
+    {
+      "catena": "governo",
+      "data": "2026-12-24T13:10:18.293Z",
+      "commit": "0a9a3941",
+      "modifiche_non_committate": true,
+      "passi": [
+        {
+          "passo": "documenti",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "backlog",
+          "esito": "rosso",
+          "tentativi": 3,
+          "secondi": [
+            0,
+            0,
+            0
+          ],
+          "problemi": [
+            "PO-179: 5 colonne invece di 9"
+          ],
+          "precedenti": [
+            [
+              "PO-179: 5 colonne invece di 9"
+            ],
+            [
+              "PO-179: 5 colonne invece di 9"
+            ]
+          ]
+        }
+      ],
+      "esito": "rosso"
     }
   ]
 }
