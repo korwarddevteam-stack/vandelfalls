@@ -34,3 +34,8 @@
   main.tre.in-film .film-quadro { align-items: center; padding-bottom: var(--spazio-5); }
   main.tre.in-film .film-quadro > :is(.film-didascalia, .pulsante, .azioni, .wizard, .guida-azioni) { box-sizing: border-box; align-self: center; width: min(100%, var(--film-largo)); }
 }
+/* Telefono coricato: poco spazio in altezza, i pulsanti vengono prima dei testi */
+@media (min-aspect-ratio: 2 / 1) {
+  main.tre[data-schermata="titolo"] > .scena > :is(.home-obiettivo, .home-premessa) { order: 1; }
+  main.tre[data-schermata="titolo"] > .scena > .avviso-finzione { order: 2; }
+}
