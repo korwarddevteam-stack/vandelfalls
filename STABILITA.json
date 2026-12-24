@@ -161824,6 +161824,253 @@
         }
       ],
       "esito": "verde"
+    },
+    {
+      "catena": "logica",
+      "data": "2026-12-24T00:39:32.178Z",
+      "commit": "71a2862",
+      "modifiche_non_committate": false,
+      "passi": [
+        {
+          "passo": "tipi",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            2
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "confini",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            11.9
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "schema",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.2
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "test",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            169
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "bot",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            197.7
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "storia",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "salvataggi-reali",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "bracci-rossi-logica",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            1589.2
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
+    },
+    {
+      "catena": "grafica",
+      "data": "2026-12-24T01:03:09.240Z",
+      "commit": "71a2862",
+      "modifiche_non_committate": false,
+      "larghezze": "375",
+      "passi_scelti": "altezze",
+      "passi": [
+        {
+          "passo": "altezze",
+          "esito": "instabile",
+          "tentativi": 2,
+          "secondi": [
+            6164.8,
+            5704.2
+          ],
+          "problemi": [],
+          "precedenti": [
+            [
+              "375x667: risposta e12 imp_mercato/fra_bancarelle non si apre (schermata «risposta», senza «Riprendi», messaggi risposta)",
+              "375x667 e21 corteo_dal_cortile steward@piazza_fonderie: non misurata, segni ▲/▼ già spariti alla prima lettura in 5 aperture (D-278 spostamento)",
+              "375x667 e21 corteo_dal_cortile mediatore@curva_cinderwick: non misurata, segni ▲/▼ già spariti alla prima lettura in 5 aperture (D-278 spostamento)",
+              "375x667 e21 corteo_dal_cortile squadre@piazzale: non misurata, segni ▲/▼ già spariti alla prima lettura in 5 aperture (D-278 spostamento)"
+            ]
+          ]
+        }
+      ],
+      "esito": "instabile"
+    },
+    {
+      "catena": "grafica",
+      "data": "2026-12-24T04:22:41.880Z",
+      "commit": "71a2862",
+      "modifiche_non_committate": false,
+      "larghezze": "360,375,412",
+      "passi_scelti": "altezze",
+      "passi": [
+        {
+          "passo": "altezze",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            9496
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
+    },
+    {
+      "catena": "grafica",
+      "data": "2026-12-24T07:00:59.051Z",
+      "commit": "71a2862",
+      "modifiche_non_committate": false,
+      "larghezze": "360",
+      "passi_scelti": "bracci-rossi-grafica",
+      "passi": [
+        {
+          "passo": "bracci-rossi-grafica",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            1629.5
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
+    },
+    {
+      "catena": "grafica",
+      "data": "2026-12-24T07:28:09.335Z",
+      "commit": "71a2862",
+      "modifiche_non_committate": false,
+      "larghezze": "375",
+      "passi_scelti": "bracci-rossi-grafica",
+      "passi": [
+        {
+          "passo": "bracci-rossi-grafica",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            79
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
+    },
+    {
+      "catena": "grafica",
+      "data": "2026-12-24T07:29:29.066Z",
+      "commit": "71a2862",
+      "modifiche_non_committate": false,
+      "larghezze": "412",
+      "passi_scelti": "bracci-rossi-grafica",
+      "passi": [
+        {
+          "passo": "bracci-rossi-grafica",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            79.5
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
+    },
+    {
+      "catena": "grafica",
+      "data": "2026-12-24T07:30:49.411Z",
+      "commit": "71a2862",
+      "modifiche_non_committate": false,
+      "larghezze": "360,375,412",
+      "passi_scelti": "token,build,email,foto,schieramenti,offline,caratteri,tre-d",
+      "passi": [
+        {
+          "passo": "token",
+          "esito": "rosso",
+          "tentativi": 3,
+          "secondi": [
+            0.1,
+            0.1,
+            0.1
+          ],
+          "problemi": [
+            "src/resa/mappa3d/arredo3d.ts:12: colore scritto a mano fuori dai token («const rgba = (c: Color, a: number) => ['rgba(', [c.r * 255, »)",
+            "src/resa/mappa3d/arredo3d.ts:17: colore scritto a mano fuori dai token («g.addColorStop(0, rgba(b, 1)); g.addColorStop(0.35, rgba(b, »)",
+            "src/resa/mappa3d/arredo3d.ts:24: colore scritto a mano fuori dai token («const grigio = (k: number) => rgba(new Color(k, k, k), 1);»)"
+          ],
+          "precedenti": [
+            [
+              "src/resa/mappa3d/arredo3d.ts:12: colore scritto a mano fuori dai token («const rgba = (c: Color, a: number) => ['rgba(', [c.r * 255, »)",
+              "src/resa/mappa3d/arredo3d.ts:17: colore scritto a mano fuori dai token («g.addColorStop(0, rgba(b, 1)); g.addColorStop(0.35, rgba(b, »)",
+              "src/resa/mappa3d/arredo3d.ts:24: colore scritto a mano fuori dai token («const grigio = (k: number) => rgba(new Color(k, k, k), 1);»)"
+            ],
+            [
+              "src/resa/mappa3d/arredo3d.ts:12: colore scritto a mano fuori dai token («const rgba = (c: Color, a: number) => ['rgba(', [c.r * 255, »)",
+              "src/resa/mappa3d/arredo3d.ts:17: colore scritto a mano fuori dai token («g.addColorStop(0, rgba(b, 1)); g.addColorStop(0.35, rgba(b, »)",
+              "src/resa/mappa3d/arredo3d.ts:24: colore scritto a mano fuori dai token («const grigio = (k: number) => rgba(new Color(k, k, k), 1);»)"
+            ]
+          ]
+        }
+      ],
+      "esito": "rosso"
+    },
+    {
+      "catena": "grafica",
+      "data": "2026-12-24T07:31:20.612Z",
+      "commit": "71a2862",
+      "modifiche_non_committate": true,
+      "passi_scelti": "token",
+      "passi": [
+        {
+          "passo": "token",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.1
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
     }
   ]
 }

@@ -9,22 +9,21 @@ import { CHIOMA, CONO, CUBO, TUBO } from './forme.ts';
 import { INCROCIO, terreno, VIE } from './luoghi.ts';
 import { col, Costruttore, posa } from './materiali.ts';
 
-const rgba = (c: Color, a: number) => ['rgba(', [c.r * 255, c.g * 255, c.b * 255].map(Math.round).join(','), ',', a, ')'].join('');
+/** Una maschera, non un colore: per ogni punto quanto passa (velo, 0-1) e quanto è chiaro (luce, 0-1). */
+function maschera(lato: number, punto: (x: number, y: number) => { luce: number; velo: number }): CanvasTexture {
+  const c = document.createElement('canvas'); c.width = c.height = lato; const f = c.getContext('2d')!, dati = f.createImageData(lato, lato);
+  for (let i = 0; i < lato * lato; i++) { const { luce, velo } = punto(i % lato, Math.floor(i / lato)); dati.data.fill(Math.round(luce * 255), i * 4, i * 4 + 3); dati.data[i * 4 + 3] = Math.round(velo * 255); }
+  f.putImageData(dati, 0, 0); return new CanvasTexture(c);
+}
 
 /** Macchia tonda che sfuma: pozze di luce e aloni. */
-export function macchia(): CanvasTexture {
-  const c = document.createElement('canvas'); c.width = c.height = 64; const f = c.getContext('2d')!, g = f.createRadialGradient(32, 32, 0, 32, 32, 32), b = new Color(1, 1, 1);
-  g.addColorStop(0, rgba(b, 1)); g.addColorStop(0.35, rgba(b, 0.5)); g.addColorStop(1, rgba(b, 0)); f.fillStyle = g; f.fillRect(0, 0, 64, 64);
-  return new CanvasTexture(c);
-}
+export const macchia = (): CanvasTexture => maschera(64, (x, y) => { const d = Math.hypot(x - 31.5, y - 31.5) / 32; return { luce: 1, velo: d < 0.35 ? 1 - (d / 0.35) * 0.5 : Math.max(0, 0.5 * (1 - (d - 0.35) / 0.65)) }; });
 
 /** Selciato: lastre appena diverse una dall'altra, da moltiplicare per il colore del suolo. */
 export function selciato(ripeti: number): CanvasTexture {
-  const c = document.createElement('canvas'); c.width = c.height = 256; const f = c.getContext('2d')!, caso = creaCaso(31), r = () => caso.numero();
-  const grigio = (k: number) => rgba(new Color(k, k, k), 1);
-  f.fillStyle = grigio(0.82); f.fillRect(0, 0, 256, 256);
-  for (let y = 0; y < 8; y++) for (let x = -1; x < 8; x++) { f.fillStyle = grigio(0.9 + r() * 0.1); f.fillRect(x * 32 + (y % 2) * 16 + 1, y * 32 + 1, 30, 30); }
-  const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(ripeti, ripeti); t.anisotropy = 4;
+  const caso = creaCaso(31), lastre = Array.from({ length: 72 }, () => 0.9 + caso.numero() * 0.1); // 8 file da 9, una mezza fuori
+  const t = maschera(256, (x, y) => { const fila = Math.floor(y / 32), u = x - (fila % 2) * 16 + 32, k = Math.floor(u / 32), fuga = u % 32 < 1 || u % 32 >= 31 || y % 32 < 1 || y % 32 >= 31; return { luce: fuga ? 0.82 : lastre[fila * 9 + k]!, velo: 1 }; });
+  t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(ripeti, ripeti); t.anisotropy = 4;
   return t;
 }
 

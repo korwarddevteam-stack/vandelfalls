@@ -109,7 +109,7 @@ export const POSTO_APERTURA: Record<string, string> = {
   e12: 'piazza_comune fila:n:18', e13: 'piazza_concerto folla:n:44', e14: 'biglietteria fila:n:26', e15: 'stazione gente:osp:16 gente:kiln:10', e16: 'magazzino tizio:kiln',
   e17: 'piazza_municipio folla:n:50', e18: 'retro_tribuna tizio', e19: 'magazzino scura', e20: 'strada_cinderwick', e21: 'ex_fonderia gente:kiln:12',
   e22: 'piazza_municipio fila:kiln:26', e23: 'casello pullman:osp:3', e24: 'sala', e25: 'zona_rossa auto:4', e26: 'tribuna_autorita',
-  e27: 'curva_gemellati', e28: 'banchine polizia:6', e29: 'banchine scura polizia:4', e30: 'piazza_municipio folla:kiln:40 bandiera:kiln', e31: 'tribuna_autorita',
+  e27: 'curva_cinderwick', e28: 'banchine polizia:6', e29: 'banchine scura polizia:4', e30: 'piazza_municipio folla:kiln:40 bandiera:kiln', e31: 'tribuna_autorita',
   e32: 'strada_larkspire fila:sky:24', e33: 'tornelli polizia:6 fila:n:14', e34: 'tribuna_autorita', e35: 'perimetro_banca gente:n:16 auto:3', e36: 'cantiere_stadio_nuovo',
 };
 export const aperturaDi = (m: Missione): Quadro[] => {
