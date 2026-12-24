@@ -161,7 +161,8 @@
   --cartello-aria-stretta: 10px; /* schermi corti con 5 o 6 settori: tre righe di cartelli */
   --cartello-alto-stretto: 78px;
   --luogo-tocco: 92px;
-  --scheda-max: 62dvh;
+  --scheda-max: 68dvh;
+  --scheda-max-lettura: 92dvh; /* PO-176 */
   --scheda-max-chiamata: 60dvh;
   --film-fascia: 9dvh;
   --film-testo: 18px;

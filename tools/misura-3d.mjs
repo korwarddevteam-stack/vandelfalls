@@ -14,7 +14,7 @@ const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ?
 const build = resolve(arg('build', 'dist-3d')), foto = arg('foto', ''), rosso = arg('rosso', ''), fino = arg('fino', 'verbale'), ep = arg('episodio', 'e01');
 const { missioni, v0 } = missioniDai('data'), missione = missioni.find((m) => m.id === ep);
 if (!missione) { console.error(`episodio sconosciuto: ${ep}`); process.exit(2); }
-const ALTEZZE = { 360: 760, 375: 667, 412: 915 }, TIPI = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const ALTEZZE = { 360: 760, 375: 667, 412: 915, 1575: 945 }, TIPI = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 if (!existsSync(join(build, 'index.html'))) { console.error(`Manca ${build}: VALMORA_3D=1 npx vite build`); process.exit(2); }
 if (foto) mkdirSync(foto, { recursive: true });
 const server = createServer((q, s) => { const u = decodeURIComponent(q.url.split('?')[0]), p = join(build, u === '/' ? 'index.html' : u); if (!existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TIPI[extname(p)] ?? 'application/octet-stream' }); return s.end(readFileSync(p)); });
@@ -45,6 +45,14 @@ function guarda() {
     if (k < (grande ? 3 : 4.5)) guai.push(`scritta poco leggibile (${k.toFixed(1)}:1): «${e.textContent.trim().slice(0, 30)}» .${e.className}`);
   }
   for (const e of document.querySelectorAll('main.tre .scheda')) if (visto(e) && ![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && ![...e.children].some((x) => visto(x) && !x.matches('.etichetta'))) guai.push(`scheda vuota: «${e.textContent.trim().slice(0, 30)}»`); // PO-174
+  // PO-176: niente scorrimento dove non serve. Di lato mai; in giù solo dove il testo è davvero più lungo dello spazio
+  for (const e of document.querySelectorAll('html, body, #app, #app *')) {
+    const c = getComputedStyle(e), giuPx = e.scrollHeight - e.clientHeight, latoPx = e.scrollWidth - e.clientWidth, radice = e === document.documentElement;
+    if (!e.clientHeight || !radice && !/auto|scroll/.test(c.overflowY + c.overflowX)) continue; if (radice && /hidden|clip/.test(c.overflowY)) continue;
+    const b0 = r(e), chi = (lato) => { const x = [...e.querySelectorAll('*')].filter((q) => visto(q) && (lato ? r(q).right - b0.left + e.scrollLeft - e.clientLeft > e.clientWidth + 0.5 : r(q).bottom - b0.top + e.scrollTop - e.clientTop > e.clientHeight + 0.5)).at(-1); return x ? ` per .${x.className?.baseVal ?? x.className}` : ''; };
+    if (latoPx > 0 && (radice || /auto|scroll/.test(c.overflowX))) guai.push(`scorre di lato di ${latoPx} px: .${e.className || e.tagName}${chi(true)}`);
+    if (giuPx > 0) guai.push(`scorre in giù di ${giuPx} px: .${e.className || e.tagName}${chi(false)}`);
+  }
   if (document.documentElement.scrollWidth > W + 1) guai.push(`scorrimento laterale di ${document.documentElement.scrollWidth - W} px`);
   if (!palco) return guai;
   if (palco.dataset.pronta !== 'si') guai.push('scena non pronta');
@@ -78,7 +86,7 @@ function guarda() {
   return guai;
 }
 
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'], executablePath: process.env.CHROMIUM ?? (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 // Ogni unità dove serve di più, a turno fra i settori dove ha effetto
 const SCHIERA = Object.entries(missione.mappa.risorse).flatMap(([r, x]) => { const dove = missione.mappa.settori.filter((s) => (x.efficacia[s.tipo] ?? 0) > 0 || !Object.keys(x.efficacia).length).sort((p, q) => (x.efficacia[q.tipo] ?? 0) - (x.efficacia[p.tipo] ?? 0)); return dove.length ? Array.from({ length: x.quantita }, (_, i) => [r, dove[i % dove.length].id]) : []; });
 // Salvataggio di prova: tutto superato tranne l'episodio da misurare, che così si apre come la prima volta

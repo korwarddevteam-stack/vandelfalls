@@ -9,7 +9,9 @@ main.tre > .versione-angolo { display: none; }
 
 /* I comandi galleggiano sopra la scena (D-295): niente foglio giallo, un velo scuro che sale dal basso e pezzi in rilievo (stile-3d-pezzi.css).
    Il velo non è mai del tutto opaco: con un fondo opaco Chromium salta un pezzo di scena alto come la scheda (misurato il 22/12) */
-main.tre > .scena { position: relative; z-index: 3; margin-top: auto; max-height: var(--scheda-max); overflow-y: auto; overscroll-behavior: contain; padding: var(--spazio-3) var(--spazio-4) var(--spazio-3); background: var(--tre-velo); }
+main.tre > .scena { position: relative; z-index: 3; margin-top: auto; max-height: var(--scheda-max); overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--tre-inchiostro) transparent; overscroll-behavior: contain; padding: var(--spazio-3) var(--spazio-4) var(--spazio-3); background: var(--tre-velo); }
+/* PO-176: la scheda sale quanto serve prima di scorrere: dove si legge soltanto (verbale, voto, rapporto) la scena può restare più piccola */
+main.tre:is([data-schermata="verbale"], [data-schermata="tono"], [data-schermata="rapporto"], [data-schermata="fischio"]) { --scheda-max: var(--scheda-max-lettura); }
 main.tre.giu > .scena { visibility: hidden; pointer-events: none; position: absolute; }
 main.tre > .scena .messaggio { margin: var(--spazio-2) 0; padding: var(--spazio-3); box-shadow: var(--ombra-1); border-radius: var(--raggio-2); }
 main.tre > .scena .messaggio::before { display: none; }
@@ -33,7 +35,7 @@ main.tre[data-schermata="rapporto"] .elenco-settori li { padding-block: var(--sp
 
 /* Schermi corti (375×667: larghi più di metà dell'altezza): titolo su una riga, messaggi più stretti, scheda un po' più alta: così la chiamata sta senza scorrere */
 @media (min-aspect-ratio: 1 / 2) {
-  main.tre { --scheda-max: 68dvh; }
+  main.tre { --scheda-max: 72dvh; }
   main.tre:not(#_) > .testata { margin-top: var(--spazio-1); }
   main.tre > .fiducia { margin-top: var(--spazio-1); padding-block: 0; }
   .palco:not(.generale) .palco-comandi .testo { display: none; }
