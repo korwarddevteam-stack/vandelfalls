@@ -6,7 +6,7 @@ import type { Chiamata, Condizione, Esito, Missione } from '../logica/tipi.ts';
 
 export type Fase =
   | { tipo: 'schieramento' }
-  | { tipo: 'chiamata'; chiamata: Chiamata; numero: number; totale: number }
+  | { tipo: 'chiamata'; chiamata: Chiamata; numero: number; totale: number; imprevisto?: true }
   | { tipo: 'chiusura' }      // schierati, chiamate finite: l'ondata si chiude col rapporto
   | { tipo: 'fine' };         // tutte le ondate chiuse: resta il rapporto finale, poi il verbale
 
@@ -15,7 +15,13 @@ export function faseDi(m: Missione, s: InCorso): Fase {
   if (!s.disposizione) return { tipo: 'schieramento' };
   const aperte = chiamateAperte(m, s);
   const risposte = Object.keys(s.risposte).length;
-  if (aperte.length) return { tipo: 'chiamata', chiamata: aperte[0]!, numero: risposte + 1, totale: risposte + aperte.length };
+  if (aperte.length) {
+    // PO-180: l'imprevisto non era nel conto e lo faceva saltare («3/5» poi «4/6»): ora non conta, si chiama «imprevisto».
+    // Rosso C180N01: nel conto, come prima.
+    const fuori = (id: string) => !spento('C180N01') && !!m.ondate[s.ondata - 1]!.chiamate?.find((c) => c.id === id)?.imprevisto;
+    const fatte = spento('C180N01') ? risposte : Object.keys(s.risposte).filter((id) => !fuori(id)).length, restano = aperte.filter((c) => !fuori(c.id)).length;
+    return { tipo: 'chiamata', chiamata: aperte[0]!, numero: fatte + 1, totale: fatte + restano, ...(fuori(aperte[0]!.id) ? { imprevisto: true as const } : {}) };
+  }
   return { tipo: 'chiusura' };
 }
 

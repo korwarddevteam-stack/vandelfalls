@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { spento } from '../interruttori.ts';
 import { apriPausa } from '../logica/mossa.ts';
+import { comePrima } from '../logica/ripeti.ts';
 import { chiamateAperte, chiudiOndata, disponibili, rispondi, schiera, settoriAmmessi, type InCorso } from '../logica/missione.ts';
 import type { Disposizione, Missione, Opzione } from '../logica/tipi.ts';
 import { sospendi, valida, type InSospeso } from '../logica/sospesa.ts';
@@ -38,7 +39,7 @@ export function scenaOndata(cx: ContestoOndata): ScenaApp {
   const f = faseDi(m, ic);
   let nome: string = f.tipo;
   const ondata = m.ondate[ic.ondata - 1];
-  const cosa = f.tipo === 'chiamata' ? `chiamata ${f.numero}/${f.totale}` : f.tipo === 'chiusura' ? 'in corso' : 'schieramento';
+  const cosa = f.tipo === 'chiamata' ? f.imprevisto ? 'imprevisto' : `chiamata ${f.numero}/${f.totale}` : f.tipo === 'chiusura' ? 'in corso' : 'schieramento';
   const testata = { etichetta: `Ondata ${ic.ondata}/${m.ondate.length} · ${cosa}`, titolo: f.tipo === 'schieramento' && ondata?.titolo ? t(ondata.titolo) : t(m.titolo), info: infoOndata(m, ic.ondata, testoSe) };
   if (f.tipo === 'schieramento') {
     // C-010 C09-04: l'unità scelta resta scelta anche quando è finita (prima si passava in silenzio alla
@@ -70,7 +71,9 @@ export function scenaOndata(cx: ContestoOndata): ScenaApp {
         onTogli: (r: string, s: string) => cx.cambiaBozza({ ...bozza, [r]: { ...bozza[r], [s]: spento('C46R01') ? 0 : Math.max(0, (bozza[r]?.[s] ?? 0) - 1) } }),
       }),
     };
-    corpo = <Schieramento riepilogoAperto={cx.setRiepilogoAperto} m={m} ic={ic} d={bozza} scelta={sel} avviso={avviso} scegli={(r) => { cx.setScelta(r); cx.setAvviso(null); }} metti={metti} azzera={() => cx.cambiaBozza({})} annulla={cx.annulla}
+    // PO-180: solo a schieramento vuoto e senza mosse da annullare. Rosso C180R01: niente.
+    const prima = spento('C180R01') || cx.annulla || Object.keys(bozza).some((r) => usate(bozza, r) > 0) ? null : comePrima(m, ic);
+    corpo = <Schieramento ripeti={prima ? () => { cx.setAvviso(null); cx.cambiaBozza(prima); } : null} riepilogoAperto={cx.setRiepilogoAperto} m={m} ic={ic} d={bozza} scelta={sel} avviso={avviso} scegli={(r) => { cx.setScelta(r); cx.setAvviso(null); }} metti={metti} azzera={() => cx.cambiaBozza({})} annulla={cx.annulla}
       conferma={() => { cx.setAvviso(null); const ora = icOra(); if (ora && !ora.disposizione && ora.ondata === ic.ondata) conIc(schiera(m, ora, bozza)); }} />;
   } else if (f.tipo === 'chiamata') {
     mappa = { tensione: ic.tensione, presenze: ic.disposizione, fisse: spento('C09S02') ? null : ic.fisse, accesi: f.chiamata.settore ? [f.chiamata.settore] : [], citato: f.chiamata.settore,

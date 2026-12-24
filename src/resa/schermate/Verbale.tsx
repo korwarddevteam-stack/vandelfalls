@@ -6,6 +6,7 @@ import { Fragment, useState, type ReactNode } from 'react';
 import type { Risultato } from '../../logica/episodi.ts';
 import type { FineStagione } from '../../logica/epilogo.ts';
 import type { EsitoMissione } from '../../logica/missione.ts';
+import { ondataDecisiva } from '../../logica/sconfitta.ts';
 import type { Missione } from '../../logica/tipi.ts';
 import { t, genereAttuale } from '../dati.ts';
 import { Icona } from '../icone.tsx';
@@ -28,6 +29,9 @@ export function Verbale(p: { fiducia?: ReactNode; m: Missione; esito: EsitoMissi
   const stelle = p.risultato.stelle;
   const testoCondiviso = `Vandel Falls · Ep. ${due(p.m.episodio)} «${t(p.m.titolo)}»: ${t(`esito.${p.esito.esito.id}`)} ${'★'.repeat(stelle)}${'☆'.repeat(3 - stelle)}. Ce la fai meglio di me?`;
   const condividiVerbale = () => condividi(testoCondiviso).then((r) => setCondivisione(r === 'copiato' ? 'Copiato: incollalo dove vuoi.' : r === 'errore' ? 'Condivisione non riuscita.' : null));
+  // PO-180: il verbale dice dove e quando si è persa la serata. Rosso C180S01: la frase di prima.
+  const persa = p.risultato.fallita ? ondataDecisiva(p.m, p.esito.rapporti) : null;
+  const dove = persa && `Serata persa all'ondata ${persa.n}: ${persa.settori.map((s) => t(`settore.${s}`)).join(', ')} al rosso.`;
   const esito = (
     <>
       <div className={`scheda verbale${p.risultato.fallita && !spento('C41V06') ? ` fallita${spento('C185V01') ? '' : ' compatta'}` : ''}`}>
@@ -41,7 +45,7 @@ export function Verbale(p: { fiducia?: ReactNode; m: Missione; esito: EsitoMissi
         <p>{t(p.esito.esito.verbale)}</p>
       </div>
       {p.risultato.fallita
-        ? <p className="avviso" data-fallita="si">{p.riparti ? `Episodio fallito: riparti dall'ondata ${p.riparti.n}, dove si è deciso, o da capo.` : 'Episodio fallito: va rigiocato. Si riparte da come stavano le cose prima.'}</p>
+        ? <p className="avviso" data-fallita="si">{dove ? `${dove} ${p.riparti ? 'Riparti da un\'ondata che puoi ancora vincere, o da capo.' : 'Si riparte da come stavano le cose prima.'}` : p.riparti ? `Episodio fallito: riparti dall'ondata ${p.riparti.n}, dove si è deciso, o da capo.` : 'Episodio fallito: va rigiocato. Si riparte da come stavano le cose prima.'}</p>
         : <p className="avviso buono" data-migliore={p.migliore ? 'si' : 'no'}>{p.migliore ? 'Nuovo miglior risultato per questo episodio.' : 'Resta il risultato migliore di un tentativo precedente.'}</p>}
       {!spento('C20C01') && <button className="pulsante piccolo condividi" data-azione="condividi" data-testo={testoCondiviso} onClick={condividiVerbale}><Icona di={Share2} />Condividi</button>}
       {condivisione && <p className="tenue" data-condivisione role="status">{condivisione}</p>}

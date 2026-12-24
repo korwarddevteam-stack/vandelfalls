@@ -3,8 +3,9 @@
 // nella prossima ondata (rinforzi e perdite contano da lì, C01-A04). Nessun numero di tensione.
 // Se durante l'ondata la tensione è salita più in alto di dove è finita, si vede anche il picco (C09-01):
 // è quello che conta per le stelle. Rosso C10S01: niente picco.
-import { ChevronRight, FileText, Moon } from 'lucide-react';
+import { ChevronRight, FileText, Moon, RotateCcw, StepForward } from 'lucide-react';
 import { settoriDegenerati, type RapportoOndata } from '../../logica/missione.ts';
+import { settoriPersi, type Decisiva } from '../../logica/sconfitta.ts';
 import type { Missione } from '../../logica/tipi.ts';
 import { genereAttuale, t, quante } from '../dati.ts';
 import { tonoOndata } from '../espressioni.ts';
@@ -15,7 +16,8 @@ import { livello, statoSettore } from '../partita.ts';
 import { impegnateDaRisposte } from '../causa.ts';
 import type { InCorso } from '../../logica/missione.ts';
 
-export function Rapporto(p: { m: Missione; r: RapportoOndata; ultima: boolean; prossime: Record<string, number>; avanti: () => void; scelte?: InCorso['scelte'] }) {
+export function Rapporto(p: { m: Missione; r: RapportoOndata; ultima: boolean; prossime: Record<string, number>; avanti: () => void; scelte?: InCorso['scelte'];
+  /** PO-180: l'ondata in cui la serata è già persa, e come ripartire subito senza giocare il resto */ persa?: Decisiva | null; riparti?: { n: number; vai: () => void } | null }) {
   // PO-059: protagonista e vice con l'espressione della tensione più alta a fine ondata. Rosso C96P01: niente vignetta.
   const tono = tonoOndata(p.m.mappa.settori.map((s) => livello(p.r.tensione[s.id] ?? 0)), Object.values(p.r.scoperto).filter((n) => n > 0).length);
   const riposo = Object.entries(p.r.aRiposo).filter(([, n]) => n > 0);
@@ -39,6 +41,15 @@ export function Rapporto(p: { m: Missione; r: RapportoOndata; ultima: boolean; p
     const testo = cosa.join(', ');
     return `${testo.charAt(0).toUpperCase()}${testo.slice(1)}: ${quanto}`;
   };
+  // PO-180: un settore arrivato al rosso decide la serata: non è «sotto controllo», e lo si dice qui, non tre ondate dopo.
+  // Al limite (arancione) un avviso. Rossi C180S01 (niente settori persi) e C180A01 (niente avviso).
+  const persi = settoriPersi(p.m, p.r);
+  const alLimite = !p.persa && !p.ultima && !spento('C180A01') && p.m.mappa.settori.some((s) => livello(p.r.tensione[s.id] ?? 0) === 3);
+  const allarme = p.persa ? (
+    <p className="avviso" role="status" data-persa={p.persa.n}>{p.persa.n === p.r.n
+      ? `Serata persa: ${p.persa.settori.map((s) => t(`settore.${s}`)).join(', ')} al rosso. Da qui non puoi più vincere.`
+      : `Serata persa all'ondata ${p.persa.n}: da qui non puoi più vincere.`}</p>
+  ) : alLimite ? <p className="avviso buono" data-al-limite="si">Attento all'arancione: con un settore al rosso la serata è persa.</p> : null;
   const fiducia = p.r.fiducia ? (
     <p className={p.r.fiducia > 0 ? 'bene' : 'male'} data-premio-fiducia={p.r.fiducia}>
       {/* C39-07: quale settore è degenerato (rosso C39R07: «un settore è degenerato») */}
@@ -51,11 +62,13 @@ export function Rapporto(p: { m: Missione; r: RapportoOndata; ultima: boolean; p
       {!spento('C96P01') && <div className="vignetta-cornice" data-tono={tono}><VignettaOndata tono={tono} genere={genereAttuale() === 'f' ? 'f' : 'm'} /></div>}
       {/* C18-09: la riga della fiducia prima dei settori: in fondo finiva sotto il pulsante fisso. Rosso C42F01: in fondo. */}
       {!spento('C42F01') && fiducia}
+      {allarme}
       <div className="scheda">
       <ul className="elenco-settori">
         {p.m.mappa.settori.map((s) => {
           const scoperto = (p.r.scoperto[s.id] ?? 0) > 0;
           const stato = statoSettore(p.r.tensione[s.id] ?? 0, scoperto);
+          const perso = persi.includes(s.id);
           const picco = livello(p.r.picco?.[s.id] ?? 0);
           const salita = !spento('C10S01') && picco > livello(p.r.tensione[s.id] ?? 0);
           return (
@@ -64,8 +77,8 @@ export function Rapporto(p: { m: Missione; r: RapportoOndata; ultima: boolean; p
                 {salita && <small className="picco" data-picco={s.id}><span className={`campione liv-${picco}`} aria-hidden="true" />salita, poi calmata</small>}
                 {p.r.causa?.[s.id] && <small className="causa" data-causa={s.id}>{causa(p.r.causa[s.id]!, s.id)}</small>}</span></span>
               {/* C17-05: coperto ma ancora a tensione da degenerato: nero con la striscia del colore della tensione */}
-              <strong className={stato === 'scoperto' ? 'male' : stato === 'caldo' ? 'caldo' : 'bene'} data-stato-settore={stato}>
-                {stato === 'scoperto' ? 'scoperto' : stato === 'caldo' ? <>sotto controllo<small>ma ancora caldo</small></> : 'sotto controllo'}</strong>
+              <strong className={perso || stato === 'scoperto' ? 'male' : stato === 'caldo' ? 'caldo' : 'bene'} data-stato-settore={perso ? 'perso' : stato}>
+                {perso ? 'fuori controllo' : stato === 'scoperto' ? 'scoperto' : stato === 'caldo' ? <>sotto controllo<small>ma ancora caldo</small></> : 'sotto controllo'}</strong>
             </li>
           );
         })}
@@ -78,9 +91,16 @@ export function Rapporto(p: { m: Missione; r: RapportoOndata; ultima: boolean; p
       {!p.ultima && (
         <p className="tenue" data-disponibili="prossima">Disponibili nella prossima ondata: {Object.entries(p.prossime).map(([r, n]) => quante(n, r)).join(', ')}</p>
       )}
-      <button className="pulsante" data-azione="avanti" onClick={p.avanti}>
-        {p.ultima ? <><Icona di={FileText} />Leggi il verbale</> : <>Prossima ondata<Icona di={ChevronRight} /></>}
-      </button>
+      {p.riparti && !p.ultima ? (
+        <div className="riga ripartenza">
+          <button className="pulsante" data-azione="riparti" data-ondata={p.riparti.n} onClick={p.riparti.vai}><Icona di={p.riparti.n > 1 ? StepForward : RotateCcw} />{p.riparti.n > 1 ? `Riparti dall'ondata\u00a0${p.riparti.n}` : 'Ricomincia'}</button>
+          <button className="pulsante secondario" data-azione="avanti" onClick={p.avanti}>Vai avanti<Icona di={ChevronRight} /></button>
+        </div>
+      ) : (
+        <button className="pulsante" data-azione="avanti" onClick={p.avanti}>
+          {p.ultima ? <><Icona di={FileText} />Leggi il verbale</> : <>Prossima ondata<Icona di={ChevronRight} /></>}
+        </button>
+      )}
     </>
   );
 }

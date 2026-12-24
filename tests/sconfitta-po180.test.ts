@@ -4,6 +4,7 @@ import { leggiDati } from '../tools/dati-disco.mjs';
 import { variabiliIniziali } from '../src/logica/condizioni.ts';
 import { chiamateAperte, chiudiOndata, controllaDisposizione, disponibili, giocaMissione, iniziaMissione, missioneFinita, opzioniValide, rispondi, schiera, sogliaTensione } from '../src/logica/missione.ts';
 import { ondataDecisiva, settoriPersi } from '../src/logica/sconfitta.ts';
+import { faseDi } from '../src/resa/partita.ts';
 import { comePrima } from '../src/logica/ripeti.ts';
 import { casuale } from '../src/logica/bot.ts';
 import { creaCaso } from '../src/logica/caso.ts';
@@ -60,4 +61,27 @@ describe('«Come prima» (PO-180)', () => {
     }
     expect(viste).toBeGreaterThan(500); expect(parziali).toBeGreaterThan(0);
   });
+});
+
+describe('conto delle chiamate (PO-180)', () => {
+  /** Quante volte il totale cresce subito dopo un imprevisto, o la chiamata dopo salta un numero. */
+  const salti = () => {
+    let n = 0, visti = 0;
+    for (const m of ms) for (let k = 0; k < 10; k++) {
+      const c = creaCaso(`conto:${m.id}:${k}`), b = casuale(c, dich);
+      let s = iniziaMissione(m, v0, dich, k + 1);
+      while (!missioneFinita(m, s)) {
+        s = schiera(m, s, b.schiera(m, s));
+        for (let f = faseDi(m, s); f.tipo === 'chiamata'; f = faseDi(m, s)) {
+          const carta = !!f.chiamata.imprevisto, prima = f.numero; if (carta) visti++;
+          s = rispondi(m, s, f.chiamata.id, c.scegli(opzioniValide(f.chiamata, s, m)).id, dich);
+          const dopo = faseDi(m, s); if (dopo.tipo === 'chiamata' && dopo.numero !== (carta ? prima : prima + 1)) n++;
+        }
+        s = chiudiOndata(m, s, dich);
+      }
+    }
+    expect(visti).toBeGreaterThan(50); return n;
+  };
+  it('un imprevisto non fa saltare il conto', () => { delete g.__NO_C180N01; expect(salti()).toBe(0); });
+  it('rosso __NO_C180N01: il conto salta', () => { g.__NO_C180N01 = true; try { expect(salti()).toBeGreaterThan(0); } finally { delete g.__NO_C180N01; } });
 });

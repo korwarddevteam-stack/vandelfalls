@@ -37,6 +37,7 @@ import { Fischio } from './schermate/Fischio.tsx';
 import { chiudeStagione, epilogo, fineStagione, ultimoEpisodio } from '../logica/epilogo.ts';
 import { superato } from '../logica/episodi.ts';
 import { ondataVincibile } from '../logica/ripartenza.ts';
+import { ondataDecisiva } from '../logica/sconfitta.ts';
 import type { InSospeso } from '../logica/sospesa.ts';
 import { valutaEpisodio } from '../logica/episodi.ts';
 import type { Segno } from './mappa/segni.ts';
@@ -157,6 +158,9 @@ export function App() {
 
   const ic = sal?.in_corso ?? null;
   const m = ic ? missione(ic.missione) : scelto ? missione(scelto) : null;
+  // PO-180: nel rapporto, a serata già persa, si riparte subito dall'ondata vincibile (1 = dalla prima, senza rifare il briefing)
+  const persa = m && ic && schermata === 'rapporto' ? ondataDecisiva(m, ic.rapporti) : null, giocate = ic?.rapporti.length ?? 0;
+  const nSubito = useMemo(() => (m && ic && persa && !missioneFinita(m, ic) ? ondataVincibile(m, ic, ic, dichiarate) : 0), [m, !!persa, giocate]);
   let nome: string = schermata;
   let corpo;
   let mappa: Omit<MappaProps, 'm'> | null = null;
@@ -232,7 +236,9 @@ export function App() {
     // Interruttore rosso C10S02: colore dalla sola tensione.
     mappa = { tensione: spento('C10S02') ? r.tensione : Object.fromEntries(Object.entries(r.tensione).map(([k, v]) => [k, (r.scoperto[k] ?? 0) > 0 ? Math.max(v, 3) : v])) };
     testata = { etichetta: `Rapporto · ondata ${r.n} di ${m.ondate.length}`, titolo: `Rapporto dell'ondata ${r.n}` };
-    corpo = <Rapporto m={m} r={r} scelte={ic.scelte} ultima={fine} prossime={fine ? {} : disponibili(m, ic)} avanti={() => {
+    const stato = nSubito ? riprendiDallOndata(ic, nSubito) : null;
+    const ripartiSubito = stato && { n: nSubito, vai: () => { nuovaBozza(); setTonoVisto(null); conIc(stato, { rapporto_aperto: null }); setSchermata('gioco'); } };
+    corpo = <Rapporto m={m} r={r} scelte={ic.scelte} persa={persa} riparti={ripartiSubito} ultima={fine} prossime={fine ? {} : disponibili(m, ic)} avanti={() => {
       const ora = icOra();
       if (!ora) return; // episodio già chiuso (doppio tocco)
       if (!missioneFinita(m, ora)) { conIc(ora, { rapporto_aperto: null }); nuovaBozza(); setSchermata('gioco'); return; }
