@@ -162071,6 +162071,182 @@
         }
       ],
       "esito": "verde"
+    },
+    {
+      "catena": "governo",
+      "data": "2026-12-24T07:32:22.501Z",
+      "commit": "76a7e93",
+      "modifiche_non_committate": false,
+      "passi": [
+        {
+          "passo": "documenti",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.1
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "backlog",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "segreti",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.1
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "versione",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "store",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "modello",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            5.3
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "bracci-rossi",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "governo.html",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
+    },
+    {
+      "catena": "grafica",
+      "data": "2026-12-24T07:32:29.031Z",
+      "commit": "76a7e93",
+      "modifiche_non_committate": false,
+      "larghezze": "360,375,412",
+      "passi_scelti": "token,build,email,foto,schieramenti,offline,caratteri,tre-d",
+      "passi": [
+        {
+          "passo": "token",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.1
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "build",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            2.1
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "email",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.5
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "foto",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            1296.9
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "schieramenti",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            830.7
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "offline",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            11.6
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "caratteri",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.9
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "tre-d",
+          "esito": "rosso",
+          "tentativi": 3,
+          "secondi": [
+            355.6,
+            379.9,
+            375.1
+          ],
+          "problemi": [
+            "tre-d: e01, 360 px: 86 schermate, 10 problemi\n  - citta-0: pulsante fuori dallo schermo: Indietro\n  - sala-0-4di4: pulsante fuori dallo schermo: Si comincia\n  - risposta-1-corteo_partito: cartelli sovrapposti: curva_cinderwick e piazzale\n  - risposta-1-corteo_partito: cartelli sovrapposti: curva_larkspire e piazzale\n  - risposta-1-corteo_partito: cartelli sovrapposti: piazzale e strada_larkspire\n  - chiusura-1: pulsante fuori dallo schermo: Avanti\n  - schieramento-2-1di1: pulsante fuori dallo schermo: Avanti\n  - schieramento-3-1di1: pulsante fuori dallo schermo: Avanti\n  - chiusura-3: pulsante fuori dallo schermo: Avanti\n  - verbale-0-3di3: pulsante piccolo 42×70: Torna alla home (la partita resta salvat\ne01, 375 px: 87 schermate, 11 problemi\n  - sala-0-4di4: pulsante principale fuori vista (2 px sotto)\n  - briefing-0: pulsante principale fuori vista (2 px sotto)\n  - chiamata-1: pulsante fuori dallo schermo: Torna allo schieramento\n  - chiusura-1: pulsante fuori dallo schermo: Avanti\n  - tono-2: pulsante fuori dallo schermo: Leggi il rapporto\n  - risposta-2-presidente: cartelli sovrapposti: curva_cinderwick e piazzale\n  - risposta-2-presidente: cartelli sovrapposti: curva_larkspire e piazzale\n  - risposta-2-presidente: cartelli sovrapposti: piazzale e strada_larkspire\n  - chiusura-2: pulsante fuori dallo schermo: Avanti\n  - chiamata-3: pulsante fuori dallo schermo: Torna allo schieramento\n  - chiusura-3: pulsante fuori dallo schermo: Avanti\ne01, 412 px: 88 schermate, 1 problemi\n  - "
+          ],
+          "precedenti": [
+            [
+              "tre-d: e01, 360 px: 86 schermate, 3 problemi\n  - tono-2: pulsante fuori dallo schermo: Leggi il rapporto\n  - chiusura-2: pulsante fuori dallo schermo: Avanti\n  - chiamata-3: pulsante fuori dallo schermo: Torna allo schieramento\ne01, 412 px: 86 schermate, 0 problemi\ne01, 375 px: 89 schermate, 7 problemi\n  - schieramento-1-1di1: pulsante fuori dallo schermo: Avanti\n  - schieramento-1-1di1: pulsante principale fuori vista (8 px sotto)\n  - risposta-2-fumogeni_v: cartelli sovrapposti: curva_cinderwick e piazzale\n  - risposta-2-fumogeni_v: cartelli sovrapposti: curva_larkspire e piazzale\n  - tono-3: pulsante fuori dallo schermo: Leggi il rapporto\n  - schieramento-3-1di1: pulsante piccolo 41×45: Aiuto: come si schiera\n  - chiusura-3: pulsante fuori dallo schermo: Avanti\n"
+            ],
+            [
+              "tre-d: e01, 360 px: 87 schermate, 7 problemi\n  - citta-0: pulsante fuori dallo schermo: Indietro\n  - schieramento-1-1di1: pulsante fuori dallo schermo: Avanti\n  - tono-2: pulsante fuori dallo schermo: Leggi il rapporto\n  - schieramento-2-1di1: pulsante piccolo 41×45: Aiuto: come si schiera\n  - chiusura-2: pulsante fuori dallo schermo: Avanti\n  - tono-3: pulsante fuori dallo schermo: Leggi il rapporto\n  - schieramento-3-1di1: pulsante fuori dallo schermo: Avanti\ne01, 375 px: 87 schermate, 5 problemi\n  - briefing-0: pulsante principale fuori vista (2 px sotto)\n  - schieramento-2-1di1: pulsante piccolo 41×45: Aiuto: come si schiera\n  - chiamata-2: pulsante fuori dallo schermo: Torna allo schieramento\n  - chiamata-3: pulsante fuori dallo schermo: Torna allo schieramento\n  - chiusura-3: pulsante fuori dallo schermo: Avanti\ne01, 412 px: 88 schermate, 6 problemi\n  - briefing-0: pulsante fuori dallo schermo: Indietro\n  - schieramento-1-1di1: pulsante fuori dallo schermo: Avanti\n  - chiamata-1: pulsante fuori dallo schermo: Torna allo schieramento\n  - chiusura-1: pulsante fuori dallo schermo: Avanti\n  - schieramento-3-1di1: pulsante fuori dallo schermo: Avanti\n  - tono-4: pulsante fuori dallo schermo: Leggi il rapporto\n"
+            ]
+          ]
+        }
+      ],
+      "esito": "rosso"
     }
   ]
 }

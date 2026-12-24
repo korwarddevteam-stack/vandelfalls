@@ -22,6 +22,14 @@ await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const ROSSI = { tocco: '.palco-tasto, .opzione { min-height: 20px !important; height: 20px !important; padding: 0 !important }', cartelli: '.palco .cartello { left: 0 !important; top: 200px !important }',
   vuota: '.stasera > :not(.etichetta) { display: none !important }', leggibile: 'main.tre :is(.scheda, .messaggio) p { color: #fff !important }' };
 
+/** Nella pagina: aspetta che la schermata sia ferma (pulsanti e cartelli allo stesso posto per 5 letture di fila), al massimo 8 secondi:
+ *  a macchina carica 350 ms non bastavano e si misurava l'entrata a metà (PO-174). Un difetto vero resta lì anche da fermo. */
+async function ferma() {
+  const dove = () => [...document.querySelectorAll('main.tre button, main.tre .cartello-nome, main.tre .tocco-pastiglia, .punto3d')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].map((v) => Math.round(v * 2)).join(); }).join(';');
+  let prima = '', uguali = 0; const fine = performance.now() + 8000;
+  while (uguali < 5 && performance.now() < fine) { await new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 40))); const ora = dove(); uguali = ora === prima ? uguali + 1 : 0; prima = ora; }
+}
+
 /** Nella pagina: i problemi della schermata che si vede adesso. */
 function guarda() {
   const guai = [], W = innerWidth, H = innerHeight, palco = document.querySelector('.palco'), r = (e) => e.getBoundingClientRect();
@@ -87,7 +95,7 @@ await Promise.all(arg('larghezze', '360,375,412').split(',').map(Number).map(asy
     for (const passo of [['main button[data-azione="continua"], main .pulsante'], [`[data-stagione="${missione.stagione}"]`], [`[data-episodio="${ep}"] .settore-punto, button[data-episodio="${ep}"]`], ['[data-azione="avvia-episodio"]']]) { await p.waitForSelector(passo[0], { state: 'attached', timeout: 20000 }).catch(() => guai.push(`manca ${passo[0]}`)); await p.waitForTimeout(120); await clic(passo[0]); }
     await p.waitForSelector('main.tre', { state: 'attached', timeout: 15000 }).catch(() => guai.push('la mappa 3D non si apre'));
   }
-  const controlla = async (nome) => { if (viste.has(nome)) return; viste.add(nome); await p.waitForSelector('main:not(.tre), .palco[data-pronta="si"]', { state: 'attached', timeout: 15000 }).catch(() => {}); await p.waitForTimeout(350); for (const g of await p.evaluate(guarda)) guai.push(`${nome}: ${g}`); if (foto) await p.screenshot({ path: join(foto, `${w}-${String(viste.size).padStart(2, '0')}-${nome}.png`) }); };
+  const controlla = async (nome) => { if (viste.has(nome)) return; viste.add(nome); await p.waitForSelector('main:not(.tre), .palco[data-pronta="si"]', { state: 'attached', timeout: 15000 }).catch(() => {}); await p.waitForTimeout(350); await p.evaluate(ferma); for (const g of await p.evaluate(guarda)) guai.push(`${nome}: ${g}`); if (foto) await p.screenshot({ path: join(foto, `${w}-${String(viste.size).padStart(2, '0')}-${nome}.png`) }); };
   let ultima = '', fermi = 0;
   for (let i = 0; i < 260; i++) {
     await p.waitForTimeout(60);
