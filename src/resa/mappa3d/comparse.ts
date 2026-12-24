@@ -4,13 +4,13 @@ import { AdditiveBlending, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicM
 import { mezzo, sullaVia, transenne } from './attori.ts';
 import { CONO, CUBO, TETTO, TUBO } from './citta3d.ts';
 import { Fumo } from './fumo3d.ts';
-import { Gruppo } from './gente3d.ts';
+import { Gruppo, type Persona } from './gente3d.ts';
+import { Passaggi } from './passaggi.ts';
 import { col, Costruttore, libera, posa } from './materiali.ts';
 import type { Pianta, Posto } from './pianta.ts';
 import type { ClubDueColori } from './stadio3d.ts';
 
 export type Cose = Record<string, string[]>;
-type Persona = Parameters<Gruppo['metti']>[0][number];
 interface Ctx { p: Posto; arg: string; n: number; colori: ClubDueColori; k: (n: string) => Color; persone: Persona[]; g: Group; fumi: Fumo[]; lampi: Mesh[]; /** dal posto (x a destra, z avanti) alla scena */ q: (x: number, z: number) => { x: number; y: number; z: number; giro: number }; posto: (tipo: 'gente' | 'mezzo' | 'cosa') => [number, number]; via: Pianta['vie'][string] | undefined; divisa: boolean }
 
 const metti = (c: Ctx, o: Group | Mesh, x: number, z: number, giro = 0) => { const a = c.q(x, z); o.position.set(a.x, a.y, a.z); o.rotation.y = a.giro + giro; c.g.add(o); };
@@ -25,9 +25,9 @@ const veicolo = (c: Ctx, o: Parameters<typeof mezzo>[0], lampi: [number, number]
   return g;
 };
 const oggetto = (c: Ctx, fai: (b: Costruttore) => void, giro = 0) => { const b = new Costruttore(); fai(b); const [x, z] = c.posto('cosa'); metti(c, b.fine(), x, z, giro); return [x, z] as const; };
-const fumo = (c: Ctx, colore: Color, o: { n?: number; lato?: number; sale?: number; largo?: number } = {}) => {
+const fumo = (c: Ctx, colore: Color, o: { n?: number; lato?: number; sale?: number; largo?: number; /** banco basso, senza contorno */ morbido?: boolean } = {}) => {
   const [x, z] = c.p.alto ? [0, 0] : c.posto('cosa'), a = c.q(x, z), dove: [number, number, number] = c.p.alto ? [c.p.x * 0.9, 6, c.p.z] : [a.x, 0.6, a.z];
-  const f = new Fumo([{ dove, largo: o.largo ?? 2, sale: o.sale ?? 13, lato: o.lato ?? 5.4, n: o.n ?? 26, colore, vento: 0.3 }], 11); c.fumi.push(f); c.g.add(f.punti);
+  const f = new Fumo([{ dove, largo: o.largo ?? 2, sale: o.sale ?? 13, lato: o.lato ?? 5.4, n: o.n ?? 26, colore, vento: 0.3 }], 11, o.morbido); c.fumi.push(f); c.g.add(f.punti);
 };
 const bagliore = (c: Ctx, colore: Color, x: number, y: number, z: number, w: number, h: number) => { const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: colore, transparent: true, opacity: 0.85, blending: AdditiveBlending, depthWrite: false, side: DoubleSide })); m.position.set(x, y, z); c.g.add(m); return m; };
 
@@ -69,7 +69,7 @@ export const COSE: Record<string, (c: Ctx) => void> = {
   striscione: (c) => { const b = new Costruttore(); b.aggiungi(CUBO, c.k('--bianco'), posa(0, 2.2, 0, 12, 3, 0.2)); for (let i = 0; i < 7; i++) b.aggiungi(CUBO, i % 3 ? c.k('inchiostro') : c.colori.primario, posa(-4.8 + i * 1.6, 3, 0.16, 1.05, 1.4, 0.1), 0); for (const x of [-6, 6]) b.aggiungi(CUBO, c.k('legno'), posa(x, 0, 0, 0.3, 5.4, 0.3), 0.08); metti(c, b.fine(), 0, c.p.alto ? 1 : 4); },
   bandiera: (c) => { const b = new Costruttore(); b.aggiungi(CUBO, c.k('legno'), posa(0, 0, 0, 0.3, 10, 0.3), 0.08); for (let i = 0; i < 4; i++) b.aggiungi(CUBO, i % 2 ? c.colori.secondario : c.colori.primario, posa(3.4, 4.6 + i * 1.35, 0, 6.6, 1.35, 0.25), i ? 0 : 0.1); metti(c, b.fine(), -3, 2); },
   fumo: (c) => { const colore = c.arg ? c.k(TINTE_FUMO[c.arg] ?? 'fumo-chiaro') : c.colori.primario; fumo(c, colore, { n: c.n || 26 }); },
-  nebbia: (c) => { fumo(c, c.k('fumo-chiaro'), c.p.alto ? { n: 40, lato: 5, sale: 5, largo: 12 } : { n: 30, lato: 7, sale: 4, largo: 12 }); },
+  nebbia: (c) => { fumo(c, c.k('fumo-chiaro'), c.p.alto ? { n: 40, lato: 11, sale: 5, largo: 12, morbido: true } : { n: 34, lato: 14, sale: 4, largo: 13, morbido: true }); },
   polvere: (c) => { fumo(c, c.k('legno'), { n: 16, lato: 4, sale: 5 }); },
   fuoco: (c) => { oggetto(c, (b) => b.aggiungi(CUBO, c.k('camion'), posa(0, 0, 0, 2.6, 1.8, 1.8)).aggiungi(CONO, c.k('--mappa-corteo-1'), posa(-0.5, 1.6, 0, 1.8, 3.4, 1.8)).aggiungi(CONO, c.k('--giallo'), posa(0.5, 1.6, 0.3, 1.4, 2.4, 1.4))); fumo(c, c.k('cemento-scuro'), { n: 18, sale: 16 }); },
   torce: (c) => { for (let i = 0; i < (c.n || 5); i++) { const a = c.p.alto ? { x: c.p.x + (c.p.x > 0 ? i % 3 : -(i % 3)) * 1.4, y: 8 + (i % 3) * 1.5, z: c.p.z - 6 + i * 2.6 } : { ...c.q(-5 + i * 2.4, 6), y: 3.4 }; bagliore(c, c.k('fumo-rosso'), a.x, a.y, a.z, 2.6, 2.6); bagliore(c, c.k('--giallo'), a.x, a.y, a.z + 0.05, 1.1, 1.1); }
@@ -89,26 +89,55 @@ export const COSE: Record<string, (c: Ctx) => void> = {
 
 const FILE = { gente: [[0, 6.5], [-6, 7.5], [6, 7.5], [0, 10]], mezzo: [[-7.5, 8.5], [6.5, 8.5], [-1, 12], [9, 12], [-10, 12]], cosa: [[-3.4, 3.6], [4.2, 3.6], [0, 5.4], [-7.4, 3.8], [8, 4]] } as const;
 
+/** Quello che entra ed esce guidando; il resto spunta e si ritira sul posto. */
+const MEZZI = new Set(['furgone', 'grigio', 'pullman', 'pulmini', 'auto', 'camion', 'carro', 'ambulanza', 'pompieri', 'navetta', 'tram', 'scura', 'treno']);
+interface Pezzo { nome: string; g: Group; fumi: Fumo[]; lampi: Mesh[] }
+
 export class Comparse {
-  readonly gruppo = new Group(); readonly gente = new Gruppo(420); fumi: Fumo[] = [];
-  #lampi: Mesh[] = []; #cose = new Group(); readonly pianta: Pianta; readonly club: Record<string, ClubDueColori>;
-  constructor(pianta: Pianta, club: Record<string, ClubDueColori>) { this.pianta = pianta; this.club = club; this.gruppo.add(this.gente.gente, this.#cose); }
-  scena(cose: Cose) {
-    libera(this.#cose); this.gruppo.remove(this.#cose); this.#cose = new Group(); this.gruppo.add(this.#cose); this.fumi = []; this.#lampi = [];
-    const persone: Persona[] = [], neutri: ClubDueColori = { primario: col('--mappa-folla-2'), secondario: col('--mappa-folla-1') };
+  readonly gruppo = new Group(); readonly gente = new Gruppo(420); readonly pianta: Pianta; readonly club: Record<string, ClubDueColori>;
+  #pezzi = new Map<string, Pezzo>(); #uscenti = new Set<Pezzo>(); #passi = new Passaggi(); #velo: { f: Fumo; verso: 1 | -1 }[] = [];
+  constructor(pianta: Pianta, club: Record<string, ClubDueColori>) { this.pianta = pianta; this.club = club; this.gruppo.add(this.gente.gente); }
+  get #tutti() { return [...this.#pezzi.values(), ...this.#uscenti]; }
+  get fumi() { return this.#tutti.flatMap((x) => x.fumi); }
+  /** qualcosa si sta muovendo: le ombre vanno ridisegnate */
+  get vive() { return this.#passi.vivi; }
+  #togli(p: Pezzo) { this.#uscenti.delete(p); this.gruppo.remove(p.g); libera(p.g); }
+  scena(cose: Cose, /** la scena cambia per una risposta: si vede arrivare e andare via */ racconta = false) {
+    this.#passi.finisci(); for (const { f } of this.#velo) f.quanto.value = 1; this.#velo = []; for (const p of [...this.#uscenti]) this.#togli(p);
+    const prima = this.#pezzi, persone: Persona[] = [], neutri: ClubDueColori = { primario: col('--mappa-folla-2'), secondario: col('--mappa-folla-1') }; this.#pezzi = new Map();
     for (const [id, xs] of Object.entries(cose)) {
       const p = this.pianta.posti[id]; if (!p) continue;
-      const conta = { gente: 0, mezzo: 0, cosa: 0 }, verso = p.lato === 'sx' ? 1 : -1;
+      const conta = { gente: 0, mezzo: 0, cosa: 0 }, verso = p.lato === 'sx' ? 1 : -1, fuori = p.alto ? (p.lato === 'fondo' ? [14, 3] : [0, 13]) as [number, number] : undefined, volte = new Map<string, number>();
       const q: Ctx['q'] = p.alto && p.lato !== 'fondo' ? (x, z) => ({ x: p.x + verso * (6.5 + z * 0.35), y: 0.3, z: x * 0.95, giro: (verso * Math.PI) / 2 }) : p.alto ? (x, z) => ({ x, y: 0.3, z: -15 + z * 0.3, giro: 0 }) : (x, z) => ({ x: p.x + x, y: 0.15, z: p.z + z, giro: 0 });
       for (const parola of xs) {
         const [nome = '', a = '', b = ''] = parola.split(':'), fai = COSE[nome]; if (!fai) continue;
-        const arg = /^\d+$/.test(a) ? '' : a, n = Number(arg ? b : a) || 0;
+        const arg = /^\d+$/.test(a) ? '' : a, n = Number(arg ? b : a) || 0, da = persone.length, pezzo: Pezzo = { nome, g: new Group(), fumi: [], lampi: [] };
         const colori = arg === 'n' ? neutri : this.club[arg] ?? this.club[`@${id}`] ?? neutri;
-        fai({ p, arg: arg === 'n' ? '' : arg, n, colori, k: col, persone, g: this.#cose, fumi: this.fumi, lampi: this.#lampi, q, via: this.pianta.vie[id], divisa: false,
+        fai({ p, arg: arg === 'n' ? '' : arg, n, colori, k: col, persone, g: pezzo.g, fumi: pezzo.fumi, lampi: pezzo.lampi, q, via: this.pianta.vie[id], divisa: false,
           posto: (t) => { const f = FILE[t], i = conta[t]++; return [...f[i % f.length]!] as [number, number]; } });
+        if (fuori) for (let i = da; i < persone.length; i++) persone[i]!.fuori = fuori;
+        const volta = volte.get(nome) ?? 0; volte.set(nome, volta + 1); this.#pezzi.set(`${id}|${nome}|${arg}|${volta}`, pezzo); this.gruppo.add(pezzo.g);
       }
     }
-    this.gente.metti(persone);
+    for (const [chiave, p] of this.#pezzi) {
+      const era = prima.get(chiave); if (!racconta) continue;
+      const solidi = p.g.children.filter((o) => !p.fumi.some((f) => f.punti === o)), prime = era?.g.children.filter((o) => !era.fumi.some((f) => f.punti === o)) ?? [], modo = MEZZI.has(p.nome) ? 'mezzo' : 'cosa';
+      solidi.forEach((o, i) => { const c = prime[i]; if (c) this.#passi.sposta(o, c.position.x, c.position.z); else this.#passi.entra(o, modo, i * 0.18); });
+      if (!era) for (const f of p.fumi) { f.quanto.value = 0; this.#velo.push({ f, verso: 1 }); }
+    }
+    for (const [chiave, p] of prima) {
+      if (!racconta || this.#pezzi.has(chiave)) { this.#togli(p); continue; }
+      this.#uscenti.add(p); const modo = MEZZI.has(p.nome) ? 'mezzo' : 'cosa';
+      for (const o of p.g.children) if (!p.fumi.some((f) => f.punti === o)) this.#passi.esce(o, modo, () => { o.visible = false; });
+      for (const f of p.fumi) this.#velo.push({ f, verso: -1 });
+    }
+    this.gente.metti(persone, racconta);
   }
-  muovi(t: number) { this.#lampi.forEach((l, i) => { l.scale.setScalar(Math.sin(t * 9 + i * Math.PI) > 0 ? 1.25 : 0.55); }); }
+  muovi(t: number, dt = 0) {
+    this.#tutti.flatMap((x) => x.lampi).forEach((l, i) => { l.scale.setScalar(Math.sin(t * 9 + i * Math.PI) > 0 ? 1.25 : 0.55); });
+    this.gente.muovi(dt); this.#passi.muovi(dt);
+    for (const v of this.#velo) v.f.quanto.value = Math.min(1, Math.max(0, v.f.quanto.value + (v.verso * dt) / 2.4)); // il fumo si dirada, non sparisce
+    this.#velo = this.#velo.filter((v) => (v.verso > 0 ? v.f.quanto.value < 1 : v.f.quanto.value > 0));
+    if (!this.#passi.vivi) for (const p of [...this.#uscenti]) if (!this.#velo.some((v) => p.fumi.includes(v.f))) this.#togli(p);
+  }
 }

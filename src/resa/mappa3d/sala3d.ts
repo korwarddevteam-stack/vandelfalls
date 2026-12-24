@@ -21,7 +21,7 @@ function monitor(tipo: number): CanvasTexture {
 }
 
 export class Sala {
-  readonly gruppo = new Group(); readonly #tutti: Record<'m' | 'f' | 'vice', Personaggio>; readonly #ufficio = new Group(); readonly #bar = new Group(); readonly #luce = new PointLight(0xffffff, 16, 16, 1.3); #chi: ChiInSala = 'm';
+  readonly gruppo = new Group(); readonly #tutti: Record<'m' | 'f' | 'vice', Personaggio>; readonly #ufficio = new Group(); readonly #bar = new Group(); readonly #luce = new PointLight(0xffffff, 16, 16, 1.3); #chi: ChiInSala = 'm'; #parlano = false;
   constructor() {
     let c = new Costruttore(); const muro = col('muro-sala'), scuro = col('inchiostro'), ferro = col('ferro'), legno = col('legno'), box = (t: Parameters<Costruttore['aggiungi']>[1], x: number, y: number, z: number, w: number, h: number, d: number, tratto = 0.05) => c.aggiungi(CUBO, t, posa(x, y, z, w, h, d), tratto);
     // Pavimento, davanzale, stipiti e architrave: in mezzo la vetrata
@@ -61,6 +61,12 @@ export class Sala {
     metti(m, k === 'm', -0.95, 0.3); metti(f, k === 'f', -0.95, 0.3); metti(vice, true, k === 'vice' ? 0 : 0.95, k === 'vice' ? 0.12 : -0.3);
   }
   get presenti() { return this.#chi; }
-  umore(tu: Umore, vice: Umore = tu) { const { m, f, vice: v } = this.#tutti; m.umore(tu); f.umore(tu); v.umore(vice); }
-  muovi(t: number) { if (this.gruppo.visible) for (const x of Object.values(this.#tutti)) if (x.gruppo.visible) x.muovi(t); }
+  /** «subito» falso: espressione e braccia cambiano sotto gli occhi. */
+  umore(tu: Umore, vice: Umore = tu, subito = true) { const { m, f, vice: v } = this.#tutti; m.umore(tu, subito); f.umore(tu, subito); v.umore(vice, subito); }
+  /** Chiacchierano: prima il vice, poi chi gioca, poi si tace un momento. */
+  chiacchiera(si: boolean) { this.#parlano = si; }
+  muovi(t: number) {
+    const giro = t % 7.5, { m, f, vice } = this.#tutti; vice.voce(this.#parlano && giro < 2.8); for (const x of [m, f]) x.voce(this.#parlano && giro > 3.3 && giro < 5.4);
+    if (this.gruppo.visible) for (const x of Object.values(this.#tutti)) if (x.gruppo.visible) x.muovi(t);
+  }
 }

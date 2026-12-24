@@ -2,6 +2,7 @@
 // componente: le figure le disegna il motore (mappa3d/figure3d.ts). Senza 3D il deposito resta vuoto e si vede l'icona di prima.
 import type { LucideIcon } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
+import type { EffettoMissione } from '../logica/tipi.ts';
 import { Icona } from './icone.tsx';
 
 const immagini = new Map<string, string>(), ascolta = new Set<() => void>();
@@ -18,7 +19,14 @@ export function figuraFonte(fonte: string, chi: string): string {
 }
 
 /** La figura 3D se c'è, con l'icona di riserva (lo stile sceglie: la figura si vede solo sopra la scena 3D). */
-export function Figura(p: { nome: string; di: LucideIcon }) {
-  const src = useSyncExternalStore((f) => { ascolta.add(f); return () => ascolta.delete(f); }, () => immagini.get(p.nome), () => undefined);
-  return <>{src && <img className="figura3d" src={src} alt="" aria-hidden="true" draggable={false} data-figura={p.nome} />}<Icona di={p.di} /></>;
+const useRitratto = (nome: string) => useSyncExternalStore((f) => { ascolta.add(f); return () => ascolta.delete(f); }, () => immagini.get(nome), () => undefined);
+export function Figura(p: { nome: string; di: LucideIcon; /** appena compare muove la bocca, per il tempo di una frase */ parla?: boolean }) {
+  const src = useRitratto(p.nome), voce = useRitratto(`${p.nome}+`);
+  return <>{src && p.parla && voce && <img className="figura3d bocca" src={voce} alt="" aria-hidden="true" draggable={false} />}{src && <img className="figura3d" src={src} alt="" aria-hidden="true" draggable={false} data-figura={p.nome} />}<Icona di={p.di} /></>;
+}
+
+/** Che faccia fa il vice alla risposta: conta quello che cambia subito (la fiducia vale il doppio). */
+export function facciaVice(effetti: readonly EffettoMissione[]): 'vice' | 'vice-bene' | 'vice-male' {
+  const conto = effetti.reduce((a, e) => a + ('aggiungi' in e ? (e.aggiungi === 'fiducia' ? e.valore * 2 : 0) : 'tensione' in e || 'pressione' in e ? -e.valore : 0), 0);
+  return conto > 0 ? 'vice-bene' : conto < 0 ? 'vice-male' : 'vice';
 }

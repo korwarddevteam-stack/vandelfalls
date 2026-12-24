@@ -4,7 +4,7 @@ import { creaCaso } from '../logica/caso.ts';
 
 export type Effetto = 'tocco' | 'conferma' | 'posa' | 'radio' | 'urgente' | 'fischio' | 'bene' | 'male' | 'volo';
 /** Quanto si sente ogni fondo, 0-1. */
-export interface Fondo { folla: number; cori: number; citta: number; sala: number }
+export interface Fondo { folla: number; cori: number; citta: number; sala: number; pioggia: number }
 
 const CHIAVE = 'vandelfalls-suoni', VOLUME = 0.7, /** il fondo sta sotto agli effetti */ SOTTO = 0.45, HZ = 22050;
 /** I cori della curva: un motivo inventato di otto battute da mezzo secondo (semitoni, null = pausa). */
@@ -61,15 +61,16 @@ export async function coro(): Promise<AudioBuffer> {
 }
 
 const leggi = () => { try { return localStorage.getItem(CHIAVE) !== 'no'; } catch { return true; } };
-let acceso = leggi(), ctx: AudioContext | null = null, uscita: GainNode | null = null, voci: Record<keyof Fondo, GainNode> | null = null, voluto: Fondo = { folla: 0, cori: 0, citta: 0, sala: 0 };
+let acceso = leggi(), ctx: AudioContext | null = null, uscita: GainNode | null = null, voci: Record<keyof Fondo, GainNode> | null = null, voluto: Fondo = { folla: 0, cori: 0, citta: 0, sala: 0, pioggia: 0 };
 
 function fondi(c: AudioContext, a: AudioNode): Record<keyof Fondo, GainNode> {
-  const giro = (b: AudioBuffer) => { const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.start(); return s; }, g = { folla: volume(c, 0), cori: volume(c, 0), citta: volume(c, 0), sala: volume(c, 0) };
+  const giro = (b: AudioBuffer) => { const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.start(); return s; }, g = { folla: volume(c, 0), cori: volume(c, 0), citta: volume(c, 0), sala: volume(c, 0), pioggia: volume(c, 0) };
   for (const x of Object.values(g)) x.connect(a);
   const brusio = giro(rumore(c, 5.3, 3)), onda = c.createOscillator(), quanto = volume(c, 0.35), gonfia = volume(c, 1); onda.frequency.value = 0.13; onda.connect(quanto).connect(gonfia.gain); onda.start();
   brusio.connect(filtro(c, 'bandpass', 620, 0.8)).connect(gonfia).connect(g.folla); brusio.connect(filtro(c, 'bandpass', 1300, 1.2)).connect(volume(c, 0.5)).connect(gonfia);
   giro(rumore(c, 6.1, 5)).connect(filtro(c, 'lowpass', 170)).connect(volume(c, 1.6)).connect(g.citta);
   const ronzio = c.createOscillator(); ronzio.frequency.value = 98; ronzio.connect(volume(c, 0.08)).connect(g.sala); ronzio.start(); giro(rumore(c, 4.7, 11)).connect(filtro(c, 'bandpass', 2600, 0.6)).connect(volume(c, 0.05)).connect(g.sala);
+  giro(rumore(c, 5.7, 17)).connect(filtro(c, 'highpass', 1500)).connect(volume(c, 1.3)).connect(g.pioggia);
   void coro().then((b) => giro(b).connect(filtro(c, 'lowpass', 2600)).connect(g.cori)).catch(() => { /* senza coro resta il brusio */ });
   return g;
 }

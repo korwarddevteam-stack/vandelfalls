@@ -11,7 +11,7 @@ import type { Decisione } from '../../logica/sospesa.ts';
 import { t } from '../dati.ts';
 import { Icona, iconaFonte } from '../icone.tsx';
 import { LETTERE, Mittente } from './Fumetto.tsx';
-import { Figura, figuraFonte } from '../ritratti.tsx';
+import { facciaVice, Figura, figuraFonte } from '../ritratti.tsx';
 import { Messaggio } from './Scena.tsx';
 import { chiDi, iconaChi, VignettaChiamata } from '../vignette-chiamata.tsx';
 import { urgente } from '../vignette-evento.tsx';
@@ -160,7 +160,7 @@ export function Risposta(p: { m: Missione; ic: InCorso; o: Opzione; avanti: () =
       {!inFondo && p.istruzione}
       <Messaggio classe="vice risposta-unica" dati="risposta">
         <p className="testo-radio scelta-riga" data-scelta>{t(p.o.testo)}</p>
-        {p.o.risposta && <p className="intanto"><strong><Figura nome="vice" di={Coffee} />Intanto…</strong> {t(p.o.risposta)}</p>}
+        {p.o.risposta && <p className="intanto"><strong><Figura nome={facciaVice(p.o.effetti)} di={Coffee} />Intanto…</strong> {t(p.o.risposta)}</p>}
         <RapportoCosto m={p.m} ic={p.ic} o={p.o} sotto />
         {inFondo && p.istruzione}
       </Messaggio>

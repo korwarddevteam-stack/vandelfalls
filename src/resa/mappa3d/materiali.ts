@@ -10,7 +10,7 @@ import { token } from '../mappa/sfondo.ts';
 export const col = (nome: string) => new Color(token(nome.startsWith('--') ? nome : `--tre-${nome}`));
 
 /** Valori condivisi da tutti i materiali: tempo, quanto è forte il sole (il retino si vede dove il sole non arriva). */
-export const comuni = { uTempo: { value: 0 }, uSole: { value: 1 }, uPunto: { value: 5 }, uOrlo: { value: new Color(0, 0, 0) } };
+export const comuni = { uTempo: { value: 0 }, uSole: { value: 1 }, uPunto: { value: 5 }, uOrlo: { value: new Color(0, 0, 0) }, /** quanto è bagnato o bianco quello che guarda in su (meteo.ts) */ uBagnato: { value: 0 }, uBianco: { value: 0 } };
 
 let gradini: DataTexture | null = null;
 function scala() {
@@ -26,14 +26,15 @@ const RETINO = `#include <opaque_fragment>
     vec2 q = mat2(.7071, -.7071, .7071, .7071) * gl_FragCoord.xy / uPunto;
     float r = .40 * buio, d = length(fract(q) - .5);
     gl_FragColor.rgb *= 1. - .30 * step(.02, r) * (1. - smoothstep(r - .1, r + .1, d));
-    float orlo = pow(1. - clamp(dot(normalize(normal), normalize(vViewPosition)), 0., 1.), 3.); gl_FragColor.rgb += uOrlo * orlo * (.4 + diffuseColor.rgb); }`;
+    float orlo = pow(1. - clamp(dot(normalize(normal), normalize(vViewPosition)), 0., 1.), 3.); gl_FragColor.rgb += uOrlo * orlo * (.4 + diffuseColor.rgb);
+    float su = smoothstep(.55, .9, dot(normalize(normal), viewMatrix[1].xyz)); gl_FragColor.rgb *= 1. - .34 * uBagnato * su; gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.78, .84, .95) * (.42 + .78 * clamp(luce, 0., 1.)), uBianco * su); }`;
 
 /** Materiale a gradini col retino nelle ombre. */
 export function fumetto(opz: ConstructorParameters<typeof MeshToonMaterial>[0] = {}, vertice?: (s: { vertexShader: string; uniforms: Record<string, unknown> }) => void) {
   const m = new MeshToonMaterial({ gradientMap: scala(), ...opz });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, comuni);
-    s.fragmentShader = `uniform float uSole, uPunto; uniform vec3 uOrlo;\n${s.fragmentShader}`.replace('#include <opaque_fragment>', RETINO);
+    s.fragmentShader = `uniform float uSole, uPunto, uBagnato, uBianco; uniform vec3 uOrlo;\n${s.fragmentShader}`.replace('#include <opaque_fragment>', RETINO);
     vertice?.(s);
   };
   m.customProgramCacheKey = () => `fumetto${vertice ? vertice.toString().length : ''}`;
