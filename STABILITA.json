@@ -162247,6 +162247,62 @@
         }
       ],
       "esito": "rosso"
+    },
+    {
+      "catena": "grafica",
+      "data": "2026-12-24T08:33:53.672Z",
+      "commit": "f8604fb",
+      "modifiche_non_committate": false,
+      "larghezze": "360,375,412",
+      "passi_scelti": "token,build,email,offline,tre-d",
+      "passi": [
+        {
+          "passo": "token",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.2
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "build",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            2
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "email",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.6
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "offline",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            11.4
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "tre-d",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            425.7
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
     }
   ]
 }
