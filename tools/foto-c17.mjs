@@ -165,6 +165,15 @@ export async function controllaSfidaBusti(pagina, atteso, dove) {
 /** Stato della partita in corso, letto dal salvataggio (per confrontare prima e dopo una risposta). */
 export const statoSalvato = (pagina) => pagina.evaluate(() => { try { return JSON.parse(localStorage.getItem('vandelfalls-salvataggio'))?.in_corso ?? null; } catch { return null; } });
 
+/** I segni durano 1,8 s: a macchina carica la lettura arrivava dopo e li dava per mancanti (0.75.0, e13 a 360: a ogni giro risposte
+ *  diverse). Si registrano a ogni quadro da prima della risposta, con l'ultima posizione che hanno avuto. */
+export const registraSegni = (pagina) => pagina.evaluate(() => {
+  const visti = (globalThis.__segniVisti = new Map()), giro = (globalThis.__giroSegni = (globalThis.__giroSegni ?? 0) + 1);
+  const leggi = () => { for (const x of document.querySelectorAll('[data-segno]')) { const r = x.getBoundingClientRect(); visti.set(x.dataset.segno + x.textContent, { dove: x.dataset.segno.split(':')[0], tipo: x.dataset.segno.split(':')[1], testo: x.textContent, vista: r.top >= 0 && r.bottom <= innerHeight }); } };
+  const quadro = () => { if (globalThis.__giroSegni !== giro) return oss.disconnect(); leggi(); requestAnimationFrame(quadro); };
+  const oss = new MutationObserver(leggi); oss.observe(document.body, { childList: true, subtree: true }); requestAnimationFrame(quadro);
+});
+
 /** PO-085, C20-07: dopo la risposta, i segni sulla mappa sono quelli degli effetti che CAMBIANO lo stato (stato prima
  *  e dopo dal salvataggio); una chiamata senza settore ha il suo segno al centro (settore «»); le squadre dicono il
  *  verso («+⚑» in arrivo, «−⚑» richiamate); i segni stanno nella finestra. */
@@ -179,10 +188,7 @@ export async function controllaSegni(pagina, atteso, c, op, dove, prima) {
     if ('riserva' in e && e.valore && cambia('riserva', e.riserva)) { voluti.add(c.settore ?? ''); squadre.push(e.valore < 0 ? '+⚑' : '−⚑'); }
   }
   await pagina.waitForTimeout(60); // la mappa può tornare in vista (C20-07)
-  const segni = await pagina.evaluate(() => [...document.querySelectorAll('[data-segno]')].map((x) => {
-    const r = x.getBoundingClientRect();
-    return { dove: x.dataset.segno.split(':')[0], tipo: x.dataset.segno.split(':')[1], testo: x.textContent, vista: r.top >= 0 && r.bottom <= innerHeight };
-  }));
+  const segni = await pagina.evaluate(() => [...globalThis.__segniVisti.values()]);
   const a = [...voluti].sort().join(','), b = [...new Set(segni.map((x) => x.dove))].sort().join(',');
   atteso(`${dove}: segni sulla mappa su «${b}», gli effetti che cambiano lo stato toccano «${a}» (PO-085, C20-07)`, a === b);
   const viste = segni.filter((x) => x.tipo === 'squadra').map((x) => x.testo).sort().join(' '), attese = squadre.sort().join(' ');
