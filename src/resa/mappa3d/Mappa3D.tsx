@@ -68,7 +68,7 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
     el.toggleAttribute('data-stretto', tanti && r.h < tre); el.toggleAttribute('data-senza-scena', tanti && 'larghi' in el.dataset && r.h < tre + n('--tocco-min'));
     el.style.setProperty('--libero-su', px(r.y)); el.style.setProperty('--libero-giu', px(r.y + r.h));
     const luoghi = settori.map((s) => ({ id: s.id, ...w.dove(s.id) })), visti = generale ? luoghi : luoghi.filter((q) => p.citato === q.id || p.accesi?.includes(q.id));
-    const posti = disponiCartelli(visti, generale ? r : { ...r, h: Math.max(r.h, 90) }, n('--cartello-largo'), vista.esito ? n('--cartello-aria') + n('--cartello-nome') + 4 : n('--cartello-alto'), r.h < 3.3 * n('--cartello-alto') ? 1 : 4, generale ? comandi() : undefined);
+    const posti = disponiCartelli(visti, generale ? r : { ...r, h: Math.max(r.h, 90) }, n('--cartello-largo'), vista.esito ? n('--cartello-aria') + n('--cartello-nome') + 4 : n('--cartello-alto'), r.h < 3.3 * n('--cartello-alto') ? 1 : 4, comandi());
     for (const q of luoghi) {
       const e = el.querySelector<HTMLElement>(`[data-settore="${q.id}"]`), c = posti[q.id]; if (!e) continue;
       e.hidden = !c; if (!c) continue;
