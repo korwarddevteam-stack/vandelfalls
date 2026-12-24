@@ -2,6 +2,8 @@
    Il passo «token» della catena grafica segnala ogni valore scritto a mano altrove.
    Stile C «graphic novel» (D-066): giallo con retino, nero, magenta, ciano; bordi neri spessi e
    ombre piatte. Mappa aerea al tramonto (D-067): i suoi colori stanno qui sotto, «--mappa-*». */
+/* Misura vera (px) anche quando il pannello segue la finestra: la legge Mappa3D.tsx */
+@property --colonna { syntax: '<length>'; inherits: true; initial-value: 0px; }
 :root {
   /* Fumetto */
   --giallo: #ffd400;
@@ -262,9 +264,15 @@
   --opaco-tenue: 0.55;
 
   --larghezza-max: 480px;
-  --colonna: 0px; /* PO-175: larghezza del pannello dei comandi accanto alla scena 3D; 0 = i comandi stanno sotto (stile-3d-largo.css) */
-  --pannello: 440px;
-  --film-largo: 640px;
+  /* PO-175: --colonna (stile-3d-largo.css) è la larghezza del pannello dei comandi accanto alla scena 3D; 0 = i comandi stanno sotto */
+  --pannello: clamp(400px, 48dvh, 620px);
+  --largo-mini: clamp(12px, 1.6dvh, 17px);
+  --largo-piccolo: clamp(13px, 1.75dvh, 19px);
+  --largo-base: clamp(16px, 2.05dvh, 22px);
+  --largo-grande: clamp(20px, 2.5dvh, 28px);
+  --largo-titolo: clamp(26px, 3.2dvh, 36px);
+  --largo-film: clamp(18px, 2.3dvh, 26px);
+  --film-largo: clamp(560px, 72dvh, 900px);
   --cartello-largo-ampio: 176px;
   --tocco-min: 44px;
   --settore: 44px;

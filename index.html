@@ -8,9 +8,16 @@
     <link rel="apple-touch-icon" href="./icone/apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <meta name="theme-color" content="#111111" />
+    <style>
+      .apertura { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; background: #15121c; color: #ffd60a; font: italic 700 32px "Space Grotesk", system-ui, sans-serif; text-transform: uppercase; }
+      .apertura i { width: 160px; height: 6px; background: linear-gradient(90deg, #ffd60a 40%, #3a3548 0) 0 0 / 250% 100%; animation: apertura 1.2s linear infinite; }
+      @keyframes apertura { from { background-position: 100% 0; } to { background-position: 0 0; } }
+      @media (prefers-reduced-motion: reduce) { .apertura i { animation: none; } }
+    </style>
   </head>
   <body>
-    <div id="app"></div>
+    <!-- Si vede subito, mentre arriva il gioco: React lo sostituisce al primo disegno (PO-178) -->
+    <div id="app"><div class="apertura"><img src="./icone/icona.svg" alt="" width="96" height="96" /><strong>Vandel Falls</strong><i></i></div></div>
     <script type="module" src="/src/resa/avvio.tsx"></script>
   </body>
 </html>

@@ -1,6 +1,10 @@
 /* 3D su schermi larghi (PO-175): computer, tablet e telefono coricato. La città riempie tutto lo schermo, i comandi stanno in un
    pannello a destra; Mappa3D.tsx legge --colonna e inquadra a sinistra. Sotto questa misura non cambia nulla. */
+.solo-largo { display: none; }
 @media (min-aspect-ratio: 5 / 4) {
+  .solo-largo { display: inline-flex; }
+  /* I testi crescono con l'altezza della finestra: su un portatile come sul telefono, su un monitor grande di più (PO-178) */
+  main.tre { --testo-mini: var(--largo-mini); --testo-piccolo: var(--largo-piccolo); --testo-base: var(--largo-base); --testo-grande: var(--largo-grande); --testo-titolo: var(--largo-titolo); --film-testo: var(--largo-film); }
   main.tre { --colonna: var(--pannello); --scheda-max: 100dvh; max-width: none; }
   main.tre:is([data-schermata="verbale"], [data-schermata="tono"], [data-schermata="rapporto"], [data-schermata="fischio"]) { --scheda-max: 100dvh; }
   main.tre > :is(.testata, .fiducia, .scena):not(#_) { box-sizing: border-box; align-self: flex-end; width: calc(var(--colonna) - 2 * var(--spazio-3)); margin-right: var(--spazio-3); }

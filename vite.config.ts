@@ -47,6 +47,8 @@ export default defineConfig({
   resolve: { alias: { '@dati': resolve(process.env.VALMORA_DATI ?? 'data') } },
   // Tetto di tempo per test: le simulazioni di coerenza (PO-086, PO-095, C17-14) durano 2-4 s da sole e sotto carico
   // superavano i 5 s di base (misurato il 13/10: dopo-scelte 4,2 s). È il tempo concesso, non la soglia di un guardiano.
-  build: { outDir: USCITA },
+  // 0.75.0 (PO-178): i testi e gli episodi in un file loro, che si scarica insieme al codice e non dopo; JSON letto dal browser, più rapido del codice
+  json: { stringify: true },
+  build: { outDir: USCITA, rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'dati', test: /[\\/]data[\\/].*\.json$/ }, { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ }] } } } },
   test: { include: ['tests/**/*.test.ts'], environment: 'node', testTimeout: 60_000 },
 });

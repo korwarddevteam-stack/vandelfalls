@@ -26,6 +26,9 @@ if (typeof window !== 'undefined') {
   });
 }
 
+/** Il tasto Esc (tastiera.ts): il passo di prima, se la schermata ne ha uno; mai fuori dalla partita. */
+export const eseguiIndietro = (): boolean => [...pila].reverse().some((f) => f());
+
 /** App: fuori dalla home la trappola è armata; «home» porta alla home e dice se l'ha fatto. */
 export function useIndietroApp(inHome: boolean, home: Gestore) {
   allaHome = home;

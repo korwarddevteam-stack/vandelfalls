@@ -17,6 +17,7 @@ import { coseDi, doveGuardare } from './copione.ts';
 import { Mondo } from './mondo.ts';
 import { piantaDi } from './pianta.ts';
 import { luceDi, scenaDi, type Vista3D } from './regia.ts';
+import { TastoSchermo } from '../TastoSchermo.tsx';
 import { TastoSuoni } from '../TastoSuoni.tsx';
 import { suona, sottofondo } from '../suoni.ts';
 import { effettoDi, fondoDi, type Istante } from './sonoro.ts';
@@ -79,12 +80,9 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
 
   // Il motore: nasce una volta, muore quando si esce dall'episodio
   useEffect(() => {
-    let w: Mondo;
-    try { w = new Mondo(tela.current!, pianta, colori, fermo()); } catch (e) { console.warn(`3D non disponibile: ${(e as Error).message}`); setRotto(true); p.guasto(); return; }
-    mondo.current = w; setPronta(true); preparaRitratti();
-    let id = 0, prima = 0, ultimo = 0, volava = false;
+    let w: Mondo | null = null, id = 0, prima = 0, ultimo = 0, volava = false;
     const giro = (ora: number) => {
-      id = requestAnimationFrame(giro);
+      if (!w) return; id = requestAnimationFrame(giro);
       if (document.hidden) { prima = ora; return; }
       const dt = ora - ultimo; if (!w.inVolo && dt < 30) return; // camera ferma: basta la metà dei fotogrammi
       ultimo = ora; w.avanza(Math.min(0.1, (ora - prima) / 1000)); prima = ora; w.disegna(); w.tempo(dt);
@@ -92,10 +90,16 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
       volava = w.inVolo;
     };
     const cartelli = { current: () => agg.current() };
-    if (!fermo()) id = requestAnimationFrame((ora) => { prima = ultimo = ora; giro(ora); });
+    // Prima si vedono titolo e pulsanti, poi nasce la città: costruirla ferma la pagina per qualche decimo di secondo (0.75.0)
+    const nasci = () => {
+      try { w = new Mondo(tela.current!, pianta, colori, fermo()); } catch (e) { console.warn(`3D non disponibile: ${(e as Error).message}`); setRotto(true); p.guasto(); return; }
+      mondo.current = w; setPronta(true); preparaRitratti();
+      if (!fermo()) { tela.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease-out' }); id = requestAnimationFrame((ora) => { prima = ultimo = ora; giro(ora); }); }
+    };
+    let attesa: ReturnType<typeof setTimeout>; const quadro = requestAnimationFrame(() => { attesa = setTimeout(nasci); });
     const torna = () => { if (!document.hidden) ridis.current(); };
     document.addEventListener('visibilitychange', torna);
-    return () => { cancelAnimationFrame(id); document.removeEventListener('visibilitychange', torna); mondo.current = null; w.distruggi(); };
+    return () => { cancelAnimationFrame(quadro); clearTimeout(attesa); cancelAnimationFrame(id); document.removeEventListener('visibilitychange', torna); mondo.current = null; w?.distruggi(); };
   }, [pianta, colori]);
   const agg = useRef(cartelli); agg.current = cartelli;
   const ridis = useRef(ridisegna); ridis.current = ridisegna;
@@ -169,7 +173,7 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
       {p.radio && <div className="solo-lettore" role="status">{p.radio}</div>}
       {!vista.film && !vista.esito && <div className="palco-comandi">
         {vista.ripresa !== 'tutto' && !giu && <button type="button" className="palco-tasto" data-azione="vista" aria-pressed={tutto} aria-label={t(tutto ? 'regia.vicino' : 'regia.tutto')} onClick={() => setTutto(!tutto)}><Icona di={tutto ? ZoomIn : IconaMappa} /><span className="testo">{t(tutto ? 'regia.vicino' : 'regia.tutto')}</span></button>}
-        {!generale && <TastoSuoni />}
+        <TastoSuoni piu={generale} /><TastoSchermo />
         <button type="button" className="palco-tasto" data-azione="scheda" aria-expanded={!giu} aria-label={t(giu ? 'regia.alza' : 'regia.abbassa')} onClick={() => p.setGiu(!giu)}><Icona di={giu ? Hand : Eye} /><span className="testo">{t(giu ? 'regia.alza' : 'regia.abbassa')}</span></button>
       </div>}
     </div>

@@ -49,6 +49,7 @@ main.tre[data-schermata="rapporto"] .elenco-settori li { padding-block: var(--sp
 
 /* Il palco */
 .palco { position: absolute; inset: 0; z-index: 1; overflow: hidden; touch-action: none; user-select: none; }
+.palco[data-pronta="no"] { background: linear-gradient(var(--tre-cielo-alto-2), var(--tre-cielo-basso-2)); } /* mentre la città nasce: il suo cielo */
 .palco-tela { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .palco .luogo[hidden] { display: none; }
 .palco .luogo > .settore-punto { left: calc(var(--px) - var(--luogo-tocco) / 2); top: calc(var(--py) - var(--luogo-tocco) / 2); width: var(--luogo-tocco); height: var(--luogo-tocco); }

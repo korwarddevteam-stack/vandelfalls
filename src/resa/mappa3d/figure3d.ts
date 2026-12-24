@@ -83,5 +83,5 @@ export function preparaRitratti() {
     try { const g = figura(nome); scena.add(g); r.render(scena, cam); mettiRitratto(nome, r.domElement.toDataURL('image/png')); scena.remove(g); libera(g); } catch (e) { console.warn(`ritratto ${nome}: ${(e as Error).message}`); }
     setTimeout(passo, 30);
   };
-  setTimeout(passo, 60);
+  setTimeout(passo, 900); // la città per prima: intanto si vedono le icone
 }

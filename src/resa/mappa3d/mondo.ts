@@ -28,6 +28,10 @@ export interface StatoMondo { momento: Momento; scena: Scena3D; folla: Folla; li
 const CAMPO = 46; // apertura verticale della camera, in gradi
 const LUCI = { 1: { sole: 2.5, cielo: 1.25, da: [-70, 46, 60], fari: 0, vetri: 0.55 }, 2: { sole: 0.9, cielo: 1.15, da: [50, 80, 40], fari: 1, vetri: 1 }, 3: { sole: 0.8, cielo: 1.0, da: [60, 70, -20], fari: 0.6, vetri: 0.9 } } as const;
 
+// Telefoni che faticano (PO-178): 0 tutto, 1 meno gente sugli spalti, 2 anche senza ombre. Si riparte da un gradino più su di dove si era arrivati.
+const LEGGERO = 'vandelfalls-leggero', GENTE = [1, 0.6, 0.4];
+let leggero = (() => { try { return Math.min(2, Math.max(0, Number(localStorage.getItem(LEGGERO) ?? 0) - 1)) || 0; } catch { return 0; } })();
+
 export class Mondo {
   readonly #r: WebGLRenderer; readonly #scena = new Scene(); readonly #cam = new PerspectiveCamera(CAMPO, 1, 1, 900);
   readonly #sole = new DirectionalLight(); readonly #cielo = new HemisphereLight(); readonly #fari = new PointLight(0xffffff, 0, 95, 1.1);
@@ -40,8 +44,9 @@ export class Mondo {
   constructor(tela: HTMLCanvasElement, pianta: Pianta, club: Record<string, ClubDueColori> & { sx: ClubDueColori; dx: ClubDueColori }, fermo = false) {
     this.#pianta = pianta;
     this.#r = new WebGLRenderer({ canvas: tela, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: fermo }); // immagine ferma (riduci movimento): il disegno resta finché non cambia
+    this.#r.debug.checkShaderErrors = navigator.webdriver; // il controllo ferma tutto a ogni effetto: serve solo alle prove automatiche
     this.#r.shadowMap.enabled = true; this.#r.shadowMap.autoUpdate = false;
-    this.#qualita = Math.min(2, window.devicePixelRatio || 1);
+    this.#qualita = leggero ? 1 : Math.min(2, window.devicePixelRatio || 1);
     this.#volta = new ShaderMaterial({ side: BackSide, depthWrite: false, fog: false, uniforms: { uAlto: { value: new Color() }, uBasso: { value: new Color() }, uAstro: { value: new Color() }, uDa: { value: new Vector3(0, 1, 0) }, uNotte: { value: 0 }, uTempo: comuni.uTempo },
       vertexShader: 'varying vec3 vD; void main() { vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
       fragmentShader: `uniform vec3 uAlto, uBasso, uAstro, uDa; uniform float uNotte, uTempo; varying vec3 vD;
@@ -63,7 +68,7 @@ export class Mondo {
     this.#fumogeni = new Fumo([-9, -4, 1, 6].map((z) => ({ dove: [-27, 6, z], largo: 2.4, sale: 15, lato: 7, n: 18, colore: col('fumo-rosso'), vento: 0.3 })), 6); this.#fumogeni.quanto.value = 0;
     this.#cortina = new Fumo([-34, -12, 12, 34].map((x) => ({ dove: [x, 2, 34], largo: 13, sale: 30, lato: 26, n: 22, colore: col('fumo-chiaro'), vento: 0.1 })), 7, true);
     this.#api = new Fumo([{ dove: [-25.8, 10, 0.8], largo: 1.8, sale: 2.6, lato: 0.75, n: 60, colore: col('--giallo'), vento: 0.3 }], 8); this.#api.punti.visible = false;
-    this.#sole.castShadow = true; this.#sole.shadow.mapSize.set(2048, 2048); this.#sole.shadow.bias = -0.0008; this.#sole.shadow.normalBias = 0.5;
+    this.#sole.castShadow = leggero < 2; this.#sole.shadow.mapSize.set(2048, 2048); this.#sole.shadow.bias = -0.0008; this.#sole.shadow.normalBias = 0.5;
     Object.assign(this.#sole.shadow.camera, { left: -115, right: 115, top: 100, bottom: -100, near: 1, far: 320 });
     this.#fari.position.set(0, 34, 0);
     this.#tribuna = this.#fascio(4, 26); this.#tribuna.position.set(0, 9, -21); (this.#tribuna.material as ShaderMaterial).uniforms.uTinta!.value = col('--giallo');
@@ -107,7 +112,7 @@ export class Mondo {
     const lume = s.momento === 1 ? 0 : via; this.#citta.arredo.pozze.opacity = 0.6 * lume; this.#citta.arredo.aloni.opacity = 0.55 * lume; this.#citta.arredo.bulbi.color = col(lume > 0.2 ? 'lampione' : 'cemento');
     const velo = notte ? new Color(0.62, 0.62, 0.86) : new Color(1, 0.94, 0.88); this.#camini.luce(velo); this.#cortina.luce(velo); this.#fumogeni.luce(new Color(1, 1, 1));
     const sc = s.scena, f = s.folla.spalti, quota = f === 'pieni' ? 1 : f === 'arrivo' ? 0.5 : f === 'deflusso' ? 0.24 : 0, vivo = f === 'pieni' ? 0.34 : 0.1;
-    this.#spalti.imposta(quota, { sx: vivo * (1 + sc.fumo * 0.4 + (sc.capo ? 0.6 : 0)), dx: vivo * (sc.striscione ? 1.7 : 1) });
+    this.#spalti.imposta(quota * GENTE[leggero]!, { sx: vivo * (1 + sc.fumo * 0.4 + (sc.capo ? 0.6 : 0)), dx: vivo * (sc.striscione ? 1.7 : 1) });
     (this.#spalti.maglie.dx.material as Material & { color: Color }).color = sc.buio ? new Color(0.16, 0.16, 0.26) : new Color(1, 1, 1);
     this.#partita.gente.visible = this.#partita.palla.visible = f === 'pieni'; this.#vita.scena({ pieni: f === 'pieni' && !sc.buio, festa: !!s.festa, notte });
     for (const [id, k] of Object.entries(this.#cortei)) k.visibile(s.film && s.momento === 1 && this.#pianta.id === 'e01' ? true : s.folla.cortei.some((x) => x.settore === id));
@@ -178,6 +183,10 @@ export class Mondo {
   tempo(ms: number): number {
     this.#lenti = ms > 40 ? this.#lenti + 1 : Math.max(0, this.#lenti - 0.5);
     if (this.#lenti > 24 && this.#qualita > 1) { this.#qualita = Math.max(1, this.#qualita - 0.35); this.#lenti = 0; this.#r.setPixelRatio(this.#qualita); this.#r.setSize(this.#W, this.#H, false); this.#camera(); }
+    else if (this.#lenti > 60 && leggero < 2) { // anche a risoluzione piena non ce la fa: meno gente, poi niente ombre
+      leggero++; this.#lenti = 0; try { localStorage.setItem(LEGGERO, String(leggero)); } catch { /* vale per questa volta */ }
+      this.#sole.castShadow = leggero < 2; if (this.#stato) this.#allestisci(this.#stato);
+    }
     return this.#qualita;
   }
   get conti() { const i = this.#r.info.render; return { chiamate: i.calls, triangoli: i.triangles }; }
