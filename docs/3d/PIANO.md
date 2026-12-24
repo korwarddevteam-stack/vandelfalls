@@ -55,4 +55,14 @@ Guardiano: contrasto di ogni scritta in `tools/misura-3d.mjs` (rosso `leggibile`
   sulla strada davanti allo stadio, solo dove la scena la lascia libera.
 Guardiano: `tests/passaggi3d.test.ts`.
 
+## Motivi per tornare (PO-178 pacchetto C, PO-179)
+Solo nella versione 3D: con la mappa di prima le schermate restano quelle (D-289).
+- Obiettivi (`src/logica/obiettivi.ts`): tre per episodio, in sala operativa e nel verbale. Le soglie le calcola `tools/obiettivi.mjs`
+  giocando 200 volte ogni episodio e prendendo il valore raggiunto da una partita superata su dieci (`obiettivi.json`).
+- Serata a sorpresa (`src/logica/serata.ts`, `src/resa/serata-app.ts`): tre ondate da tre episodi superati, uguali per tutto il giorno,
+  diverse il giorno dopo. Non tocca storia, stelle o registro.
+- Carriera (`Carriera.tsx`): una casella per episodio, i totali, le serate.
+Salvataggio: campi facoltativi `serata`, `serate`, `episodi.X.obiettivi`; SAVE_VERSION 4 invariata.
+Testi nuovi in `data/testi/it/carriera.json`, da approvare. Guardiano: `tests/serata.test.ts`.
+
 Aperti: fluidità sul telefono confermata dal PO a parole («Va bene da cellulare»), non misurata.

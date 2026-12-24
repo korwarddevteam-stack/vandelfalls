@@ -72,6 +72,7 @@ La più recente in alto. Hash = commit di main dopo la promozione (catena comple
 
 | Versione | Data (UTC) | Hash main | Contenuto | Misura principale | Stato |
 |---|---|---|---|---|---|
+| 0.77.0 | 2026-12-24 | – | Motivi per tornare: obiettivi per episodio, serata a sorpresa ogni giorno diversa, carriera (PO-178 pacchetto C, PO-179) | in prova | sul ramo, in anteprima: aspetta il via del PO e l'approvazione dei testi |
 | 0.76.0 | 2026-12-24 | – | Scene più vive: la scena reagisce alla risposta, volti che parlano, tempo del racconto, traffico, vibrazione alle chiamate urgenti (PO-178 pacchetto B, PO-179) | in prova | sul ramo, in anteprima: aspetta il via del PO |
 | 0.75.0 | 2026-12-24 | – | Avvio più rapido, tastiera, testi che crescono con la finestra e schermo intero al computer, qualità che si adatta ai telefoni lenti (PO-178 pacchetto A, D-302, D-303) | sul ramo, rituali in corsa |
 | 0.74.0 | 2026-12-24 | 9c7da943 | 3D a tutto schermo sul computer, suoni, lampi, coriandoli, uccelli e nebbia, via gli scroll inutili (PO-175, PO-176, D-300, D-301) | 36 episodi giocati a una larghezza ciascuno (360/375/412 o 1575 px): 0 difetti aperti; catene governo, logica e grafica verdi (altezze e bracci rossi della mappa piatta dalla 0.73.0: codice non cambiato) | pubblicata: https://vandelfalls.pages.dev (distribuzione 2025b073, 33 file su 33 uguali alla build, 0 errori di console; ritorno 98ae5811) |
