@@ -163648,6 +163648,247 @@
         }
       ],
       "esito": "verde"
+    },
+    {
+      "catena": "logica",
+      "data": "2026-12-24T19:10:22.795Z",
+      "commit": "a9a4dcc9",
+      "modifiche_non_committate": false,
+      "passi_scelti": "tipi,confini,schema,storia,salvataggi-reali,bracci-rossi-logica",
+      "passi": [
+        {
+          "passo": "tipi",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            5
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "confini",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            13.8
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "schema",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.5
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "storia",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "salvataggi-reali",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "bracci-rossi-logica",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            2723.2
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
+    },
+    {
+      "catena": "grafica",
+      "data": "2026-12-24T19:56:14.695Z",
+      "commit": "a9a4dcc9",
+      "modifiche_non_committate": false,
+      "passi_scelti": "token,build,email,schieramenti,offline,caratteri",
+      "passi": [
+        {
+          "passo": "token",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.3
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "build",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            4.6
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "email",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            1.3
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "schieramenti",
+          "esito": "instabile",
+          "tentativi": 3,
+          "secondi": [
+            1769,
+            2073.1,
+            1484.8
+          ],
+          "problemi": [],
+          "precedenti": [
+            [
+              "360px: e02 ondata 2 360×760: lo schieramento non si apre",
+              "360px: e02 ondata 3 360×760: lo schieramento non si apre",
+              "375px: e02 ondata 3 375×812 con le unità: lo schieramento non si apre in 15 s (controllo mancante)",
+              "375px: e03 ondata 3 375×812 con le unità: lo schieramento non si apre in 15 s (controllo mancante)",
+              "375px: e04 ondata 2 375×812 con le unità: lo schieramento non si apre in 15 s (controllo mancante)",
+              "375px: e16 ondata 2 375×812 con le unità: lo schieramento non si apre in 15 s (controllo mancante)",
+              "375px: e24 ondata 2 375×812 con le unità: lo schieramento non si apre in 15 s (controllo mancante)",
+              "375px: 375×812 con le unità: 137 schieramenti aperti su 142",
+              "412px: e01 ondata 3 412×915 con le unità: lo schieramento non si apre in 15 s (controllo mancante)",
+              "412px: e03 ondata 1 412×915 con le unità: lo schieramento non si apre in 15 s (controllo mancante)",
+              "412px: e02 ondata 4 412×915 con le unità: lo schieramento non si apre in 15 s (controllo mancante)",
+              "412px: e05 ondata 1 412×915 con le unità: lo schieramento non si apre in 15 s (controllo mancante)",
+              "412px: 412×915 con le unità: 138 schieramenti aperti su 142"
+            ],
+            [
+              "360px: e02 ondata 3 360×760: lo schieramento non si apre",
+              "360px: e10 ondata 2 360×760: lo schieramento non si apre",
+              "360px: e10 ondata 3 360×760: lo schieramento non si apre",
+              "360px: e11 ondata 1 360×760: lo schieramento non si apre",
+              "360px: e11 ondata 2 360×760: lo schieramento non si apre",
+              "360px: e11 ondata 3 360×760: lo schieramento non si apre",
+              "360px: e12 ondata 1 360×760: lo schieramento non si apre",
+              "360px: e12 ondata 4 360×760: lo schieramento non si apre",
+              "360px: e13 ondata 1 360×760: lo schieramento non si apre",
+              "375px: e05 ondata 4 375×812 con le unità: lo schieramento non si apre in 15 s (controllo mancante)",
+              "375px: e06 ondata 2 375×812 con le unità: lo schieramento non si apre in 15 s (controllo mancante)",
+              "375px: e12 ondata 4 375×812 con le unità: lo schieramento non si apre in 15 s (controllo mancante)",
+              "375px: e15 ondata 4 375×812 con le unità: lo schieramento non si apre in 15 s (controllo mancante)",
+              "375px: e16 ondata 3 375×812 con le unità: lo schieramento non si apre in 15 s (controllo mancante)",
+              "375px: e24 ondata 4 375×812 con le unità: lo schieramento non si apre in 15 s (controllo mancante)",
+              "375px: e24 ondata 2 375×812 con le unità: lo schieramento non si apre in 15 s (controllo mancante)",
+              "375px: e25 ondata 3 375×812 con le unità: lo schieramento non si apre in 15 s (controllo mancante)",
+              "375px: e25 ondata 2 375×812 con le unità: lo schieramento non si apre in 15 s (controllo mancante)",
+              "375px: e26 ondata 2 375×812 con le unità: lo schieramento non si apre in 15 s (controllo mancante)",
+              "375px: e27 ondata 1 375×812 con le unità: lo schieramento non si apre in 15 s (controllo mancante)"
+            ]
+          ]
+        },
+        {
+          "passo": "offline",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            14.6
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "caratteri",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            1.4
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "instabile"
+    },
+    {
+      "catena": "grafica",
+      "data": "2026-12-24T20:20:33.280Z",
+      "commit": "a9a4dcc9",
+      "modifiche_non_committate": false,
+      "passi_scelti": "build,foto",
+      "passi": [
+        {
+          "passo": "build",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            2
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "foto",
+          "esito": "instabile",
+          "tentativi": 2,
+          "secondi": [
+            2405,
+            1941.9
+          ],
+          "problemi": [],
+          "precedenti": [
+            [
+              "360px: e05: non si apre (page.waitForSelector: Timeout 5000ms exceeded.)"
+            ]
+          ]
+        }
+      ],
+      "esito": "instabile"
+    },
+    {
+      "catena": "logica",
+      "data": "2026-12-24T21:25:36.762Z",
+      "commit": "a9a4dcc9",
+      "modifiche_non_committate": false,
+      "passi_scelti": "bot",
+      "passi": [
+        {
+          "passo": "bot",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            244.1
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
+    },
+    {
+      "catena": "logica",
+      "data": "2026-12-24T21:33:11.094Z",
+      "commit": "a9a4dcc9",
+      "modifiche_non_committate": false,
+      "passi_scelti": "test",
+      "passi": [
+        {
+          "passo": "test",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            273.7
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
     }
   ]
 }
