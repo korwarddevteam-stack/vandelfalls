@@ -37,6 +37,9 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
   // Dove la schermata lascia una «finestra» (data-finestra: schermata iniziale, guida, città) si inquadra lì dentro.
   const libero = () => {
     const el = palco.current!, m = el.getBoundingClientRect(), casa = el.parentElement!, vetro = [...casa.querySelectorAll<HTMLElement>(':scope > .scena [data-finestra]')].at(-1);
+    // Schermo largo (stile-3d-largo.css): i comandi stanno in un pannello a destra, la camera inquadra tutto quello che resta a sinistra
+    const colonna = parseFloat(getComputedStyle(casa).getPropertyValue('--colonna')) || 0;
+    if (colonna) return { W: m.width, H: m.height, r: { x: 0, y: 0, w: m.width - (giu || casa.classList.contains('in-film') || casa.dataset.schermata === 'tono' ? 0 : colonna), h: m.height } };
     if (vetro?.offsetWidth) { let x = 0, y = 0; for (let q: HTMLElement | null = vetro; q && q !== casa; q = q.offsetParent as HTMLElement | null) { x += q.offsetLeft; y += q.offsetTop; } return { W: m.width, H: m.height, r: { x: 0, y, w: m.width, h: Math.max(120, vetro.offsetHeight) } }; }
     if (casa.classList.contains('tre-piena')) return { W: m.width, H: m.height, r: { x: 0, y: 0, w: m.width, h: m.height } }; // si legge sopra la scena: la città riempie lo schermo
     const sopra = [...casa.querySelectorAll(':scope > .testata, :scope > .fiducia')].reduce((a, x) => Math.max(a, x.getBoundingClientRect().bottom), m.top);

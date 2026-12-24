@@ -143,6 +143,8 @@ export class Mondo {
     this.#cam.position.set(c.x + dist * Math.sin(az) * Math.cos(el), c.y + dist * Math.sin(el), c.z + dist * Math.cos(az) * Math.cos(el)); this.#cam.lookAt(c); this.#cam.updateProjectionMatrix(); this.#cam.updateMatrixWorld();
     // La foschia parte dietro a quello che si guarda: da vicino e da lontano il soggetto resta nitido
     const largo = o.raggio < 6 ? 130 : 0; this.#nebbia.near = dist + 45 + largo; this.#nebbia.far = dist + 260 + largo; this.#cupola.position.copy(this.#cam.position);
+    // Da vicino la colonna di luce si abbassa a un bordo che segna il posto senza coprire la scena
+    const vicino = Math.max(0.12, Math.min(1, (o.raggio - 18) / 26)); for (const { fascio } of Object.values(this.#segni)) fascio.scale.y = vicino;
     const punto = (this.#H * this.#r.getPixelRatio()) / (2 * tan); this.#camini.misura.value = this.#fumogeni.misura.value = this.#cortina.misura.value = this.#api.misura.value = punto; for (const x of this.#comparse.fumi) x.misura.value = punto; comuni.uPunto.value = 3 * this.#r.getPixelRatio();
   }
   /** Dove cade un settore sullo schermo, in pixel della tela, con l'inquadratura «tutto» o con quella di adesso. */

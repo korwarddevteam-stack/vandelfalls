@@ -1,0 +1,34 @@
+/* 3D su schermi larghi (PO-175): computer, tablet e telefono coricato. La città riempie tutto lo schermo, i comandi stanno in un
+   pannello a destra; Mappa3D.tsx legge --colonna e inquadra a sinistra. Sotto questa misura non cambia nulla. */
+@media (min-aspect-ratio: 1 / 1) and (min-width: 700px) {
+  main.tre { --colonna: var(--pannello); --scheda-max: 100dvh; max-width: none; }
+  main.tre:is([data-schermata="verbale"], [data-schermata="tono"], [data-schermata="rapporto"], [data-schermata="fischio"]) { --scheda-max: 100dvh; }
+  main.tre > :is(.testata, .fiducia, .scena):not(#_) { box-sizing: border-box; align-self: flex-end; width: calc(var(--colonna) - 2 * var(--spazio-3)); margin-right: var(--spazio-3); }
+  main.tre > .testata:not(#_) { margin-top: var(--spazio-3); }
+  main.tre > .testata:not(#_) h1 { white-space: normal; }
+  main.tre > .scena:not(#_) { position: static; flex: 0 1 auto; min-height: 0; width: var(--colonna); margin-right: 0; padding: var(--spazio-3); background: none; }
+  /* Il pannello: un velo a destra, dietro ai comandi */
+  .palco::after { content: ''; position: absolute; inset: 0 0 0 auto; width: calc(var(--colonna) + var(--spazio-6)); background: var(--tre-velo-lato); pointer-events: none; }
+  main.tre.giu .palco::after, main.tre.in-film .palco::after { display: none; }
+
+  .palco-comandi { right: calc(var(--colonna) + var(--spazio-5)); top: auto; bottom: var(--spazio-4); }
+  .palco.generale .palco-comandi { right: calc(var(--colonna) + var(--spazio-5)); left: auto; width: auto; }
+  main.tre.giu .palco .palco-comandi { right: var(--spazio-4); }
+
+  /* Dove la schermata lascia una finestra, la finestra è tutta la parte a sinistra */
+  main.tre.tre-piena > .scena:not(#_) { flex: 1; justify-content: flex-end; }
+  main.tre.tre-piena > .scena [data-finestra]:not(.home-vignetta) { position: absolute; inset: 0 var(--colonna) 0 0; margin: 0; }
+  main.tre.tre-piena > .scena .tono-ondata[data-finestra] { inset: 0; padding: var(--spazio-5); }
+  main.tre[data-schermata="tono"] .palco::after { display: none; }
+  main.tre[data-schermata="citta"] > .scena > .scheda { margin-top: auto; }
+
+  /* I pulsanti fissi in fondo tengono il loro fondo dentro il pannello: qui .scena è statica, senza questo il fondo coprirebbe tutto lo schermo */
+  main.tre > .scena:not(#_) .decidi-risposta { position: sticky; bottom: 0; }
+  .palco { --cartello-largo: var(--cartello-largo-ampio); }
+  .palco[data-larghi] { --cartello-largo: var(--cartello-largo-ampio); }
+
+  /* Il film a tutto schermo: la didascalia sta in basso al centro */
+  main.tre.in-film > .scena:not(#_) { position: absolute; inset: 0; align-self: stretch; width: auto; padding: 0; }
+  main.tre.in-film .film-quadro { align-items: center; padding-bottom: var(--spazio-5); }
+  main.tre.in-film .film-quadro > :is(.film-didascalia, .pulsante, .azioni, .wizard, .guida-azioni) { box-sizing: border-box; align-self: center; width: min(100%, var(--film-largo)); }
+}
