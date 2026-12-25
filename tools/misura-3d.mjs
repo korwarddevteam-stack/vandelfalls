@@ -110,8 +110,8 @@ async function gira(w) {
   const clic = (sel) => p.evaluate((s) => { const e = [...document.querySelectorAll(s)].find((x) => !x.disabled && x.getClientRects().length); e?.click(); return !!e; }, sel);
   if (ep !== 'e01') {
     await p.evaluate((v) => localStorage.setItem('vandelfalls-salvataggio', v), JSON.stringify(prova)); await p.reload(); if (rosso) await p.addStyleTag({ content: ROSSI[rosso] });
-    for (const passo of [['main button[data-azione="continua"], main .pulsante'], [`[data-stagione="${missione.stagione}"]`], [`[data-episodio="${ep}"] .settore-punto, button[data-episodio="${ep}"]`], ['[data-azione="avvia-episodio"]']]) { await p.waitForSelector(passo[0], { state: 'attached', timeout: 20000 }).catch(() => guai.push(`manca ${passo[0]}`)); await p.waitForTimeout(120); await clic(passo[0]); }
-    await p.waitForSelector('main.tre', { state: 'attached', timeout: 15000 }).catch(() => guai.push('la mappa 3D non si apre'));
+    for (const passo of [['main button[data-azione="continua"], main .pulsante'], [`[data-stagione="${missione.stagione}"]`], [`[data-episodio="${ep}"] .settore-punto, button[data-episodio="${ep}"]`], ['[data-azione="avvia-episodio"]']]) { await p.waitForSelector(passo[0], { state: 'attached', timeout: 40_000 }).catch(() => guai.push(`manca ${passo[0]}`)); await p.waitForTimeout(120); await clic(passo[0]); }
+    await p.waitForSelector('main.tre', { state: 'attached', timeout: 40_000 }).catch(() => guai.push('la mappa 3D non si apre'));
   }
   const controlla = async (nome) => { if (viste.has(nome)) return; viste.add(nome); await p.waitForSelector('main:not(.tre), .palco[data-pronta="si"]', { state: 'attached', timeout: 15000 }).catch(() => {}); await p.waitForTimeout(350); await p.evaluate(ferma); for (const g of await p.evaluate(guarda)) guai.push(`${nome}: ${g}`); if (foto) await p.screenshot({ path: join(foto, `${w}-${String(viste.size).padStart(2, '0')}-${nome}.png`) }); };
   let ultima = '', fermi = 0, inSerata = false; // PO-178 C: con «--serata si», dopo il verbale: carriera e serata a sorpresa fino in fondo
@@ -131,7 +131,7 @@ async function gira(w) {
       }
       if (!arg('serata', '')) break;
       for (const [tasto, nome] of [['citta', 'citta'], ['carriera', 'carriera'], ['citta', 'citta-di-nuovo'], ['serata', 'serata-pronta'], ['gioca-serata', '']]) {
-        if (!await p.waitForFunction((a) => { const e = [...document.querySelectorAll(`[data-azione="${a}"]`)].find((x) => !x.disabled && x.getClientRects().length); e?.click(); return !!e; }, tasto, { timeout: 8000 }).catch(() => false)) guai.push(`manca il pulsante «${tasto}»`);
+        if (!await p.waitForFunction((a) => { const e = [...document.querySelectorAll(`[data-azione="${a}"]`)].find((x) => !x.disabled && x.getClientRects().length); e?.click(); return !!e; }, tasto, { timeout: 40_000 }).catch(() => false)) guai.push(`manca il pulsante «${tasto}»`);
         await p.waitForTimeout(300); if (nome) await controlla(nome);
       }
       inSerata = true; continue;
