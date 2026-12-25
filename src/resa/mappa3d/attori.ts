@@ -6,24 +6,12 @@ import { token } from '../mappa/sfondo.ts';
 import { CONO, CUBO, TETTO, TUBO } from './citta3d.ts';
 import { Gruppo } from './gente3d.ts';
 import { INCROCIO, VIE } from './luoghi.ts';
+import { mezzo } from './mezzi3d.ts';
 import { col, Costruttore, posa } from './materiali.ts';
 import { Passaggi, type Modo } from './passaggi.ts';
 import type { Pianta, Posto } from './pianta.ts';
 import type { Scena3D } from './regia.ts';
 import type { ClubDueColori } from './stadio3d.ts';
-
-/** Un mezzo lungo x: cassone, cabina, vetri, fascia, ruote. */
-export function mezzo(o: { l: number; h: number; w: number; corpo: Color; fascia: Color; muso?: number; finestrini?: boolean }): Group {
-  const c = new Costruttore(), { l, h, w } = o, muso = o.muso ?? 0;
-  c.aggiungi(CUBO, o.corpo, posa(-muso / 2, 0.7, 0, l - muso, h, w)).aggiungi(CUBO, o.fascia, posa(-muso / 2, 1.3, 0, l - muso + 0.06, h * 0.2, w + 0.1), 0);
-  if (muso) c.aggiungi(CUBO, o.corpo, posa(l / 2 - muso / 2, 0.7, 0, muso, h * 0.55, w));
-  const vetro = col('inchiostro');
-  if (o.finestrini) for (let x = -l / 2 + 1.4; x < l / 2 - 0.6; x += 1.9) c.aggiungi(CUBO, vetro, posa(x, 0.7 + h * 0.5, 0, 1.4, h * 0.3, w + 0.12), 0);
-  else c.aggiungi(CUBO, vetro, posa(l / 2 - muso - 0.9, 0.7 + h * 0.5, 0, 1.5, h * 0.32, w + 0.12), 0);
-  for (const x of [-l * 0.32, l * 0.32]) c.aggiungi(CUBO, vetro, posa(x, 0, 0, 1.3, 1.2, w + 0.2), 0);
-  return c.fine();
-}
-
 
 export function sullaVia(g: Group, via: CatmullRomCurve3, u: number, lato = 0, traverso = false) {
   const p = via.getPointAt(u), t = via.getTangentAt(u);
@@ -143,8 +131,8 @@ export class Attori {
     for (let i = 0; i < n; i++) { const g = i * 2.39996, q = 3 + Math.sqrt(i) * 1.75; xs.push({ x: Math.cos(g) * q * 1.25, z: 39 + Math.sin(g) * q * 0.55, h: 2.5, colore: this.#neutri[i % 3]!, giro: momento === 3 ? 0 : Math.PI, salto: 0.05 }); }
     if (s.porta === 'forzata') for (let i = 0; i < 9; i++) xs.push({ x: -13.5 + ((i % 3) - 1) * 0.9, z: 31 + i * 0.95, h: 2.5, colore: this.#neutri[i % 3]!, giro: Math.PI, salto: 0.14 });
     if (s.porta === 'chiusa') for (const d of [-1.4, 1.4]) xs.push({ x: -13.5 + d, z: 31, h: 3, colore: this.#gilet });
-    if (s.capo) xs.push({ x: -23, y: 2.6, z: 0, h: 4.6, colore: col('inchiostro'), giro: Math.PI / 2, salto: 0.05 });
-    if (s.tribuna) xs.push({ x: 0, y: 11.6, z: -21.4, h: 3.6, colore: this.club.dx.primario, giro: 0 });
+    if (s.capo) xs.push({ x: -23, y: 2.6, z: 0, h: 4.6, colore: col('inchiostro'), giro: Math.PI / 2, salto: 0.05, uomo: true });
+    if (s.tribuna) xs.push({ x: 0, y: 11.6, z: -21.4, h: 3.6, colore: this.club.dx.primario, giro: 0, uomo: true });
     if (s.troupe) xs.push({ x: 11, z: 47.5, h: 3.1, colore: col('--ciano'), giro: -0.6 }, { x: 8.4, z: 49, h: 3.1, colore: col('--magenta'), giro: 2.3 });
     if (s.bancarella) xs.push({ x: -29.6, z: 49.4, h: 2.8, colore: this.club.sx.primario, giro: 0.4 });
     if (s.gelati) for (let i = 0; i < 12; i++) xs.push({ x: 6.6 - i * 1.15, z: 42.6 + (i % 2) * 0.4, h: 2.4, colore: this.#neutri[i % 3]!, giro: Math.PI / 2 });

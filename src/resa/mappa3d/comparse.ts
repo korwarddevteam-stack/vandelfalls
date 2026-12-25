@@ -1,10 +1,11 @@
 // Prova 3D (PO-171, D-290): le cose che una chiamata porta in scena nel suo settore. La regia le nomina con parole brevi
 // («fila:osp:30», «furgone», «transenne»); qui diventano gente, mezzi e oggetti, sempre attorno al posto del settore.
 import { AdditiveBlending, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, type Color } from 'three';
-import { mezzo, sullaVia, transenne } from './attori.ts';
+import { sullaVia, transenne } from './attori.ts';
 import { CONO, CUBO, TETTO, TUBO } from './citta3d.ts';
 import { Fumo } from './fumo3d.ts';
 import { Gruppo, type Persona } from './gente3d.ts';
+import { mezzo } from './mezzi3d.ts';
 import { Passaggi } from './passaggi.ts';
 import { col, Costruttore, libera, posa } from './materiali.ts';
 import type { Pianta, Posto } from './pianta.ts';

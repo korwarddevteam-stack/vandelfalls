@@ -19,14 +19,15 @@ export class Fumo {
     const m = new ShaderMaterial({
       transparent: true, depthWrite: false, blending: NormalBlending,
       uniforms: { uTempo: comuni.uTempo, uQuanto: this.quanto, uMisura: this.misura, uOrlo: { value: col('inchiostro') }, uMorbido: { value: morbido ? 1 : 0 }, uLuce: { value: new Vector3(1, 1, 1) } },
-      vertexShader: `attribute vec3 seme, par, tinta; uniform float uTempo, uQuanto, uMisura; varying vec3 vT; varying float vA;
+      vertexShader: `attribute vec3 seme, par, tinta; uniform float uTempo, uQuanto, uMisura; varying vec3 vT; varying float vA, vS;
         void main() { float e = fract(seme.x + uTempo * .11 * (.8 + seme.y * .4)); vec3 p = position;
           p.y += e * par.x; p.x += e * par.x * par.z + sin(uTempo * .8 + seme.y * 20.) * e * 2.; p.z += (seme.z - .5) * e * par.x * .5;
-          vA = smoothstep(0., .08, e) * (1. - smoothstep(.62, 1., e)) * clamp((uQuanto * 1.15 - seme.y) / .15, 0., 1.); vT = tinta * (.86 + .22 * seme.z);
+          vA = smoothstep(0., .08, e) * (1. - smoothstep(.62, 1., e)) * clamp((uQuanto * 1.15 - seme.y) / .15, 0., 1.); vS = seme.y * 40. + e * 2.; vT = tinta * (.86 + .22 * seme.z);
           vec4 q = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * q; gl_PointSize = vA <= 0. ? 0. : uMisura * par.y * (.45 + e * .9) / -q.z; }`,
-      fragmentShader: `uniform vec3 uOrlo, uLuce; uniform float uMorbido; varying vec3 vT; varying float vA;
-        void main() { vec2 q = gl_PointCoord - .5; float d = length(q); if (d > .5) discard; float l = length(q - vec2(-.10, -.12)), ombra = mix(step(.30, l), smoothstep(.1, .5, l) * .8, uMorbido);
-          vec3 c = mix(vT, vT * .74, ombra) * uLuce; c = mix(c, uOrlo, smoothstep(.455, .475, d) * .75 * (1. - uMorbido)); gl_FragColor = vec4(c, vA * .9 * mix(1., smoothstep(.5, .3, d), uMorbido));
+      fragmentShader: `uniform vec3 uOrlo, uLuce; uniform float uMorbido; varying vec3 vT; varying float vA, vS;
+        void main() { vec2 q = gl_PointCoord - .5; float giro = atan(q.y, q.x) + vS, d = length(q) / mix(.87 + .13 * abs(sin(giro * 2.5)), 1., uMorbido); if (d > .5) discard; // sbuffi a lobi, non palle
+          float l = length(q - vec2(-.10, -.12)) + .03 * sin(giro * 5.) * (1. - uMorbido), ombra = mix(step(.29, l) * .75 + step(.43, l) * .55 - step(l, .13) * .45, smoothstep(.1, .5, l) * .8, uMorbido);
+          vec3 c = mix(vT, vT * .74, ombra) * uLuce; c = mix(c, uOrlo, smoothstep(.465, .485, d) * .42 * (1. - uMorbido)); gl_FragColor = vec4(c, vA * .9 * mix(1., smoothstep(.5, .3, d), uMorbido));
           #include <colorspace_fragment>
         }`,
     });
