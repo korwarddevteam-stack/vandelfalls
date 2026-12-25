@@ -7,7 +7,7 @@ import { t } from '../dati.ts';
 import { Fiducia } from '../fiducia.tsx';
 import { Icona, iconaRisorsa } from '../icone.tsx';
 import { Figura } from '../ritratti.tsx';
-import { RigaUnita } from '../schermate/MandaQui.tsx';
+import { CapoRighe, RigaUnita } from '../schermate/MandaQui.tsx';
 import { useIndietro } from '../indietro.ts';
 import type { MappaProps } from '../mappa/Mappa.tsx';
 import type { Vista3D } from './regia.ts';
@@ -51,7 +51,7 @@ export function useWizard(attivo: boolean, genere: 'm' | 'f') {
   const settore = (id: string) => { if (id !== SETTORE) return; if (passo === 'settore') fatta('settore'); };
   const mappa: Omit<MappaProps, 'm'> = film ? {} : animata ? { tensione: scena.tensione, presenze: scena.presenze, accesi: [scena.settore] } : {
     tensione: { [SETTORE]: conti.tensione, curva_cinderwick: 2, curva_larkspire: 1, strada_cinderwick: 1, strada_larkspire: 0 }, presenze: conSquadra ? { [UNITA]: { [SETTORE]: 1 } } : null,
-    accesi: passo === 'gira' || s.fatte.includes(passo) ? [] : [SETTORE], ...(passo === 'settore' ? { onSettore: settore } : {}),
+    accesi: passo === 'gira' || s.fatte.includes(passo) ? [] : [SETTORE], ...(passo === 'settore' ? { onSettore: settore } : {}), ...(passo === 'schiera' ? { scelto: SETTORE } : {}),
   };
   const corpo = (chiudi: () => void, introduttiva: boolean): ReactNode => <Passi s={s} passo={passo} setS={setS} fiducia={conti.fiducia} quale={scena.i} scegli={(i) => setTempo(inizioScena(i) + (fermo() ? 1 : 0))} chiudi={chiudi} introduttiva={introduttiva} />;
   return { vista, mappa, corpo, film, girata: () => fatta('gira') };
@@ -99,7 +99,7 @@ function Passi(p: { quale: number; scegli: (i: number) => void; s: StatoGuida; p
         {passo === 'chiamata' && !fatta && <p className="tenue"><Figura nome="radio" di={Radio} /> {t('guida3d.chiamata.chi')}</p>}
         <p role="status">{t(detto)}</p>
       </div>
-      {passo === 'schiera' && <div className="manda"><ul className="manda-unita"><RigaUnita r={UNITA} dove={t(`settore.${SETTORE}`)} qui={fatta ? 1 : 0} sotto={t('manda.normale')} meno={null} piu={fatta ? null : () => p.setS((x) => ({ ...x, fatte: [...x.fatte, 'schiera'] }))} /></ul></div>}
+      {passo === 'schiera' && <div className="manda"><CapoRighe /><ul className="manda-unita"><RigaUnita r={UNITA} dove={t(`settore.${SETTORE}`)} libere={fatta ? 3 : 4} qui={fatta ? 1 : 0} sotto={t('manda.normale')} meno={null} piu={fatta ? null : () => p.setS((x) => ({ ...x, fatte: [...x.fatte, 'schiera'] }))} /></ul></div>}
       {passo === 'chiamata' && !fatta && <div className="opzioni">{(['apri', 'aspetta'] as const).map((x) => (
         <button type="button" key={x} className="opzione" data-opzione={x} onClick={() => rispondi(x)}><span className="tasto" aria-hidden="true">{x === 'apri' ? 'A' : 'B'}</span><span className="opzione-testo">{t(`guida3d.chiamata.${x}`)}</span></button>))}</div>}
       {comandi}

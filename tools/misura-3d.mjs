@@ -145,7 +145,7 @@ async function gira(w) {
       if (s.o === '1') { // PO-185: con ogni unità in mano (riga che dice a cosa serve, «×2» sui settori) e con l'aiuto aperto
         for (const x of missione.mappa.settori) { // PO-187: ogni posto si apre dalla mappa, e di ogni unità si legge l'effetto lì
           await clic(`[data-settore="${x.id}"] .settore-punto`); await p.waitForTimeout(40); await controlla(`posto-${x.id}`);
-          const mute = await p.evaluate((id) => document.querySelector('[data-posto]')?.dataset.posto !== id ? ['posto non aperto'] : [...document.querySelectorAll('[data-serve]')].filter((e) => e.textContent.length < 12).map((e) => e.dataset.serve), x.id); if (mute.length) guai.push(`posto ${x.id}: ${mute}`);
+          const mute = await p.evaluate((id) => document.querySelector('[data-posto]')?.dataset.posto !== id ? ['posto non aperto'] : !document.querySelector(`.luogo.scelto[data-settore="${id}"] .luogo-freccia`) ? ['posto scelto senza segno sulla mappa'] : [...document.querySelectorAll('[data-serve]')].filter((e) => e.textContent.length < 8 || !(Number(document.querySelector(`[data-libere="${e.dataset.serve}"]`)?.textContent) >= 0)).map((e) => e.dataset.serve), x.id); if (mute.length) guai.push(`posto ${x.id}: ${mute}`);
         }
         await clic('[data-azione="aiuto"]'); await controlla('aiuto-unita'); await clic('[data-azione="aiuto"]');
       }

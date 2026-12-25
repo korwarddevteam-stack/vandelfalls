@@ -80,7 +80,7 @@ export function scenaOndata(cx: ContestoOndata): ScenaApp {
     const togli = (r: string, s: string) => cx.cambiaBozza({ ...bozza, [r]: { ...bozza[r], [s]: Math.max(0, (bozza[r]?.[s] ?? 0) - 1) } });
     const vai = (s: string) => { cx.setScelta(s); cx.setAvviso(null); };
     // Sulla mappa si tocca un posto (o le unità che ci sono) per aprirlo: niente si toglie per sbaglio
-    if (posto) mappa = { ...mappa, accesi: cx.riepilogoAperto ? [] : [posto], ...(mappa.onSettore ? { onSettore: vai, onTogli: (_r: string, s: string) => vai(s) } : {}) };
+    if (posto) mappa = { ...mappa, accesi: cx.riepilogoAperto ? [] : [posto], scelto: cx.riepilogoAperto ? null : posto, ...(mappa.onSettore ? { onSettore: vai, onTogli: (_r: string, s: string) => vai(s) } : {}) };
     // PO-181: solo a schieramento vuoto e senza mosse da annullare. Rosso C180R01: niente.
     const prima = spento('C180R01') || cx.annulla || Object.keys(bozza).some((r) => usate(bozza, r) > 0) ? null : comePrima(m, ic);
     corpo = <Schieramento posto={posto && <MandaQui m={m} ic={ic} d={bozza} posto={posto} vai={vai} metti={(r) => metti(r, posto)} togli={(r) => togli(r, posto)} />} ripeti={prima ? () => { cx.setAvviso(null); cx.cambiaBozza(prima); } : null} riepilogoAperto={cx.setRiepilogoAperto} m={m} ic={ic} d={bozza} scelta={sel} avviso={avviso} scegli={(r) => { cx.setScelta(r); cx.setAvviso(null); }} metti={metti} azzera={() => cx.cambiaBozza({})} annulla={cx.annulla}
