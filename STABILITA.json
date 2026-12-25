@@ -164823,6 +164823,52 @@
         }
       ],
       "esito": "verde"
+    },
+    {
+      "catena": "grafica",
+      "data": "2026-12-25T16:17:15.926Z",
+      "commit": "f0de53fb",
+      "modifiche_non_committate": false,
+      "passi_scelti": "tre-d,bracci-rossi-grafica",
+      "passi": [
+        {
+          "passo": "tre-d",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            1239.2
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "bracci-rossi-grafica",
+          "esito": "rosso",
+          "tentativi": 3,
+          "secondi": [
+            1933.3,
+            1716.9,
+            1815.2
+          ],
+          "problemi": [
+            "altezze/C203R01 è cieco",
+            "altezze/C94N01 è cieco: 0 problemi «D-272 vicinanza)», ne servono 5 (D-270)",
+            "d283/C283P01 è cieco: 2 problemi «(D-283 D-12)», ne servono 3 (visti: 360x760 e03 ondata 2 schieramento: «aiuto» con la sola icona, nessuna parola a schermo (D-283 D-12) · 360x760 e03 ondata 2 schieramento: «azzera» con la sola icona, nessuna parola a schermo (D-283 D-12) · 360x760 e01 ondata 1 tutte finite: con tutte le unità finite la barra «Conferma» si sposta da y 614 a 629.6 (D-283 R1))"
+          ],
+          "precedenti": [
+            [
+              "altezze/C203R01 è cieco",
+              "altezze/C94N01 è cieco: 0 problemi «D-272 vicinanza)», ne servono 5 (D-270)",
+              "d283/C283P01 è cieco: 2 problemi «(D-283 D-12)», ne servono 3 (visti: 360x760 e03 ondata 2 schieramento: «aiuto» con la sola icona, nessuna parola a schermo (D-283 D-12) · 360x760 e03 ondata 2 schieramento: «azzera» con la sola icona, nessuna parola a schermo (D-283 D-12) · 360x760 e01 ondata 1 tutte finite: con tutte le unità finite la barra «Conferma» si sposta da y 614 a 629.6 (D-283 R1))"
+            ],
+            [
+              "altezze/C203R01 è cieco",
+              "altezze/C94N01 è cieco: 0 problemi «D-272 vicinanza)», ne servono 5 (D-270)",
+              "d283/C283P01 è cieco: 2 problemi «(D-283 D-12)», ne servono 3 (visti: 360x760 e03 ondata 2 schieramento: «aiuto» con la sola icona, nessuna parola a schermo (D-283 D-12) · 360x760 e03 ondata 2 schieramento: «azzera» con la sola icona, nessuna parola a schermo (D-283 D-12) · 360x760 e01 ondata 1 tutte finite: con tutte le unità finite la barra «Conferma» si sposta da y 614 a 629.6 (D-283 R1))"
+            ]
+          ]
+        }
+      ],
+      "esito": "rosso"
     }
   ]
 }
