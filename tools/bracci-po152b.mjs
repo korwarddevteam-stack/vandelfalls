@@ -50,11 +50,12 @@ export const BRACCI_PO152B = {
   // e col segno fermo al centro del disco (C272D03) i casi della verifica del principale: e02 «+1» sopra curva_ospiti, e04 «−1» sopra una pastiglia
   C272D03: { giri: ['segno'], episodi: ['e02', 'e04'], segno: 'il segno copre', almeno: 22 }, // 28 a 360 su 40 mosse, verde 0
   C272W01: { giri: ['salti'], episodi: ['e03'], segno: '(soglia 44, D-272 salti)', almeno: 6 },
-  // D-272 passo 2, vicinanza (giro radio, soglia 95 / 93 / 93): senza i posti e la larghezza di C28-14 (C94N01) le pastiglie di Magazzino
-  // in e16 magazzino_sette finivano a 108-110 px dal disco, in 6 stati a 360; unico episodio col segno su 36.
-  // 0.78.0: i posti di e16 sono cambiati (cinofili, PO-184) e lì il rosso non si vede più (0). Rimisurati tutti e 36: solo e09
-  // (posti cambiati col soccorso, PO-183), 2 stati a 98 px. La soglia del guardiano, 95 px, è la stessa
-  C94N01: { giri: ['radio'], episodi: ['e09'], segno: 'D-272 vicinanza)', almeno: 2 },
+  // D-272 passo 2, vicinanza (giro radio, soglia 95 / 93 / 93, invariata): senza il costo della distanza dal proprio disco (C103P01,
+  // `lontano` in etichette.ts) in e09 le pastiglie di Tangenziale finiscono oltre 95 px in 7 stati a 360 (3 prove su 3, verde 0).
+  // Fino alla 0.77.0 lo mostrava C94N01 in e16; coi posti rifatti per soccorso e cinofili (PO-183, PO-184) non lo mostra più
+  C103P01: { giri: ['radio'], episodi: ['e09'], segno: 'D-272 vicinanza)', almeno: 7 },
+  // e senza i posti e la larghezza di C28-14 (C94N01) il centro di una pastiglia non si tocca: e09 6 + e16 2, 3 prove su 3, verde 0
+  C94N01: { giri: ['radio'], episodi: ['e09', 'e16'], segno: '(C56-03)', almeno: 8 },
   // D-278, giro «spostamento» (e26 pullman_sparsi, 24 mosse, a 360×640 come il verde: il braccio va in passi-grafica a 360x760, l'altezza dove gira po152b; 1 pagina): senza costo di spostamento e posto vuoto (C272W01 e C272V01, il
   // comportamento di 553c26fa) 58 elementi oltre 44 px contro il tetto 30 (verde 30); C272W01 da solo 48, C272V01 da solo 67. Chiave
   // con l'ordine W01,V01 perché 'C272V01,C272W01' è già il braccio del giro salti.
