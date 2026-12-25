@@ -173,7 +173,7 @@ async function gira(w) {
       }
       continue;
     }
-    if (await clic('[data-azione="film-avanti"]') || await clic('[data-conferma]') || (s.n === 'chiamata' && await clic(male ? '.opzione:last-child' : '.opzione')) || await clic('.scena [data-azione="avvia-episodio"]')) continue;
+    if (await clic('[data-azione="film-avanti"]') || await clic('[data-conferma]') || (s.n === 'chiamata' && await clic(male ? '.opzione:not(:disabled):not(:has(~ .opzione:not(:disabled)))' : '.opzione')) || await clic('.scena [data-azione="avvia-episodio"]')) continue;
     for (const a of ['passo', 'rapporto', 'avanti', 'inizia', 'prossimo', 'continua']) if (await clic(`.scena [data-azione="${a}"]`)) { s.fatto = true; break; }
     if (!s.fatto) await clic('.scena button.pulsante');
   }
