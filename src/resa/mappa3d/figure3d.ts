@@ -16,6 +16,7 @@ const BUSTI: Record<string, Busto[]> = {
   steward: [{ giacca: 'divisa-vice', pelle: 3, capelli: 1, testa: 'casco', gilet: 'gilet', giro: 0.15 }],
   mediatore: [{ giacca: '--magenta', pelle: 1, capelli: 4, cravatta: '--bianco', occhiali: true, giro: 0.15 }],
   soccorso: [{ giacca: '--bianco', pelle: 3, capelli: 3, lunghi: true, gilet: '--magenta', giro: 0.15 }],
+  cinofili: [{ giacca: 'divisa', pelle: 2, capelli: 3, testa: 'berretto', x: 0.42, z: -0.45, giro: -0.15, misura: 0.92 }],
   radio: [{ giacca: '--ciano', pelle: 2, capelli: 1, lunghi: true, testa: 'cuffie', giro: 0.25 }],
   rete: [{ giacca: '--magenta', pelle: 1, capelli: 3, telefono: true, giro: 0.3 }],
   strada: [{ giacca: 'ferro', pelle: 2, capelli: 1, testa: 'cappuccio', giro: 0.3 }],
@@ -27,7 +28,7 @@ const BUSTI: Record<string, Busto[]> = {
   'ufficio-1': [{ giacca: 'cemento-scuro', pelle: 4, capelli: 1, cravatta: '--magenta', giro: 0.2 }],
 };
 /** Chi può chiamare ha anche la figura a bocca aperta (nome+); il vice ha una faccia per come è andata la risposta. */
-export const NOMI_FIGURE = [...Object.keys(BUSTI), 'vice', 'transenne', ...Object.keys(BUSTI).filter((n) => !['squadre', 'steward', 'mediatore', 'soccorso'].includes(n)).map((n) => `${n}+`), 'vice+', 'vice-bene', 'vice-male'];
+export const NOMI_FIGURE = [...Object.keys(BUSTI), 'vice', 'transenne', ...Object.keys(BUSTI).filter((n) => !['squadre', 'steward', 'mediatore', 'soccorso', 'cinofili'].includes(n)).map((n) => `${n}+`), 'vice+', 'vice-bene', 'vice-male'];
 
 const TESTA = new SphereGeometry(0.5, 20, 16), PALLA = new SphereGeometry(0.5, 12, 9), ARTO = new CapsuleGeometry(0.5, 1.4, 4, 10), CALOTTA = new SphereGeometry(0.5, 20, 9, 0, Math.PI * 2, 0, Math.PI * 0.52), SPALLE = new CylinderGeometry(0.42, 0.5, 1, 18), CERCHIO = new TorusGeometry(0.5, 0.09, 6, 20), FORME = [TESTA, PALLA, ARTO, CALOTTA, SPALLE, CERCHIO];
 
@@ -55,6 +56,15 @@ function busto(b: Busto): Group {
   const g = c.fine(false); g.position.set(b.x ?? 0, 0, b.z ?? 0); g.rotation.y = b.giro ?? 0; g.scale.setScalar(b.misura ?? 1); return g;
 }
 
+/** PO-184: il muso del cane accanto al suo conduttore. */
+function muso(): Group {
+  const c = new Costruttore(), metti = (g: BufferGeometry, n: string, x: number, y: number, z: number, w: number, h: number, d: number, tratto = 0.03) => c.aggiungi(g, col(n), posa(x, y, z, w, h, d), tratto);
+  metti(ARTO, 'legno', 0, -0.95, -0.1, 0.78, 0.62, 0.7); metti(TUBO, '--magenta', 0, -0.5, -0.05, 0.72, 0.16, 0.66); metti(PALLA, 'legno', 0, 0, 0, 0.96, 0.92, 0.88);
+  metti(PALLA, 'legno', 0, -0.16, 0.46, 0.46, 0.4, 0.62); metti(PALLA, 'inchiostro', 0, -0.05, 0.78, 0.2, 0.15, 0.14, 0);
+  for (const l of [-1, 1]) { metti(PALLA, 'inchiostro', l * 0.36, 0.46, -0.04, 0.28, 0.6, 0.2); metti(PALLA, '--bianco', l * 0.2, 0.14, 0.36, 0.2, 0.2, 0.14, 0.012); metti(PALLA, 'inchiostro', l * 0.2, 0.14, 0.43, 0.11, 0.13, 0.07, 0); }
+  const g = c.fine(false); g.position.set(-0.5, -0.15, 0.5); g.rotation.y = 0.25; return g;
+}
+
 function transenna(): Group {
   const c = new Costruttore(), g = new Group(), metti = (n: string, x: number, y: number, z: number, w: number, h: number, d: number) => c.aggiungi(CUBO, col(n), posa(x, y, z, w, h, d), 0.045);
   for (const y of [-0.35, 0.45]) for (let i = 0; i < 5; i++) metti(i % 2 ? '--bianco' : '--mappa-transenna', (i - 2) * 0.46, y, 0, 0.46, 0.46, 0.16);
@@ -67,6 +77,7 @@ const figura = (nome: string): Group => {
   if (nome === 'transenne') g.add(transenna());
   else if (nome.startsWith('vice')) { const chi = new Personaggio({ chi: 'vice' }), p = chi.gruppo; if (nome === 'vice+') chi.spalanca(); else if (nome !== 'vice') chi.umore(nome === 'vice-bene' ? 'fiero' : 'teso'); p.position.y = -3.08; p.scale.setScalar(1.26); p.rotation.y = 0.2; g.add(p); }
   else g.add(...BUSTI[nome.replace('+', '')]!.map((b) => busto({ ...b, parla: nome.endsWith('+') })));
+  if (nome === 'cinofili') g.add(muso());
   return g;
 };
 

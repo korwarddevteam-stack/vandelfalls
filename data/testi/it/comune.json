@@ -23,6 +23,7 @@
   "esaurita.steward": "Nessuno steward libero",
   "esaurita.mediatore": "Nessun mediatore libero",
   "esaurita.soccorso": "Nessun soccorso libero",
+  "esaurita.cinofili": "Nessuna unità cinofila libera",
   "esaurita.transenne": "Nessuna transenna libera",
   "fonte.informatore_di_strada": "Informatore di strada",
   "fonte.ufficio_sicurezza_cinderwick": "Gianni Lavezzari, sicurezza del Kiln United",
@@ -82,6 +83,9 @@
   "risorsa.soccorso": "Soccorso",
   "risorsa.soccorso.uno": "soccorso",
   "risorsa.soccorso.molti": "soccorsi",
+  "risorsa.cinofili": "Cinofili",
+  "risorsa.cinofili.uno": "unità cinofila",
+  "risorsa.cinofili.molti": "unità cinofile",
   "risorsa.transenne": "Transenne",
   "risorsa.transenne.uno": "transenna",
   "risorsa.transenne.molti": "transenne",
@@ -189,5 +193,7 @@
   "dimezza.lite": "una lite",
   "dimezza.raduno": "un raduno",
   "dimezza.faida": "una faida",
-  "dimezza.folla": "la folla"
+  "dimezza.folla": "la folla",
+  "dimezza.furgone": "un furgone sospetto",
+  "dimezza.arrivo": "un arrivo di tifosi"
 }

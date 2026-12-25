@@ -111,6 +111,14 @@
         "dimezza": [
           "corteo"
         ]
+      },
+      "cinofili": {
+        "quantita": 1,
+        "efficacia": {},
+        "dimezza": [
+          "furgone",
+          "arrivo"
+        ]
       }
     }
   },

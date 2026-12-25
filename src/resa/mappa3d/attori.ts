@@ -68,10 +68,19 @@ function spiazzoDi(p: Posto): Spiazzo {
 /** Le cose che spuntano sul posto; gli altri pezzi sono mezzi e arrivano guidando. */
 const FERMI = new Set(['chiuso', 'bancarella', 'bandierone', 'capo', 'forzata', 'chiusa', 'striscione']);
 
+/** PO-184: il cane dei cinofili, col muso verso +x. */
+function cane(): Group {
+  const c = new Costruttore(), m = (n: string, x: number, y: number, z: number, w: number, h: number, d: number) => c.aggiungi(CUBO, col(n), posa(x, y, z, w, h, d), 0.08);
+  m('legno', 0, 0.8, 0, 2, 0.8, 0.8); m('legno', 1.15, 1.4, 0, 0.85, 0.8, 0.75); m('inchiostro', 1.75, 1.45, 0, 0.5, 0.4, 0.45); m('--magenta', 0.75, 1.05, 0, 0.3, 0.75, 0.9); m('legno', -1.2, 1.3, 0, 0.25, 0.9, 0.25);
+  for (const x of [-0.75, 0.75]) for (const z of [-0.25, 0.25]) m('legno', x, 0, z, 0.28, 0.9, 0.28);
+  for (const z of [-0.25, 0.25]) m('inchiostro', 1, 2.1, z, 0.25, 0.45, 0.2);
+  return c.fine();
+}
+
 export class Attori {
   #passi = new Passaggi(); #arrivi = new Passaggi(); // le cose della scena, i furgoni delle squadre
   readonly gruppo = new Group(); readonly unita = new Gruppo(110); readonly comparse = new Gruppo(130);
-  #lampi: Mesh[] = []; #pezzi: Record<string, Group | Mesh>; #furgoni: Record<string, Group> = {}; #soccorsi: Record<string, Group> = {};
+  #lampi: Mesh[] = []; #pezzi: Record<string, Group | Mesh>; #furgoni: Record<string, Group> = {}; #soccorsi: Record<string, Group> = {}; #cani: Record<string, Group> = {};
   #divisa = col('divisa'); #gilet = col('gilet'); #neutri = [1, 2, 3].map((n) => col(`--mappa-folla-${n}`));
   readonly club: { sx: ClubDueColori; dx: ClubDueColori }; readonly spiazzi: Record<string, Spiazzo>;
   constructor(club: { sx: ClubDueColori; dx: ClubDueColori }, pianta: Pianta) {
@@ -103,7 +112,8 @@ export class Attori {
       bancarella: metti(banco.fine(), -29, 47, 0.5), bandierone: metti(bandierone.fine(), -26.5, -3, 0.25), capo: metti(capo.fine(), -22.6, 0), forzata: metti(porta(true), -13.5, 29.2, -0.12), chiusa: metti(porta(false), -13.5, 29.2, -0.12), striscione: striscione() };
     for (const [id, s] of Object.entries(this.spiazzi)) if (s.furgone) { const g = furgone(); g.position.set(s.furgone[0], 0.15, s.furgone[1]); g.rotation.y = s.furgone[2]; this.#furgoni[id] = g; }
     for (const [id, s] of Object.entries(this.spiazzi)) { const g = mezzoSoccorso(), v = Math.sign(s.x) || 1; g.position.set(s.x - v * 13, 0.15, s.z - 1); g.rotation.y = v > 0 ? 0.4 : 2.7; g.visible = false; this.#soccorsi[id] = g; } // PO-183
-    this.gruppo.add(...Object.values(this.#pezzi), ...Object.values(this.#furgoni), ...Object.values(this.#soccorsi), this.unita.gente, this.comparse.gente);
+    for (const [id, s] of Object.entries(this.spiazzi)) { const g = cane(); g.position.set(s.x + Math.sin(s.giro) * 4.6 + 1.9, s.y, s.z + Math.cos(s.giro) * 4.6); g.rotation.y = s.giro - Math.PI / 2; g.visible = false; this.#cani[id] = g; } // PO-184
+    this.gruppo.add(...Object.values(this.#pezzi), ...Object.values(this.#furgoni), ...Object.values(this.#soccorsi), ...Object.values(this.#cani), this.unita.gente, this.comparse.gente);
   }
   #lampeggiante(g: Group, x: number, y: number) {
     for (const s of [-1, 1]) { const l = new Mesh(new CylinderGeometry(0.42, 0.42, 0.6, 8), new MeshBasicMaterial({ color: col('lampeggiante') })); l.position.set(x, y, s * 0.8); g.add(l); this.#lampi.push(l); }
@@ -151,6 +161,8 @@ export class Attori {
       if (this.#soccorsi[id]) this.#mostra(this.#soccorsi[id]!, 'ambulanza', n('soccorso') > 0, vivo, this.#arrivi);
       const righe = Math.ceil(fila.length / 9);
       fila.forEach((colore, i) => { const r = Math.floor(i / 9), k = (i % 9) - (Math.min(9, fila.length - r * 9) - 1) / 2; xs.push({ x: s.x + s.dx * k + Math.sin(s.giro) * r * -1.8, y: s.y, z: s.z + s.dz * k + (righe > 1 ? Math.cos(s.giro) * r * 1.8 : 0), h: 3.1, colore, giro: s.giro }); });
+      if (this.#cani[id]) this.#cani[id]!.visible = n('cinofili') > 0;
+      if (n('cinofili')) xs.push({ x: s.x + Math.sin(s.giro) * 4.6 - 0.6, y: s.y, z: s.z + Math.cos(s.giro) * 4.6, h: 3.3, colore: this.#divisa, giro: s.giro });
       if (n('mediatore')) xs.push({ x: s.x + Math.sin(s.giro) * 2.6, y: s.y, z: s.z + Math.cos(s.giro) * 2.6 + 1, h: 3.6, colore: col('--ciano'), giro: s.giro });
     }
     this.unita.metti(xs, vivo);
