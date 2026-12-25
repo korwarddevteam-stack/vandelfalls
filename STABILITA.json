@@ -164535,6 +164535,51 @@
         }
       ],
       "esito": "verde"
+    },
+    {
+      "catena": "governo",
+      "data": "2026-12-25T16:38:20.005Z",
+      "commit": "f0de53fb",
+      "modifiche_non_committate": true,
+      "passi": [
+        {
+          "passo": "documenti",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "backlog",
+          "esito": "rosso",
+          "tentativi": 3,
+          "secondi": [
+            0,
+            0,
+            0
+          ],
+          "problemi": [
+            "PO-183: tipo «funzione» non ammesso",
+            "PO-184: tipo «funzione» non ammesso",
+            "PO-186: tipo «funzione» non ammesso"
+          ],
+          "precedenti": [
+            [
+              "PO-183: tipo «funzione» non ammesso",
+              "PO-184: tipo «funzione» non ammesso",
+              "PO-186: tipo «funzione» non ammesso"
+            ],
+            [
+              "PO-183: tipo «funzione» non ammesso",
+              "PO-184: tipo «funzione» non ammesso",
+              "PO-186: tipo «funzione» non ammesso"
+            ]
+          ]
+        }
+      ],
+      "esito": "rosso"
     }
   ]
 }
