@@ -121,14 +121,11 @@ export function riepiloghiCostruiti(dati, dich) {
     v = M.concludiMissione(m, s, dich).variabili; }
   return out;
 }
-const mediana = (xs) => { const a = [...xs].sort((p, q) => p - q); return a.length ? a[a.length >> 1] : 0; };
+const ATTESA = 40_000; /* attesa, non soglia: con tre larghezze insieme 8 s non bastavano (25/12, carico 26 su 4 processori) */ const mediana = (xs) => { const a = [...xs].sort((p, q) => p - q); return a.length ? a[a.length >> 1] : 0; };
 const piano = (m, v, dich) => { const g = attenta(creaCaso(1), dich); let s = M.iniziaMissione(m, v, dich, SEME); const ond = [];
   while (!M.missioneFinita(m, s)) { const d = g.schiera(m, s); s = M.schiera(m, s, d); for (let c = M.chiamateAperte(m, s)[0]; c; c = M.chiamateAperte(m, s)[0]) s = M.rispondi(m, s, c.id, g.scegli(m, s, c), dich); ond.push({ d }); s = M.chiudiOndata(m, s, dich); }
   return ond; };
 async function schiera(p, d) { for (const [r, ps] of Object.entries(d)) for (const [s, q] of Object.entries(ps)) for (let x = 0; x < q; x++) { if ((await p.getAttribute(`[data-risorsa="${r}"]`, 'aria-pressed')) !== 'true') await p.click(`[data-risorsa="${r}"]`); await p.click(`[data-settore="${s}"] .settore-punto`); } }
-// 25/12: con tre larghezze insieme (carico 26 su 4 processori) 8 s non bastavano: le schermate si aprivano un attimo dopo e il giro
-// da due ore si rifaceva. È un'attesa, non una soglia: una schermata che non si apre resta rossa.
-const ATTESA = 40_000;
 const lento = (p) => p.waitForFunction(() => { const s = document.querySelectorAll('.scena'); return s.length === 1 && getComputedStyle(s[0]).opacity === '1'; }, null, { timeout: ATTESA }).catch(() => {}), vista = (p) => p.evaluate(() => `(schermata «${document.querySelector('main')?.dataset.schermata ?? '?'}», ${[...document.querySelectorAll('button')].some((b) => /Riprendi/.test(b.textContent)) ? 'con' : 'senza'} «Riprendi», messaggi ${[...document.querySelectorAll('[data-messaggio]')].map((e) => e.dataset.messaggio).slice(-3).join(',') || 'nessuno'})`).catch((e) => `(pagina illeggibile: ${String(e).slice(0, 60)})`); // lotto «altezze»: cosa mostra la pagina quando qualcosa «non si apre» (intermittente, visto 2 volte: e19 imp_camion_rifiuti fra le chiamate, e01 imp_api fra le risposte)
 const misura = (p) => p.evaluate(() => { const s = document.scrollingElement, sc = document.querySelector('.scena');
   return { pagina: s.scrollHeight, ecc: s.scrollHeight - innerHeight, scena: sc?.dataset.scena ?? '?', mappa: Math.round(document.querySelector('.mappa')?.getBoundingClientRect().height ?? 0), mossa: !!document.querySelector('.mappa .radio-mappa [data-mossa]'), testo: sc?.innerText.length ?? 0, titolo: (sc?.querySelector('h1,h2,h3,p')?.textContent ?? '').trim().slice(0, 40),
