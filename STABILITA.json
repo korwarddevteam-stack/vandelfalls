@@ -164401,6 +164401,85 @@
         }
       ],
       "esito": "verde"
+    },
+    {
+      "catena": "grafica",
+      "data": "2026-12-25T13:00:06.576Z",
+      "commit": "fedaca96",
+      "modifiche_non_committate": false,
+      "passi_scelti": "token,build,email,foto,schieramenti,offline,caratteri",
+      "passi": [
+        {
+          "passo": "token",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.1
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "build",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            1.2
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "email",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.5
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "foto",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            1221.1
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "schieramenti",
+          "esito": "rosso",
+          "tentativi": 3,
+          "secondi": [
+            938.9,
+            938.5,
+            928.9
+          ],
+          "problemi": [
+            "360px: 360×760: nomi rubati da un'area di tocco: e09 o1 centro del tocco soccorso@tangenziale sul nome Piazzale dello stadio (D-145, C33-01)",
+            "360px: 360×760: 39 gruppi di pastiglie più vicini al disco di un altro settore (al massimo 36) (C33-05)",
+            "360px: schieramenti con le unità: 1 ondate con pastiglie sopra i nomi (al massimo 0): e09 ondata 1 360×760: «1» di tangenziale × Piazzale dello stadio 276 px² (C27-06)",
+            "375px: schieramenti con le unità: 1 ondate con pastiglie sopra i nomi (al massimo 0): e09 ondata 1 375×812: «2» di tangenziale × Piazzale dello stadio 22 px²; «1» di tangenziale × Piazzale dello stadio 167 px² (C27-06)",
+            "412px: 412×915: 13 gruppi di pastiglie più vicini al disco di un altro settore (al massimo 9) (C33-05)"
+          ],
+          "precedenti": [
+            [
+              "360px: 360×760: nomi rubati da un'area di tocco: e09 o1 centro del tocco soccorso@tangenziale sul nome Piazzale dello stadio (D-145, C33-01)",
+              "360px: 360×760: 39 gruppi di pastiglie più vicini al disco di un altro settore (al massimo 36) (C33-05)",
+              "360px: schieramenti con le unità: 1 ondate con pastiglie sopra i nomi (al massimo 0): e09 ondata 1 360×760: «1» di tangenziale × Piazzale dello stadio 276 px² (C27-06)",
+              "375px: schieramenti con le unità: 1 ondate con pastiglie sopra i nomi (al massimo 0): e09 ondata 1 375×812: «2» di tangenziale × Piazzale dello stadio 22 px²; «1» di tangenziale × Piazzale dello stadio 167 px² (C27-06)",
+              "412px: 412×915: 13 gruppi di pastiglie più vicini al disco di un altro settore (al massimo 9) (C33-05)"
+            ],
+            [
+              "360px: 360×760: nomi rubati da un'area di tocco: e09 o1 centro del tocco soccorso@tangenziale sul nome Piazzale dello stadio (D-145, C33-01)",
+              "360px: 360×760: 39 gruppi di pastiglie più vicini al disco di un altro settore (al massimo 36) (C33-05)",
+              "360px: schieramenti con le unità: 1 ondate con pastiglie sopra i nomi (al massimo 0): e09 ondata 1 360×760: «1» di tangenziale × Piazzale dello stadio 276 px² (C27-06)",
+              "375px: schieramenti con le unità: 1 ondate con pastiglie sopra i nomi (al massimo 0): e09 ondata 1 375×812: «2» di tangenziale × Piazzale dello stadio 22 px²; «1» di tangenziale × Piazzale dello stadio 167 px² (C27-06)",
+              "412px: 412×915: 13 gruppi di pastiglie più vicini al disco di un altro settore (al massimo 9) (C33-05)"
+            ]
+          ]
+        }
+      ],
+      "esito": "rosso"
     }
   ]
 }
