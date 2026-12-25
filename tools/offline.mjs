@@ -1,6 +1,6 @@
 // Guardiano offline (S-22, C14-01: pagina bianca offline). Su http://localhost (dove il service worker si
 // registra), con la build in dist/:
-//  O1 sola home visitata online, poi offline → «Nuova partita» → città con la mappa, nessun errore;
+//  O1 sola home visitata online, poi offline → «Nuova partita» → città (in 3D: film del primo episodio) con la mappa, nessun errore;
 //  O2 offline, uno script che non esiste non riceve index.html (prima: pagina HTML al posto del modulo);
 //  O3 offline, modulo della città tolto dalla cache → avviso con «Riprova», non una pagina bianca;
 //  O4 rilascio nuovo (sw.js con un'altra versione) aperto online → la cache della build vecchia non c'è più.
@@ -52,7 +52,8 @@ export async function giraOffline(build = 'dist', rossi = (process.env.VALMORA_R
     { // O1
       const { ctx, p } = await contesto(); await offline(ctx); await p.reload(); await scena(p, 'titolo');
       await nuova(p);
-      const citta = await scena(p, 'citta').then(() => true, () => false);
+      // 0.78.0 (C181I01): in 3D la guida porta dritti al primo episodio, che si apre col film sulla mappa 3D; sulla mappa piatta c'è la città
+      const citta = await p.waitForFunction(() => document.querySelector('.scena')?.dataset.scena === 'citta' || !!document.querySelector('main.tre .scena[data-scena="film"]'), null, { timeout: 8000 * lento }).then(() => true, () => false);
       const mappa = citta && await p.waitForSelector('.mappa[data-pronta="si"], .palco[data-pronta="si"]', { timeout: 5000 * lento }).then(() => true, () => false);
       atteso(`O1 home online, poi offline «Nuova partita»: città ${citta ? 'sì' : 'no'}, mappa ${mappa ? 'sì' : 'no'}, errori: ${p.errori.slice(0, 2).join(' | ')}`, citta && mappa && !p.errori.length);
       // O2: offline uno script che manca non deve ricevere la pagina
