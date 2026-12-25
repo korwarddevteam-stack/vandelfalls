@@ -112,6 +112,15 @@
         "dimezza": [
           "corteo"
         ]
+      },
+      "municipale": {
+        "quantita": 1,
+        "efficacia": {
+          "strada": 2
+        },
+        "dimezza": [
+          "sosta"
+        ]
       }
     }
   },

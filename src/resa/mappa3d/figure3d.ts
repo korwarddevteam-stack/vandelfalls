@@ -8,7 +8,7 @@ import { Personaggio } from './personaggi.ts';
 
 const LATO = 160;
 type Copricapo = 'berretto' | 'casco' | 'cappuccio' | 'cuffie' | null;
-interface Busto { giacca: string; pelle: number; capelli: number; lunghi?: boolean; testa?: Copricapo; gilet?: string; cravatta?: string; occhiali?: boolean; baffi?: boolean; telefono?: boolean; /** bocca aperta */ parla?: boolean; x?: number; z?: number; giro?: number; misura?: number }
+interface Busto { giacca: string; pelle: number; capelli: number; lunghi?: boolean; testa?: Copricapo; gilet?: string; cravatta?: string; occhiali?: boolean; baffi?: boolean; telefono?: boolean; /** bocca aperta */ parla?: boolean; /** colore del berretto */ cappello?: string; x?: number; z?: number; giro?: number; misura?: number }
 
 /** Chi si vede in ogni ritratto: ruoli generici, nessuna divisa reale (REGOLE_PLAY §3). */
 const BUSTI: Record<string, Busto[]> = {
@@ -17,6 +17,7 @@ const BUSTI: Record<string, Busto[]> = {
   mediatore: [{ giacca: '--magenta', pelle: 1, capelli: 4, cravatta: '--bianco', occhiali: true, giro: 0.15 }],
   soccorso: [{ giacca: '--bianco', pelle: 3, capelli: 3, lunghi: true, gilet: '--magenta', giro: 0.15 }],
   cinofili: [{ giacca: 'divisa', pelle: 2, capelli: 3, testa: 'berretto', x: 0.42, z: -0.45, giro: -0.15, misura: 0.92 }],
+  municipale: [{ giacca: 'tetto-villa', pelle: 1, capelli: 1, testa: 'berretto', cappello: '--bianco', cravatta: '--ciano', giro: 0.15 }],
   radio: [{ giacca: '--ciano', pelle: 2, capelli: 1, lunghi: true, testa: 'cuffie', giro: 0.25 }],
   rete: [{ giacca: '--magenta', pelle: 1, capelli: 3, telefono: true, giro: 0.3 }],
   strada: [{ giacca: 'ferro', pelle: 2, capelli: 1, testa: 'cappuccio', giro: 0.3 }],
@@ -28,7 +29,7 @@ const BUSTI: Record<string, Busto[]> = {
   'ufficio-1': [{ giacca: 'cemento-scuro', pelle: 4, capelli: 1, cravatta: '--magenta', giro: 0.2 }],
 };
 /** Chi può chiamare ha anche la figura a bocca aperta (nome+); il vice ha una faccia per come è andata la risposta. */
-export const NOMI_FIGURE = [...Object.keys(BUSTI), 'vice', 'transenne', ...Object.keys(BUSTI).filter((n) => !['squadre', 'steward', 'mediatore', 'soccorso', 'cinofili'].includes(n)).map((n) => `${n}+`), 'vice+', 'vice-bene', 'vice-male'];
+export const NOMI_FIGURE = [...Object.keys(BUSTI), 'vice', 'transenne', ...Object.keys(BUSTI).filter((n) => !['squadre', 'steward', 'mediatore', 'soccorso', 'cinofili', 'municipale'].includes(n)).map((n) => `${n}+`), 'vice+', 'vice-bene', 'vice-male'];
 
 const TESTA = new SphereGeometry(0.5, 20, 16), PALLA = new SphereGeometry(0.5, 12, 9), ARTO = new CapsuleGeometry(0.5, 1.4, 4, 10), CALOTTA = new SphereGeometry(0.5, 20, 9, 0, Math.PI * 2, 0, Math.PI * 0.52), SPALLE = new CylinderGeometry(0.42, 0.5, 1, 18), CERCHIO = new TorusGeometry(0.5, 0.09, 6, 20), FORME = [TESTA, PALLA, ARTO, CALOTTA, SPALLE, CERCHIO];
 
@@ -44,7 +45,7 @@ function busto(b: Busto): Group {
   if (b.parla) { metti(PALLA, scuro, 0, 0.41, 0.42, 0.25, 0.2, 0.09, 0); metti(PALLA, '--magenta', 0, 0.36, 0.44, 0.15, 0.08, 0.07, 0); } else metti(PALLA, scuro, 0, 0.42, 0.43, 0.26, 0.05, 0.07, 0);
   if (b.baffi) for (const l of [-1, 1]) metti(PALLA, chioma, l * 0.11, 0.5, 0.45, 0.28, 0.11, 0.14, 0.012);
   if (b.occhiali) for (const l of [-1, 1]) { metti(CERCHIO, scuro, l * 0.2, 0.8, 0.5, 0.34, 0.32, 0.3, 0); metti(CUBO, scuro, l * 0.42, 0.79, 0.24, 0.04, 0.05, 0.5, 0); }
-  if (b.testa === 'berretto') { metti(CALOTTA, 'divisa', 0, 0.93, 0, 1.12, 0.66, 1.12, 0.03); metti(TUBO, scuro, 0, 0.9, 0, 1.04, 0.14, 1.04, 0.02); metti(TUBO, scuro, 0, 0.88, 0.26, 0.92, 0.06, 0.96, 0.02); metti(PALLA, '--giallo', 0, 1.1, 0.5, 0.2, 0.2, 0.1, 0.02); }
+  if (b.testa === 'berretto') { metti(CALOTTA, b.cappello ?? 'divisa', 0, 0.93, 0, 1.12, 0.66, 1.12, 0.03); metti(TUBO, scuro, 0, 0.9, 0, 1.04, 0.14, 1.04, 0.02); metti(TUBO, scuro, 0, 0.88, 0.26, 0.92, 0.06, 0.96, 0.02); metti(PALLA, '--giallo', 0, 1.1, 0.5, 0.2, 0.2, 0.1, 0.02); }
   else if (b.testa === 'casco') { metti(CALOTTA, '--giallo', 0, 0.86, 0, 1.18, 0.98, 1.18, 0.03); metti(TUBO, '--giallo', 0, 0.84, 0.07, 1.26, 0.08, 1.32, 0.03); metti(CUBO, '--bianco', 0, 1.1, 0, 0.16, 0.28, 1.12, 0.015); }
   else if (b.testa === 'cappuccio') { metti(TESTA, b.giacca, 0, 0.82, -0.16, 1.26, 1.3, 1.05); metti(PALLA, b.giacca, 0, 0.12, 0, 1.0, 0.4, 0.84); }
   else {

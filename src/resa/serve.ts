@@ -10,6 +10,8 @@ const elenco = (xs: string[], e = 'e') => (xs.length > 1 ? `${xs.slice(0, -1).jo
 export function aCosaServe(m: Missione, r: string, t: (k: string) => string): string {
   const ris = m.mappa.risorse[r];
   if (!ris || spento('C182U01')) return '';
+  // PO-186: la municipale tiene la strada come una squadra e in più dimezza: sulle auto in sosta basta da sola
+  if (r === 'municipale' && ris.dimezza?.length) return `In strada vale come una squadra, e dimezza il peso ${elenco(ris.dimezza.map((e) => t(`dimezza_di.${e}`)))}. Altrove non serve.`;
   if (ris.dimezza?.length) return r === 'cinofili' ? `Dove c'è ${elenco(ris.dimezza.map((e) => t(`dimezza.${e}`)), 'o')}, ne dimezzano il peso. Da soli non bastano: affianca squadre o steward.` // PO-184
     : `Dove c'è ${elenco(ris.dimezza.map((e) => t(`dimezza.${e}`)), 'o')}, ne dimezza il peso. Da solo non basta: affiancagli squadre o steward.`;
   if (ris.raffredda) return 'Se il settore regge, a fine ondata lì la tensione va a zero. Da solo non basta: affiancagli squadre o steward.'; // PO-183
