@@ -19,7 +19,7 @@
 .manda-riga .manda-tasto.piu .icona { background: var(--ciano); }
 .manda-tasto:disabled .icona { background: transparent; opacity: var(--opaco); }
 .manda-tasto:focus-visible { outline: var(--bordo) solid var(--magenta); outline-offset: calc(-1 * var(--bordo)); }
-main.tre .compatto:has(> [data-aiuto]) > .manda { display: none; }
+main.tre .compatto:has(> [data-aiuto]) > :is(.manda, .riga-regola) { display: none; }
 
 /* Il posto scelto: azzurro come la testata qui sotto, con la freccia; giallo e verde sono già i colori della tensione */
 .palco .luogo.scelto .cartello-nome { background: var(--ciano); color: var(--nero); outline: var(--bordo) solid var(--bianco); }

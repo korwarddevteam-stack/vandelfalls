@@ -48,6 +48,11 @@ describe('regole della serata (PO-192)', () => {
     expect(controllaDisposizione(m, s, { squadre: { [A!]: 2 }, steward: { [A!]: 2 } }).join()).toContain('al massimo 3');
     g.__NO_C192M01 = true; expect(controllaDisposizione(m, s, tre)).toEqual([]);
   });
+  it('le righe sopra le unità stanno in una riga a 360 px: al massimo 40 caratteri, così i pulsanti non si spostano', () => {
+    const testi = Object.assign({}, ...Object.entries(dati).filter(([k]) => k.startsWith('testi/it/')).map(([, x]) => x)) as Record<string, string>;
+    const righe = missioni.flatMap((m) => (m.regola ? [testi[`${m.regola.testi}.breve`]!, ...(m.regola.tipo === 'contagio' ? m.regola.settori.map((x) => `${testi['regola.qui.contagio']} ${testi[`settore.${x}`]}`) : [])] : []));
+    expect([...righe, ...['fragile', 'talpa', 'massimo'].map((x) => testi[`regola.qui.${x}`]!)].filter((x) => x.length > 40)).toEqual([]);
+  });
   it('ogni bot finisce gli episodi con una regola senza mai violarla', () => {
     const con = missioni.filter((m) => m.regola); expect(con.map((m) => m.id)).toEqual(['e04', 'e11', 'e15', 'e19', 'e21', 'e25', 'e26', 'e33', 'e35']);
     for (const m of con) for (const [nome, f] of Object.entries(STRATEGIE)) {
