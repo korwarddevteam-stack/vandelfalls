@@ -8,6 +8,7 @@
     "x": 6,
     "y": 96
   },
+  "regola": {"testi": "regola.ordini", "tipo": "talpa", "valore": 2},
   "introduzione": [
     "testi:e33.intro1",
     "testi:e33.intro2"
@@ -678,7 +679,7 @@
           "id": "treno_notte",
           "tipo": "arrivo",
           "settore": "stazione",
-          "pressione": 4
+          "pressione": 3
         },
         {
           "id": "uscita",

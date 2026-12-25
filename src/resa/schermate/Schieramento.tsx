@@ -10,6 +10,7 @@ import { t, quante } from '../dati.ts';
 import { Icona, iconaRisorsa } from '../icone.tsx';
 import { Figura } from '../ritratti.tsx';
 import { aCosaServe } from '../serve.ts';
+import { RegolaIntera } from './Regola.tsx';
 import { useFuocoTitolo } from '../fuoco-titolo.ts';
 
 /** C14-11 (D-037): dove rende l'unità, coi settori di questa missione: «Rende di più: …; normale: …; qui non serve: …».
@@ -78,6 +79,8 @@ export function Schieramento(p: {
   ripeti?: (() => void) | null;
   /** PO-187, solo nel 3D: al posto del vassoio, il posto scelto con «−» e «+» per ogni unità */
   posto?: ReactNode;
+  /** PO-192: la regola della serata in una riga, sopra le unità */
+  regola?: ReactNode;
 }) {
   const [riepilogo, setRiepilogo] = useState(false);
   const { riepilogoAperto } = p;
@@ -117,6 +120,7 @@ export function Schieramento(p: {
   const sopra = vecchio || spento('C42A01');
   const scatola = (aiuto || vecchio) && (
     <div className="scheda aiuto-schieramento" data-aiuto ref={finestraAiuto}>
+      <RegolaIntera m={p.m} />
       <ul className="a-cosa-servono">
         {Object.keys(p.m.mappa.risorse).map((r) => aCosaServe(p.m, r, t) && <li key={r} data-serve-aiuto={r}><span className="figura-serve"><Figura nome={r} di={iconaRisorsa(r)} /></span><span><strong>{t(`risorsa.${r}`)}.</strong> {aCosaServe(p.m, r, t)}{fisse.includes(r) && <span data-nota-fisse={r}> Una volta montate restano fino a fine serata.</span>}</span></li>)}
       </ul>
@@ -129,6 +133,7 @@ export function Schieramento(p: {
     <div className={`schieramento${vecchio ? '' : ' compatto'}`}>
       {sopra && scatola}
       {p.avviso && <p className="avviso" role="status" data-avviso="si">{p.avviso}</p>}
+      {p.regola}
       {p.posto ?? <><div className="vassoio" role="group" aria-label="Unità da schierare">
         {Object.entries(disp).map(([r, n]) => {
           const libere = n - usate(p.d, r);

@@ -3,8 +3,8 @@
 // contano, e a tarare i numeri (D-036).
 import type { Caso } from './caso.ts';
 import { spento } from '../interruttori.ts';
-import { chiamateAperte, chiudiOndata, disponibili, inCampo, opzioniValide, rispondi, settoriAmmessi, type Giocatore, type InCorso } from './missione.ts';
-import { sposta, spostabili, type Mossa } from './mossa.ts';
+import { chiamateAperte, chiudiOndata, disponibili, inCampo, opzioniValide, rispondi, settoriConPosto, type Giocatore, type InCorso } from './missione.ts';
+import { arrivi, sposta, spostabili, type Mossa } from './mossa.ts';
 import type { Chiamata, Dichiarazione, Disposizione, Missione } from './tipi.ts';
 
 type Dich = Map<string, Dichiarazione>;
@@ -40,7 +40,7 @@ export type Strategia = (caso: Caso, d: Dich) => Giocatore;
 export const casuale: Strategia = (caso) => ({
   schiera(m, s) {
     const dd = vuota(m);
-    for (const [r, n] of Object.entries(disponibili(m, s))) for (let i = 0; i < n; i++) metti(dd, r, caso.scegli(settoriAmmessi(m, r)));
+    for (const [r, n] of Object.entries(disponibili(m, s))) for (let i = 0; i < n; i++) { const k = settoriConPosto(m, s, dd, r); if (k.length) metti(dd, r, caso.scegli(k)); }
     return dd;
   },
   scegli: (m, s, c) => caso.scegli(opzioniValide(c, s, m)).id,
@@ -51,8 +51,9 @@ export const attenta: Strategia = (_caso, d) => ({
   schiera(m, s) {
     const dd = vuota(m);
     for (const [r, n] of Object.entries(disponibili(m, s))) for (let i = 0; i < n; i++) {
-      let migliore = { id: settoriAmmessi(m, r)[0]!, v: Infinity };
-      for (const id of settoriAmmessi(m, r)) {
+      const posti = settoriConPosto(m, s, dd, r); if (!posti.length) break;
+      let migliore = { id: posti[0]!, v: Infinity };
+      for (const id of posti) {
         metti(dd, r, id);
         const v = stima(m, { ...s, disposizione: dd }, d);
         dd[r]![id]! -= 1;
@@ -70,7 +71,7 @@ export const attenta: Strategia = (_caso, d) => ({
     if (!k || !s.disposizione || Object.values(inCampo(s, s.disposizione)).some((ps) => (ps[k] ?? 0) > 0)) return null;
     let migliore: Mossa | null = null, voto = stima(m, s, d);
     for (const x of spostabili(m, s)) {
-      if (!settoriAmmessi(m, x.risorsa).includes(k)) continue;
+      if (!arrivi(m, s, x).includes(k)) continue;
       const mossa = { risorsa: x.risorsa, da: x.settore, a: k }, v = stima(m, sposta(m, s, mossa), d);
       if (v < voto) { voto = v; migliore = mossa; }
     }
@@ -84,8 +85,8 @@ export const peggiore: Strategia = (_caso, d) => ({
     const dd = vuota(m);
     const o = m.ondate[s.ondata - 1]!;
     const p = (id: string) => o.eventi.filter((e) => e.settore === id).reduce((t, e) => t + e.pressione, 0);
-    const calmo = (r: string) => [...settoriAmmessi(m, r)].sort((a, b) => p(a) - p(b) || a.localeCompare(b))[0]!;
-    for (const [r, n] of Object.entries(disponibili(m, s))) if (n) dd[r]![calmo(r)] = n;
+    const calmo = (xs: string[]) => [...xs].sort((a, b) => p(a) - p(b) || a.localeCompare(b))[0];
+    for (const [r, n] of Object.entries(disponibili(m, s))) for (let i = 0; i < n; i++) { const k = calmo(settoriConPosto(m, s, dd, r)); if (k) metti(dd, r, k); }
     return dd;
   },
   scegli: (m, s, c) => opzioneMigliore(m, s, c, d, -1),

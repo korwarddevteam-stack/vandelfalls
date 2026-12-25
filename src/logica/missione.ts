@@ -14,6 +14,7 @@ import { applica, valuta } from './condizioni.ts';
 import { spento } from '../interruttori.ts';
 import { chiamateDellaPartita, conCarta, semeRipartenza } from './partita.ts';
 import { morsiDellOndata } from './dopo.ts';
+import { contagiati, pesoScoperto, pieno, pressioneTalpa, quanteIn, regolaDi } from './regole.ts';
 import { mossaPossibile, sposta, type Mossa } from './mossa.ts';
 import type { Chiamata, Condizione, Dichiarazione, Disposizione, Dopo, EffettoMissione, Esito, Missione, Opzione, Variabili } from './tipi.ts';
 
@@ -34,7 +35,9 @@ export interface RapportoOndata { n: number; scoperto: Record<string, number>; t
   /** PO-087: per ogni settore scoperto, perché: pressione (eventi dell'ondata + effetto delle risposte) contro copertura */
   causa?: Record<string, { pressione: number; copertura: number; eventi: string[]; risposte: number; presenti?: string[] }>;
   /** D-241 idea C: testi dei rapporti radio degli effetti ritardati che mordono in quest'ondata (dopo.ts); assente se nessuno */
-  radio?: string[] }
+  radio?: string[];
+  /** PO-192: contagio, settore scaldato → settore legato rimasto scoperto; assente se nessuno */
+  contagio?: Record<string, string> }
 
 export interface InCorso {
   missione: string;
@@ -101,6 +104,10 @@ export function settoriAmmessi(m: Missione, r: string): string[] {
   return m.mappa.settori.filter((k) => spento('C09F02') || !x?.fissa || (x.efficacia[k.tipo] ?? 0) > 0).map((k) => k.id);
 }
 
+/** Settori dove se ne può mettere ancora una: gli ammessi che non hanno già il massimo della serata (PO-192). Mai vuoto finché
+ *  il massimo per settore × settori basta per tutte le unità; chi mette deve comunque accettare un elenco vuoto. */
+export const settoriConPosto = (m: Missione, s: InCorso, d: Disposizione, r: string): string[] => settoriAmmessi(m, r).filter((k) => !pieno(m, inCampo(s, d), k));
+
 /** Schieramento che conta davvero: quello dell'ondata più le unità fisse già piazzate (D-082). */
 export function inCampo(s: InCorso, d: Disposizione): Disposizione {
   const out = structuredClone(d);
@@ -127,6 +134,8 @@ export function controllaDisposizione(m: Missione, s: InCorso, d: Disposizione):
     }
     if (tot > disp[r]!) p.push(`${r}: ${tot} unità disposte, disponibili ${disp[r]}`);
   }
+  const max = regolaDi(m, 'massimo'); // PO-192
+  if (max && !p.length) for (const k of settori) { const n = quanteIn(inCampo(s, d), k); if (n > max.unita) p.push(`${k}: ${n} unità, stasera al massimo ${max.unita}`); }
   return p;
 }
 
@@ -215,7 +224,7 @@ export function chiudiOndata(m: Missione, prima: InCorso, d: Dich): InCorso {
   const morsi = morsiDellOndata(m, prima.scelte, prima.ondata);
   let s = prima;
   for (const x of morsi) for (const e of x.dopo.effetti) s = applicaEffetto(m, s, e, d);
-  const disp = inCampo(s, prima.disposizione);
+  const schierate = prima.disposizione, disp = inCampo(s, schierate);
   const scoperto: Record<string, number> = {};
   const tensione: Record<string, number> = {};
   const aRiposo: Record<string, number> = {};
@@ -232,6 +241,8 @@ export function chiudiOndata(m: Missione, prima: InCorso, d: Dich): InCorso {
       pressione += p;
       if (p > 0) eventi.push(ev.tipo);
     }
+    const talpa = pressioneTalpa(m, s.ultima, schierate, settore.id); // PO-192
+    if (talpa) { pressione += talpa; eventi.push('talpa'); }
     const copertura = unita.reduce((t, u) => t + u.n * (u.ris.efficacia[settore.tipo] ?? 0), 0);
     const sc = Math.max(0, pressione - copertura);
     const prima = s.tensione[settore.id] ?? 0;
@@ -241,9 +252,11 @@ export function chiudiOndata(m: Missione, prima: InCorso, d: Dich): InCorso {
     const presidiato = spento('C01O01') || (spento('C02N05') ? copertura > 0 : unita.length > 0);
     // PO-183: il soccorso non copre, ma dove il settore regge la tensione torna a zero invece di dimezzarsi. Rosso __NO_C183S01: come le altre
     const raffredda = !spento('C183S01') && unita.some((u) => u.ris.raffredda);
-    tensione[settore.id] = lim(sc > 0 ? prima + sc : raffredda ? 0 : presidiato ? Math.floor(prima / 2) : prima);
+    tensione[settore.id] = lim(sc > 0 ? prima + sc * pesoScoperto(m, settore.id) : raffredda ? 0 : presidiato ? Math.floor(prima / 2) : prima);
     if (sc > 0) for (const u of unita) if (spento('C09F01') || !u.ris.fissa) aRiposo[u.r] = (aRiposo[u.r] ?? 0) + u.n;
   }
+  const contagio = contagiati(m, scoperto); // PO-192: dopo aver risolto tutti i settori, così l'ordine non conta
+  for (const k of Object.keys(contagio)) tensione[k] = lim(tensione[k]! + regolaDi(m, 'contagio')!.valore);
   const massimo = Math.max(s.variabili[VAR_TENSIONE] as number, ...Object.values(tensione), ...Object.values(s.tensione));
   const picco = Object.fromEntries(m.mappa.settori.map(({ id }) => [id, Math.max(s.tensione[id] ?? 0, tensione[id] ?? 0)]));
   // PO-094 (D-113): la fiducia premia il risultato dell'ondata: +1 se nessun settore è scoperto, −1 per ogni settore che degenera.
@@ -254,7 +267,8 @@ export function chiudiOndata(m: Missione, prima: InCorso, d: Dich): InCorso {
   const premio = spento('PO094') || !d.has(VAR_FIDUCIA) ? 0 : degenerati ? -degenerati : Object.values(scoperto).every((x) => x === 0) && !persa ? 1 : 0;
   const base: RapportoOndata = spento('C10P01') ? { n: s.ondata, scoperto, tensione, aRiposo } : { n: s.ondata, scoperto, tensione, aRiposo, picco };
   const conCausa: RapportoOndata = Object.keys(causa).length ? { ...base, causa } : base;
-  const conPremio: RapportoOndata = premio ? { ...conCausa, fiducia: premio } : conCausa;
+  const conRegola: RapportoOndata = Object.keys(contagio).length ? { ...conCausa, contagio } : conCausa;
+  const conPremio: RapportoOndata = premio ? { ...conRegola, fiducia: premio } : conRegola;
   const rapporto: RapportoOndata = morsi.length ? { ...conPremio, radio: morsi.map((x) => x.dopo.rapporto) } : conPremio;
   const conTensione = applica({ imposta: VAR_TENSIONE, valore: massimo }, s.variabili, d);
   const dopo: InCorso = {
