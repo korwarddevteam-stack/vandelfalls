@@ -124,6 +124,7 @@ async function gira(w) {
     const s = await p.evaluate(() => { const m = document.querySelector('main'); return { n: m?.dataset.schermata, o: m?.dataset.ondata, q: document.querySelector('.film-quadro')?.dataset.quadro?.replace('/', 'di') ?? document.querySelector('[data-messaggio^="chiamata-"]')?.dataset.messaggio?.slice(9) ?? (m?.dataset.schermata === 'sala' ? document.querySelector('.scena .passi')?.dataset.passo?.replace('/', 'di') : null) ?? '', firma: document.querySelector('main')?.innerText }; });
     if (s.n === 'film' && !s.q) continue; // il film sta entrando
     fermi = s.firma === ultima ? fermi + 1 : 0; ultima = s.firma; if (fermi > 25) { guai.push(`fermo su ${s.n}`); break; }
+    if (s.n === 'briefing') s.q = await p.evaluate(() => document.querySelector('.passi')?.dataset.passo?.replace('/', 'di')); // PO-192: ogni fonte, e la regola sotto l'ultima
     await controlla([inSerata ? 'serata' : '', s.n, s.o, s.q].filter(Boolean).join('-'));
     if (inSerata && s.n === 'serata') { if (!await p.evaluate(() => document.querySelector('[data-serata="finita"]'))) guai.push('la serata non arriva al risultato'); await controlla('serata-finita'); break; }
     if (s.n === fino) { // PO-174: il verbale fino in fondo (fine stagione compresa), poi il fischio e il finale dove ci sono
