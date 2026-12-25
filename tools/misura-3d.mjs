@@ -149,7 +149,7 @@ async function gira(w) {
         }
         await clic('[data-azione="aiuto"]'); await controlla('aiuto-unita'); await clic('[data-azione="aiuto"]');
       }
-      for (const [r, x] of SCHIERA) { await clic(`[data-settore="${x}"] .settore-punto`); await p.waitForTimeout(20); if (!await clic(`[data-metti="${r}"]`)) guai.push(`non si manda ${r} in ${x}`); await p.waitForTimeout(20); }
+      for (const [r, x] of SCHIERA) { await clic(`[data-settore="${x}"] .settore-punto`); await p.waitForTimeout(20); const restano = await p.evaluate((q) => Number(document.querySelector(`[data-libere="${q}"]`)?.textContent), r); /* a riposo o impegnate: possono finire prima */ if (!await clic(`[data-metti="${r}"]`) && restano !== 0) guai.push(`non si manda ${r} in ${x} (ne restano ${restano})`); await p.waitForTimeout(20); }
       if (s.o === '1' && SCHIERA.length) { // «−» riprende, «+» rimanda: il conto torna
         const [r, x] = SCHIERA[0], n = () => p.evaluate((q) => Number(document.querySelector(`[data-qui="${q}"]`)?.textContent), r); await clic(`[data-settore="${x}"] .settore-punto`); await p.waitForTimeout(20);
         const prima = await n(); await clic(`[data-togli="${r}"]`); await p.waitForTimeout(20); const meno = await n(); await clic(`[data-metti="${r}"]`); await p.waitForTimeout(20); if (meno !== prima - 1 || await n() !== prima) guai.push(`«−» e «+» non tornano: ${prima}, ${meno}, ${await n()}`);
