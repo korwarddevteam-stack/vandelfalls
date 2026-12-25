@@ -49,7 +49,10 @@ const tutti = (dati, dich) => { const v0 = variabiliIniziali(dich.values()), ms 
 // C45-06 (D-203): rapporti costruiti col motore, aperti da salvataggio (rapporto_aperto). Sono i 7 che a 360×760 scorrevano
 // (34, 32, 21, 11, 10, 7, 2 px) fra 742 rapporti di tutti gli episodi giocati da attenta, equilibrata, peggiore e casuale
 // (semi 1-4), con le variabili lasciate dalla partita attenta. Rosso C203R01.
-export const RAPPORTI_COSTRUITI = [['e35', 'casuale', 4, 3], ['e30', 'casuale', 1, 3], ['e35', 'casuale', 1, 3], ['e22', 'casuale', 3, 2], ['e36', 'peggiore', 1, 3], ['e36', 'casuale', 1, 3], ['e16', 'casuale', 1, 3]];
+// 0.78.0 (PO-181): quei 7 sono tutti a serata persa, dove il rapporto ora ha meno righe: il rosso non li muoveva più (0 su 7, braccio
+// cieco). Rifatti sulle serate ancora vive: 1932 rapporti (casuale semi 1-12, le altre 1-4), misurati i 60 con più righe: verde 0 che
+// scorrono, rosso 19, fino a 72 px. Qui i 7 più alti di episodi diversi, e i due di prima con più testo, a serata persa.
+export const RAPPORTI_COSTRUITI = [['e05', 'casuale', 6, 2], ['e36', 'casuale', 3, 3], ['e33', 'casuale', 12, 2], ['e35', 'casuale', 2, 3], ['e11', 'casuale', 7, 3], ['e19', 'casuale', 8, 3], ['e12', 'casuale', 11, 3], ['e35', 'casuale', 1, 3], ['e36', 'peggiore', 1, 3]];
 export function rapportiCostruiti(dati, dich) {
   const ms = Object.entries(dati).filter(([k]) => k.startsWith('missioni/')).map(([, x]) => x).sort((a, b) => a.episodio - b.episodio), out = [];
   let v = variabiliIniziali(dich.values());

@@ -115,7 +115,7 @@ export async function controllaD283(browser, url, larghezza, rossi = [], cartell
         return { larga: Math.round(r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)), alta: Math.round(r.height), occupa: Math.round(Math.max(...ps.map((x) => x.d)) - Math.min(...ps.map((x) => x.l))), righe: new Set(ps.map((x) => x.t)).size, ps };
       });
       mis.barra = { larga: b.larga, alta: b.alta, occupa: b.occupa, pulsanti: b.ps.map((x) => `${x.azione}:${Math.round(x.w)}«${x.parola}»`) };
-      for (const a of ['annulla', 'aiuto', 'azzera']) { const x = b.ps.find((y) => y.azione === a); if (x && !x.parola) male.push(`${dove}: «${a}» con la sola icona, nessuna parola a schermo (D-283 D-12)`); }
+      for (const a of ['annulla', 'come-prima', 'aiuto', 'azzera']) { const x = b.ps.find((y) => y.azione === a); if (x && !x.parola) male.push(`${dove}: «${a}» con la sola icona, nessuna parola a schermo (D-283 D-12)`); }
       if (b.righe !== 1) male.push(`${dove}: al testo normale la barra va su ${b.righe} righe, deve restarne una (D-283 N1)`);
       if (b.occupa > b.larga + 0.5) male.push(`${dove}: i pulsanti della barra occupano ${b.occupa} px su ${b.larga} (D-283 D-12)`);
       for (const x of b.ps.filter((y) => y.taglio)) male.push(`${dove}: testo tagliato in «${x.azione}» (D-283 D-12)`);
