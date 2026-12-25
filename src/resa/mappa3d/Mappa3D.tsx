@@ -159,10 +159,10 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
         return (
           <div key={s.id} hidden data-settore={s.id} className={`luogo${liv !== null ? ` liv-${liv}` : ''}${p.accesi?.includes(s.id) ? ' acceso' : ''}${ammesso ? ' ammesso' : ''}${vietato ? ' vietato' : ''}`}>
             <button type="button" className="settore-punto" disabled={spento} onClick={tocca}
-              aria-label={`${ammesso ? `${t('mossa.porta_qui')}: ` : ''}${nome}${liv !== null ? `, situazione ${PAROLE[liv]}` : ''}${qui.length ? `, ${qui.map(([r, n]) => quante(n, r)).join(', ')}` : ''}`} />
+              aria-label={`${ammesso ? `${t('mossa.porta_qui')}: ` : ''}${nome}${liv !== null ? `, situazione ${PAROLE[liv]}` : ''}${qui.length ? `, ${qui.map(([r, n]) => quante(n, r)).join(', ')}` : ''}${p.doppi?.includes(s.id) ? ', qui l\'unità scelta vale il doppio' : ''}`} />
             <span className="luogo-filo" aria-hidden="true" />
             <div className="cartello">
-              <span className="cartello-nome settore-nome" aria-hidden="true" onClick={tocca}><span className={`spia${liv !== null ? ` liv-${liv}` : ''}`} data-livello={liv ?? ''} />{nome}</span>
+              <span className="cartello-nome settore-nome" aria-hidden="true" onClick={tocca}><span className={`spia${liv !== null ? ` liv-${liv}` : ''}`} data-livello={liv ?? ''} />{nome}{p.doppi?.includes(s.id) && <span className="vale-doppio" data-doppio={s.id}>×2</span>}</span>
               {(qui.length > 0 || fisse.length > 0) && <span className="cartello-unita">
                 {fisse.map(([r, n]) => <span key={`f-${r}`} className="tocco-pastiglia" data-fissa={`${r}@${s.id}`}><span className="pastiglia fissa"><Icona di={Lock} /><Figura nome={r} di={iconaRisorsa(r)} />{n}</span></span>)}
                 {qui.map(([r, n]) => { const k = `${r}@${s.id}`; return (

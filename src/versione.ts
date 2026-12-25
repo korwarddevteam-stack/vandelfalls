@@ -72,4 +72,6 @@
 //   PO-182: a cosa serve ogni unità si legge appena la si tocca e nell'aiuto (sostituisce D-116), e nella guida c'è un passo animato, «Chi mandi
 //   dove»: le frasi vengono dai dati, i numeri della guida li rifà il motore. guardiano: tests/serve-po182, foto-club (rosso C182U01).
 //   guardiano: tests/sconfitta-po181 (rossi C180S01, C180F01, C180N01); altri interruttori: C180A01, C180R01, C181I01, C181E01, C181V01.
+// PO-185: a cosa serve ogni unità, più chiaro: frasi corte, «×2» sul nome dei settori dove l'unità in mano vale il doppio (guardiano
+// tests/serve-po182, rosso __NO_C185D01), aiuto con le figure (misura-3d: «in-mano-…» e «aiuto-unita» all'ondata 1).
 export const GAME_VERSION = '0.78.0';

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { leggiDati } from '../tools/dati-disco.mjs';
 import { variabiliIniziali } from '../src/logica/condizioni.ts';
 import { chiudiOndata, iniziaMissione } from '../src/logica/missione.ts';
-import { aCosaServe } from '../src/resa/serve.ts';
+import { aCosaServe, valeDoppio } from '../src/resa/serve.ts';
 import { SCENE_UNITA, statoScena } from '../src/resa/mappa3d/unita-guida.ts';
 import type { Dichiarazione, Disposizione, Missione } from '../src/logica/tipi.ts';
 
@@ -16,11 +16,20 @@ const mute = () => ms.flatMap((m) => Object.keys(m.mappa.risorse).filter((r) => 
 describe('a cosa serve ogni unità', () => {
   it('ogni unità di ogni episodio ha la sua frase, breve', () => {
     expect(mute()).toEqual([]);
-    for (const m of ms) for (const r of Object.keys(m.mappa.risorse)) expect(aCosaServe(m, r, t).length, `${m.id} ${r}`).toBeLessThanOrEqual(110);
-    expect(aCosaServe(e01, 'squadre', t)).toBe('Forti in strada; altrove valgono la metà.');
-    expect(aCosaServe(e01, 'steward', t)).toBe('Forti nelle curve; altrove valgono la metà.');
+    for (const m of ms) for (const r of Object.keys(m.mappa.risorse)) expect(aCosaServe(m, r, t).length, `${m.id} ${r}`).toBeLessThanOrEqual(130);
+    expect(aCosaServe(e01, 'squadre', t)).toBe('Tengono calmo un settore. Valgono il doppio (×2) in strada.');
+    expect(aCosaServe(e01, 'steward', t)).toBe('Tengono calmo un settore. Valgono il doppio (×2) nelle curve.');
   });
   it('rosso __NO_C182U01: nessuna frase', () => { g.__NO_C182U01 = true; expect(mute().length).toBe(ms.reduce((n, m) => n + Object.keys(m.mappa.risorse).length, 0)); });
+});
+
+describe('«×2» sulla mappa (PO-185)', () => {
+  it('segna solo i settori dove l\'unità vale davvero almeno il doppio che altrove', () => {
+    expect(valeDoppio(e01, 'squadre')).toEqual(['strada_cinderwick', 'strada_larkspire']); expect(valeDoppio(e01, 'mediatore')).toEqual([]);
+    for (const m of ms) for (const [r, x] of Object.entries(m.mappa.risorse)) { const doppi = valeDoppio(m, r), v = (k: string) => x.efficacia[m.mappa.settori.find((s) => s.id === k)!.tipo] ?? 0;
+      for (const k of doppi) for (const s of m.mappa.settori) if (!doppi.includes(s.id)) expect(v(k), `${m.id} ${r}`).toBeGreaterThanOrEqual(v(s.id) * 2); }
+  });
+  it('rosso __NO_C185D01: nessun segno', () => { g.__NO_C185D01 = true; expect(valeDoppio(e01, 'squadre')).toEqual([]); delete g.__NO_C185D01; });
 });
 
 describe('la guida dice il vero (motore, dati di e01)', () => {

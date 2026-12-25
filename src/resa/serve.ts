@@ -6,16 +6,25 @@ import type { Missione } from '../logica/tipi.ts';
 
 const elenco = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} e ${xs.at(-1)}` : xs[0] ?? '');
 
+/** Che cosa fa l'unità, dove mandarla, che cosa non fa: tre frasi corte (PO-185). */
 export function aCosaServe(m: Missione, r: string, t: (k: string) => string): string {
   const ris = m.mappa.risorse[r];
   if (!ris || spento('C182U01')) return '';
-  if (ris.dimezza?.length) return `Dimezza ${elenco(ris.dimezza.map((e) => t(`dimezza.${e}`)))} dove lo mandi. Affiancagli altre unità.`;
+  if (ris.dimezza?.length) return `Dove c'è ${elenco(ris.dimezza.map((e) => t(`dimezza.${e}`)))}, ne dimezza il peso. Da solo non basta: affiancagli squadre o steward.`;
   const tipi = [...new Set(m.mappa.settori.map((s) => s.tipo))], vale = (x: string) => ris.efficacia[x] ?? 0;
   const max = Math.max(0, ...tipi.map(vale)), dove = (f: (v: number) => boolean) => tipi.filter((x) => f(vale(x)));
   if (!max) return '';
   const altri = dove((v) => v > 0 && v < max), niente = dove((v) => v === 0);
-  if (!altri.length && !niente.length) return 'Valgono uguale ovunque.';
-  const forti = `Forti ${elenco(dove((v) => v === max).map((x) => t(`posto.${x}`)))}`;
-  const resto = altri.length ? (altri.every((x) => vale(x) * 2 === max) ? 'altrove valgono la metà' : 'altrove valgono meno') : '';
-  return `${[forti, resto, niente.length ? `non servono ${elenco(niente.map((x) => t(`posto.${x}`)))}` : ''].filter(Boolean).join('; ')}.`;
+  if (!altri.length && !niente.length) return 'Tengono calmo un settore. Valgono uguale ovunque.';
+  const doppio = altri.length && altri.every((x) => vale(x) * 2 <= max) ? (spento('C185D01') ? 'Valgono il doppio' : 'Valgono il doppio (×2)') : 'Valgono di più';
+  const no = niente.length ? ` Non servono ${elenco(niente.map((x) => t(`posto.${x}`)))}.` : '';
+  return `Tengono calmo un settore. ${doppio} ${elenco(dove((v) => v === max).map((x) => t(`posto.${x}`)))}.${no}`;
+}
+
+/** PO-185: i settori dove l'unità in mano vale il doppio: sulla mappa portano «×2». Dice quanto vale l'unità, non dove arriva il
+ *  pericolo: la scelta resta a chi gioca. Rosso C185D01: nessun segno. */
+export function valeDoppio(m: Missione, r: string | null | undefined): string[] {
+  const ris = r ? m.mappa.risorse[r] : undefined; if (!ris || spento('C185D01')) return [];
+  const vale = (s: { tipo: string }) => ris.efficacia[s.tipo] ?? 0, max = Math.max(0, ...m.mappa.settori.map(vale)), altri = m.mappa.settori.map(vale).filter((v) => v > 0 && v < max);
+  return altri.length && altri.every((v) => v * 2 <= max) ? m.mappa.settori.filter((s) => vale(s) === max).map((s) => s.id) : [];
 }

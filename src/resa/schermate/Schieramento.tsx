@@ -115,11 +115,12 @@ export function Schieramento(p: {
   const sopra = vecchio || spento('C42A01');
   const scatola = (aiuto || vecchio) && (
     <div className="scheda aiuto-schieramento" data-aiuto ref={finestraAiuto}>
+      <ul className="a-cosa-servono">
+        {Object.keys(p.m.mappa.risorse).map((r) => aCosaServe(p.m, r, t) && <li key={r} data-serve-aiuto={r}><span className="figura-serve"><Figura nome={r} di={iconaRisorsa(r)} /></span><span><strong>{t(`risorsa.${r}`)}.</strong> {aCosaServe(p.m, r, t)}{fisse.includes(r) && <span data-nota-fisse={r}> Una volta montate restano fino a fine serata.</span>}</span></li>)}
+      </ul>
       <p>Trascina le unità sui settori, oppure tocca un'unità e poi il settore. Tocca un segnalino sulla mappa per ritirare una sola unità.</p>
       {/* nella serata a sorpresa la regola non vale (ondate singole, senza partenze) */}
-      {Object.keys(p.m.mappa.risorse).map((r) => aCosaServe(p.m, r, t) && <p key={`serve-${r}`} data-serve-aiuto={r}><strong>{t(`risorsa.${r}`)}</strong>: {aCosaServe(p.m, r, t)}</p>)}
       {!spento('C180A01') && p.ic.partenze && <p data-regola-rosso="">Se un settore diventa rosso, la serata è persa.</p>}
-      {fisse.map((r) => <p key={r} data-nota-fisse={r}><Icona di={Lock} /> <strong>{t(`risorsa.${r}`)}</strong>: una volta montate restano fino a fine serata. Si montano solo dove servono, mai sugli spalti.</p>)}
     </div>
   );
   return (
@@ -150,8 +151,6 @@ export function Schieramento(p: {
           );
         })}
       </div>
-      {/* C41-03 (D-183): il pannello dice da quando contano le unità impegnate dalle risposte. Rosso C183P01: niente */}
-      {!spento('C183P01') && <p className="nota-unita" data-nota-unita="">{t('costo.nota_pannello')}</p>}
       <div className="riga-in-mano">
       <p className="in-mano" data-in-mano={p.scelta ?? ''} role="status">
         {p.scelta
@@ -161,6 +160,9 @@ export function Schieramento(p: {
       </p>
       {!vecchio && !nellaBarra && <button type="button" className="aiuto" data-azione="aiuto" aria-pressed={aiuto} aria-label="Come si schiera" onClick={() => setAiuto(!aiuto)}><Icona di={CircleHelp} /></button>}
       </div>
+      {/* C41-03 (D-183): il pannello dice da quando contano le unità impegnate dalle risposte. Rosso C183P01: niente.
+          PO-185: sotto la riga che dice a cosa serve l'unità, che è quella da leggere prima */}
+      {!spento('C183P01') && <p className="nota-unita" data-nota-unita="">{t('costo.nota_pannello')}</p>}
       {!sopra && scatola}
       {/* D-283 (D-12, M-2): i tre pulsanti a icona della barra hanno la parola sotto l'icona (il «title» non compare al tocco).
           Rosso C283P01: solo l'icona, come prima. */}

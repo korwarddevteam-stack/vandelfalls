@@ -68,7 +68,7 @@ function guarda() {
     if (b.left < -1 || b.right > W + 1) guai.push(`pulsante fuori dallo schermo: ${(e.getAttribute('aria-label') || e.textContent).slice(0, 40)}`);
   }
   const su = parseFloat(palco.style.getPropertyValue('--libero-su')) || 0, giu = parseFloat(palco.style.getPropertyValue('--libero-giu')) || H;
-  const xs = [...palco.querySelectorAll('.luogo:not([hidden])')].map((l) => ({ l, id: l.dataset.settore, pezzi: [...l.querySelectorAll('.cartello-nome, .tocco-pastiglia')].map(r) }));
+  const xs = [...palco.querySelectorAll(document.querySelector('main.tre [data-aiuto]') ? '.nessuno' : '.luogo:not([hidden])')] /* PO-185: con l'aiuto aperto i cartelli sono nascosti apposta */.map((l) => ({ l, id: l.dataset.settore, pezzi: [...l.querySelectorAll('.cartello-nome, .tocco-pastiglia')].map(r) }));
   for (const { id, pezzi } of xs) for (const b of pezzi) if (b.left < -1 || b.right > W + 1 || b.top < su - 1 || b.bottom > Math.max(giu, su + 90) + 1) guai.push(`cartello fuori dallo spazio libero: ${id}`);
   for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) if (xs[i].pezzi.some((a) => xs[j].pezzi.some((b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1))) guai.push(`cartelli sovrapposti: ${xs[i].id} e ${xs[j].id}`);
   for (const b of [...palco.querySelectorAll('.palco-comandi .palco-tasto')].filter(visto).map(r)) for (const { id, pezzi } of xs) if (pezzi.some((a) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)) guai.push(`cartello sotto un pulsante: ${id}`);
@@ -139,6 +139,10 @@ async function gira(w) {
     if (s.n === 'schieramento') {
       if (await clic('[data-azione="conferma-davvero"]')) continue;
       if (inSerata) { await clic('[data-azione="conferma"]'); continue; } // le unità dell'episodio misurato qui non valgono
+      if (s.o === '1') { // PO-185: con ogni unità in mano (riga che dice a cosa serve, «×2» sui settori) e con l'aiuto aperto
+        for (const r of Object.keys(missione.mappa.risorse)) { await clic(`.unita[data-risorsa="${r}"][aria-pressed="false"]`); await controlla(`in-mano-${r}`); if (!await p.evaluate((x) => document.querySelector(`[data-serve="${x}"]`)?.textContent.length > 20, r)) guai.push(`non si legge a cosa serve «${r}»`); }
+        await clic('[data-azione="aiuto"]'); await controlla('aiuto-unita'); await clic('[data-azione="aiuto"]');
+      }
       for (const [r, x] of SCHIERA) { await clic(`.unita[data-risorsa="${r}"][aria-pressed="false"]`); await p.waitForTimeout(20); await clic(`[data-settore="${x}"] .settore-punto`); await p.waitForTimeout(20); }
       await controlla(`schierato-${s.o}`); await clic('[data-azione="conferma"]'); continue;
     }

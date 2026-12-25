@@ -14,6 +14,7 @@ import { segniDi, type Segno } from './mappa/segni.ts';
 import { faseDi, infoOndata } from './partita.ts';
 import { Chiamata, Chiusura } from './schermate/Ondata.tsx';
 import { Schieramento, usate } from './schermate/Schieramento.tsx';
+import { valeDoppio } from './serve.ts';
 
 export type TestataApp = { etichetta: string; titolo: string; info?: string | null };
 export type ScenaApp = { nome: string; testata: TestataApp | null; mappa: Omit<MappaProps, 'm'> | null; corpo: ReactNode };
@@ -63,6 +64,7 @@ export function scenaOndata(cx: ContestoOndata): ScenaApp {
     };
     mappa = {
       tensione: ic.tensione, presenze: bozza, fisse: spento('C09S02') ? null : ic.fisse,
+      doppi: cx.riepilogoAperto ? [] : valeDoppio(m, sel),
       vietati: sel && m.mappa.risorse[sel]?.fissa ? m.mappa.settori.map((x) => x.id).filter((x) => !settoriAmmessi(m, sel).includes(x)) : [],
       // C15-06: col riepilogo aperto la mappa è solo da guardare. Rosso C34R01: resta toccabile, come prima.
       ...(cx.riepilogoAperto && !spento('C34R01') ? {} : {
