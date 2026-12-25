@@ -1,7 +1,6 @@
 // Prova 3D (PO-171, D-287): accende la mappa 3D e il film sugli episodi. Esiste solo nella build di prova (VALMORA_3D=1): nella
 // build normale __PROVA_3D__ è falso: il motore 3D non entra nel pacchetto e App si comporta come prima.
 import { TastoSchermo } from './TastoSchermo.tsx';
-import { TastoSuoni } from './TastoSuoni.tsx';
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Box, Map as IconaMappa } from 'lucide-react';
 import { genereAttuale, missione } from './dati.ts';
@@ -104,5 +103,5 @@ export function useProva3D(schermata: string) {
   const tasto = <button type="button" className="palco-tasto cambia-mappa" data-azione="cambia-mappa" onClick={cambia}><Icona di={vuole ? IconaMappa : Box} />{t(vuole ? 'regia.a_2d' : 'regia.a_3d')}</button>;
   /** Con la mappa di prima, in sala operativa, il pulsante per tornare al 3D. */
   const ritorno = (m: Missione | null, schermata: string) => (conWebgl && !vuole && m && schermata === 'sala' ? tasto : null);
-  return { monta, ritorno, tasto: conWebgl ? <>{tasto}{attiva3d && <><TastoSuoni largo /><TastoSchermo largo /></>}</> : null, attiva: attiva3d, guidaNuova: attiva3d && !guida3dVista() };
+  return { monta, ritorno, tasto: conWebgl ? <>{tasto}{attiva3d && <TastoSchermo largo />}</> : null, attiva: attiva3d, guidaNuova: attiva3d && !guida3dVista() };
 }

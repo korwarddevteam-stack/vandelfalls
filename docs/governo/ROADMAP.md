@@ -73,6 +73,7 @@ La più recente in alto. Hash = commit di main dopo la promozione (catena comple
 
 | Versione | Data (UTC) | Hash main | Contenuto | Misura principale | Stato |
 |---|---|---|---|---|---|
+| 0.79.0 | 2026-12-25 | – | Mandare le unità con «−» e «+», un tasto solo per i suoni, polizia municipale (e23), persone e mezzi rifatti (PO-186…PO-188, PO-190, PO-191, D-309…D-311) | – | sul ramo, prove da fare; pubblicazione da chiedere al PO |
 | 0.78.0 | 2026-12-25 | – | Si capisce perché si perde e a cosa serve ogni unità; Soccorso (e09) e cinofili (e16); primo episodio più corto (PO-181…PO-185, D-306, D-307) | 36 episodi giocati a 360, 375, 412 e 1575 px: 0 problemi | sul ramo, rituali in corsa |
 | 0.77.0 | 2026-12-25 | b58f27f8 | Motivi per tornare: obiettivi per episodio, serata a sorpresa ogni giorno diversa, carriera (PO-178 pacchetto C, PO-179) | 36 episodi giocati a una larghezza ciascuno, 5 con la serata a sorpresa intera: 0 difetti aperti; catene governo, logica e grafica verdi, con altezze a 360, 375 e 412 px | pubblicata: https://vandelfalls.pages.dev (distribuzione bb333d16, 35 file su 35 uguali alla build, 0 errori di console; ritorno d5b797f1) |
 | 0.76.0 | 2026-12-24 | – | Scene più vive: la scena reagisce alla risposta, volti che parlano, tempo del racconto, traffico, vibrazione alle chiamate urgenti (PO-178 pacchetto B, PO-179) | come la 0.77.0 | esce dentro la 0.77.0 (D-304) |

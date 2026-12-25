@@ -1,0 +1,44 @@
+/* PO-187: chi mandi nel posto scelto (MandaQui.tsx). PO-188: il tasto dei suoni, sempre nello stesso angolo. Solo 3D */
+.manda { --manda-colonne: calc(var(--spazio-6) + var(--spazio-2)) minmax(0, 1fr) var(--spazio-6) var(--tocco-min) var(--icona) var(--tocco-min); margin: 0 0 var(--spazio-2); border: var(--tre-tratto) solid var(--nero); border-radius: var(--raggio-2); background: var(--bianco); color: var(--nero); overflow: hidden; }
+.manda-posto { display: grid; grid-template-columns: var(--tocco-min) 1fr var(--tocco-min); align-items: center; background: var(--ciano); }
+.manda-posto p { margin: 0; text-align: center; line-height: 1.1; font: 700 var(--testo-piccolo) var(--font-titoli); text-transform: uppercase; }
+.manda-posto small { display: block; font-size: var(--testo-mini); text-transform: none; }
+.manda-unita { margin: 0; padding: 0; list-style: none; }
+.manda-riga { display: grid; grid-template-columns: var(--manda-colonne); align-items: center; gap: var(--spazio-1); padding: var(--spazio-px) var(--spazio-1) var(--spazio-px) var(--spazio-2); border-top: var(--bordo-fine) solid var(--nero); }
+.manda-capo { display: grid; grid-template-columns: var(--manda-colonne); gap: var(--spazio-1); margin: 0; padding: var(--spazio-px) var(--spazio-1) 0 var(--spazio-2); text-align: center; font: 700 var(--testo-mini) / 1.2 var(--font-titoli); white-space: nowrap; }
+.manda-capo span:first-child { grid-column: 3; justify-self: center; }
+.manda-capo span:last-child { grid-column: 5; justify-self: center; }
+.manda-capo + .manda-unita > :first-child { border-top: 0; }
+.manda-libere { display: grid; place-items: center; height: var(--spazio-6); border-radius: var(--raggio-1); background: var(--nero); color: var(--giallo); font: 700 var(--testo-grande) / 1 var(--font-titoli); }
+.manda-libere.finite { background: var(--bianco); color: var(--nero); outline: var(--bordo-fine) solid var(--nero); }
+.manda-chi { display: grid; line-height: 1.15; font: 700 var(--testo-piccolo) var(--font-titoli); }
+.manda-chi small { font: 500 var(--testo-mini) / 1.15 var(--font); }
+.manda-n { text-align: center; font: 700 var(--testo-grande) var(--font-titoli); }
+.manda-tasto { display: grid; place-items: center; width: var(--tocco-min); height: var(--tocco-min); padding: 0; border: 0; background: transparent; color: var(--nero); }
+.manda-riga .manda-tasto .icona { box-sizing: content-box; padding: var(--spazio-1); border: var(--bordo-fine) solid var(--nero); border-radius: var(--raggio-1); background: var(--bianco); }
+.manda-riga .manda-tasto.piu .icona { background: var(--ciano); }
+.manda-tasto:disabled .icona { background: transparent; opacity: var(--opaco); }
+.manda-tasto:focus-visible { outline: var(--bordo) solid var(--magenta); outline-offset: calc(-1 * var(--bordo)); }
+main.tre .compatto:has(> [data-aiuto]) > .manda { display: none; }
+
+/* Il posto scelto: azzurro come la testata qui sotto, con la freccia; giallo e verde sono già i colori della tensione */
+.palco .luogo.scelto .cartello-nome { background: var(--ciano); color: var(--nero); outline: var(--bordo) solid var(--bianco); }
+.palco .luogo.scelto .luogo-filo { background: var(--ciano); }
+.luogo-freccia { position: absolute; z-index: 1; left: var(--px); top: var(--py); translate: -50% -100%; pointer-events: none; animation: freccia-qui 0.9s ease-in-out infinite alternate; }
+.luogo-freccia .icona { display: block; width: var(--tocco-min); height: var(--tocco-min); fill: var(--ciano); color: var(--nero); }
+@keyframes freccia-qui { to { margin-top: calc(-1 * var(--spazio-2)); } }
+.palco[data-vola] .luogo-freccia { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .luogo-freccia { animation: none; } }
+
+main.tre > .tasto-suoni { position: absolute; z-index: 4; top: var(--spazio-2); right: var(--spazio-3); min-width: var(--tocco-min); justify-content: center; padding: 0; }
+.tasto-suoni[aria-pressed="false"] { background: var(--nero); color: var(--bianco); }
+main.tre:has(> .tasto-suoni):not(#_) > .testata { margin-right: calc(var(--tocco-min) + var(--spazio-3) + var(--spazio-2)); }
+main.tre:has(> .tasto-suoni) .film-salta { right: calc(var(--tocco-min) + var(--spazio-3) + var(--spazio-2)); }
+/* Il titolo lascia l'angolo al tasto */
+main.tre:has(> .tasto-suoni) .home-logo { padding-right: calc(var(--tocco-min) + var(--spazio-1)); }
+main.tre:has(> .tasto-suoni) .home-logo .logo-nome { font-size: var(--testo-titolo); }
+main.tre:has(> .tasto-suoni)[data-schermata="genere"] > .scena > .testata { margin-right: calc(var(--tocco-min) + var(--spazio-1)); }
+main.tre > .testata .testata-t { padding-inline: var(--spazio-2); }
+main.tre > .testata .testata-t small { letter-spacing: calc(var(--spazio-px) / -4); }
+main.tre:not(#_) > .testata { gap: var(--spazio-1); }
+main.tre > .testata .testata-n { padding-inline: var(--spazio-2); }

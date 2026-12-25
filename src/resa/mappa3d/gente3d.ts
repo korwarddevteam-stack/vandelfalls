@@ -1,60 +1,13 @@
-// Prova 3D (PO-171): le persone. Una sagoma sola (corpo, gambe, testa) ripetuta con l'instancing: spalti, cortei, giocatori e
-// unità costano una chiamata di disegno per gruppo. Chi sta sugli spalti salta nello shader, senza lavoro del processore.
-import { BackSide, BoxGeometry, BufferAttribute, BufferGeometry, Color, CylinderGeometry, InstancedBufferAttribute, InstancedMesh, MeshBasicMaterial, PlaneGeometry, SphereGeometry, type CatmullRomCurve3 } from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+// Prova 3D (PO-171): le persone in scena, ripetute con l'instancing (sagome3d.ts): spalti, cortei, giocatori e unità costano una
+// chiamata di disegno per gruppo. Chi sta sugli spalti salta nello shader, senza lavoro del processore.
+import { Color, CylinderGeometry, InstancedMesh, PlaneGeometry, SphereGeometry, type CatmullRomCurve3, type InstancedBufferAttribute } from 'three';
 import { creaCaso } from '../../logica/caso.ts';
-import { col, comuni, fumetto, posa } from './materiali.ts';
+import { col, fumetto, posa } from './materiali.ts';
 import { STADIO } from './luoghi.ts';
 import { abbina, dolce } from './passaggi.ts';
+import { maglia, quanti, ruoli } from './sagome3d.ts';
 import { latoDi, posto, type ClubDueColori, type Lato } from './stadio3d.ts';
 
-/** Sagoma alta 1. «pelle» dice di che colore è il pezzo e come si muove: 0 maglia, 1 viso e mani, 2 e 3 le gambe, 4 capelli, 5 e 6 le braccia. */
-function sagoma(/** da lontano (spalti): metà dei triangoli */ semplice = false): BufferGeometry {
-  const pezzo = (g: BufferGeometry, x: number, y: number, z: number, k: number) => { const q = (g.index ? g.toNonIndexed() : g).translate(x, y, z); q.deleteAttribute('uv'); q.setAttribute('pelle', new BufferAttribute(new Float32Array(q.getAttribute('position').count).fill(k), 1)); return q; };
-  const braccio = (l: -1 | 1) => pezzo(new CylinderGeometry(0.062, 0.05, 0.34, 5), l * 0.255, 0.54, 0, l < 0 ? 5 : 6), mano = (l: -1 | 1) => pezzo(new BoxGeometry(0.085, 0.085, 0.085), l * 0.255, 0.35, 0, l < 0 ? 5.5 : 6.5);
-  if (semplice) return mergeGeometries([
-    pezzo(new BoxGeometry(0.3, 0.36, 0.16), 0, 0.18, 0, 1.95), pezzo(new CylinderGeometry(0.215, 0.17, 0.38, 6, 1, true).scale(1, 1, 0.75), 0, 0.54, 0, 0),
-    pezzo(new CylinderGeometry(0.07, 0.055, 0.4, 4, 1, true), -0.255, 0.52, 0, 5), pezzo(new CylinderGeometry(0.07, 0.055, 0.4, 4, 1, true), 0.255, 0.52, 0, 6),
-    pezzo(new SphereGeometry(0.15, 6, 4), 0, 0.855, 0.012, 1), pezzo(new SphereGeometry(0.168, 6, 2, 0, Math.PI * 2, 0, 1.45), 0, 0.875, -0.022, 4),
-  ])!;
-  return mergeGeometries([
-    pezzo(new BoxGeometry(0.125, 0.36, 0.15), -0.085, 0.18, 0, 2), pezzo(new BoxGeometry(0.125, 0.36, 0.15), 0.085, 0.18, 0, 3),
-    pezzo(new CylinderGeometry(0.215, 0.17, 0.38, 8).scale(1, 1, 0.72), 0, 0.54, 0, 0), braccio(-1), braccio(1), mano(-1), mano(1),
-    pezzo(new SphereGeometry(0.145, 8, 6), 0, 0.855, 0.012, 1), pezzo(new SphereGeometry(0.163, 8, 4, 0, Math.PI * 2, 0, 1.45), 0, 0.875, -0.022, 4),
-  ])!;
-}
-
-/** Movimento delle persone, uguale per la maglia e per il contorno: salto e braccia alzate con l'umore, passo con «cammina». */
-const MOTO = `float forza = clamp(salto.y * 3.2, 0., 1.), onda = sin(uTempo * 5. + salto.x), passo = sin(uTempo * 7. + salto.x) * salto.z;
-  if (pelle > 4.9) { float lato = pelle < 5.9 ? -1. : 1.; vec2 q = transformed.xy - vec2(lato * .235, .69);
-    float a = lato * (.12 + forza * step(.45, fract(salto.x * 1.7)) * (2.35 + .35 * onda)); transformed.xy = vec2(lato * .235, .69) + mat2(cos(a), sin(a), -sin(a), cos(a)) * q;
-    transformed.z += passo * lato * -.5 * (.69 - position.y); }
-  else if (pelle > 1.9 && pelle < 3.1) transformed.z += passo * (pelle < 2.5 ? -1. : 1.) * .62 * (.36 - position.y);
-  transformed.y += abs(onda) * salto.y; transformed.x += sin(uTempo * 2.5 + salto.x) * salto.y * .25 * position.y;`;
-
-function maglia(n: number, contorno = false): InstancedMesh {
-  const g = sagoma(!contorno), scuro = col('inchiostro'), pelli = [1, 2, 3, 4].map((k) => col(`pelle-${k}`)), chiome = [1, 2, 3, 4].map((k) => col(`capelli-${k}`));
-  g.setAttribute('salto', new InstancedBufferAttribute(new Float32Array(n * 3), 3)); // fase, ampiezza, cammina
-  const m = fumetto({}, (s) => {
-    Object.assign(s.uniforms, { uPelli: { value: pelli }, uChiome: { value: chiome }, uScuro: { value: scuro } });
-    s.vertexShader = `attribute float pelle; attribute vec3 salto; uniform float uTempo; uniform vec3 uPelli[4], uChiome[4], uScuro;\n${s.vertexShader}`
-      .replace('#include <color_vertex>', `#include <color_vertex>
-  int chi = int(mod(float(gl_InstanceID) * 7. + 3., 11.)); int tipo = chi < 6 ? 0 : chi < 8 ? 1 : chi < 10 ? 2 : 3;
-  bool nuda = (pelle > .5 && pelle < 1.5) || (pelle > 5.2 && pelle < 5.8) || pelle > 6.2;
-  vColor.xyz = nuda ? uPelli[tipo] : pelle > 1.9 && pelle < 3.1 ? mix(uScuro, vColor.xyz, .12 * float(chi % 3)) : pelle > 3.9 && pelle < 4.1 ? uChiome[(chi * 3) % 4] : vColor.xyz;`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n  ${MOTO}`);
-  });
-  const x = new InstancedMesh(g, m, n); x.setColorAt(0, pelli[0]!); /* colore per persona già dal primo disegno, anche a gruppo vuoto */ x.frustumCulled = false; x.receiveShadow = false;
-  if (contorno) { // la stessa gente, un po' gonfiata e nera, girata verso l'interno; segue posti e numero della maglia
-    const nero = new MeshBasicMaterial({ color: scuro, side: BackSide });
-    nero.onBeforeCompile = (s) => { s.uniforms.uTempo = comuni.uTempo; s.vertexShader = `attribute float pelle; attribute vec3 salto; uniform float uTempo;\n${s.vertexShader}`.replace('#include <begin_vertex>', `#include <begin_vertex>\n  ${MOTO}\n  transformed += normalize(position - vec3(pelle > 1.9 && pelle < 3.1 ? (pelle < 2.5 ? -.085 : .085) : pelle > 4.9 ? (pelle < 5.9 ? -.255 : .255) : 0., pelle < .5 || pelle > 4.9 ? .54 : pelle > 1.9 && pelle < 3.1 ? .18 : .86, 0.)) * .035;`); };
-    const o = new InstancedMesh(g, nero, n); o.instanceMatrix = x.instanceMatrix; o.frustumCulled = false; x.add(o); ombre.set(x, o);
-  }
-  return x;
-}
-/** Il contorno di un gruppo ha sempre tante persone quante la sua maglia. */
-const ombre = new WeakMap<InstancedMesh, InstancedMesh>();
-const quanti = (m: InstancedMesh, n: number) => { m.count = n; const o = ombre.get(m); if (o) o.count = n; };
 export const tinta = (m: InstancedMesh, i: number, c: Color) => m.setColorAt(i, c);
 
 /** Spalti: una maglia per lato, così ogni curva ha il suo umore e quanta gente ha. */
@@ -97,7 +50,7 @@ export class Corteo {
     const caso = creaCaso(n * 31 + bandiere), r = () => caso.numero();
     this.#via = via; this.#fila = Array.from({ length: n }, (_, i) => ({ u: (i + r()) / n, x: bordo ? (i % 2 ? bordo : -bordo) : (r() - 0.5) * 6.4, h: 2.5 + r() * 0.5 }));
     this.gente = maglia(n, true); const s = this.gente.geometry.getAttribute('salto');
-    for (let i = 0; i < n; i++) { this.gente.setColorAt(i, i % 4 ? club.primario : club.secondario); s.setXYZ(i, r() * 6.28, 0.1, 1); }
+    for (let i = 0; i < n; i++) { this.gente.setColorAt(i, i % 4 ? club.primario : club.secondario); s.setXYZW(i, r() * 6.28, 0.1, 1, bordo ? 1 : 0); }
     this.aste = new InstancedMesh(new CylinderGeometry(0.07, 0.07, 1, 4).translate(0, 0.5, 0), fumetto({ color: col('legno') }), Math.max(1, bandiere));
     const telo = new PlaneGeometry(1, 0.62, 8, 1).translate(0.5, 0, 0);
     this.teli = new InstancedMesh(telo, fumetto({ side: 2 }, (q) => {
@@ -134,7 +87,7 @@ export class Partita {
     for (let i = 0; i < 22; i++) {
       const [x, z] = schema[i % 11]!, casa = i < 11; this.#base.push(casa ? [x, z] : [-x, z + 0.8]);
       this.gente.setColorAt(i, i % 11 === 0 ? col('--giallo') : casa ? club.sx.primario : club.dx.primario);
-      this.gente.geometry.getAttribute('salto').setXYZ(i, i, 0.03, 1);
+      this.gente.geometry.getAttribute('salto').setXYZW(i, i, 0.03, 1, 3);
     }
     this.gente.frustumCulled = this.palla.frustumCulled = false;
   }
@@ -151,7 +104,7 @@ export class Partita {
   }
 }
 
-export interface Persona { x: number; y?: number; z: number; h: number; colore: Color; giro?: number; salto?: number; /** da che parte arriva e se ne va */ fuori?: readonly [number, number] }
+export interface Persona { x: number; y?: number; z: number; h: number; colore: Color; giro?: number; salto?: number; /** un uomo preciso della storia */ uomo?: boolean; /** da che parte arriva e se ne va */ fuori?: readonly [number, number] }
 interface Mossa { p: Persona; da: Persona; a: Persona; verso: number; ritardo: number; dura: number; /** 1 arriva da fuori, −1 se ne va */ fuori: 0 | 1 | -1 }
 
 /** Gruppi fermi (piazzale, unità schierate, chi sta davanti a un furgone): posizioni decise da chi li usa. Dopo una risposta
@@ -161,8 +114,8 @@ export class Gruppo {
   constructor(massimo: number) { this.massimo = massimo; this.gente = maglia(massimo, true); quanti(this.gente, 0); this.gente.frustumCulled = false; }
   get vivo() { return this.#mosse.length > 0; }
   #scrivi(xs: readonly { q: Persona; cammina: number }[]) {
-    const s = this.gente.geometry.getAttribute('salto') as InstancedBufferAttribute, n = Math.min(xs.length, this.massimo);
-    for (let i = 0; i < n; i++) { const { q, cammina } = xs[i]!; this.gente.setMatrixAt(i, posa(q.x, q.y ?? 0.15, q.z, q.h, q.h, q.h, q.giro ?? 0)); this.gente.setColorAt(i, q.colore); s.setXYZ(i, i * 1.7, q.salto ?? 0.02, cammina); }
+    const s = this.gente.geometry.getAttribute('salto') as InstancedBufferAttribute, n = Math.min(xs.length, this.massimo), ruolo = ruoli();
+    for (let i = 0; i < n; i++) { const { q, cammina } = xs[i]!; this.gente.setMatrixAt(i, posa(q.x, q.y ?? 0.15, q.z, q.h, q.h, q.h, q.giro ?? 0)); this.gente.setColorAt(i, q.colore); s.setXYZW(i, i * 1.7, q.salto ?? 0.02, cammina, ruolo(q)); }
     quanti(this.gente, n); this.gente.instanceMatrix.needsUpdate = true; s.needsUpdate = true; if (this.gente.instanceColor) this.gente.instanceColor.needsUpdate = true;
   }
   metti(xs: Persona[], vivo = false) {

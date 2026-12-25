@@ -1,7 +1,7 @@
 // Prova 3D (PO-171, D-287): la mappa di un episodio in tre dimensioni, a tutto schermo dietro i comandi. Stessi dati e stessi
 // tocchi della mappa di prima (MappaProps): qui cambia solo come si vede. Sotto la tela, che i lettori di schermo saltano,
 // ogni settore resta un pulsante vero col suo nome e la sua situazione.
-import { Eye, Hand, Lock, Map as IconaMappa, ZoomIn } from 'lucide-react';
+import { ArrowBigDown, Eye, Hand, Lock, Map as IconaMappa, ZoomIn } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { quante, t } from '../dati.ts';
 import { Icona, iconaRisorsa } from '../icone.tsx';
@@ -19,7 +19,6 @@ import { Mondo } from './mondo.ts';
 import { piantaDi } from './pianta.ts';
 import { luceDi, scenaDi, type Vista3D } from './regia.ts';
 import { TastoSchermo } from '../TastoSchermo.tsx';
-import { TastoSuoni } from '../TastoSuoni.tsx';
 import { suona, suoniAccesi, sottofondo } from '../suoni.ts';
 import { effettoDi, fondoDi, type Istante } from './sonoro.ts';
 
@@ -47,7 +46,7 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
     if (colonna) return { W: m.width, H: m.height, r: { x: 0, y: 0, w: m.width - (giu || casa.classList.contains('in-film') || casa.dataset.schermata === 'tono' ? 0 : colonna), h: m.height } };
     if (vetro?.offsetWidth) { let x = 0, y = 0; for (let q: HTMLElement | null = vetro; q && q !== casa; q = q.offsetParent as HTMLElement | null) { x += q.offsetLeft; y += q.offsetTop; } return { W: m.width, H: m.height, r: { x: 0, y, w: m.width, h: Math.max(120, vetro.offsetHeight) } }; }
     if (casa.classList.contains('tre-piena')) return { W: m.width, H: m.height, r: { x: 0, y: 0, w: m.width, h: m.height } }; // si legge sopra la scena: la città riempie lo schermo
-    const sopra = [...casa.querySelectorAll(':scope > .testata, :scope > .fiducia')].reduce((a, x) => Math.max(a, x.getBoundingClientRect().bottom), m.top);
+    const sopra = [...casa.querySelectorAll(':scope > .testata, :scope > .fiducia, :scope > .tasto-suoni')].reduce((a, x) => Math.max(a, x.getBoundingClientRect().bottom), m.top);
     const scena = [...casa.querySelectorAll<HTMLElement>(':scope > .scena')].at(-1), sotto = casa.classList.contains('in-film') || giu || !scena ? m.bottom - (giu ? 64 : 0) : m.bottom - scena.offsetHeight;
     return { W: m.width, H: m.height, r: { x: 0, y: sopra - m.top, w: m.width, h: Math.max(generale ? 120 : 80, sotto - sopra) } };
   };
@@ -109,12 +108,12 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
   const uno = p.m.id === 'e01', base = scenaDi(uno ? storia : null, uno ? aperta?.id : undefined), scena = JSON.stringify({ ...(settori.some((s) => s.id === 'piazzale') ? base : { ...base, piazzale: 0 }), ...vista.scena }), cose = JSON.stringify(vista.cose ?? coseDi(p.m, storia, aperta));
   const tempo = storia || aperta ? meteoDi(p.m.id, ondata, storia, aperta?.id) : 'sereno';
   const livelli = Object.fromEntries(settori.map((s) => [s.id, p.tensione ? livello(p.tensione[s.id] ?? 0) : null]));
-  const stato = JSON.stringify([momento, scena, folla, livelli, p.accesi, p.presenze, vista.cortina, vista.film, cose, pronta, vista.chi, vista.umore, vista.umoreVice, vista.spento, vista.festa, vista.parla, tempo]);
+  const stato = JSON.stringify([momento, scena, folla, livelli, p.scelto, p.accesi, p.presenze, vista.cortina, vista.film, cose, pronta, vista.chi, vista.umore, vista.umoreVice, vista.spento, vista.festa, vista.parla, tempo]);
   // Una risposta in più nella stessa ondata, o il passo della guida: il cambio si racconta, non scatta (PO-178)
   const capitolo = useRef({ chi: '', n: 0 });
   useEffect(() => {
     const chi = `${vista.film ? 'film' : ''}|${p.m.id}|${ondata}|${storia ? '' : 'guida'}`, n = storia?.scelte.length ?? 0, mosso = !fermo() && pronta && capitolo.current.chi === chi, racconta = mosso && !vista.film && (storia ? n === capitolo.current.n + 1 : !!vista.scena); capitolo.current = { chi, n };
-    mondo.current?.imposta({ racconta, vivo: mosso, parla: !!vista.parla && !fermo(), tempo, momento, scena: JSON.parse(scena), folla, livelli, accesi: p.accesi ?? [], presenze: p.presenze ?? null, cortina: !!vista.cortina, film: !!vista.film, cose: JSON.parse(cose), chi: vista.chi, umore: vista.umore, umoreVice: vista.umoreVice, spento: vista.spento ?? 0, festa: !!vista.festa }); ridis.current();
+    mondo.current?.imposta({ racconta, vivo: mosso, parla: !!vista.parla && !fermo(), tempo, momento, scena: JSON.parse(scena), folla, livelli, accesi: p.accesi ?? [], scelto: p.scelto, presenze: p.presenze ?? null, cortina: !!vista.cortina, film: !!vista.film, cose: JSON.parse(cose), chi: vista.chi, umore: vista.umore, umoreVice: vista.umoreVice, spento: vista.spento ?? 0, festa: !!vista.festa }); ridis.current();
   }, [stato]);
   // Che cosa si sente (PO-175): il fondo segue la scena, gli effetti i cambi di schermata
   const istante = useRef<Istante | null>(null), fondo = JSON.stringify(fondoDi(ripresa, folla, tempo));
@@ -157,17 +156,19 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
         const conta = (d: typeof p.presenze) => Object.entries(d ?? {}).map(([r, ps]) => [r, ps[s.id] ?? 0] as const).filter(([, n]) => n > 0), qui = conta(p.presenze), fisse = conta(p.fisse);
         const spento = !p.onSettore || vietato || (!!p.mossa && !ammesso), tocca = () => { if (!spento) p.onSettore?.(s.id); };
         return (
-          <div key={s.id} hidden data-settore={s.id} className={`luogo${liv !== null ? ` liv-${liv}` : ''}${p.accesi?.includes(s.id) ? ' acceso' : ''}${ammesso ? ' ammesso' : ''}${vietato ? ' vietato' : ''}`}>
+          <div key={s.id} hidden data-settore={s.id} className={`luogo${liv !== null ? ` liv-${liv}` : ''}${p.accesi?.includes(s.id) ? ' acceso' : ''}${ammesso ? ' ammesso' : ''}${vietato ? ' vietato' : ''}${p.scelto === s.id ? ' scelto' : ''}`}>
             <button type="button" className="settore-punto" disabled={spento} onClick={tocca}
+              aria-current={p.scelto === s.id || undefined}
               aria-label={`${ammesso ? `${t('mossa.porta_qui')}: ` : ''}${nome}${liv !== null ? `, situazione ${PAROLE[liv]}` : ''}${qui.length ? `, ${qui.map(([r, n]) => quante(n, r)).join(', ')}` : ''}${p.doppi?.includes(s.id) ? ', qui l\'unità scelta vale il doppio' : ''}`} />
             <span className="luogo-filo" aria-hidden="true" />
+            {p.scelto === s.id && <span className="luogo-freccia" aria-hidden="true"><Icona di={ArrowBigDown} /></span>}
             <div className="cartello">
               <span className="cartello-nome settore-nome" aria-hidden="true" onClick={tocca}><span className={`spia${liv !== null ? ` liv-${liv}` : ''}`} data-livello={liv ?? ''} />{nome}{p.doppi?.includes(s.id) && <span className="vale-doppio" data-doppio={s.id}>×2</span>}</span>
               {(qui.length > 0 || fisse.length > 0) && <span className="cartello-unita">
                 {fisse.map(([r, n]) => <span key={`f-${r}`} className="tocco-pastiglia" data-fissa={`${r}@${s.id}`}><span className="pastiglia fissa"><Icona di={Lock} /><Figura nome={r} di={iconaRisorsa(r)} />{n}</span></span>)}
                 {qui.map(([r, n]) => { const k = `${r}@${s.id}`; return (
                   <button key={r} type="button" data-presenza={k} className={`tocco-pastiglia${p.mossa?.inMano === k ? ' mossa-in-mano' : ''}${p.mossa?.spostabili.includes(k) ? ' spostabile' : ''}`} disabled={!p.onTogli || (!!p.mossa && !p.mossa.spostabili.includes(k))} aria-pressed={p.mossa ? p.mossa.inMano === k : undefined}
-                    aria-label={p.mossa ? `${t('mossa.sposta')} ${t(`risorsa.${r}`)} da ${nome}, ${quante(n, r)}` : `ritira ${t(`risorsa.${r}`)} da ${nome}`} onClick={() => p.onTogli?.(r, s.id)}>
+                    aria-label={p.mossa ? `${t('mossa.sposta')} ${t(`risorsa.${r}`)} da ${nome}, ${quante(n, r)}` : p.accesi?.length ? `${nome}: ${quante(n, r)}` : `ritira ${t(`risorsa.${r}`)} da ${nome}`} onClick={() => p.onTogli?.(r, s.id)}>
                     <span className="pastiglia"><Figura nome={r} di={iconaRisorsa(r)} />{n}</span></button>); })}
               </span>}
               {(p.segni ?? []).some((x) => x.settore === s.id) && <span className="segni-effetto" role="status">{(p.segni ?? []).filter((x) => x.settore === s.id).map((x, i) => <span key={`${x.tipo}-${i}`} className={`segno-effetto ${x.tipo} ${x.verso}`} aria-label={`${nome}: ${parolaSegno(x)}`}>{simboloSegno(x)}</span>)}</span>}
@@ -178,7 +179,7 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
       {p.radio && <div className="solo-lettore" role="status">{p.radio}</div>}
       {!vista.film && !vista.esito && <div className="palco-comandi">
         {vista.ripresa !== 'tutto' && !giu && <button type="button" className="palco-tasto" data-azione="vista" aria-pressed={tutto} aria-label={t(tutto ? 'regia.vicino' : 'regia.tutto')} onClick={() => setTutto(!tutto)}><Icona di={tutto ? ZoomIn : IconaMappa} /><span className="testo">{t(tutto ? 'regia.vicino' : 'regia.tutto')}</span></button>}
-        <TastoSuoni piu={generale} /><TastoSchermo />
+        <TastoSchermo />
         <button type="button" className="palco-tasto" data-azione="scheda" aria-expanded={!giu} aria-label={t(giu ? 'regia.alza' : 'regia.abbassa')} onClick={() => p.setGiu(!giu)}><Icona di={giu ? Hand : Eye} /><span className="testo">{t(giu ? 'regia.alza' : 'regia.abbassa')}</span></button>
       </div>}
     </div>

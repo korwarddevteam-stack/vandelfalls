@@ -10,6 +10,8 @@ const elenco = (xs: string[], e = 'e') => (xs.length > 1 ? `${xs.slice(0, -1).jo
 export function aCosaServe(m: Missione, r: string, t: (k: string) => string): string {
   const ris = m.mappa.risorse[r];
   if (!ris || spento('C182U01')) return '';
+  // PO-186: la municipale tiene la strada come una squadra e in più dimezza: sulle auto in sosta basta da sola
+  if (r === 'municipale' && ris.dimezza?.length) return `In strada vale come una squadra, e dimezza il peso ${elenco(ris.dimezza.map((e) => t(`dimezza_di.${e}`)))}. Altrove non serve.`;
   if (ris.dimezza?.length) return r === 'cinofili' ? `Dove c'è ${elenco(ris.dimezza.map((e) => t(`dimezza.${e}`)), 'o')}, ne dimezzano il peso. Da soli non bastano: affianca squadre o steward.` // PO-184
     : `Dove c'è ${elenco(ris.dimezza.map((e) => t(`dimezza.${e}`)), 'o')}, ne dimezza il peso. Da solo non basta: affiancagli squadre o steward.`;
   if (ris.raffredda) return 'Se il settore regge, a fine ondata lì la tensione va a zero. Da solo non basta: affiancagli squadre o steward.'; // PO-183
@@ -29,4 +31,14 @@ export function valeDoppio(m: Missione, r: string | null | undefined): string[] 
   const ris = r ? m.mappa.risorse[r] : undefined; if (!ris || spento('C185D01')) return [];
   const vale = (s: { tipo: string }) => ris.efficacia[s.tipo] ?? 0, max = Math.max(0, ...m.mappa.settori.map(vale)), altri = m.mappa.settori.map(vale).filter((v) => v > 0 && v < max);
   return altri.length && altri.every((v) => v * 2 <= max) ? m.mappa.settori.filter((s) => vale(s) === max).map((s) => s.id) : [];
+}
+
+/** PO-187: che effetto ha l'unità nel posto scelto, in poche parole. */
+export function effettoQui(m: Missione, r: string, settore: string, t: (k: string) => string): string {
+  const ris = m.mappa.risorse[r], s = m.mappa.settori.find((x) => x.id === settore); if (!ris || !s) return '';
+  const vale = ris.efficacia[s.tipo] ?? 0, tiene = vale ? t(vale >= 4 ? 'manda.quadruplo' : vale >= 2 ? 'manda.doppio' : 'manda.normale') : '';
+  if (ris.raffredda) return t('manda.raffredda');
+  // la municipale dimezza solo dove tiene (in strada), il mediatore e i cinofili ovunque capiti l'evento
+  if (ris.dimezza?.length && (vale || !Object.keys(ris.efficacia).length)) return [tiene, `${t(tiene ? 'manda.e_dimezza' : 'manda.dimezza')} ${elenco(ris.dimezza.map((e) => t(r === 'municipale' ? `manda.${e}` : `dimezza.${e}`)))}`].filter(Boolean).join(', ');
+  return tiene || t('manda.niente');
 }

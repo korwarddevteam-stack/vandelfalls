@@ -112,6 +112,15 @@
         "dimezza": [
           "corteo"
         ]
+      },
+      "municipale": {
+        "quantita": 1,
+        "efficacia": {
+          "strada": 2
+        },
+        "dimezza": [
+          "sosta"
+        ]
       }
     }
   },
@@ -312,7 +321,7 @@
           "id": "parcheggi_pieni",
           "tipo": "sosta",
           "settore": "parcheggi",
-          "pressione": 4
+          "pressione": 5
         },
         {
           "id": "ingresso_quill",
@@ -672,7 +681,7 @@
           "id": "uscita_parcheggi",
           "tipo": "sosta",
           "settore": "parcheggi",
-          "pressione": 4
+          "pressione": 5
         },
         {
           "id": "piazzale23b",
