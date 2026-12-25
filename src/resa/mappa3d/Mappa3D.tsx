@@ -19,7 +19,6 @@ import { Mondo } from './mondo.ts';
 import { piantaDi } from './pianta.ts';
 import { luceDi, scenaDi, type Vista3D } from './regia.ts';
 import { TastoSchermo } from '../TastoSchermo.tsx';
-import { TastoSuoni } from '../TastoSuoni.tsx';
 import { suona, suoniAccesi, sottofondo } from '../suoni.ts';
 import { effettoDi, fondoDi, type Istante } from './sonoro.ts';
 
@@ -47,7 +46,7 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
     if (colonna) return { W: m.width, H: m.height, r: { x: 0, y: 0, w: m.width - (giu || casa.classList.contains('in-film') || casa.dataset.schermata === 'tono' ? 0 : colonna), h: m.height } };
     if (vetro?.offsetWidth) { let x = 0, y = 0; for (let q: HTMLElement | null = vetro; q && q !== casa; q = q.offsetParent as HTMLElement | null) { x += q.offsetLeft; y += q.offsetTop; } return { W: m.width, H: m.height, r: { x: 0, y, w: m.width, h: Math.max(120, vetro.offsetHeight) } }; }
     if (casa.classList.contains('tre-piena')) return { W: m.width, H: m.height, r: { x: 0, y: 0, w: m.width, h: m.height } }; // si legge sopra la scena: la città riempie lo schermo
-    const sopra = [...casa.querySelectorAll(':scope > .testata, :scope > .fiducia')].reduce((a, x) => Math.max(a, x.getBoundingClientRect().bottom), m.top);
+    const sopra = [...casa.querySelectorAll(':scope > .testata, :scope > .fiducia, :scope > .tasto-suoni')].reduce((a, x) => Math.max(a, x.getBoundingClientRect().bottom), m.top);
     const scena = [...casa.querySelectorAll<HTMLElement>(':scope > .scena')].at(-1), sotto = casa.classList.contains('in-film') || giu || !scena ? m.bottom - (giu ? 64 : 0) : m.bottom - scena.offsetHeight;
     return { W: m.width, H: m.height, r: { x: 0, y: sopra - m.top, w: m.width, h: Math.max(generale ? 120 : 80, sotto - sopra) } };
   };
@@ -167,7 +166,7 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
                 {fisse.map(([r, n]) => <span key={`f-${r}`} className="tocco-pastiglia" data-fissa={`${r}@${s.id}`}><span className="pastiglia fissa"><Icona di={Lock} /><Figura nome={r} di={iconaRisorsa(r)} />{n}</span></span>)}
                 {qui.map(([r, n]) => { const k = `${r}@${s.id}`; return (
                   <button key={r} type="button" data-presenza={k} className={`tocco-pastiglia${p.mossa?.inMano === k ? ' mossa-in-mano' : ''}${p.mossa?.spostabili.includes(k) ? ' spostabile' : ''}`} disabled={!p.onTogli || (!!p.mossa && !p.mossa.spostabili.includes(k))} aria-pressed={p.mossa ? p.mossa.inMano === k : undefined}
-                    aria-label={p.mossa ? `${t('mossa.sposta')} ${t(`risorsa.${r}`)} da ${nome}, ${quante(n, r)}` : `ritira ${t(`risorsa.${r}`)} da ${nome}`} onClick={() => p.onTogli?.(r, s.id)}>
+                    aria-label={p.mossa ? `${t('mossa.sposta')} ${t(`risorsa.${r}`)} da ${nome}, ${quante(n, r)}` : p.accesi?.length ? `${nome}: ${quante(n, r)}` : `ritira ${t(`risorsa.${r}`)} da ${nome}`} onClick={() => p.onTogli?.(r, s.id)}>
                     <span className="pastiglia"><Figura nome={r} di={iconaRisorsa(r)} />{n}</span></button>); })}
               </span>}
               {(p.segni ?? []).some((x) => x.settore === s.id) && <span className="segni-effetto" role="status">{(p.segni ?? []).filter((x) => x.settore === s.id).map((x, i) => <span key={`${x.tipo}-${i}`} className={`segno-effetto ${x.tipo} ${x.verso}`} aria-label={`${nome}: ${parolaSegno(x)}`}>{simboloSegno(x)}</span>)}</span>}
@@ -178,7 +177,7 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
       {p.radio && <div className="solo-lettore" role="status">{p.radio}</div>}
       {!vista.film && !vista.esito && <div className="palco-comandi">
         {vista.ripresa !== 'tutto' && !giu && <button type="button" className="palco-tasto" data-azione="vista" aria-pressed={tutto} aria-label={t(tutto ? 'regia.vicino' : 'regia.tutto')} onClick={() => setTutto(!tutto)}><Icona di={tutto ? ZoomIn : IconaMappa} /><span className="testo">{t(tutto ? 'regia.vicino' : 'regia.tutto')}</span></button>}
-        <TastoSuoni piu={generale} /><TastoSchermo />
+        <TastoSchermo />
         <button type="button" className="palco-tasto" data-azione="scheda" aria-expanded={!giu} aria-label={t(giu ? 'regia.alza' : 'regia.abbassa')} onClick={() => p.setGiu(!giu)}><Icona di={giu ? Hand : Eye} /><span className="testo">{t(giu ? 'regia.alza' : 'regia.abbassa')}</span></button>
       </div>}
     </div>

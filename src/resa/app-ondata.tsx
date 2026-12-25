@@ -13,6 +13,7 @@ import type { MappaProps } from './mappa/Mappa.tsx';
 import { segniDi, type Segno } from './mappa/segni.ts';
 import { faseDi, infoOndata } from './partita.ts';
 import { Chiamata, Chiusura } from './schermate/Ondata.tsx';
+import { MandaQui } from './schermate/MandaQui.tsx';
 import { Schieramento, usate } from './schermate/Schieramento.tsx';
 import { valeDoppio } from './serve.ts';
 
@@ -22,6 +23,8 @@ export type ContestoOndata = {
   m: Missione; ic: InCorso; titolo: ReactNode;
   bozza: Disposizione; scelta: string | null; avviso: string | null; riepilogoAperto: boolean; annulla: (() => void) | null;
   setScelta: (r: string | null) => void; setAvviso: (a: string | null) => void; setRiepilogoAperto: (aperto: boolean) => void;
+  /** PO-187: nel 3D «scelta» è il posto della mappa, non l'unità in mano */
+  perPosto: boolean;
   cambiaBozza: (d: Disposizione) => void; vola: (risorsa: string, settore: string) => void; mostraSegni: (xs: Segno[]) => void;
   setEco: (o: Opzione) => void; sospesa: { current: InSospeso | null }; icOra: () => InCorso | null;
   conIc: (ic: InCorso | null, extra?: Partial<Salvataggio>) => unknown; alRapporto: () => void;
@@ -46,7 +49,8 @@ export function scenaOndata(cx: ContestoOndata): ScenaApp {
     // C-010 C09-04: l'unità scelta resta scelta anche quando è finita (prima si passava in silenzio alla
     // successiva e un tocco metteva uno steward al posto di una squadra); se è finita, avviso.
     // Interruttore rosso C10S04: torna il cambio automatico.
-    const sel = spento('C10S04') || !scelta ? libera(m, ic, bozza, scelta) : scelta;
+    const posto = cx.perPosto && !spento('C187P01') ? m.mappa.settori.find((s) => s.id === scelta)?.id ?? m.mappa.settori[0]!.id : null;
+    const sel = posto ? null : spento('C10S04') || !scelta ? libera(m, ic, bozza, scelta) : scelta;
     const metti = (r: string, settore: string) => {
       if ((disponibili(m, ic)[r] ?? 0) - usate(bozza, r) <= 0) {
         cx.setAvviso(`${t(`risorsa.${r}`)}: finite. Tocca un'altra unità nel vassoio.`);
@@ -60,7 +64,7 @@ export function scenaOndata(cx: ContestoOndata): ScenaApp {
       cx.setAvviso(null);
       const d = structuredClone(bozza);
       d[r] = { ...(d[r] ?? {}), [settore]: (d[r]?.[settore] ?? 0) + 1 };
-      cx.cambiaBozza(d); cx.setScelta(spento('C10S04') ? libera(m, ic, d, r) : r); vola(r, settore);
+      cx.cambiaBozza(d); if (!posto) cx.setScelta(spento('C10S04') ? libera(m, ic, d, r) : r); vola(r, settore);
     };
     mappa = {
       tensione: ic.tensione, presenze: bozza, fisse: spento('C09S02') ? null : ic.fisse,
@@ -73,9 +77,13 @@ export function scenaOndata(cx: ContestoOndata): ScenaApp {
         onTogli: (r: string, s: string) => cx.cambiaBozza({ ...bozza, [r]: { ...bozza[r], [s]: spento('C46R01') ? 0 : Math.max(0, (bozza[r]?.[s] ?? 0) - 1) } }),
       }),
     };
+    const togli = (r: string, s: string) => cx.cambiaBozza({ ...bozza, [r]: { ...bozza[r], [s]: Math.max(0, (bozza[r]?.[s] ?? 0) - 1) } });
+    const vai = (s: string) => { cx.setScelta(s); cx.setAvviso(null); };
+    // Sulla mappa si tocca un posto (o le unità che ci sono) per aprirlo: niente si toglie per sbaglio
+    if (posto) mappa = { ...mappa, accesi: cx.riepilogoAperto ? [] : [posto], ...(mappa.onSettore ? { onSettore: vai, onTogli: (_r: string, s: string) => vai(s) } : {}) };
     // PO-181: solo a schieramento vuoto e senza mosse da annullare. Rosso C180R01: niente.
     const prima = spento('C180R01') || cx.annulla || Object.keys(bozza).some((r) => usate(bozza, r) > 0) ? null : comePrima(m, ic);
-    corpo = <Schieramento ripeti={prima ? () => { cx.setAvviso(null); cx.cambiaBozza(prima); } : null} riepilogoAperto={cx.setRiepilogoAperto} m={m} ic={ic} d={bozza} scelta={sel} avviso={avviso} scegli={(r) => { cx.setScelta(r); cx.setAvviso(null); }} metti={metti} azzera={() => cx.cambiaBozza({})} annulla={cx.annulla}
+    corpo = <Schieramento posto={posto && <MandaQui m={m} ic={ic} d={bozza} posto={posto} vai={vai} metti={(r) => metti(r, posto)} togli={(r) => togli(r, posto)} />} ripeti={prima ? () => { cx.setAvviso(null); cx.cambiaBozza(prima); } : null} riepilogoAperto={cx.setRiepilogoAperto} m={m} ic={ic} d={bozza} scelta={sel} avviso={avviso} scegli={(r) => { cx.setScelta(r); cx.setAvviso(null); }} metti={metti} azzera={() => cx.cambiaBozza({})} annulla={cx.annulla}
       conferma={() => { cx.setAvviso(null); const ora = icOra(); if (ora && !ora.disposizione && ora.ondata === ic.ondata) conIc(schiera(m, ora, bozza)); }} />;
   } else if (f.tipo === 'chiamata') {
     mappa = { tensione: ic.tensione, presenze: ic.disposizione, fisse: spento('C09S02') ? null : ic.fisse, accesi: f.chiamata.settore ? [f.chiamata.settore] : [], citato: f.chiamata.settore,

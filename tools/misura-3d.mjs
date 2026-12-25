@@ -67,6 +67,9 @@ function guarda() {
     if ((b.width < 43.5 || b.height < 43.5) && !preso) guai.push(`pulsante piccolo ${Math.round(b.width)}×${Math.round(b.height)}: ${(e.getAttribute('aria-label') || e.textContent).slice(0, 40)}`);
     if (b.left < -1 || b.right > W + 1) guai.push(`pulsante fuori dallo schermo: ${(e.getAttribute('aria-label') || e.textContent).slice(0, 40)}`);
   }
+  // PO-188: il tasto dei suoni c'è sempre, uno solo, sempre in alto a destra, e non copre niente
+  const audio = [...document.querySelectorAll('[data-azione="suoni"]')].filter(visto); if (audio.length !== 1) guai.push(`tasti dei suoni: ${audio.length}`);
+  else { const a = r(audio[0]); if (W - a.right > 20 || a.top > 20) guai.push('tasto dei suoni fuori dal suo angolo'); for (const e of document.querySelectorAll('main.tre :is(button, .testata, .fiducia, h1, h2, h3, p)')) if (e !== audio[0] && visto(e) && !e.closest('.solo-lettore')) { const b = r(e); if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) guai.push(`il tasto dei suoni copre: ${(e.getAttribute('aria-label') || e.textContent || e.className).slice(0, 30)}`); } }
   const su = parseFloat(palco.style.getPropertyValue('--libero-su')) || 0, giu = parseFloat(palco.style.getPropertyValue('--libero-giu')) || H;
   const xs = [...palco.querySelectorAll(document.querySelector('main.tre [data-aiuto]') ? '.nessuno' : '.luogo:not([hidden])')] /* PO-185: con l'aiuto aperto i cartelli sono nascosti apposta */.map((l) => ({ l, id: l.dataset.settore, pezzi: [...l.querySelectorAll('.cartello-nome, .tocco-pastiglia')].map(r) }));
   for (const { id, pezzi } of xs) for (const b of pezzi) if (b.left < -1 || b.right > W + 1 || b.top < su - 1 || b.bottom > Math.max(giu, su + 90) + 1) guai.push(`cartello fuori dallo spazio libero: ${id}`);
@@ -79,7 +82,7 @@ function guarda() {
   // Un quadrato di 44 px dove il dito prende proprio quel settore (il punto o il nome)
   for (const { l, id } of xs) {
     const p = l.querySelector('.settore-punto'); if (p.disabled) continue;
-    const mio = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && l.contains(e) && !e.closest('.tocco-pastiglia'); }, n = r(l.querySelector('.cartello-nome')), z = r(p);
+    const mio = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && l.contains(e) && (!!document.querySelector('[data-posto]') || !e.closest('.tocco-pastiglia')); /* PO-187: qui anche le unità aprono il posto, non si tolgono */ }, n = r(l.querySelector('.cartello-nome')), z = r(p);
     const x0 = Math.min(n.left, z.left), x1 = Math.max(n.right, z.right), y0 = Math.min(n.top - 20, z.top), y1 = Math.max(n.bottom, z.bottom); let ok = false;
     for (let y = y0; y <= y1 - 43 && !ok; y += 1) for (let x = x0; x <= x1 - 43 && !ok; x += 4) ok = [1, 22, 43].every((dy) => [1, 22, 43].every((dx) => mio(x + dx, y + dy)));
     if (!ok) guai.push(`settore senza 44 px liberi: ${id}`);
@@ -140,10 +143,17 @@ async function gira(w) {
       if (await clic('[data-azione="conferma-davvero"]')) continue;
       if (inSerata) { await clic('[data-azione="conferma"]'); continue; } // le unità dell'episodio misurato qui non valgono
       if (s.o === '1') { // PO-185: con ogni unità in mano (riga che dice a cosa serve, «×2» sui settori) e con l'aiuto aperto
-        for (const r of Object.keys(missione.mappa.risorse)) { await clic(`.unita[data-risorsa="${r}"][aria-pressed="false"]`); await controlla(`in-mano-${r}`); if (!await p.evaluate((x) => document.querySelector(`[data-serve="${x}"]`)?.textContent.length > 20, r)) guai.push(`non si legge a cosa serve «${r}»`); }
+        for (const x of missione.mappa.settori) { // PO-187: ogni posto si apre dalla mappa, e di ogni unità si legge l'effetto lì
+          await clic(`[data-settore="${x.id}"] .settore-punto`); await p.waitForTimeout(40); await controlla(`posto-${x.id}`);
+          const mute = await p.evaluate((id) => document.querySelector('[data-posto]')?.dataset.posto !== id ? ['posto non aperto'] : [...document.querySelectorAll('[data-serve]')].filter((e) => e.textContent.length < 12).map((e) => e.dataset.serve), x.id); if (mute.length) guai.push(`posto ${x.id}: ${mute}`);
+        }
         await clic('[data-azione="aiuto"]'); await controlla('aiuto-unita'); await clic('[data-azione="aiuto"]');
       }
-      for (const [r, x] of SCHIERA) { await clic(`.unita[data-risorsa="${r}"][aria-pressed="false"]`); await p.waitForTimeout(20); await clic(`[data-settore="${x}"] .settore-punto`); await p.waitForTimeout(20); }
+      for (const [r, x] of SCHIERA) { await clic(`[data-settore="${x}"] .settore-punto`); await p.waitForTimeout(20); if (!await clic(`[data-metti="${r}"]`)) guai.push(`non si manda ${r} in ${x}`); await p.waitForTimeout(20); }
+      if (s.o === '1' && SCHIERA.length) { // «−» riprende, «+» rimanda: il conto torna
+        const [r, x] = SCHIERA[0], n = () => p.evaluate((q) => Number(document.querySelector(`[data-qui="${q}"]`)?.textContent), r); await clic(`[data-settore="${x}"] .settore-punto`); await p.waitForTimeout(20);
+        const prima = await n(); await clic(`[data-togli="${r}"]`); await p.waitForTimeout(20); const meno = await n(); await clic(`[data-metti="${r}"]`); await p.waitForTimeout(20); if (meno !== prima - 1 || await n() !== prima) guai.push(`«−» e «+» non tornano: ${prima}, ${meno}, ${await n()}`);
+      }
       await controlla(`schierato-${s.o}`); await clic('[data-azione="conferma"]'); continue;
     }
     // PO-181: la scena del tono passa da sola al rapporto; il tocco dato qui cadeva sul rapporto e lo chiudeva prima del controllo
@@ -154,7 +164,7 @@ async function gira(w) {
       for (let g = 1; g < 10; g++) {
         const passo = await p.evaluate(() => document.querySelector('[data-passo]')?.dataset.passo ?? ''); if (!passo) break; await controlla(`guida-${g}-${passo}`);
         if (passo === 'gira') { await p.mouse.move(w / 2, 200); await p.mouse.down(); await p.mouse.move(w / 2 + 60, 205, { steps: 4 }); await p.mouse.up(); }
-        if (passo === 'schiera') await clic('[data-risorsa]'); if (passo === 'settore' || passo === 'schiera') { await p.waitForTimeout(40); await clic('[data-settore="piazzale"] .settore-punto'); }
+        if (passo === 'schiera') await clic('[data-metti]'); if (passo === 'settore') { await p.waitForTimeout(40); await clic('[data-settore="piazzale"] .settore-punto'); }
         if (passo === 'chiamata') await clic(`[data-opzione="${w === 375 ? 'aspetta' : 'apri'}"]`);
         if (['gira', 'settore', 'schiera', 'chiamata'].includes(passo)) { await p.waitForTimeout(80); if (!await p.evaluate(() => 'fatta' in document.querySelector('[data-passo]').dataset)) guai.push(`guida: la prova «${passo}» non riesce`); await controlla(`guida-${g}-${passo}-fatta`); }
         if (await clic('[data-azione="guida-fine"]')) break; await clic('[data-azione="guida-avanti"]'); await p.waitForTimeout(80);

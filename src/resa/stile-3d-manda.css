@@ -1,0 +1,27 @@
+/* PO-187: chi mandi nel posto scelto (MandaQui.tsx). PO-188: il tasto dei suoni, sempre nello stesso angolo. Solo 3D */
+.manda { margin: 0 0 var(--spazio-2); border: var(--tre-tratto) solid var(--nero); border-radius: var(--raggio-2); background: var(--bianco); color: var(--nero); overflow: hidden; }
+.manda-posto { display: grid; grid-template-columns: var(--tocco-min) 1fr var(--tocco-min); align-items: center; background: var(--giallo); }
+.manda-posto p { margin: 0; text-align: center; line-height: 1.1; font: 700 var(--testo-piccolo) var(--font-titoli); text-transform: uppercase; }
+.manda-posto small { display: block; font-size: var(--testo-mini); text-transform: none; }
+.manda-unita { margin: 0; padding: 0; list-style: none; }
+.manda-riga { display: grid; grid-template-columns: calc(var(--spazio-6) + var(--spazio-2)) minmax(0, 1fr) var(--tocco-min) var(--icona) var(--tocco-min); align-items: center; gap: var(--spazio-1); padding: var(--spazio-px) var(--spazio-1) var(--spazio-px) var(--spazio-2); border-top: var(--bordo-fine) solid var(--nero); }
+.manda-chi { display: grid; line-height: 1.15; font: 700 var(--testo-piccolo) var(--font-titoli); }
+.manda-chi small { font: 500 var(--testo-mini) / 1.15 var(--font); }
+.manda-n { text-align: center; font: 700 var(--testo-base) var(--font-titoli); }
+.manda-tasto { display: grid; place-items: center; width: var(--tocco-min); height: var(--tocco-min); padding: 0; border: 0; background: transparent; color: var(--nero); }
+.manda-riga .manda-tasto .icona { box-sizing: content-box; padding: var(--spazio-1); border: var(--bordo-fine) solid var(--nero); border-radius: var(--raggio-1); background: var(--bianco); }
+.manda-riga .manda-tasto.piu .icona { background: var(--ciano); }
+.manda-tasto:disabled .icona { background: transparent; opacity: var(--opaco); }
+.manda-tasto:focus-visible { outline: var(--bordo) solid var(--magenta); outline-offset: calc(-1 * var(--bordo)); }
+main.tre .compatto:has(> [data-aiuto]) > .manda { display: none; }
+
+main.tre > .tasto-suoni { position: absolute; z-index: 4; top: var(--spazio-2); right: var(--spazio-3); min-width: var(--tocco-min); justify-content: center; padding: 0; }
+.tasto-suoni[aria-pressed="false"] { background: var(--nero); color: var(--bianco); }
+main.tre:has(> .tasto-suoni):not(#_) > .testata { margin-right: calc(var(--tocco-min) + var(--spazio-3) + var(--spazio-2)); }
+main.tre:has(> .tasto-suoni) .film-salta { right: calc(var(--tocco-min) + var(--spazio-3) + var(--spazio-2)); }
+/* Il titolo lascia l'angolo al tasto */
+main.tre:has(> .tasto-suoni) .home-logo { padding-right: calc(var(--tocco-min) + var(--spazio-1)); }
+main.tre:has(> .tasto-suoni) .home-logo .logo-nome { font-size: var(--testo-titolo); }
+main.tre:has(> .tasto-suoni)[data-schermata="genere"] > .scena > .testata { margin-right: calc(var(--tocco-min) + var(--spazio-1)); }
+main.tre > .testata .testata-t { padding-inline: var(--spazio-2); }
+main.tre > .testata .testata-t small { letter-spacing: 0; }

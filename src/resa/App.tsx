@@ -47,6 +47,7 @@ import { Fiducia } from './fiducia.tsx';
 import { useIndietroApp } from './indietro.ts';
 import { scenaOndata, type TestataApp } from './app-ondata.tsx';
 import { useMossa } from './mossa-ui.tsx';
+import { TastoSuoni } from './TastoSuoni.tsx';
 import { segnaGuida3d, useProva3D } from './prova3d.tsx';
 import { Obiettivi } from './schermate/Obiettivi.tsx';
 import { Serata } from './schermate/Serata.tsx';
@@ -279,7 +280,7 @@ export function App() {
     corpo = <Risposta m={m} ic={ic} o={eco} istruzione={mossa?.sotto} avanti={() => { // C56-02: «Avanti» senza mossa chiude la pausa anche nel salvataggio
       const ora = icOra(); if (ora && !spento('C262R01')) { const dopo = rinunciaMossa(m, ora); if (dopo !== ora) conIc(dopo); } setEco(null); }} />;
   } else {
-    ({ nome, testata, mappa, corpo } = scenaOndata({ m, ic, titolo, bozza, scelta, avviso, riepilogoAperto, annulla: storia.length ? annulla : null,
+    ({ nome, testata, mappa, corpo } = scenaOndata({ m, ic, perPosto: prova.attiva, titolo, bozza, scelta, avviso, riepilogoAperto, annulla: storia.length ? annulla : null,
       setScelta, setAvviso, setRiepilogoAperto, cambiaBozza, vola, mostraSegni, setEco, sospesa, icOra, conIc, alRapporto: () => setSchermata('rapporto') }));
   }
 
@@ -307,6 +308,7 @@ export function App() {
       <main data-schermata={nome} data-ondata={ic?.ondata ?? 0} className={[...ROSSI_CSS.filter((x) => spento(x)).map((x) => `rosso-${x.toLowerCase()}`), ...(tre ? [tre.classe] : [])].join(' ')}>
         {mappa && m && testata && <Testata numero={due(m.episodio)} etichetta={testata.etichetta} titolo={testata.titolo} info={testata.info} home={mappaNascosta || tre ? home : undefined} casaRiserva={schermata === 'gioco' && eco && mossa && !spento('C261H01') ? home : undefined} />}
         {prova.ritorno(m, schermata)}
+        {tre && !spento('C188A01') && <TastoSuoni />}
         {fiducia !== null && nome !== 'film' && <Fiducia valore={fiducia} max={Number(dichiarate.get('credito')?.max ?? 10)} />}
         {tre ? tre.palco(home, tuttiSegni) : mappa && m && <Mappa m={m} home={home} nascosta={setMappaNascosta} segni={tuttiSegni} ondata={schermata === 'rapporto' ? ic?.rapporti.at(-1)?.n : Math.min(ic?.ondata ?? 1, m.ondate.length)} {...mappa} />}
         <Voli voli={voli} finito={(id) => setVoli((v) => v.filter((x) => x.id !== id))} />

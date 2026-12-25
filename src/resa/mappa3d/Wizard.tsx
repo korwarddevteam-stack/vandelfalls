@@ -7,6 +7,7 @@ import { t } from '../dati.ts';
 import { Fiducia } from '../fiducia.tsx';
 import { Icona, iconaRisorsa } from '../icone.tsx';
 import { Figura } from '../ritratti.tsx';
+import { RigaUnita } from '../schermate/MandaQui.tsx';
 import { useIndietro } from '../indietro.ts';
 import type { MappaProps } from '../mappa/Mappa.tsx';
 import type { Vista3D } from './regia.ts';
@@ -19,19 +20,19 @@ const RACCONTO: Partial<Record<Passo, { testo: string; ripresa: string }>> = { c
 const SETTORE = 'piazzale', UNITA = 'squadre', PARTENZA = 5;
 export type Risposta3D = 'apri' | 'aspetta';
 
-export interface StatoGuida { passo: number; fatte: Passo[]; inMano: boolean; risposta: Risposta3D | null }
-export const GUIDA_INIZIO: StatoGuida = { passo: 0, fatte: [], inMano: false, risposta: null };
+export interface StatoGuida { passo: number; fatte: Passo[]; risposta: Risposta3D | null }
+export const GUIDA_INIZIO: StatoGuida = { passo: 0, fatte: [], risposta: null };
 export const PASSI_GUIDA = PASSI.length;
 /** Quanto è teso il piazzale (scala della partita, 0-10) e quanta fiducia c'è, dallo stato della guida. */
 export const contiGuida = (s: StatoGuida) => ({ tensione: s.risposta === 'apri' ? 2 : s.risposta === 'aspetta' ? 8 : 6, fiducia: PARTENZA + (s.risposta === 'apri' ? 1 : s.risposta === 'aspetta' ? -1 : 0) });
 /** Si va avanti: la prova del passo, fatta o saltata, vale come fatta (la squadra è al suo posto, la radio ha avuto risposta). */
 export function avantiGuida(s: StatoGuida): StatoGuida {
   const p = PASSI[s.passo]!, fatte = PROVE.includes(p) && !s.fatte.includes(p) ? [...s.fatte, p] : s.fatte;
-  return { passo: Math.min(PASSI.length - 1, s.passo + 1), fatte, inMano: false, risposta: p === 'chiamata' ? s.risposta ?? 'apri' : s.risposta };
+  return { passo: Math.min(PASSI.length - 1, s.passo + 1), fatte, risposta: p === 'chiamata' ? s.risposta ?? 'apri' : s.risposta };
 }
 export function indietroGuida(s: StatoGuida): StatoGuida {
   const passo = Math.max(0, s.passo - 1), p = PASSI[passo]!; // si torna alla prova da rifare
-  return { passo, fatte: s.fatte.filter((x) => PASSI.indexOf(x) < passo), inMano: false, risposta: PASSI.indexOf(p) <= PASSI.indexOf('chiamata') ? null : s.risposta };
+  return { passo, fatte: s.fatte.filter((x) => PASSI.indexOf(x) < passo), risposta: PASSI.indexOf(p) <= PASSI.indexOf('chiamata') ? null : s.risposta };
 }
 
 export function useWizard(attivo: boolean, genere: 'm' | 'f') {
@@ -41,16 +42,16 @@ export function useWizard(attivo: boolean, genere: 'm' | 'f') {
   useEffect(() => { setTempo(fermo() ? inizioScena(0) + 1 : 0); if (!animata || fermo()) return; const id = setInterval(() => { if (!document.hidden) setTempo((x) => x + 1); }, DURATA_SCENA); return () => clearInterval(id); }, [animata]);
   if (!attivo && s !== GUIDA_INIZIO) setS(GUIDA_INIZIO); // ogni volta si ricomincia dal primo passo
   useIndietro(attivo && s.passo > 0 ? () => { setS(indietroGuida); return true; } : null);
-  const fatta = (p: Passo) => setS((x) => (PASSI[x.passo] === p && !x.fatte.includes(p) ? { ...x, fatte: [...x.fatte, p], inMano: false } : x));
+  const fatta = (p: Passo) => setS((x) => (PASSI[x.passo] === p && !x.fatte.includes(p) ? { ...x, fatte: [...x.fatte, p] } : x));
   const conSquadra = s.fatte.includes('schiera'), r = RACCONTO[passo];
   const vista: Vista3D = {
     ondata: passo === 'tu' || passo === 'verdetto' ? 2 : 1, storia: null, film, chi: genere, ...(animata ? { ripresa: scena.settore } : {}), umore: passo === 'verdetto' ? 'fiero' : 'calmo', umoreVice: 'calmo', parla: true, taglio: r?.ripresa === 'sala',
     ripresa: r?.ripresa ?? (passo === 'chiamata' ? SETTORE : 'tutto'), scena: film ? {} : animata ? { piazzale: 1, corteo: scena.dopo && scena.settore === 'strada_cinderwick' ? 'scortato' : 'cammina' } : { piazzale: s.risposta === 'apri' ? 1 : s.risposta === 'aspetta' ? 3 : 2 },
   };
-  const settore = (id: string) => { if (id !== SETTORE) return; if (passo === 'settore') fatta('settore'); if (passo === 'schiera' && s.inMano) fatta('schiera'); };
+  const settore = (id: string) => { if (id !== SETTORE) return; if (passo === 'settore') fatta('settore'); };
   const mappa: Omit<MappaProps, 'm'> = film ? {} : animata ? { tensione: scena.tensione, presenze: scena.presenze, accesi: [scena.settore] } : {
     tensione: { [SETTORE]: conti.tensione, curva_cinderwick: 2, curva_larkspire: 1, strada_cinderwick: 1, strada_larkspire: 0 }, presenze: conSquadra ? { [UNITA]: { [SETTORE]: 1 } } : null,
-    accesi: passo === 'gira' || (passo === 'schiera' && !s.inMano) || s.fatte.includes(passo) ? [] : [SETTORE], ...(passo === 'settore' || passo === 'schiera' ? { onSettore: settore } : {}),
+    accesi: passo === 'gira' || s.fatte.includes(passo) ? [] : [SETTORE], ...(passo === 'settore' ? { onSettore: settore } : {}),
   };
   const corpo = (chiudi: () => void, introduttiva: boolean): ReactNode => <Passi s={s} passo={passo} setS={setS} fiducia={conti.fiducia} quale={scena.i} scegli={(i) => setTempo(inizioScena(i) + (fermo() ? 1 : 0))} chiudi={chiudi} introduttiva={introduttiva} />;
   return { vista, mappa, corpo, film, girata: () => fatta('gira') };
@@ -87,7 +88,7 @@ function Passi(p: { quale: number; scegli: (i: number) => void; s: StatoGuida; p
       {comandi}
     </div>
   ); }
-  const detto = passo === 'chiamata' && s.risposta ? `guida3d.chiamata.${s.risposta}.ok` : fatta ? `guida3d.${passo}.ok` : passo === 'schiera' && s.inMano ? 'guida3d.schiera.ora' : `guida3d.${passo}`;
+  const detto = passo === 'chiamata' && s.risposta ? `guida3d.chiamata.${s.risposta}.ok` : fatta ? `guida3d.${passo}.ok` : `guida3d.${passo}`;
   return (
     <div className="wizard prova" data-guida={n} data-passo={passo} data-fatta={fatta || undefined}>
       <div className="riga">{tacche}<button type="button" className="palco-tasto" data-azione="guida-salta" onClick={p.chiudi}><Icona di={X} />{t('guida3d.esci')}</button></div>
@@ -98,8 +99,7 @@ function Passi(p: { quale: number; scegli: (i: number) => void; s: StatoGuida; p
         {passo === 'chiamata' && !fatta && <p className="tenue"><Figura nome="radio" di={Radio} /> {t('guida3d.chiamata.chi')}</p>}
         <p role="status">{t(detto)}</p>
       </div>
-      {passo === 'schiera' && !fatta && <div className="vassoio" role="group" aria-label="Unità da schierare">
-        <button type="button" className={`unita${s.inMano ? ' scelta' : ''}`} data-risorsa={UNITA} aria-pressed={s.inMano} onClick={() => p.setS((x) => ({ ...x, inMano: !x.inMano }))}><Figura nome={UNITA} di={iconaRisorsa(UNITA)} /><span className="unita-nome">{t(`risorsa.${UNITA}`)}</span><strong>1</strong></button></div>}
+      {passo === 'schiera' && <div className="manda"><ul className="manda-unita"><RigaUnita r={UNITA} dove={t(`settore.${SETTORE}`)} qui={fatta ? 1 : 0} sotto={t('manda.normale')} meno={null} piu={fatta ? null : () => p.setS((x) => ({ ...x, fatte: [...x.fatte, 'schiera'] }))} /></ul></div>}
       {passo === 'chiamata' && !fatta && <div className="opzioni">{(['apri', 'aspetta'] as const).map((x) => (
         <button type="button" key={x} className="opzione" data-opzione={x} onClick={() => rispondi(x)}><span className="tasto" aria-hidden="true">{x === 'apri' ? 'A' : 'B'}</span><span className="opzione-testo">{t(`guida3d.chiamata.${x}`)}</span></button>))}</div>}
       {comandi}

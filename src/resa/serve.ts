@@ -32,3 +32,13 @@ export function valeDoppio(m: Missione, r: string | null | undefined): string[] 
   const vale = (s: { tipo: string }) => ris.efficacia[s.tipo] ?? 0, max = Math.max(0, ...m.mappa.settori.map(vale)), altri = m.mappa.settori.map(vale).filter((v) => v > 0 && v < max);
   return altri.length && altri.every((v) => v * 2 <= max) ? m.mappa.settori.filter((s) => vale(s) === max).map((s) => s.id) : [];
 }
+
+/** PO-187: che effetto ha l'unità nel posto scelto, in poche parole. */
+export function effettoQui(m: Missione, r: string, settore: string, t: (k: string) => string): string {
+  const ris = m.mappa.risorse[r], s = m.mappa.settori.find((x) => x.id === settore); if (!ris || !s) return '';
+  const vale = ris.efficacia[s.tipo] ?? 0, tiene = vale ? t(vale >= 4 ? 'manda.quadruplo' : vale >= 2 ? 'manda.doppio' : 'manda.normale') : '';
+  if (ris.raffredda) return t('manda.raffredda');
+  // la municipale dimezza solo dove tiene (in strada), il mediatore e i cinofili ovunque capiti l'evento
+  if (ris.dimezza?.length && (vale || !Object.keys(ris.efficacia).length)) return [tiene, `${t(tiene ? 'manda.e_dimezza' : 'manda.dimezza')} ${elenco(ris.dimezza.map((e) => t(r === 'municipale' ? `manda.${e}` : `dimezza.${e}`)))}`].filter(Boolean).join(', ');
+  return tiene || t('manda.niente');
+}
