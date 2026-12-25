@@ -48,7 +48,7 @@
         "id": "tangenziale",
         "tipo": "strada",
         "pos": {
-          "x": 76,
+          "x": 72,
           "y": 86
         }
       },
@@ -56,8 +56,8 @@
         "id": "strada_larkspire",
         "tipo": "strada",
         "pos": {
-          "x": 28,
-          "y": 86
+          "x": 22,
+          "y": 84
         }
       },
       {

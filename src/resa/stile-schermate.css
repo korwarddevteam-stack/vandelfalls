@@ -205,3 +205,6 @@ main:not(.rosso-c40c01) [data-premio-fiducia].male { border-left-color: var(--co
 .scena .azioni.decidi-risposta { position: static; } /* non fissa in basso: coprirebbe le opzioni; la pagina scorre fin qui */
 .decidi-risposta .pulsante { flex: 1 1 0; min-width: 0; }
 .rosso-c236t01 .decidi-risposta .pulsante { min-height: var(--spazio-6); height: var(--spazio-6); padding-block: 0; } /* rosso C236T01: tocco < 44 px */
+/* 0.78.0 (PO-182): la frase che dice a cosa serve l'unità va su due o tre righe secondo l'unità: il posto è sempre di tre, così
+   cambiando unità «Conferma» non si sposta sotto il dito (D-283 R1: 15,6 px in e01 a 360). Rosso C182R01: alta quanto il testo. */
+main:not(.tre):not(.rosso-c182r01) .riga-in-mano .in-mano { min-height: calc(3 * 1em * var(--linea-stretta)); }
