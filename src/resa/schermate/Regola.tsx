@@ -34,10 +34,12 @@ export function regolaQui(m: Missione, ic: InCorso, d: Disposizione, posto: stri
   return null;
 }
 
-/** La riga sopra le unità. Senza posto scelto (mappa piatta) dice la regola in breve. */
+/** La regola in una riga. Col posto scelto sta nella testata di «Chi mandi qui?» (in 44 px, senza rubare spazio alla mappa: sopra le
+ *  unità, a 375×667, lasciava due settori sotto i 44 px); sulla mappa piatta, sopra il vassoio, dice la regola in breve. */
 export function RigaRegola(p: { m: Missione; ic: InCorso; d: Disposizione; posto: string | null }) {
   const r = p.m.regola;
   if (!r || spento('C192V01')) return null;
-  const qui = p.posto ? regolaQui(p.m, p.ic, p.d, p.posto) : null;
-  return <p className={`riga-regola${qui?.attento ? ' attento' : ''}`} role="status" data-regola-riga={qui ? 'qui' : 'breve'}><Icona di={Megaphone} /><span>{qui ? qui.testo : t(`${r.testi}.breve`)}</span></p>;
+  const qui = p.posto ? regolaQui(p.m, p.ic, p.d, p.posto) : null, testo = qui ? qui.testo : t(`${r.testi}.breve`);
+  return p.posto ? <small className={`riga-regola nel-posto${qui?.attento ? ' attento' : ''}`} data-regola-riga={qui ? 'qui' : 'breve'}>{testo}</small>
+    : <p className="riga-regola" data-regola-riga="breve"><Icona di={Megaphone} /><span>{testo}</span></p>;
 }
