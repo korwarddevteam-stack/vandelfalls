@@ -9,6 +9,7 @@ import { NOMI_FIGURE } from '../src/resa/mappa3d/figure3d.ts';
 import { figuraFonte } from '../src/resa/ritratti.tsx';
 import { chiDi } from '../src/resa/vignette-chiamata.tsx';
 import { quadriFinale, SFONDI, sfondoDi, GIRO_HOME, type Sfondo } from '../src/resa/mappa3d/sfondi.ts';
+import { SCENE_UNITA } from '../src/resa/mappa3d/unita-guida.ts';
 import { avantiGuida, contiGuida, GUIDA_INIZIO, indietroGuida, PASSI_GUIDA } from '../src/resa/mappa3d/Wizard.tsx';
 
 const testi: Record<string, string> = Object.assign({}, ...readdirSync('data/testi/it').map((f) => JSON.parse(readFileSync(`data/testi/it/${f}`, 'utf8')) as object));
@@ -33,6 +34,7 @@ describe('guida giocabile', () => {
     for (const p of ['gira', 'settore', 'schiera', 'chiamata']) { c(`guida3d.${p}.t`); c(`guida3d.${p}`); }
     for (const p of ['gira', 'settore', 'schiera', 'chiamata.apri', 'chiamata.aspetta']) c(`guida3d.${p}.ok`);
     for (const p of ['apri', 'aspetta']) c(`guida3d.chiamata.${p}`);
+    c('guida3d.unita.t'); for (const x of SCENE_UNITA) c(`guida3d.unita.${x.id}`);
     expect(chiavi.filter((k) => !usate.has(k))).toEqual([]);
   });
 });

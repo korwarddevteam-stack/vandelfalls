@@ -20,5 +20,11 @@
   "guida3d.chiamata.aspetta.ok": "La ressa cresce e il piazzale si scalda. Scende la fiducia: quanto comando, club e comune ti sostengono.",
   "guida3d.gioca": "Iniziamo",
   "guida3d.chiudi": "Ho capito",
-  "guida3d.esci": "Esci dalla guida"
+  "guida3d.esci": "Esci dalla guida",
+  "guida3d.unita.t": "Chi mandi dove",
+  "guida3d.unita.squadre": "Squadre: forti in strada. Lì due fermano quello che fermano quattro steward.",
+  "guida3d.unita.steward": "Steward: forti nelle curve. Lì due fermano quello che fermano quattro squadre.",
+  "guida3d.unita.mediatore": "Mediatore: parla coi capi e dimezza il corteo. Da solo non basta: affiancagli altre unità.",
+  "guida3d.unita.rosso": "Un settore senza unità si scalda. Se diventa rosso, la serata è persa.",
+  "guida3d.unita.rosso.n": "Il rosso"
 }

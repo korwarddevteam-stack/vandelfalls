@@ -322,16 +322,16 @@ export async function controllaHome(pagina, nome, atteso) {
   atteso(`${nome}: il pulsante «Home» copre ${sopra.join(', ')} (S-21)`, sopra.length === 0);
 }
 
-/** PO-099 (D-116, sostituisce C14-11): prendendo ogni unità, nello schieramento non compare nessun suggerimento su dove
- *  rende («Rende di più», «normale», «qui non serve», «Dimezza»): era uno spoiler. Si prova all'ondata 1. */
+/** PO-182 (sostituisce PO-099/D-116, «deve essere chiaro a cosa servono»): prendendo ogni unità, nello schieramento si legge a cosa
+ *  serve, senza nomi di settori (la soluzione resta a chi gioca). Rosso C182U01. Si prova all'ondata 1. */
 export async function controllaRende(pagina, m, n, atteso) {
   if (n !== 1) return;
   for (const r of Object.keys(m.mappa.risorse)) {
     const b = pagina.locator(`[data-risorsa="${r}"]:not([disabled])`);
-    if (!(await b.count())) continue;
-    await b.click();
-    const [spia, testo] = await pagina.evaluate(() => [document.querySelectorAll('[data-rende]').length, document.querySelector('main')?.textContent ?? '']);
-    atteso(`${m.id}: con «${r}» in mano lo schieramento suggerisce dove rende (PO-099)`, spia === 0 && !/Rende di più|qui non serve|Dimezza/.test(testo));
+    if (!(await b.count())) continue; else await b.click();
+    const [spia, testo] = await pagina.evaluate(() => [document.querySelectorAll('[data-rende]').length, document.querySelector('[data-serve]')?.textContent ?? '']);
+    atteso(`${m.id}: con «${r}» in mano lo schieramento non dice a cosa serve (PO-182)`, testo.length > 10);
+    atteso(`${m.id}: con «${r}» in mano lo schieramento suggerisce i settori (PO-099)`, spia === 0);
   }
 }
 

@@ -69,5 +69,7 @@
 //   misura: su 7200 partite simulate, 1613 perse: 164 col settore decisivo «sotto controllo», 54 col premio, 498 perse prima dell'ultima ondata.
 //   Ora ogni sconfitta per tensione dice ondata e settore (36 episodi × 30 partite), nessun premio in quell'ondata, si riparte dal rapporto;
 //   primo schieramento a 20 tocchi. SAVE_VERSION 4 invariata («ultima» è facoltativa).
+//   PO-182: a cosa serve ogni unità si legge appena la si tocca e nell'aiuto (sostituisce D-116), e nella guida c'è un passo animato, «Chi mandi
+//   dove»: le frasi vengono dai dati, i numeri della guida li rifà il motore. guardiano: tests/serve-po182, foto-club (rosso C182U01).
 //   guardiano: tests/sconfitta-po181 (rossi C180S01, C180F01, C180N01); altri interruttori: C180A01, C180R01, C181I01, C181E01, C181V01.
 export const GAME_VERSION = '0.78.0';

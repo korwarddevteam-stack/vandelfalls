@@ -9,6 +9,7 @@ import type { Disposizione, Missione } from '../../logica/tipi.ts';
 import { t, quante } from '../dati.ts';
 import { Icona, iconaRisorsa } from '../icone.tsx';
 import { Figura } from '../ritratti.tsx';
+import { aCosaServe } from '../serve.ts';
 import { useFuocoTitolo } from '../fuoco-titolo.ts';
 
 /** C14-11 (D-037): dove rende l'unità, coi settori di questa missione: «Rende di più: …; normale: …; qui non serve: …».
@@ -116,6 +117,7 @@ export function Schieramento(p: {
     <div className="scheda aiuto-schieramento" data-aiuto ref={finestraAiuto}>
       <p>Trascina le unità sui settori, oppure tocca un'unità e poi il settore. Tocca un segnalino sulla mappa per ritirare una sola unità.</p>
       {/* nella serata a sorpresa la regola non vale (ondate singole, senza partenze) */}
+      {Object.keys(p.m.mappa.risorse).map((r) => aCosaServe(p.m, r, t) && <p key={`serve-${r}`} data-serve-aiuto={r}><strong>{t(`risorsa.${r}`)}</strong>: {aCosaServe(p.m, r, t)}</p>)}
       {!spento('C180A01') && p.ic.partenze && <p data-regola-rosso="">Se un settore diventa rosso, la serata è persa.</p>}
       {fisse.map((r) => <p key={r} data-nota-fisse={r}><Icona di={Lock} /> <strong>{t(`risorsa.${r}`)}</strong>: una volta montate restano fino a fine serata. Si montano solo dove servono, mai sugli spalti.</p>)}
     </div>
@@ -153,7 +155,8 @@ export function Schieramento(p: {
       <div className="riga-in-mano">
       <p className="in-mano" data-in-mano={p.scelta ?? ''} role="status">
         {p.scelta
-          ? <><strong>{t(`risorsa.${p.scelta}`)}</strong> {libereScelta === 1 ? '(1)' : `(${libereScelta})`}{/* PO-099 (D-116): niente suggerimento «dove rende»: anticipava dove schierare. Rosso C41R01: lo rimette. */}{spento('C41R01') && !spento('C22R01') && <span className="rende" data-rende={p.scelta} title={rende(p.m, p.scelta)}> · {rende(p.m, p.scelta)}</span>}</>
+          ? <><strong>{t(`risorsa.${p.scelta}`)}</strong> {libereScelta === 1 ? '(1)' : `(${libereScelta})`}{/* PO-099 (D-116): niente suggerimento «dove rende»: anticipava dove schierare. Rosso C41R01: lo rimette. */}{spento('C41R01') && !spento('C22R01') && <span className="rende" data-rende={p.scelta} title={rende(p.m, p.scelta)}> · {rende(p.m, p.scelta)}</span>}
+            {aCosaServe(p.m, p.scelta, t) && <span data-serve={p.scelta}> · {aCosaServe(p.m, p.scelta, t)}</span>}</>
           : <>Tocca un'unità, poi un settore della mappa.</>}
       </p>
       {!vecchio && !nellaBarra && <button type="button" className="aiuto" data-azione="aiuto" aria-pressed={aiuto} aria-label="Come si schiera" onClick={() => setAiuto(!aiuto)}><Icona di={CircleHelp} /></button>}
