@@ -67,6 +67,7 @@ function guarda() {
     if ((b.width < 43.5 || b.height < 43.5) && !preso) guai.push(`pulsante piccolo ${Math.round(b.width)}×${Math.round(b.height)}: ${(e.getAttribute('aria-label') || e.textContent).slice(0, 40)}`);
     if (b.left < -1 || b.right > W + 1) guai.push(`pulsante fuori dallo schermo: ${(e.getAttribute('aria-label') || e.textContent).slice(0, 40)}`);
   }
+  for (const e of document.querySelectorAll('.riga-regola')) if (visto(e) && e.parentElement.scrollWidth > e.parentElement.clientWidth + 0.5) guai.push(`regola della serata tagliata: «${e.textContent}»`); // PO-192
   // PO-188: il tasto dei suoni c'è sempre, uno solo, sempre in alto a destra, e non copre niente
   const audio = [...document.querySelectorAll('[data-azione="suoni"]')].filter(visto); if (audio.length !== 1) guai.push(`tasti dei suoni: ${audio.length}`);
   else { const a = r(audio[0]); if (W - a.right > 20 || a.top > 20) guai.push('tasto dei suoni fuori dal suo angolo'); for (const e of document.querySelectorAll('main.tre :is(button, .testata, .fiducia, h1, h2, h3, p)')) if (e !== audio[0] && visto(e) && !e.closest('.solo-lettore')) { const b = r(e); if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) guai.push(`il tasto dei suoni copre: ${(e.getAttribute('aria-label') || e.textContent || e.className).slice(0, 30)}`); } }
@@ -124,7 +125,7 @@ async function gira(w) {
     const s = await p.evaluate(() => { const m = document.querySelector('main'); return { n: m?.dataset.schermata, o: m?.dataset.ondata, q: document.querySelector('.film-quadro')?.dataset.quadro?.replace('/', 'di') ?? document.querySelector('[data-messaggio^="chiamata-"]')?.dataset.messaggio?.slice(9) ?? (m?.dataset.schermata === 'sala' ? document.querySelector('.scena .passi')?.dataset.passo?.replace('/', 'di') : null) ?? '', firma: document.querySelector('main')?.innerText }; });
     if (s.n === 'film' && !s.q) continue; // il film sta entrando
     fermi = s.firma === ultima ? fermi + 1 : 0; ultima = s.firma; if (fermi > 25) { guai.push(`fermo su ${s.n}`); break; }
-    if (s.n === 'briefing') s.q = await p.evaluate(() => document.querySelector('.passi')?.dataset.passo?.replace('/', 'di')); // PO-192: ogni fonte, e la regola sotto l'ultima
+    if (s.n === 'briefing') s.q = await p.evaluate(() => [...document.querySelectorAll('.scena[data-scena="briefing"] .passi')].at(-1)?.dataset.passo?.replace('/', 'di')); // PO-192: ogni fonte, e la regola sotto l'ultima
     await controlla([inSerata ? 'serata' : '', s.n, s.o, s.q].filter(Boolean).join('-'));
     if (inSerata && s.n === 'serata') { if (!await p.evaluate(() => document.querySelector('[data-serata="finita"]'))) guai.push('la serata non arriva al risultato'); await controlla('serata-finita'); break; }
     if (s.n === fino) { // PO-174: il verbale fino in fondo (fine stagione compresa), poi il fischio e il finale dove ci sono
@@ -150,7 +151,7 @@ async function gira(w) {
         }
         await clic('[data-azione="aiuto"]'); await controlla('aiuto-unita'); await clic('[data-azione="aiuto"]');
       }
-      for (const [r, x] of SCHIERA) { await clic(`[data-settore="${x}"] .settore-punto`); await p.waitForTimeout(20); const restano = await p.evaluate((q) => Number(document.querySelector(`[data-libere="${q}"]`)?.textContent), r); /* a riposo o impegnate: possono finire prima */ if (!await clic(`[data-metti="${r}"]`) && restano !== 0) guai.push(`non si manda ${r} in ${x} (ne restano ${restano})`); await p.waitForTimeout(20); }
+      for (const [r, x] of SCHIERA) { await clic(`[data-settore="${x}"] .settore-punto`); await p.waitForTimeout(20); const restano = await p.evaluate((q) => Number(document.querySelector(`[data-libere="${q}"]`)?.textContent), r); /* a riposo o impegnate: possono finire prima */ if (!await clic(`[data-metti="${r}"]`) && restano !== 0 && !(missione.regola?.tipo === 'massimo' && await p.evaluate(() => !!document.querySelector('.riga-regola.attento')))) /* PO-192: posto pieno per regola */ guai.push(`non si manda ${r} in ${x} (ne restano ${restano})`); await p.waitForTimeout(20); }
       if (s.o === '1' && SCHIERA.length) { // «−» riprende, «+» rimanda: il conto torna
         const [r, x] = SCHIERA[0], n = () => p.evaluate((q) => Number(document.querySelector(`[data-qui="${q}"]`)?.textContent), r); await clic(`[data-settore="${x}"] .settore-punto`); await p.waitForTimeout(20);
         const prima = await n(); await clic(`[data-togli="${r}"]`); await p.waitForTimeout(20); const meno = await n(); await clic(`[data-metti="${r}"]`); await p.waitForTimeout(20); if (meno !== prima - 1 || await n() !== prima) guai.push(`«−» e «+» non tornano: ${prima}, ${meno}, ${await n()}`);

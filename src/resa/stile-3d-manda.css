@@ -19,7 +19,7 @@
 .manda-riga .manda-tasto.piu .icona { background: var(--ciano); }
 .manda-tasto:disabled .icona { background: transparent; opacity: var(--opaco); }
 .manda-tasto:focus-visible { outline: var(--bordo) solid var(--magenta); outline-offset: calc(-1 * var(--bordo)); }
-main.tre .compatto:has(> [data-aiuto]) > :is(.manda, .riga-regola) { display: none; }
+main.tre .compatto:has(> [data-aiuto]) > .manda { display: none; }
 
 /* Il posto scelto: azzurro come la testata qui sotto, con la freccia; giallo e verde sono già i colori della tensione */
 .palco .luogo.scelto .cartello-nome { background: var(--ciano); color: var(--nero); outline: var(--bordo) solid var(--bianco); }
@@ -47,7 +47,8 @@ main.tre > .testata .testata-n { padding-inline: var(--spazio-2); }
 
 /* PO-192: la regola della serata, in una riga sopra le unità e per intero nel briefing */
 .riga-regola { display: flex; align-items: center; gap: var(--spazio-1); margin: 0 0 var(--spazio-1); padding: var(--spazio-px) var(--spazio-2); border: var(--bordo-fine) solid var(--nero); border-radius: var(--raggio-1); background: var(--bianco); color: var(--nero); font: 700 var(--testo-mini) / 1.2 var(--font); }
-.riga-regola.attento { background: var(--giallo); }
+.manda-posto .riga-regola.nel-posto { display: block; width: fit-content; margin: 0 auto; padding: 0 var(--spazio-1); border: 0; font-weight: 600; white-space: nowrap; }
+.manda-posto .riga-regola.nel-posto.attento { background: var(--giallo); }
 .riga-regola .icona, .regola-intera .icona { flex: none; }
 .regola-intera p { margin: 0; }
 .regola-intera p + p { margin-top: var(--spazio-1); }
