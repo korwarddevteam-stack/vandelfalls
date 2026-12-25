@@ -8,6 +8,7 @@ import { t } from '../dati.ts';
 import { Icona, iconaRisorsa } from '../icone.tsx';
 import { Figura } from '../ritratti.tsx';
 import { effettoQui } from '../serve.ts';
+import { RigaRegola } from './Regola.tsx';
 
 /** Una riga: chi è, che cosa fa qui, quante ce ne sono in questo posto. La usa anche la guida. */
 export function RigaUnita(p: { r: string; sotto: string; /** quante ne hai ancora da mandare */ libere: number; qui: number; meno: (() => void) | null; piu: (() => void) | null; dove: string }) {
@@ -34,7 +35,7 @@ export function MandaQui(p: { m: Missione; ic: InCorso; d: Disposizione; posto: 
     <div className="manda" data-posto={posto}>
       <div className="manda-posto">
         <button type="button" className="manda-tasto" data-azione="posto-prima" aria-label={t('manda.prima')} onClick={() => gira(-1)}><Icona di={ChevronLeft} /></button>
-        <p role="status"><small>{t('manda.chi')}</small><strong>{nome}</strong></p>
+        <p role="status"><small>{t('manda.chi')}</small><strong>{nome}</strong><RigaRegola m={m} ic={ic} d={d} posto={posto} /></p>
         <button type="button" className="manda-tasto" data-azione="posto-dopo" aria-label={t('manda.dopo')} onClick={() => gira(1)}><Icona di={ChevronRight} /></button>
       </div>
       <CapoRighe />
