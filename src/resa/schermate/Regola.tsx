@@ -21,6 +21,9 @@ export function RegolaIntera(p: { m: Missione }) {
   );
 }
 
+/** Nell'aiuto: solo la spiegazione, in un paragrafo (il riquadro intero faceva scorrere e04 di 39-56 px a 360 e 375). */
+export const RegolaAiuto = (p: { m: Missione }) => (p.m.regola && !spento('C192V01') ? <p data-regola-aiuto=""><strong>{t('regola.stasera')}:</strong> {t(`${p.m.regola.testi}.spiega`)}</p> : null);
+
 /** Che cosa dice la regola del posto scelto, con lo schieramento di adesso; null se quel posto non c'entra. */
 export function regolaQui(m: Missione, ic: InCorso, d: Disposizione, posto: string): { testo: string; attento: boolean } | null {
   if (ripetuto(m, ic.ultima, d, posto)) return { testo: t('regola.qui.talpa'), attento: true };
