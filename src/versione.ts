@@ -63,4 +63,11 @@
 //   misura: soglie degli obiettivi da 200 partite per episodio, tutte e tre raggiunte in 36 episodi su 36; le 142 ondate giocate da sole
 //   hanno sempre almeno 3 chiamate e arrivano in fondo; dopo una serata variabili, stelle e registro sono identici a prima. SAVE_VERSION 4 invariata.
 //   guardiano: tests/serata.
-export const GAME_VERSION = '0.77.0';
+// 0.78.0 – si capisce perché si perde (PO-181, dal test critico PO-180).
+//   causa: l'esito lo decide la tensione più alta della serata, ma il rapporto poteva dire «sotto controllo» e dare +1 fiducia proprio nell'ondata
+//   persa, e si giocavano altre 4 chiamate in media prima di saperlo. In più: schieramento da rifare a ogni ondata, 24 tocchi prima di giocare.
+//   misura: su 7200 partite simulate, 1613 perse: 164 col settore decisivo «sotto controllo», 54 col premio, 498 perse prima dell'ultima ondata.
+//   Ora ogni sconfitta per tensione dice ondata e settore (36 episodi × 30 partite), nessun premio in quell'ondata, si riparte dal rapporto;
+//   primo schieramento a 20 tocchi. SAVE_VERSION 4 invariata («ultima» è facoltativa).
+//   guardiano: tests/sconfitta-po181 (rossi C180S01, C180F01, C180N01); altri interruttori: C180A01, C180R01, C181I01, C181E01, C181V01.
+export const GAME_VERSION = '0.78.0';
