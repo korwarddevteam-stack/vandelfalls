@@ -8,6 +8,7 @@
     "x": 62,
     "y": 4
   },
+  "regola": {"testi": "regola.gemellati", "tipo": "contagio", "settori": ["settore_gemellati", "curva_cinderwick"], "valore": 2},
   "introduzione": [
     "testi:e15.intro1",
     "testi:e15.intro2"
@@ -315,7 +316,7 @@
           "id": "arrivo_rovers",
           "tipo": "arrivo",
           "settore": "curva_ospiti",
-          "pressione": 2
+          "pressione": 1
         }
       ],
       "chiamate": [
@@ -467,7 +468,7 @@
           "id": "cori_rovers",
           "tipo": "curva",
           "settore": "curva_ospiti",
-          "pressione": 4
+          "pressione": 3
         }
       ],
       "chiamate": [

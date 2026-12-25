@@ -13,7 +13,7 @@ import { attenta } from '../src/logica/bot.ts';
 import { creaCaso } from '../src/logica/caso.ts';
 import { variabiliIniziali } from '../src/logica/condizioni.ts';
 import * as M from '../src/logica/missione.ts';
-import { mossaPossibile, sposta, spostabili } from '../src/logica/mossa.ts';
+import { arrivi, mossaPossibile, sposta, spostabili } from '../src/logica/mossa.ts';
 import { effettoMossa } from '../src/logica/previsione.ts';
 import type { Dichiarazione, Missione } from '../src/logica/tipi.ts';
 
@@ -43,7 +43,7 @@ function misura(semi: number) {
         s = M.rispondi(m, s, c.id, g.scegli(m, s, c), dich);
         if (!mossaPossibile(m, s)) continue;
         const base = new Map<string, string>(), A = fine(m, s, g, base);
-        for (const x of spostabili(m, s)) for (const a of M.settoriAmmessi(m, x.risorsa).filter((k) => k !== x.settore)) {
+        for (const x of spostabili(m, s)) for (const a of arrivi(m, s, x)) {
           const mossa = { risorsa: x.risorsa, da: x.settore, a }, t = sposta(m, s, mossa), B = fine(m, t, g, new Map(base));
           for (const e of effettoMossa(m, s, t, mossa, dich)) {
             const ra = A[e.settore] ?? 0, rb = B[e.settore] ?? 0, vero = rb > ra ? 'su' : rb < ra ? 'giu' : 'pari';

@@ -37,6 +37,13 @@ export interface Opzione { id: string; testo: string; costo?: string; risposta?:
 /** senza (PO-095): la chiamata si apre solo se nel settore non c'è nessuna unità schierata (fra le risorse indicate, o tutte). */
 export interface Chiamata { id: string; fonte: string; testo: string; commento?: string; settore?: string; /** PO-022 (D-190) */ imprevisto?: true; /** D-241: posti possibili dell'imprevisto [da, a]; carta del mazzo (0 o assente = la classica); variante della chiamata «variante_di» (innestati da src/dati/imprevisti.ts) */ finestra?: [number, number]; carta?: number; variante_di?: string; se?: Condizione; dopo?: Dopo; senza?: { settore: string; risorse?: string[] }; opzioni: Opzione[] }
 
+/** PO-192: la regola in più della serata (src/logica/regole.ts). «testi» = prefisso dei testi: <testi>.t, .spiega, .breve */
+export type Regola = { testi: string } & (
+  | { tipo: 'fragile'; settore: string }
+  | { tipo: 'contagio'; settori: [string, string]; valore: number }
+  | { tipo: 'talpa'; valore: number }
+  | { tipo: 'massimo'; unita: number });
+
 export interface Missione {
   id: string; stagione: number; episodio: number; titolo: string; bozza?: boolean; disponibile_se: Condizione; introduzione?: string[];
   briefing: Informazione[];
@@ -46,6 +53,7 @@ export interface Missione {
   stelle: { due: Condizione; tre: Condizione };
   luogo?: { x: number; y: number };
   /** D-130 (C26-06): la sfida della serata, se le curve non la dicono */
+  /** PO-192 */ regola?: Regola;
   partita?: { casa: string; ospiti: string };
   fili: string[];
 }

@@ -42,3 +42,11 @@ main.tre > .testata .testata-t { padding-inline: var(--spazio-2); }
 main.tre > .testata .testata-t small { letter-spacing: calc(var(--spazio-px) / -4); }
 main.tre:not(#_) > .testata { gap: var(--spazio-1); }
 main.tre > .testata .testata-n { padding-inline: var(--spazio-2); }
+
+/* PO-192: la regola della serata, in una riga sopra le unità e per intero nel briefing */
+.riga-regola { display: flex; align-items: center; gap: var(--spazio-1); margin: 0 0 var(--spazio-1); padding: var(--spazio-px) var(--spazio-2); border: var(--bordo-fine) solid var(--nero); border-radius: var(--raggio-1); background: var(--bianco); color: var(--nero); font: 700 var(--testo-mini) / 1.2 var(--font); }
+.riga-regola.attento { background: var(--giallo); }
+.riga-regola .icona, .regola-intera .icona { flex: none; }
+.regola-intera p { margin: 0; }
+.regola-intera p + p { margin-top: var(--spazio-1); }
+.regola-intera strong { display: flex; align-items: center; gap: var(--spazio-1); }

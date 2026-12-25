@@ -42,6 +42,15 @@
     "titolo": {
       "$ref": "comune.schema.json#/$defs/testo"
     },
+    "regola": {
+      "description": "PO-192: la regola in più della serata (src/logica/regole.ts), una sola per episodio",
+      "oneOf": [
+        {"type": "object", "required": ["testi", "tipo", "settore"], "additionalProperties": false, "properties": {"testi": {"type": "string", "pattern": "^regola\\.[a-z0-9_]+$"}, "tipo": {"const": "fragile"}, "settore": {"$ref": "comune.schema.json#/$defs/id"}}},
+        {"type": "object", "required": ["testi", "tipo", "settori", "valore"], "additionalProperties": false, "properties": {"testi": {"type": "string", "pattern": "^regola\\.[a-z0-9_]+$"}, "tipo": {"const": "contagio"}, "settori": {"type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true, "items": {"$ref": "comune.schema.json#/$defs/id"}}, "valore": {"type": "integer", "minimum": 1, "maximum": 3}}},
+        {"type": "object", "required": ["testi", "tipo", "valore"], "additionalProperties": false, "properties": {"testi": {"type": "string", "pattern": "^regola\\.[a-z0-9_]+$"}, "tipo": {"const": "talpa"}, "valore": {"type": "integer", "minimum": 1, "maximum": 3}}},
+        {"type": "object", "required": ["testi", "tipo", "unita"], "additionalProperties": false, "properties": {"testi": {"type": "string", "pattern": "^regola\\.[a-z0-9_]+$"}, "tipo": {"const": "massimo"}, "unita": {"type": "integer", "minimum": 1}}}
+      ]
+    },
     "disponibile_se": {
       "$ref": "comune.schema.json#/$defs/condizione"
     },

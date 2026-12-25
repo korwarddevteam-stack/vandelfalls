@@ -7,6 +7,7 @@ import { t } from '../dati.ts';
 import { Icona, iconaFonte } from '../icone.tsx';
 import { Mittente } from './Fumetto.tsx';
 import { aCascata, Passi } from './Passi.tsx';
+import { RegolaIntera } from './Regola.tsx';
 import { Messaggio } from './Scena.tsx';
 import { spento } from '../../interruttori.ts';
 import { chiDi, VignettaChiamata } from '../vignette-chiamata.tsx';
@@ -33,5 +34,5 @@ export function Briefing(p: { m: Missione; visti: number; vai: (visti: number) =
       </>
     );
   }
-  return <Passi nome="Briefing" passo={Math.max(0, p.visti - 1)} vai={(i) => p.vai(i + 1)} passi={p.m.briefing.map((b, i) => fonte(b, i, true))} fine={inizia} />;
+  return <Passi nome="Briefing" passo={Math.max(0, p.visti - 1)} vai={(i) => p.vai(i + 1)} passi={p.m.briefing.map((b, i) => (i === p.m.briefing.length - 1 && p.m.regola ? <>{fonte(b, i, true)}<RegolaIntera m={p.m} /></> : fonte(b, i, true)))} fine={inizia} />;
 }

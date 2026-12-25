@@ -82,6 +82,11 @@ export function validaSemantica(file: Record<string, unknown>): string[] {
     for (const st of m.mappa.settori) if (st.tipo === 'curva' && !st.club) p.push(`${k}: la curva «${st.id}» non dice di che club è (D-086)`);
     for (const st of m.mappa.settori) if (st.club && !club.has(st.club)) p.push(`${k}: settore «${st.id}»: club «${st.club}» non esiste in data/club/`);
     if (new Set(settori).size !== settori.length) p.push(`${k}.mappa.settori: id di settore ripetuto`);
+    // PO-192: la regola della serata parla di settori della mappa e ha i suoi tre testi
+    if (m.regola) {
+      for (const x of m.regola.settori ?? (m.regola.settore ? [m.regola.settore] : [])) if (!settori.includes(x)) p.push(`${k}.regola: settore «${x}» non è nella mappa`);
+      for (const x of ['t', 'spiega', 'breve']) testo(`${k}.regola`, `testi:${m.regola.testi}.${x}`);
+    }
     // Etichette per convenzione: settore.<id>, risorsa.<id>, fonte.<id> (D-041)
     for (const id of settori) testo(`${k}.mappa.settori`, `testi:settore.${id}`);
     for (const id of Object.keys(m.mappa.risorse)) testo(`${k}.mappa.risorse`, `testi:risorsa.${id}`);

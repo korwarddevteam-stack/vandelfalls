@@ -2,7 +2,7 @@
 // Prima si toccava un'unità e poi un punto della città: chi gioca non capiva che cosa era in mano. Solo nel 3D: la mappa piatta
 // resta com'era. Rosso C187P01: torna il vassoio con l'unità in mano.
 import { ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react';
-import { disponibili, settoriAmmessi, type InCorso } from '../../logica/missione.ts';
+import { disponibili, settoriConPosto, type InCorso } from '../../logica/missione.ts';
 import type { Disposizione, Missione } from '../../logica/tipi.ts';
 import { t } from '../dati.ts';
 import { Icona, iconaRisorsa } from '../icone.tsx';
@@ -42,7 +42,7 @@ export function MandaQui(p: { m: Missione; ic: InCorso; d: Disposizione; posto: 
         {Object.entries(disp).map(([r, n]) => {
           const libere = n - Object.values(d[r] ?? {}).reduce((a, x) => a + x, 0), qui = d[r]?.[posto] ?? 0, montate = ic.fisse?.[r]?.[posto] ?? 0, riposo = ic.riposo[r] ?? 0;
           const conti = [riposo ? `${riposo} ${t('manda.riposo')}` : '', montate ? `${montate} ${t('manda.montate')}` : ''].filter(Boolean).join(', ');
-          return <RigaUnita key={r} r={r} dove={nome} qui={qui} libere={Math.max(0, libere)} sotto={[effettoQui(m, r, posto, t), conti].filter(Boolean).join(' · ')} meno={qui > 0 ? () => p.togli(r) : null} piu={libere > 0 && settoriAmmessi(m, r).includes(posto) ? () => p.metti(r) : null} />;
+          return <RigaUnita key={r} r={r} dove={nome} qui={qui} libere={Math.max(0, libere)} sotto={[effettoQui(m, r, posto, t), conti].filter(Boolean).join(' · ')} meno={qui > 0 ? () => p.togli(r) : null} piu={libere > 0 && settoriConPosto(m, ic, d, r).includes(posto) ? () => p.metti(r) : null} />;
         })}
       </ul>
     </div>

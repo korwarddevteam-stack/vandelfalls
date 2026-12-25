@@ -12,6 +12,7 @@
     "x": 6,
     "y": 96
   },
+  "regola": {"testi": "regola.fazioni", "tipo": "contagio", "settori": ["curva_cinderwick", "piazza_fonderie"], "valore": 2},
   "introduzione": [
     "testi:e21.intro1",
     "testi:e21.intro2"
@@ -332,7 +333,7 @@
           "id": "faida_alto",
           "tipo": "faida",
           "settore": "piazza_fonderie",
-          "pressione": 5
+          "pressione": 4
         },
         {
           "id": "voci21",

@@ -12,6 +12,7 @@
     "x": 34,
     "y": 4
   },
+  "regola": {"testi": "regola.diretta", "tipo": "fragile", "settore": "tribuna_autorita"},
   "introduzione": [
     "testi:e26.intro1",
     "testi:e26.intro2"
@@ -286,7 +287,7 @@
           "id": "cori_ospiti",
           "tipo": "curva",
           "settore": "curva_ospiti",
-          "pressione": 4
+          "pressione": 3
         },
         {
           "id": "cori_casa",
@@ -436,7 +437,7 @@
           "id": "supplementari_casa",
           "tipo": "curva",
           "settore": "curva_larkspire",
-          "pressione": 4
+          "pressione": 2
         },
         {
           "id": "folla_fuori",

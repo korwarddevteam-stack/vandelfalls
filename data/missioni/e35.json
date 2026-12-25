@@ -8,6 +8,7 @@
     "x": 62,
     "y": 96
   },
+  "regola": {"testi": "regola.notte", "tipo": "massimo", "unita": 3},
   "introduzione": [
     "testi:e35.intro1",
     "testi:e35.intro2"
@@ -467,7 +468,7 @@
           "id": "barca_torna",
           "tipo": "movimento",
           "settore": "banchine",
-          "pressione": 3
+          "pressione": 4
         }
       ],
       "chiamate": [
@@ -660,7 +661,7 @@
           "id": "primo_treno",
           "tipo": "movimento",
           "settore": "stazione",
-          "pressione": 3
+          "pressione": 4
         },
         {
           "id": "uscita_ostaggi",

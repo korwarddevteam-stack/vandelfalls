@@ -12,6 +12,7 @@
     "x": 6,
     "y": 4
   },
+  "regola": {"testi": "regola.ordinanza", "tipo": "massimo", "unita": 3},
   "introduzione": [
     "testi:e25.intro1",
     "testi:e25.intro2"
