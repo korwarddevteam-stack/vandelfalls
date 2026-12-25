@@ -15,6 +15,7 @@ const BUSTI: Record<string, Busto[]> = {
   squadre: [{ giacca: 'divisa', pelle: 2, capelli: 1, testa: 'berretto', x: 0.5, z: -0.5, giro: -0.2, misura: 0.92 }, { giacca: 'divisa', pelle: 1, capelli: 2, testa: 'berretto', x: -0.28, giro: 0.2 }],
   steward: [{ giacca: 'divisa-vice', pelle: 3, capelli: 1, testa: 'casco', gilet: 'gilet', giro: 0.15 }],
   mediatore: [{ giacca: '--magenta', pelle: 1, capelli: 4, cravatta: '--bianco', occhiali: true, giro: 0.15 }],
+  soccorso: [{ giacca: '--bianco', pelle: 3, capelli: 3, lunghi: true, gilet: '--magenta', giro: 0.15 }],
   radio: [{ giacca: '--ciano', pelle: 2, capelli: 1, lunghi: true, testa: 'cuffie', giro: 0.25 }],
   rete: [{ giacca: '--magenta', pelle: 1, capelli: 3, telefono: true, giro: 0.3 }],
   strada: [{ giacca: 'ferro', pelle: 2, capelli: 1, testa: 'cappuccio', giro: 0.3 }],
@@ -26,7 +27,7 @@ const BUSTI: Record<string, Busto[]> = {
   'ufficio-1': [{ giacca: 'cemento-scuro', pelle: 4, capelli: 1, cravatta: '--magenta', giro: 0.2 }],
 };
 /** Chi può chiamare ha anche la figura a bocca aperta (nome+); il vice ha una faccia per come è andata la risposta. */
-export const NOMI_FIGURE = [...Object.keys(BUSTI), 'vice', 'transenne', ...Object.keys(BUSTI).filter((n) => !['squadre', 'steward', 'mediatore'].includes(n)).map((n) => `${n}+`), 'vice+', 'vice-bene', 'vice-male'];
+export const NOMI_FIGURE = [...Object.keys(BUSTI), 'vice', 'transenne', ...Object.keys(BUSTI).filter((n) => !['squadre', 'steward', 'mediatore', 'soccorso'].includes(n)).map((n) => `${n}+`), 'vice+', 'vice-bene', 'vice-male'];
 
 const TESTA = new SphereGeometry(0.5, 20, 16), PALLA = new SphereGeometry(0.5, 12, 9), ARTO = new CapsuleGeometry(0.5, 1.4, 4, 10), CALOTTA = new SphereGeometry(0.5, 20, 9, 0, Math.PI * 2, 0, Math.PI * 0.52), SPALLE = new CylinderGeometry(0.42, 0.5, 1, 18), CERCHIO = new TorusGeometry(0.5, 0.09, 6, 20), FORME = [TESTA, PALLA, ARTO, CALOTTA, SPALLE, CERCHIO];
 

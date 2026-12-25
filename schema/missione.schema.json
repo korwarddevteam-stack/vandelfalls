@@ -181,6 +181,10 @@
                   "$ref": "comune.schema.json#/$defs/id"
                 }
               },
+              "raffredda": {
+                "type": "boolean",
+                "description": "PO-183: se a fine ondata il settore non resta scoperto, la sua tensione torna a zero invece di dimezzarsi"
+              },
               "fissa": {
                 "type": "boolean",
                 "description": "unità fisse (D-082): una volta piazzate restano nel settore per tutte le ondate dopo, non tornano disponibili e non vanno a riposo"

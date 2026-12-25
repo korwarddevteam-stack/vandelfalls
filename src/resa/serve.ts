@@ -4,13 +4,15 @@
 import { spento } from '../interruttori.ts';
 import type { Missione } from '../logica/tipi.ts';
 
-const elenco = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} e ${xs.at(-1)}` : xs[0] ?? '');
+const elenco = (xs: string[], e = 'e') => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} ${e} ${xs.at(-1)}` : xs[0] ?? '');
 
 /** Che cosa fa l'unità, dove mandarla, che cosa non fa: tre frasi corte (PO-185). */
 export function aCosaServe(m: Missione, r: string, t: (k: string) => string): string {
   const ris = m.mappa.risorse[r];
   if (!ris || spento('C182U01')) return '';
-  if (ris.dimezza?.length) return `Dove c'è ${elenco(ris.dimezza.map((e) => t(`dimezza.${e}`)))}, ne dimezza il peso. Da solo non basta: affiancagli squadre o steward.`;
+  if (ris.dimezza?.length) return r === 'cinofili' ? `Dove c'è ${elenco(ris.dimezza.map((e) => t(`dimezza.${e}`)), 'o')}, ne dimezzano il peso. Da soli non bastano: affianca squadre o steward.` // PO-184
+    : `Dove c'è ${elenco(ris.dimezza.map((e) => t(`dimezza.${e}`)), 'o')}, ne dimezza il peso. Da solo non basta: affiancagli squadre o steward.`;
+  if (ris.raffredda) return 'Se il settore regge, a fine ondata lì la tensione va a zero. Da solo non basta: affiancagli squadre o steward.'; // PO-183
   const tipi = [...new Set(m.mappa.settori.map((s) => s.tipo))], vale = (x: string) => ris.efficacia[x] ?? 0;
   const max = Math.max(0, ...tipi.map(vale)), dove = (f: (v: number) => boolean) => tipi.filter((x) => f(vale(x)));
   if (!max) return '';

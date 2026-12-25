@@ -239,7 +239,9 @@ export function chiudiOndata(m: Missione, prima: InCorso, d: Dich): InCorso {
     if (sc > 0 && !spento('PO087')) causa[settore.id] = { pressione, copertura, eventi, risposte: s.modifiche[settore.id] ?? 0, presenti: unita.map((u) => u.r) }; // D-173: chi c'era (anche senza efficacia)
     // qualunque unità presidia, anche il mediatore (C02-N05); rossi: C01O01 = sempre, C02N05 = solo con copertura
     const presidiato = spento('C01O01') || (spento('C02N05') ? copertura > 0 : unita.length > 0);
-    tensione[settore.id] = lim(sc > 0 ? prima + sc : presidiato ? Math.floor(prima / 2) : prima);
+    // PO-183: il soccorso non copre, ma dove il settore regge la tensione torna a zero invece di dimezzarsi. Rosso __NO_C183S01: come le altre
+    const raffredda = !spento('C183S01') && unita.some((u) => u.ris.raffredda);
+    tensione[settore.id] = lim(sc > 0 ? prima + sc : raffredda ? 0 : presidiato ? Math.floor(prima / 2) : prima);
     if (sc > 0) for (const u of unita) if (spento('C09F01') || !u.ris.fissa) aRiposo[u.r] = (aRiposo[u.r] ?? 0) + u.n;
   }
   const massimo = Math.max(s.variabili[VAR_TENSIONE] as number, ...Object.values(tensione), ...Object.values(s.tensione));

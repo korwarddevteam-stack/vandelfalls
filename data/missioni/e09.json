@@ -110,6 +110,11 @@
         "dimezza": [
           "corteo"
         ]
+      },
+      "soccorso": {
+        "quantita": 1,
+        "efficacia": {},
+        "raffredda": true
       }
     },
     "dettagli": [

@@ -71,7 +71,7 @@ const FERMI = new Set(['chiuso', 'bancarella', 'bandierone', 'capo', 'forzata', 
 export class Attori {
   #passi = new Passaggi(); #arrivi = new Passaggi(); // le cose della scena, i furgoni delle squadre
   readonly gruppo = new Group(); readonly unita = new Gruppo(110); readonly comparse = new Gruppo(130);
-  #lampi: Mesh[] = []; #pezzi: Record<string, Group | Mesh>; #furgoni: Record<string, Group> = {};
+  #lampi: Mesh[] = []; #pezzi: Record<string, Group | Mesh>; #furgoni: Record<string, Group> = {}; #soccorsi: Record<string, Group> = {};
   #divisa = col('divisa'); #gilet = col('gilet'); #neutri = [1, 2, 3].map((n) => col(`--mappa-folla-${n}`));
   readonly club: { sx: ClubDueColori; dx: ClubDueColori }; readonly spiazzi: Record<string, Spiazzo>;
   constructor(club: { sx: ClubDueColori; dx: ClubDueColori }, pianta: Pianta) {
@@ -80,7 +80,7 @@ export class Attori {
     const furgone = (lampeggia = true) => { const g = mezzo({ l: 7.5, h: 3.3, w: 3.1, corpo: blu, fascia: giallo, muso: 1.6 }); if (lampeggia) this.#lampeggiante(g, 1, 4); return g; };
     const pullman = () => mezzo({ l: 13, h: 3.9, w: 3.5, corpo: club.dx.primario, fascia: club.dx.secondario, finestrini: true });
     const metti = <T extends Group | Mesh>(g: T, x: number, z: number, giro = 0) => { g.position.set(x, g.position.y || 0.15, z); g.rotation.y = giro || g.rotation.y; return g; };
-    const ambulanza = mezzo({ l: 7, h: 3.4, w: 3.1, corpo: bianco, fascia: col('--magenta'), muso: 1.5 }); this.#lampeggiante(ambulanza, 0.5, 4.1);
+    const mezzoSoccorso = () => { const g = mezzo({ l: 7, h: 3.4, w: 3.1, corpo: bianco, fascia: col('--magenta'), muso: 1.5 }); this.#lampeggiante(g, 0.5, 4.1); return g; }, ambulanza = mezzoSoccorso();
     const gelati = mezzo({ l: 6, h: 3.4, w: 3, corpo: col('gelati'), fascia: bianco, muso: 1.2 });
     { const c = new Costruttore(); c.aggiungi(CONO, col('--mappa-lastricato'), posa(0, 4.4, 0, 1.6, 2.2, 1.6, 0)).aggiungi(TUBO, bianco, posa(0, 6, 0, 1.9, 1.2, 1.9)); gelati.add(c.fine()); }
     const tram = mezzo({ l: 19, h: 4.1, w: 3.5, corpo: col('tram'), fascia: bianco, finestrini: true });
@@ -102,7 +102,8 @@ export class Attori {
     this.#pezzi = { pullman: fila, blocco, chiuso, rinforzi: rin, guida, camion, ambulanza, gelati: metti(gelati, 7, 40, 0.3), tram: metti(tram, 1, 53, 0.06), troupe: metti(tv, 15, 45, 2.7),
       bancarella: metti(banco.fine(), -29, 47, 0.5), bandierone: metti(bandierone.fine(), -26.5, -3, 0.25), capo: metti(capo.fine(), -22.6, 0), forzata: metti(porta(true), -13.5, 29.2, -0.12), chiusa: metti(porta(false), -13.5, 29.2, -0.12), striscione: striscione() };
     for (const [id, s] of Object.entries(this.spiazzi)) if (s.furgone) { const g = furgone(); g.position.set(s.furgone[0], 0.15, s.furgone[1]); g.rotation.y = s.furgone[2]; this.#furgoni[id] = g; }
-    this.gruppo.add(...Object.values(this.#pezzi), ...Object.values(this.#furgoni), this.unita.gente, this.comparse.gente);
+    for (const [id, s] of Object.entries(this.spiazzi)) { const g = mezzoSoccorso(), v = Math.sign(s.x) || 1; g.position.set(s.x - v * 13, 0.15, s.z - 1); g.rotation.y = v > 0 ? 0.4 : 2.7; g.visible = false; this.#soccorsi[id] = g; } // PO-183
+    this.gruppo.add(...Object.values(this.#pezzi), ...Object.values(this.#furgoni), ...Object.values(this.#soccorsi), this.unita.gente, this.comparse.gente);
   }
   #lampeggiante(g: Group, x: number, y: number) {
     for (const s of [-1, 1]) { const l = new Mesh(new CylinderGeometry(0.42, 0.42, 0.6, 8), new MeshBasicMaterial({ color: col('lampeggiante') })); l.position.set(x, y, s * 0.8); g.add(l); this.#lampi.push(l); }
@@ -147,6 +148,7 @@ export class Attori {
     for (const [id, s] of Object.entries(this.spiazzi)) {
       const n = (r: string) => d?.[r]?.[id] ?? 0, fila: Color[] = [...Array<Color>(n('squadre') * 3).fill(this.#divisa), ...Array<Color>(n('steward') * 3).fill(this.#gilet)];
       if (this.#furgoni[id]) this.#mostra(this.#furgoni[id]!, 'furgone', n('squadre') > 0, vivo, this.#arrivi);
+      if (this.#soccorsi[id]) this.#mostra(this.#soccorsi[id]!, 'ambulanza', n('soccorso') > 0, vivo, this.#arrivi);
       const righe = Math.ceil(fila.length / 9);
       fila.forEach((colore, i) => { const r = Math.floor(i / 9), k = (i % 9) - (Math.min(9, fila.length - r * 9) - 1) / 2; xs.push({ x: s.x + s.dx * k + Math.sin(s.giro) * r * -1.8, y: s.y, z: s.z + s.dz * k + (righe > 1 ? Math.cos(s.giro) * r * 1.8 : 0), h: 3.1, colore, giro: s.giro }); });
       if (n('mediatore')) xs.push({ x: s.x + Math.sin(s.giro) * 2.6, y: s.y, z: s.z + Math.cos(s.giro) * 2.6 + 1, h: 3.6, colore: col('--ciano'), giro: s.giro });

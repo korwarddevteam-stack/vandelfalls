@@ -31,7 +31,7 @@ export function Rapporto(p: { m: Missione; r: RapportoOndata; ultima: boolean; p
     const quanto = spento('C34P01') ? `pressione ${c.pressione}, copertura ${c.copertura}`
       // C38-01 (D-173, collaudo C-038): il mediatore schierato presidia ma non copre (efficacia nulla): «nessuna unità a
       // coprirlo» contraddiceva la mappa (e14 o1, e17 o3). Rosso C115M01: come prima.
-      : c.copertura <= 0 && !spento('C115M01') && c.presenti?.length ? (c.presenti.every((x) => x === 'mediatore') && (spento('C120U01') || impegnate === 0) ? 'presidiato, ma il mediatore qui non basta' : 'presidiato, ma le unità qui non bastano')
+      : c.copertura <= 0 && !spento('C115M01') && c.presenti?.length ? (c.presenti.every((x) => x === 'mediatore') && (spento('C120U01') || impegnate === 0) ? 'presidiato, ma il mediatore qui non basta' : c.presenti.every((x) => x === 'soccorso') && impegnate === 0 ? 'il soccorso da solo non basta' : 'presidiato, ma le unità qui non bastano')
       // C40-04 (D-180): col mediatore ci sono anche unità mandate lì da una risposta: «le unità», non «il mediatore» (e36 o3).
       // Rosso C120U01: come prima.
       // C37-08 (D-166): unità mandate lì da una risposta, ma il settore resta scoperto (non coprono). Rosso C112R01: come prima.
