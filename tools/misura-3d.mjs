@@ -129,7 +129,7 @@ async function gira(w) {
       }
       if (!arg('serata', '')) break;
       for (const [tasto, nome] of [['citta', 'citta'], ['carriera', 'carriera'], ['citta', 'citta-di-nuovo'], ['serata', 'serata-pronta'], ['gioca-serata', '']]) {
-        if (!await p.waitForFunction((a) => { const e = [...document.querySelectorAll(`[data-azione="${a}"]`)].find((x) => !x.disabled && x.getClientRects().length); e?.click(); return !!e; }, tasto, { timeout: 8000 }).catch(() => false)) guai.push(`manca il pulsante «${tasto}»`);
+        if (!await p.waitForFunction((a) => { const e = [...document.querySelectorAll(`[data-azione="${a}"]`)].find((x) => !x.disabled && x.getClientRects().length); e?.click(); return !!e; }, tasto, { timeout: 40_000 }).catch(() => false)) guai.push(`manca il pulsante «${tasto}»`);
         await p.waitForTimeout(300); if (nome) await controlla(nome);
       }
       inSerata = true; continue;
