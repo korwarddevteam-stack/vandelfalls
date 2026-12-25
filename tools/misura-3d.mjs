@@ -95,6 +95,8 @@ const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars']
 const SCHIERA = Object.entries(missione.mappa.risorse).flatMap(([r, x]) => { const dove = missione.mappa.settori.filter((s) => (x.efficacia[s.tipo] ?? 0) > 0 || !Object.keys(x.efficacia).length).sort((p, q) => (x.efficacia[q.tipo] ?? 0) - (x.efficacia[p.tipo] ?? 0)); return dove.length ? Array.from({ length: x.quantita }, (_, i) => [r, dove[i % dove.length].id]) : []; });
 // Salvataggio di prova: tutto superato tranne l'episodio da misurare, che così si apre come la prima volta
 const prova = salvataggioTutti(missioni, v0); prova.missioni_concluse = prova.missioni_concluse.filter((x) => x !== ep); delete prova.episodi[ep];
+// PO-181: «--gioco male» non schiera niente e dà sempre l'ultima risposta: così si misurano anche rapporto e verbale di chi perde
+const male = arg('gioco', '') === 'male'; if (male) SCHIERA.length = 0;
 const esiti = [];
 // Due larghezze alla volta: quattro scene 3D disegnate insieme dal processore si fermavano a vicenda (0.75.0: «fermo su chiamata» a
 // macchina carica, a larghezze sempre diverse, verde al giro dopo)
@@ -140,6 +142,8 @@ async function gira(w) {
       for (const [r, x] of SCHIERA) { await clic(`.unita[data-risorsa="${r}"][aria-pressed="false"]`); await p.waitForTimeout(20); await clic(`[data-settore="${x}"] .settore-punto`); await p.waitForTimeout(20); }
       await controlla(`schierato-${s.o}`); await clic('[data-azione="conferma"]'); continue;
     }
+    // PO-181: la scena del tono passa da sola al rapporto; il tocco dato qui cadeva sul rapporto e lo chiudeva prima del controllo
+    if (s.n === 'tono') { await p.waitForFunction(() => document.querySelector('main')?.dataset.schermata !== 'tono', null, { timeout: 1500 }).catch(() => clic('.scena [data-azione="avanti"]')); continue; }
     if (s.n === 'genere') { await clic('[data-genere]'); continue; }
     if (s.n === 'titolo') { await p.getByRole('button', { name: 'Nuova partita' }).evaluate((e) => e.click()); continue; }
     if (s.n === 'guida') { // PO-173: la guida giocata davvero, prova per prova
@@ -153,7 +157,7 @@ async function gira(w) {
       }
       continue;
     }
-    if (await clic('[data-azione="film-avanti"]') || await clic('[data-conferma]') || (s.n === 'chiamata' && await clic('.opzione')) || await clic('.scena [data-azione="avvia-episodio"]')) continue;
+    if (await clic('[data-azione="film-avanti"]') || await clic('[data-conferma]') || (s.n === 'chiamata' && await clic(male ? '.opzione:last-child' : '.opzione')) || await clic('.scena [data-azione="avvia-episodio"]')) continue;
     for (const a of ['passo', 'rapporto', 'avanti', 'inizia', 'prossimo', 'continua']) if (await clic(`.scena [data-azione="${a}"]`)) { s.fatto = true; break; }
     if (!s.fatto) await clic('.scena button.pulsante');
   }

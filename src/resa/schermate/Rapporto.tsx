@@ -52,7 +52,8 @@ export function Rapporto(p: { m: Missione; r: RapportoOndata; ultima: boolean; p
       ? `Serata persa: ${p.persa.settori.map((s) => t(`settore.${s}`)).join(', ')} al rosso. Da qui non puoi più vincere.`
       : `Serata persa all'ondata ${p.persa.n}: da qui non puoi più vincere.`}</p>
   ) : alLimite ? <p className="avviso buono" data-al-limite="si">Attento all'arancione: con un settore al rosso la serata è persa.</p> : null;
-  const fiducia = p.r.fiducia ? (
+  // a serata persa restano solo le righe che servono: il settore lo dice l'avviso, i punti persi la barra (e36 a 360: 99 px di scroll)
+  const fiducia = p.r.fiducia && !(p.persa && p.r.fiducia < 0) ? (
     <p className={p.r.fiducia > 0 ? 'bene' : 'male'} data-premio-fiducia={p.r.fiducia}>
       {/* C39-07: quale settore è degenerato (rosso C39R07: «un settore è degenerato») */}
       Fiducia {p.r.fiducia > 0 ? `+${p.r.fiducia}: nessun settore scoperto` : spento('C39R07') ? `${p.r.fiducia}: ${-p.r.fiducia === 1 ? 'un settore è degenerato' : `${-p.r.fiducia} settori sono degenerati`}`
@@ -87,10 +88,10 @@ export function Rapporto(p: { m: Missione; r: RapportoOndata; ultima: boolean; p
       </ul>
       </div>
       {spento('C42F01') && fiducia}
-      {riposo.length > 0 && !p.ultima && (
+      {riposo.length > 0 && !p.ultima && !p.persa && (
         <p className="riposo"><Icona di={Moon} />A riposo nella prossima ondata: {riposo.map(([r, n]) => quante(n, r)).join(', ')}</p>
       )}
-      {!p.ultima && (
+      {!p.ultima && !p.persa && (
         <p className="tenue" data-disponibili="prossima">Disponibili nella prossima ondata: {Object.entries(p.prossime).map(([r, n]) => quante(n, r)).join(', ')}</p>
       )}
       {p.riparti && !p.ultima ? (
