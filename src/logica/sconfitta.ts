@@ -1,4 +1,4 @@
-// PO-180: perché si perde. L'esito dipende dalla tensione più alta vista nella serata: se in un'ondata un settore supera la
+// PO-181: perché si perde. L'esito dipende dalla tensione più alta vista nella serata: se in un'ondata un settore supera la
 // soglia (sogliaTensione) l'episodio è perso, anche se poi si calma. Qui si dice in quale ondata e in quali settori è successo,
 // così il rapporto lo mostra subito e il verbale lo ripete. Pura: legge i rapporti, non cambia niente.
 import { spento } from '../interruttori.ts';

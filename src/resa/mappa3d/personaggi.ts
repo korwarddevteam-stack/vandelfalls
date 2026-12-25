@@ -10,7 +10,7 @@ const TESTA = new SphereGeometry(0.5, 20, 16), PALLA = new SphereGeometry(0.5, 1
 export interface Aspetto { chi: 'm' | 'f' | 'vice' }
 
 export class Personaggio {
-  readonly gruppo = new Group(); #testa = new Group(); #busto = new Group(); #braccia: Record<'sx' | 'dx', { spalla: Group; gomito: Group }>; #ciglia: Group; #bocche: Record<'su' | 'dritta' | 'giu', Group>; #palpebre: Group; #fase: number; #umore: Umore = 'calmo'; readonly chi: Aspetto['chi'];
+  readonly gruppo = new Group(); #testa = new Group(); #busto = new Group(); #braccia: Record<'sx' | 'dx', { spalla: Group; gomito: Group }>; #ciglia: Group; #bocche: Record<'su' | 'dritta' | 'giu', Group>; #palpebre: Group; #aperta: Group; #posa = new Map<Group, [number, number, number]>(); #prima: number | null = null; #voce = false; #fase: number; #umore: Umore = 'calmo'; #bocca: 'su' | 'dritta' | 'giu' = 'dritta'; readonly chi: Aspetto['chi'];
   constructor(a: Aspetto) {
     this.chi = a.chi; this.#fase = a.chi === 'vice' ? 2.1 : 0.4;
     const vice = a.chi === 'vice', donna = a.chi === 'f', giacca = vice ? col('divisa-vice') : col('--ciano'), scuro = col('inchiostro'), pelle = col('pelle-1'), oro = col('--giallo'), bianco = col('--bianco'), chioma = col(donna ? 'capelli-2' : 'capelli-1');
@@ -44,6 +44,7 @@ export class Personaggio {
     this.#ciglia = new Group(); this.#ciglia.add(riga(0.2, -0.17, 0.635, 0.05), riga(0.2, 0.17, 0.635, -0.05)); this.#testa.add(this.#ciglia);
     const bocca = (piega: number) => { const c = nuovo(); for (let i = -3; i <= 3; i++) c.aggiungi(PALLA, scuro, posa(i * 0.034, 0.15 + piega * (i * i - 4) * 0.0062, 0.372 - Math.abs(i) * 0.005, 0.064, 0.03, 0.05), 0); return c.fine(false); };
     this.#bocche = { dritta: bocca(0.25), su: bocca(1), giu: bocca(-1) }; this.#testa.add(...Object.values(this.#bocche));
+    { const c = nuovo(); metti(c, PALLA, scuro, 0, 0, 0, 0.21, 0.19, 0.07, 0); metti(c, PALLA, col('--magenta'), 0, -0.045, 0.012, 0.13, 0.08, 0.06, 0); this.#aperta = c.fine(false); this.#aperta.position.set(0, vice ? 0.12 : 0.145, 0.365); this.#aperta.visible = false; this.#testa.add(this.#aperta); }
     const pal = nuovo(); for (const l of [-1, 1]) metti(pal, PALLA, pelle, l * 0.16, 0.5, 0.345, 0.21, 0.19, 0.14, 0); this.#palpebre = pal.fine(false); this.#testa.add(this.#palpebre);
     this.#busto.add(this.#testa);
 
@@ -57,20 +58,30 @@ export class Personaggio {
     this.gruppo.traverse((o) => { o.castShadow = false; });
   }
 
-  umore(u: Umore) {
+  umore(u: Umore, subito = true) {
+    if (!subito && u === this.#umore) return;
     this.#umore = u; const { sx, dx } = this.#braccia, vice = this.chi === 'vice', b = u === 'fiero' ? 'su' : u === 'calmo' ? 'dritta' : 'giu';
-    for (const [k, g] of Object.entries(this.#bocche)) g.visible = k === b;
+    this.#bocca = b; const prima = [sx, dx].flatMap((x) => [x.spalla, x.gomito]).map((g) => [g, g.rotation.x, g.rotation.y, g.rotation.z] as const);
     const [a, c] = this.#ciglia.children as [Group, Group], giro = u === 'teso' ? -0.32 : u === 'sconfitto' ? 0.34 : vice ? -0.12 : 0.04; a.rotation.z = giro; c.rotation.z = -giro; this.#ciglia.position.y = u === 'teso' ? -0.035 : u === 'fiero' ? 0.04 : 0;
     if (vice && u !== 'sconfitto') { sx.spalla.rotation.set(-0.75, 0.1, 0.28); sx.gomito.rotation.set(-1.1, 0, 1.25); dx.spalla.rotation.set(-0.62, -0.1, -0.28); dx.gomito.rotation.set(-1.25, 0, -1.25); } // braccia conserte
     else if (u === 'fiero' || (u === 'calmo' && !vice)) { sx.spalla.rotation.set(0.15, 0, -0.62); sx.gomito.rotation.set(-0.5, 0, 1.35); dx.spalla.rotation.set(0.15, 0, 0.62); dx.gomito.rotation.set(-0.5, 0, -1.35); } // mani sui fianchi
     else if (u === 'teso') { sx.spalla.rotation.set(-0.2, 0, -0.18); sx.gomito.rotation.set(-0.35, 0, 0.1); dx.spalla.rotation.set(-1.25, 0, 0.5); dx.gomito.rotation.set(-2.1, 0, -0.35); } // la radio all'orecchio
     else { sx.spalla.rotation.set(0.05, 0, -0.1); sx.gomito.rotation.set(-0.15, 0, 0); dx.spalla.rotation.set(0.05, 0, 0.1); dx.gomito.rotation.set(-0.15, 0, 0); }
-    this.muovi(0);
+    // Le braccia ci arrivano, non scattano (PO-178); alla prima posa e senza movimento sono già lì
+    for (const [g, x, y, z] of prima) { this.#posa.set(g, [g.rotation.x, g.rotation.y, g.rotation.z]); if (!subito && this.#prima !== null) g.rotation.set(x, y, z); }
+    if (subito) this.muovi(0);
   }
+  /** Per il ritratto: a bocca aperta. */
+  spalanca() { for (const g of Object.values(this.#bocche)) g.visible = false; this.#aperta.visible = true; }
+  /** Parla: la bocca si apre e si chiude, la testa accompagna. */
+  voce(si: boolean) { this.#voce = si; }
   /** Respiro, sguardo, palpebre. */
   muovi(t: number) {
     const q = t + this.#fase * 3, giu = this.#umore === 'sconfitto' ? 0.24 : 0;
-    this.#busto.scale.y = 1 + 0.008 * Math.sin(q * 1.7); this.#testa.rotation.set(giu + 0.03 * Math.sin(q * 0.9), 0.16 * Math.sin(q * 0.43) + 0.07 * Math.sin(q * 1.1), 0.03 * Math.sin(q * 0.6)); this.#busto.rotation.y = 0.035 * Math.sin(q * 0.5);
+    const dt = Math.min(0.1, Math.max(0, t - (this.#prima ?? t))), passo = 1 - Math.exp(-dt * 7); this.#prima = t;
+    for (const [g, [x, y, z]] of this.#posa) g.rotation.set(g.rotation.x + (x - g.rotation.x) * passo, g.rotation.y + (y - g.rotation.y) * passo, g.rotation.z + (z - g.rotation.z) * passo);
+    const apre = this.#voce ? Math.max(0, Math.sin(q * 11) * 0.6 + Math.sin(q * 17.3) * 0.5) : 0; this.#aperta.visible = apre > 0.2; this.#aperta.scale.y = Math.min(1, 0.35 + apre); for (const [k, g] of Object.entries(this.#bocche)) g.visible = !this.#aperta.visible && k === this.#bocca;
+    this.#busto.scale.y = 1 + 0.008 * Math.sin(q * 1.7); this.#testa.rotation.set(giu + 0.03 * Math.sin(q * 0.9) + (this.#voce ? 0.035 * Math.sin(q * 5.3) : 0), 0.16 * Math.sin(q * 0.43) + 0.07 * Math.sin(q * 1.1), 0.03 * Math.sin(q * 0.6)); this.#busto.rotation.y = 0.035 * Math.sin(q * 0.5);
     this.#palpebre.visible = q % 3.7 > 3.58;
   }
 }

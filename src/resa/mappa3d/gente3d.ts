@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { creaCaso } from '../../logica/caso.ts';
 import { col, comuni, fumetto, posa } from './materiali.ts';
 import { STADIO } from './luoghi.ts';
+import { abbina, dolce } from './passaggi.ts';
 import { latoDi, posto, type ClubDueColori, type Lato } from './stadio3d.ts';
 
 /** Sagoma alta 1. «pelle» dice di che colore è il pezzo e come si muove: 0 maglia, 1 viso e mani, 2 e 3 le gambe, 4 capelli, 5 e 6 le braccia. */
@@ -150,14 +151,37 @@ export class Partita {
   }
 }
 
-/** Gruppi fermi (piazzale, unità schierate, chi sta davanti a un furgone): posizioni decise da chi li usa. */
+export interface Persona { x: number; y?: number; z: number; h: number; colore: Color; giro?: number; salto?: number; /** da che parte arriva e se ne va */ fuori?: readonly [number, number] }
+interface Mossa { p: Persona; da: Persona; a: Persona; verso: number; ritardo: number; dura: number; /** 1 arriva da fuori, −1 se ne va */ fuori: 0 | 1 | -1 }
+
+/** Gruppi fermi (piazzale, unità schierate, chi sta davanti a un furgone): posizioni decise da chi li usa. Dopo una risposta
+ *  (PO-178) chi cambia posto ci va a piedi, chi serve arriva di corsa, chi non serve più se ne va. */
 export class Gruppo {
-  readonly gente: InstancedMesh;
-  readonly massimo: number;
+  readonly gente: InstancedMesh; readonly massimo: number; #ora: Persona[] = []; #mosse: Mossa[] = []; #t = 0;
   constructor(massimo: number) { this.massimo = massimo; this.gente = maglia(massimo, true); quanti(this.gente, 0); this.gente.frustumCulled = false; }
-  metti(xs: { x: number; y?: number; z: number; h: number; colore: Color; giro?: number; salto?: number }[]) {
+  get vivo() { return this.#mosse.length > 0; }
+  #scrivi(xs: readonly { q: Persona; cammina: number }[]) {
     const s = this.gente.geometry.getAttribute('salto') as InstancedBufferAttribute, n = Math.min(xs.length, this.massimo);
-    for (let i = 0; i < n; i++) { const q = xs[i]!; this.gente.setMatrixAt(i, posa(q.x, q.y ?? 0.15, q.z, q.h, q.h, q.h, q.giro ?? 0)); this.gente.setColorAt(i, q.colore); s.setXY(i, i * 1.7, q.salto ?? 0.02); }
+    for (let i = 0; i < n; i++) { const { q, cammina } = xs[i]!; this.gente.setMatrixAt(i, posa(q.x, q.y ?? 0.15, q.z, q.h, q.h, q.h, q.giro ?? 0)); this.gente.setColorAt(i, q.colore); s.setXYZ(i, i * 1.7, q.salto ?? 0.02, cammina); }
     quanti(this.gente, n); this.gente.instanceMatrix.needsUpdate = true; s.needsUpdate = true; if (this.gente.instanceColor) this.gente.instanceColor.needsUpdate = true;
+  }
+  metti(xs: Persona[], vivo = false) {
+    const prima = this.#ora, dopo = xs.slice(0, this.massimo); this.#ora = dopo; this.#mosse = []; this.#t = 0;
+    if (!vivo) { this.#scrivi(dopo.map((q) => ({ q, cammina: 0 }))); return; }
+    const con = (q: Persona) => ({ ...q, tinta: `${q.colore.getHex()}/${Math.round(q.h)}` }), { da, via } = abbina(prima.map(con), dopo.map(con));
+    const fuori = (q: Persona): Persona => { const [x, z] = q.fuori ?? [q.x < 0 ? -14 : 14, 5]; return { ...q, x: q.x + x, z: q.z + z }; };
+    const mossa = (p: Persona, a: Persona, i: number, f: Mossa['fuori']): Mossa => { const d = Math.hypot(a.x - p.x, a.z - p.z); return { p: f < 0 ? p : a, da: p, a, verso: Math.atan2(a.x - p.x, a.z - p.z), ritardo: d < 0.3 ? 0 : (i % 7) * 0.05, dura: d < 0.3 ? 0.01 : Math.min(1.5, Math.max(0.5, d / 10)), fuori: f }; };
+    this.#mosse = [...dopo.map((q, i) => { const k = da[i]; return k === null || k === undefined ? mossa(fuori(q), q, i, 1) : mossa(prima[k]!, q, i, 0); }), ...via.map((k, i) => mossa(prima[k]!, fuori(prima[k]!), i, -1))].slice(0, this.massimo);
+    this.muovi(0);
+  }
+  muovi(dt: number) {
+    if (!this.#mosse.length) return;
+    this.#t += dt; let aperte = 0;
+    const xs = this.#mosse.map(({ p, da, a, verso, ritardo, dura, fuori }) => {
+      const k = Math.min(1, Math.max(0, (this.#t - ritardo) / dura)), e = dolce(k), va = k < 1 && dura > 0.1, bordo = fuori > 0 ? k : fuori < 0 ? 1 - k : 1; if (k < 1) aperte++;
+      const ya = da.y ?? 0.15, h = Math.max(0.001, p.h * Math.min(1, bordo * 6));
+      return { q: { ...p, x: da.x + (a.x - da.x) * e, y: ya + ((a.y ?? 0.15) - ya) * e, z: da.z + (a.z - da.z) * e, h, giro: va ? verso : a.giro ?? 0 }, cammina: va ? 1 : 0 };
+    });
+    if (aperte) this.#scrivi(xs); else this.metti(this.#ora);
   }
 }

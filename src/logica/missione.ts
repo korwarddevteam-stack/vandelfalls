@@ -51,7 +51,7 @@ export interface InCorso {
   fisse?: Disposizione;                 // unità fisse già piazzate, per risorsa e settore (D-082); assente nei salvataggi vecchi
   partenze?: Record<number, InCorso>;   // stato all'inizio di ogni ondata, per ripartire da lì (PO-060); assente nei salvataggi vecchi
   seme?: number;                        // D-241: seme di partita (partita.ts); 0 o assente = la partita classica
-  ultima?: Disposizione;                // PO-180: schieramento con cui si è chiusa l'ondata prima («Come prima», ripeti.ts); facoltativo, SAVE_VERSION invariata
+  ultima?: Disposizione;                // PO-181: schieramento con cui si è chiusa l'ondata prima («Come prima», ripeti.ts); facoltativo, SAVE_VERSION invariata
   mosse?: string[];                     // D-241 idea B: «ondata:chiamata» dopo cui la mossa è stata fatta (mossa.ts); SAVE_VERSION 4
 }
 
@@ -247,7 +247,7 @@ export function chiudiOndata(m: Missione, prima: InCorso, d: Dich): InCorso {
   // PO-094 (D-113): la fiducia premia il risultato dell'ondata: +1 se nessun settore è scoperto, −1 per ogni settore che degenera.
   // Prima la davano solo le scelte, e chi proteggeva la città la perdeva. Rosso __NO_PO094.
   const degenerati = settoriDegenerati(m, { tensione, scoperto }).length;
-  // PO-180: nessun premio nell'ondata in cui la serata sfugge di mano (54 sconfitte su 1613 simulate davano +1). Rosso __NO_C180F01.
+  // PO-181: nessun premio nell'ondata in cui la serata sfugge di mano (54 sconfitte su 1613 simulate davano +1). Rosso __NO_C180F01.
   const persa = !spento('C180F01') && massimo > sogliaTensione(m) && Number(s.variabili[VAR_TENSIONE]) <= sogliaTensione(m);
   const premio = spento('PO094') || !d.has(VAR_FIDUCIA) ? 0 : degenerati ? -degenerati : Object.values(scoperto).every((x) => x === 0) && !persa ? 1 : 0;
   const base: RapportoOndata = spento('C10P01') ? { n: s.ondata, scoperto, tensione, aRiposo } : { n: s.ondata, scoperto, tensione, aRiposo, picco };
@@ -295,6 +295,14 @@ export function riprendiDallOndata(s: InCorso, n: number): InCorso | null {
   const p = s.partenze?.[n];
   if (!p) return null;
   return { ...p, seme: semeRipartenza(s.seme ?? 0, n), partenze: Object.fromEntries(Object.entries(s.partenze ?? {}).filter(([k]) => Number(k) <= n)) };
+}
+
+/** PO-181: l'episodio dalla prima ondata, senza rifare il briefing; è un tentativo nuovo, non una ripartenza (obiettivo «filato»). */
+export function ricominciaMissione(s: InCorso): InCorso | null {
+  const r = riprendiDallOndata(s, 1);
+  if (!r) return null;
+  const { partenze: _, ...inizio } = r;
+  return { ...inizio, partenze: { 1: inizio } };
 }
 
 export interface EsitoMissione { esito: Esito; variabili: Variabili; rapporti: RapportoOndata[]; scelte: InCorso['scelte'] }

@@ -1,9 +1,10 @@
-// PO-180: la sconfitta si capisce (sconfitta.ts, premio in missione.ts) e «Come prima» rimette lo schieramento (ripeti.ts).
+// PO-181: la sconfitta si capisce (sconfitta.ts, premio in missione.ts) e «Come prima» rimette lo schieramento (ripeti.ts).
 import { afterEach, describe, expect, it } from 'vitest';
 import { leggiDati } from '../tools/dati-disco.mjs';
 import { variabiliIniziali } from '../src/logica/condizioni.ts';
-import { chiamateAperte, chiudiOndata, controllaDisposizione, disponibili, giocaMissione, iniziaMissione, missioneFinita, opzioniValide, rispondi, schiera, sogliaTensione } from '../src/logica/missione.ts';
+import { chiamateAperte, chiudiOndata, controllaDisposizione, disponibili, giocaMissione, iniziaMissione, missioneFinita, opzioniValide, ricominciaMissione, riprendiDallOndata, rispondi, schiera, sogliaTensione } from '../src/logica/missione.ts';
 import { ondataDecisiva, settoriPersi } from '../src/logica/sconfitta.ts';
+import { ripartito } from '../src/logica/obiettivi.ts';
 import { faseDi } from '../src/resa/partita.ts';
 import { comePrima } from '../src/logica/ripeti.ts';
 import { casuale } from '../src/logica/bot.ts';
@@ -19,7 +20,7 @@ afterEach(() => { delete g.__NO_C180S01; delete g.__NO_C180F01; });
 
 const partite = () => ms.flatMap((m) => Array.from({ length: 30 }, (_, k) => ({ m, r: giocaMissione(m, v0, dich, casuale(creaCaso(`po180:${m.id}:${k}`), dich), k + 1) })));
 
-describe('sconfitta comprensibile (PO-180)', () => {
+describe('sconfitta comprensibile (PO-181)', () => {
   const senzaCausa = () => partite().filter(({ m, r }) => r.esito.fallita && r.variabili.tensione_max as number > sogliaTensione(m) && !ondataDecisiva(m, r.rapporti)).length;
   it('ogni sconfitta per tensione dice ondata e settore; chi vince non ne ha', () => {
     expect(senzaCausa()).toBe(0);
@@ -36,7 +37,7 @@ describe('sconfitta comprensibile (PO-180)', () => {
   });
 });
 
-describe('«Come prima» (PO-180)', () => {
+describe('«Come prima» (PO-181)', () => {
   it('sempre valido, mai più unità di prima o di quelle libere, tutte rimesse se bastano', () => {
     let viste = 0, parziali = 0;
     for (const m of ms) for (let k = 0; k < 10; k++) {
@@ -63,7 +64,7 @@ describe('«Come prima» (PO-180)', () => {
   });
 });
 
-describe('conto delle chiamate (PO-180)', () => {
+describe('conto delle chiamate (PO-181)', () => {
   /** Quante volte il totale cresce subito dopo un imprevisto, o la chiamata dopo salta un numero. */
   const salti = () => {
     let n = 0, visti = 0;
@@ -84,4 +85,17 @@ describe('conto delle chiamate (PO-180)', () => {
   };
   it('un imprevisto non fa saltare il conto', () => { delete g.__NO_C180N01; expect(salti()).toBe(0); });
   it('rosso __NO_C180N01: il conto salta', () => { g.__NO_C180N01 = true; try { expect(salti()).toBeGreaterThan(0); } finally { delete g.__NO_C180N01; } });
+});
+
+describe('ricominciare dal rapporto (PO-181)', () => {
+  it('è un tentativo nuovo dalla prima ondata; «Riparti» invece resta una ripartenza', () => {
+    for (const m of ms) {
+      let s = iniziaMissione(m, v0, dich, 7);
+      s = schiera(m, s, {}); for (let q = chiamateAperte(m, s)[0]; q; q = chiamateAperte(m, s)[0]) s = rispondi(m, s, q.id, opzioniValide(q, s, m)[0]!.id, dich);
+      s = chiudiOndata(m, s, dich);
+      const r = ricominciaMissione(s)!;
+      expect([r.ondata, r.rapporti.length, r.scelte.length, comePrima(m, r)]).toEqual([1, 0, 0, null]);
+      expect(r.seme).not.toBe(s.seme); expect(ripartito(r)).toBe(false); expect(ripartito(riprendiDallOndata(s, 2)!)).toBe(true);
+    }
+  });
 });

@@ -60,8 +60,9 @@ export const PASSI_GRAFICA = {
     const f = Object.fromEntries(['dist-3d/index.html', 'dist-3d/sw.js', ...readdirSync('dist-3d/assets').filter((x) => /\.(js|css|html)$/.test(x)).map((x) => `dist-3d/assets/${x}`)].map((p) => [p, readFileSync(p, 'utf8')]));
     const guai = [...controllaEmail(f), ...controllaNome(f), ...await giraOffline('dist-3d')];
     if (!Object.keys(f).some((p) => p.includes('Mappa3D'))) guai.push('tre-d: il 3D non è nella build da pubblicare');
-    const misura = (...a) => promisify(execFile)('node', ['tools/misura-3d.mjs', '--episodio', 'e01', ...a]).then((r) => [true, r.stdout], (e) => [false, `${e.stdout}${e.stderr}`]);
+    const misura = (...a) => promisify(execFile)('node', ['tools/misura-3d.mjs', ...a, '--episodio', 'e01']).then((r) => [true, r.stdout], (e) => [false, `${e.stdout}${e.stderr}`]);
     const [bene, testo] = await misura('--larghezze', [...larghezzeGiro(), 1575].join(',')); /* 1575: computer (PO-175) */ if (!bene) guai.push(`tre-d: ${testo.slice(0, 1500)}`);
+    const [serata, detto] = await misura('--episodio', 'e02', '--serata', 'si', '--larghezze', '360,1575'); if (!serata) guai.push(`tre-d/serata: ${detto.slice(0, 1500)}`); // PO-178 C: obiettivi, carriera, serata a sorpresa
     for (const rosso of ['tocco', 'cartelli', 'leggibile', 'vuota', 'scorre', 'largo']) if (!(await misura('--larghezze', String(rosso === 'largo' ? 1575 : larghezzeGiro()[0]), '--rosso', rosso, '--fino', 'schieramento'))[0]) guai.push(`tre-d/${rosso} è cieco`);
     return guai;
   },

@@ -100,7 +100,7 @@ export function sezioniBilancio(p: { m: Missione; esito: EsitoMissione; stelle: 
         <p data-requisito={p.stelle === 0 && !spento('C4303') ? 'esito' : manca ? manca.var : 'nessuno'}>
           {!lista ? 'Hai tutte e tre le stelle.'
             // C43-03 (D-196): con 0 stelle (episodio fallito) manca la prima, non la seconda. Rosso C4303: «Per la seconda stella».
-            // PO-180: dice la regola che ha deciso la serata, coi colori della scala. Rosso C180S01: la frase di prima.
+            // PO-181: dice la regola che ha deciso la serata, coi colori della scala. Rosso C180S01: la frase di prima.
             : p.stelle === 0 && !spento('C4303') && ondataDecisiva(p.m, p.esito.rapporti) ? `Per la prima stella nessun settore deve passare ${il(COLORI[livello(sogliaTensione(p.m))]!)}, in nessuna ondata.`
             : p.stelle === 0 && !spento('C4303') ? 'Per la prima stella porta a termine la serata senza perderla.'
             : manca ? (manca.confronto === 'altro' ? 'Serve un altro esito della serata.' : requisitoInParole(manca, p.stelle >= 2 ? 3 : 2))

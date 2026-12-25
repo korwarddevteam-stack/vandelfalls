@@ -16,7 +16,7 @@ export function faseDi(m: Missione, s: InCorso): Fase {
   const aperte = chiamateAperte(m, s);
   const risposte = Object.keys(s.risposte).length;
   if (aperte.length) {
-    // PO-180: l'imprevisto non era nel conto e lo faceva saltare («3/5» poi «4/6»): ora non conta, si chiama «imprevisto».
+    // PO-181: l'imprevisto non era nel conto e lo faceva saltare («3/5» poi «4/6»): ora non conta, si chiama «imprevisto».
     // Rosso C180N01: nel conto, come prima.
     const fuori = (id: string) => !spento('C180N01') && !!m.ondate[s.ondata - 1]!.chiamate?.find((c) => c.id === id)?.imprevisto;
     const fatte = spento('C180N01') ? risposte : Object.keys(s.risposte).filter((id) => !fuori(id)).length, restano = aperte.filter((c) => !fuori(c.id)).length;

@@ -71,7 +71,7 @@ export function scenaOndata(cx: ContestoOndata): ScenaApp {
         onTogli: (r: string, s: string) => cx.cambiaBozza({ ...bozza, [r]: { ...bozza[r], [s]: spento('C46R01') ? 0 : Math.max(0, (bozza[r]?.[s] ?? 0) - 1) } }),
       }),
     };
-    // PO-180: solo a schieramento vuoto e senza mosse da annullare. Rosso C180R01: niente.
+    // PO-181: solo a schieramento vuoto e senza mosse da annullare. Rosso C180R01: niente.
     const prima = spento('C180R01') || cx.annulla || Object.keys(bozza).some((r) => usate(bozza, r) > 0) ? null : comePrima(m, ic);
     corpo = <Schieramento ripeti={prima ? () => { cx.setAvviso(null); cx.cambiaBozza(prima); } : null} riepilogoAperto={cx.setRiepilogoAperto} m={m} ic={ic} d={bozza} scelta={sel} avviso={avviso} scegli={(r) => { cx.setScelta(r); cx.setAvviso(null); }} metti={metti} azzera={() => cx.cambiaBozza({})} annulla={cx.annulla}
       conferma={() => { cx.setAvviso(null); const ora = icOra(); if (ora && !ora.disposizione && ora.ondata === ic.ondata) conIc(schiera(m, ora, bozza)); }} />;

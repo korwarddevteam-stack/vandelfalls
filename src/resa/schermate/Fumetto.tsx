@@ -54,7 +54,7 @@ export function Mittente(p: { icona: LucideIcon; nome: string; etichetta?: strin
   return (
     <div className="chi">
       {/* D-118: nel briefing al posto dell'avatar c'è la vignetta della fonte (luogo e chi parla), alta come l'avatar */}
-      {p.figura ? <span className="figura-fonte" data-figura-fonte>{p.figura}</span> : <span className={`avatar${p.vice ? ' vice' : ''}`}>{p.chi ? <Figura nome={p.chi} di={p.icona} /> : <Icona di={p.icona} />}</span>}
+      {p.figura ? <span className="figura-fonte" data-figura-fonte>{p.figura}</span> : <span className={`avatar${p.vice ? ' vice' : ''}`}>{p.chi ? <Figura nome={p.chi} di={p.icona} parla /> : <Icona di={p.icona} />}</span>}
       <div>
         <div className="chi-nome">{p.nome}</div>
         {p.etichetta && <span className="etichetta">{p.etichetta}</span>}

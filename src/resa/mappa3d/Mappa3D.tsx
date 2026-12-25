@@ -14,12 +14,13 @@ import { livello } from '../partita.ts';
 import { disponiCartelli } from './cartelli.ts';
 import { coloriDi } from './colori.ts';
 import { coseDi, doveGuardare } from './copione.ts';
+import { meteoDi } from './meteo.ts';
 import { Mondo } from './mondo.ts';
 import { piantaDi } from './pianta.ts';
 import { luceDi, scenaDi, type Vista3D } from './regia.ts';
 import { TastoSchermo } from '../TastoSchermo.tsx';
 import { TastoSuoni } from '../TastoSuoni.tsx';
-import { suona, sottofondo } from '../suoni.ts';
+import { suona, suoniAccesi, sottofondo } from '../suoni.ts';
 import { effettoDi, fondoDi, type Istante } from './sonoro.ts';
 
 const PAROLE = ['calma', 'tranquilla', 'mossa', 'tesa', 'molto tesa', 'critica'];
@@ -106,19 +107,23 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
 
   const { ondata, storia, aperta } = vista, piena = useMemo(() => follaDellOndata(p.m, ondata), [p.m, ondata]), momento = luceDi(p.m, ondata, piena), folla = p.vuota ? { spalti: 'vuoti' as const, cortei: [] } : piena;
   const uno = p.m.id === 'e01', base = scenaDi(uno ? storia : null, uno ? aperta?.id : undefined), scena = JSON.stringify({ ...(settori.some((s) => s.id === 'piazzale') ? base : { ...base, piazzale: 0 }), ...vista.scena }), cose = JSON.stringify(vista.cose ?? coseDi(p.m, storia, aperta));
+  const tempo = storia || aperta ? meteoDi(p.m.id, ondata, storia, aperta?.id) : 'sereno';
   const livelli = Object.fromEntries(settori.map((s) => [s.id, p.tensione ? livello(p.tensione[s.id] ?? 0) : null]));
-  const stato = JSON.stringify([momento, scena, folla, livelli, p.accesi, p.presenze, vista.cortina, vista.film, cose, pronta, vista.chi, vista.umore, vista.umoreVice, vista.spento, vista.festa]);
+  const stato = JSON.stringify([momento, scena, folla, livelli, p.accesi, p.presenze, vista.cortina, vista.film, cose, pronta, vista.chi, vista.umore, vista.umoreVice, vista.spento, vista.festa, vista.parla, tempo]);
+  // Una risposta in più nella stessa ondata, o il passo della guida: il cambio si racconta, non scatta (PO-178)
+  const capitolo = useRef({ chi: '', n: 0 });
   useEffect(() => {
-    mondo.current?.imposta({ momento, scena: JSON.parse(scena), folla, livelli, accesi: p.accesi ?? [], presenze: p.presenze ?? null, cortina: !!vista.cortina, film: !!vista.film, cose: JSON.parse(cose), chi: vista.chi, umore: vista.umore, umoreVice: vista.umoreVice, spento: vista.spento ?? 0, festa: !!vista.festa }); ridis.current();
+    const chi = `${vista.film ? 'film' : ''}|${p.m.id}|${ondata}|${storia ? '' : 'guida'}`, n = storia?.scelte.length ?? 0, mosso = !fermo() && pronta && capitolo.current.chi === chi, racconta = mosso && !vista.film && (storia ? n === capitolo.current.n + 1 : !!vista.scena); capitolo.current = { chi, n };
+    mondo.current?.imposta({ racconta, vivo: mosso, parla: !!vista.parla && !fermo(), tempo, momento, scena: JSON.parse(scena), folla, livelli, accesi: p.accesi ?? [], presenze: p.presenze ?? null, cortina: !!vista.cortina, film: !!vista.film, cose: JSON.parse(cose), chi: vista.chi, umore: vista.umore, umoreVice: vista.umoreVice, spento: vista.spento ?? 0, festa: !!vista.festa }); ridis.current();
   }, [stato]);
   // Che cosa si sente (PO-175): il fondo segue la scena, gli effetti i cambi di schermata
-  const istante = useRef<Istante | null>(null), fondo = JSON.stringify(fondoDi(ripresa, folla));
+  const istante = useRef<Istante | null>(null), fondo = JSON.stringify(fondoDi(ripresa, folla, tempo));
   useEffect(() => { sottofondo(JSON.parse(fondo)); }, [fondo]);
-  useEffect(() => () => sottofondo({ folla: 0, cori: 0, citta: 0, sala: 0 }), []);
+  useEffect(() => () => sottofondo({ folla: 0, cori: 0, citta: 0, sala: 0, pioggia: 0 }), []);
   useEffect(() => {
     const casa = palco.current?.parentElement; if (!casa) return;
     const ora = { schermata: casa.dataset.schermata ?? '', chiamata: aperta?.id ?? '', urgente: !!casa.querySelector('.scena .timbro'), ripresa, umore: vista.umore ?? '' }, quale = effettoDi(istante.current, ora);
-    istante.current = ora; if (quale) suona(quale);
+    istante.current = ora; if (quale) suona(quale); if (quale === 'urgente' && suoniAccesi()) navigator.vibrate?.([70, 60, 70]); // sul telefono la chiamata urgente si sente anche in mano
   });
   const primaRipresa = useRef(true);
   useEffect(() => { if (!pronta) return; ridis.current(); if (mondo.current?.inquadra(ripresa, fermo() || primaRipresa.current || !!vista.taglio) && !fermo()) tela.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }); primaRipresa.current = false; ridis.current(); }, [ripresa, pronta]);
@@ -144,7 +149,7 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
   const suDito = (e: PointerEvent) => { dita.current.delete(e.pointerId); };
 
   return (
-    <div className={`palco${vista.film ? ' film' : ''}${generale ? ' generale' : ''}${p.mossa ? ' mossa' : ''}`} ref={palco} role="group" aria-label="Mappa tattica" data-mappa="3d" data-larghi={Object.keys(p.m.mappa.risorse).length > 3 || undefined} data-pronta={pronta || rotto ? 'si' : 'no'} data-ripresa={ripresa} data-momento={momento} data-scena3d={scena} data-cose={cose}
+    <div className={`palco${vista.film ? ' film' : ''}${generale ? ' generale' : ''}${p.mossa ? ' mossa' : ''}`} ref={palco} role="group" aria-label="Mappa tattica" data-mappa="3d" data-larghi={Object.keys(p.m.mappa.risorse).length > 3 || undefined} data-pronta={pronta || rotto ? 'si' : 'no'} data-ripresa={ripresa} data-momento={momento} data-scena3d={scena} data-cose={cose} data-tempo={tempo}
       onPointerDown={giuDito} onPointerMove={muoviDito} onPointerUp={suDito} onPointerCancel={suDito} onPointerLeave={suDito} onClickCapture={(e) => { if (mosso.current) { e.stopPropagation(); e.preventDefault(); mosso.current = false; } }}>
       <canvas className="palco-tela" ref={tela} aria-hidden="true" />
       {!vista.film && settori.map((s) => {

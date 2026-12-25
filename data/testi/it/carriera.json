@@ -1,0 +1,22 @@
+{
+  "serata.titolo": "Serata a sorpresa",
+  "serata.invito": "Tre ondate dagli episodi che hai superato, ogni giorno diverse. Non cambiano la storia.",
+  "serata.chiusa": "Si apre quando hai superato tre episodi.",
+  "serata.gioca": "Gioca la serata",
+  "serata.rigioca": "Rigioca la serata",
+  "serata.prossima": "Prossima ondata",
+  "serata.chiudi": "Chiudi la serata",
+  "serata.finita": "Serata chiusa",
+  "serata.migliore": "La tua serata migliore",
+  "serata.oggi": "Oggi",
+  "serata.giocate": "Serate giocate",
+  "obiettivi.titolo": "Obiettivi",
+  "obiettivi.coperte": "Ondate senza settori scoperti: almeno",
+  "obiettivi.risparmio": "Unità impegnate dalle tue risposte: al massimo",
+  "obiettivi.risparmio.zero": "Nessuna unità impegnata dalle tue risposte",
+  "obiettivi.filato": "Episodio superato senza ripartire da un'ondata",
+  "obiettivi.preso": "preso",
+  "obiettivi.da_prendere": "da prendere",
+  "carriera.titolo": "La tua carriera",
+  "carriera.stagione": "Stagione"
+}

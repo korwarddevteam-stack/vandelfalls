@@ -40,7 +40,7 @@ export function useWizard(attivo: boolean, genere: 'm' | 'f') {
   const fatta = (p: Passo) => setS((x) => (PASSI[x.passo] === p && !x.fatte.includes(p) ? { ...x, fatte: [...x.fatte, p], inMano: false } : x));
   const conSquadra = s.fatte.includes('schiera'), r = RACCONTO[passo];
   const vista: Vista3D = {
-    ondata: passo === 'tu' || passo === 'verdetto' ? 2 : 1, storia: null, film, chi: genere, umore: passo === 'verdetto' ? 'fiero' : 'calmo', umoreVice: 'calmo', taglio: r?.ripresa === 'sala',
+    ondata: passo === 'tu' || passo === 'verdetto' ? 2 : 1, storia: null, film, chi: genere, umore: passo === 'verdetto' ? 'fiero' : 'calmo', umoreVice: 'calmo', parla: true, taglio: r?.ripresa === 'sala',
     ripresa: r?.ripresa ?? (passo === 'chiamata' ? SETTORE : 'tutto'), scena: film ? {} : { piazzale: s.risposta === 'apri' ? 1 : s.risposta === 'aspetta' ? 3 : 2 },
   };
   const settore = (id: string) => { if (id !== SETTORE) return; if (passo === 'settore') fatta('settore'); if (passo === 'schiera' && s.inMano) fatta('schiera'); };

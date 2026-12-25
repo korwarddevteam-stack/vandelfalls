@@ -73,7 +73,7 @@ export function Schieramento(p: {
   avviso?: string | null; annulla: (() => void) | null;
   /** C15-06: dice all'App quando il riepilogo è aperto (la mappa allora non si tocca) */
   riepilogoAperto?: (aperto: boolean) => void;
-  /** PO-180, «Come prima»: rimette lo schieramento dell'ondata precedente; null se non c'è */
+  /** PO-181, «Come prima»: rimette lo schieramento dell'ondata precedente; null se non c'è */
   ripeti?: (() => void) | null;
 }) {
   const [riepilogo, setRiepilogo] = useState(false);
@@ -115,7 +115,8 @@ export function Schieramento(p: {
   const scatola = (aiuto || vecchio) && (
     <div className="scheda aiuto-schieramento" data-aiuto ref={finestraAiuto}>
       <p>Trascina le unità sui settori, oppure tocca un'unità e poi il settore. Tocca un segnalino sulla mappa per ritirare una sola unità.</p>
-      {!spento('C180A01') && <p data-regola-rosso="">Se un settore diventa rosso, la serata è persa.</p>}
+      {/* nella serata a sorpresa la regola non vale (ondate singole, senza partenze) */}
+      {!spento('C180A01') && p.ic.partenze && <p data-regola-rosso="">Se un settore diventa rosso, la serata è persa.</p>}
       {fisse.map((r) => <p key={r} data-nota-fisse={r}><Icona di={Lock} /> <strong>{t(`risorsa.${r}`)}</strong>: una volta montate restano fino a fine serata. Si montano solo dove servono, mai sugli spalti.</p>)}
     </div>
   );
@@ -161,8 +162,8 @@ export function Schieramento(p: {
       {/* D-283 (D-12, M-2): i tre pulsanti a icona della barra hanno la parola sotto l'icona (il «title» non compare al tocco).
           Rosso C283P01: solo l'icona, come prima. */}
       <div className={vecchio ? 'riga azioni tre' : `barra-schieramento${parola ? ' con-parole' : ''}`} data-barra>
-        {/* PO-180: a schieramento vuoto non c'è niente da annullare: lì sta «Come prima». Rosso C180R01: sempre «Annulla». */}
-        {p.ripeti ? <button className="pulsante secondario" data-azione="come-prima" aria-label="Come prima: rimetti le unità dell'ondata precedente" title="Rimetti le unità dell'ondata precedente" onClick={() => { ripetuto.current = Date.now(); p.ripeti!(); }}><Icona di={History} />{vecchio ? 'Come prima' : parola && <span className="parola-icona">Come prima</span>}</button>
+        {/* PO-181: a schieramento vuoto non c'è niente da annullare: lì sta «Come prima». Rosso C180R01: sempre «Annulla». */}
+        {p.ripeti ? <button className="pulsante secondario" data-azione="come-prima" aria-label="Ripeti: rimetti le unità dell'ondata precedente" title="Rimetti le unità dell'ondata precedente" onClick={() => { ripetuto.current = Date.now(); p.ripeti!(); }}><Icona di={History} />{vecchio ? 'Ripeti' : parola && <span className="parola-icona">Ripeti</span>}</button>
         : <button className="pulsante secondario" data-azione="annulla" aria-label="Annulla l'ultima mossa" title="Annulla l'ultima mossa" disabled={!p.annulla} onClick={() => { if (Date.now() - ripetuto.current > 500) p.annulla?.(); }}><Icona di={Undo2} />{vecchio ? 'Annulla' : parola && <span className="parola-icona">Annulla</span>}</button>}
         {nellaBarra && <button type="button" className="pulsante secondario aiuto" data-azione="aiuto" aria-pressed={aiuto} aria-label={parola ? 'Aiuto: come si schiera' : 'Come si schiera'} title="Come si schiera" onClick={() => setAiuto(!aiuto)}><Icona di={CircleHelp} />{parola && <span className="parola-icona">Aiuto</span>}</button>}
         <button className="pulsante secondario" data-azione="azzera" aria-label={parola ? 'Azzera: ritira tutte le unità' : 'Ritira tutte le unità'} title="Ritira tutte le unità" onClick={p.azzera}><Icona di={RotateCcw} />{vecchio ? 'Ritira tutte' : parola && <span className="parola-icona">Azzera</span>}</button>

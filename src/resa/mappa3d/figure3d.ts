@@ -8,7 +8,7 @@ import { Personaggio } from './personaggi.ts';
 
 const LATO = 160;
 type Copricapo = 'berretto' | 'casco' | 'cappuccio' | 'cuffie' | null;
-interface Busto { giacca: string; pelle: number; capelli: number; lunghi?: boolean; testa?: Copricapo; gilet?: string; cravatta?: string; occhiali?: boolean; baffi?: boolean; telefono?: boolean; x?: number; z?: number; giro?: number; misura?: number }
+interface Busto { giacca: string; pelle: number; capelli: number; lunghi?: boolean; testa?: Copricapo; gilet?: string; cravatta?: string; occhiali?: boolean; baffi?: boolean; telefono?: boolean; /** bocca aperta */ parla?: boolean; x?: number; z?: number; giro?: number; misura?: number }
 
 /** Chi si vede in ogni ritratto: ruoli generici, nessuna divisa reale (REGOLE_PLAY §3). */
 const BUSTI: Record<string, Busto[]> = {
@@ -25,7 +25,8 @@ const BUSTI: Record<string, Busto[]> = {
   'ufficio-0': [{ giacca: 'divisa-vice', pelle: 1, capelli: 1, cravatta: '--ciano', occhiali: true, giro: 0.2 }],
   'ufficio-1': [{ giacca: 'cemento-scuro', pelle: 4, capelli: 1, cravatta: '--magenta', giro: 0.2 }],
 };
-export const NOMI_FIGURE = [...Object.keys(BUSTI), 'vice', 'transenne'];
+/** Chi può chiamare ha anche la figura a bocca aperta (nome+); il vice ha una faccia per come è andata la risposta. */
+export const NOMI_FIGURE = [...Object.keys(BUSTI), 'vice', 'transenne', ...Object.keys(BUSTI).filter((n) => !['squadre', 'steward', 'mediatore'].includes(n)).map((n) => `${n}+`), 'vice+', 'vice-bene', 'vice-male'];
 
 const TESTA = new SphereGeometry(0.5, 20, 16), PALLA = new SphereGeometry(0.5, 12, 9), ARTO = new CapsuleGeometry(0.5, 1.4, 4, 10), CALOTTA = new SphereGeometry(0.5, 20, 9, 0, Math.PI * 2, 0, Math.PI * 0.52), SPALLE = new CylinderGeometry(0.42, 0.5, 1, 18), CERCHIO = new TorusGeometry(0.5, 0.09, 6, 20), FORME = [TESTA, PALLA, ARTO, CALOTTA, SPALLE, CERCHIO];
 
@@ -38,7 +39,7 @@ function busto(b: Busto): Group {
   if (b.cravatta) { metti(CUBO, '--bianco', 0, -0.34, 0.34, 0.42, 0.42, 0.16, 0.015); metti(CUBO, b.cravatta, 0, -0.75, 0.42, 0.15, 0.8, 0.08, 0.015); }
   metti(TESTA, pelle, 0, 0.72, 0, 0.96, 1.08, 0.96); metti(PALLA, pelle, 0, 0.64, 0.48, 0.18, 0.2, 0.18, 0.016);
   for (const l of [-1, 1]) { metti(PALLA, pelle, l * 0.48, 0.7, 0, 0.16, 0.26, 0.2, 0.025); metti(PALLA, '--bianco', l * 0.19, 0.8, 0.4, 0.23, 0.21, 0.15, 0.014); metti(PALLA, scuro, l * 0.185, 0.795, 0.465, 0.11, 0.14, 0.07, 0); metti(CUBO, b.capelli === 4 ? 'capelli-4' : 'capelli-1', l * 0.2, 0.93, 0.44, 0.23, 0.05, 0.08, 0); }
-  metti(PALLA, scuro, 0, 0.42, 0.43, 0.26, 0.05, 0.07, 0);
+  if (b.parla) { metti(PALLA, scuro, 0, 0.41, 0.42, 0.25, 0.2, 0.09, 0); metti(PALLA, '--magenta', 0, 0.36, 0.44, 0.15, 0.08, 0.07, 0); } else metti(PALLA, scuro, 0, 0.42, 0.43, 0.26, 0.05, 0.07, 0);
   if (b.baffi) for (const l of [-1, 1]) metti(PALLA, chioma, l * 0.11, 0.5, 0.45, 0.28, 0.11, 0.14, 0.012);
   if (b.occhiali) for (const l of [-1, 1]) { metti(CERCHIO, scuro, l * 0.2, 0.8, 0.5, 0.34, 0.32, 0.3, 0); metti(CUBO, scuro, l * 0.42, 0.79, 0.24, 0.04, 0.05, 0.5, 0); }
   if (b.testa === 'berretto') { metti(CALOTTA, 'divisa', 0, 0.93, 0, 1.12, 0.66, 1.12, 0.03); metti(TUBO, scuro, 0, 0.9, 0, 1.04, 0.14, 1.04, 0.02); metti(TUBO, scuro, 0, 0.88, 0.26, 0.92, 0.06, 0.96, 0.02); metti(PALLA, '--giallo', 0, 1.1, 0.5, 0.2, 0.2, 0.1, 0.02); }
@@ -63,8 +64,8 @@ function transenna(): Group {
 const figura = (nome: string): Group => {
   const g = new Group();
   if (nome === 'transenne') g.add(transenna());
-  else if (nome === 'vice') { const p = new Personaggio({ chi: 'vice' }).gruppo; p.position.y = -3.08; p.scale.setScalar(1.26); p.rotation.y = 0.2; g.add(p); }
-  else g.add(...BUSTI[nome]!.map(busto));
+  else if (nome.startsWith('vice')) { const chi = new Personaggio({ chi: 'vice' }), p = chi.gruppo; if (nome === 'vice+') chi.spalanca(); else if (nome !== 'vice') chi.umore(nome === 'vice-bene' ? 'fiero' : 'teso'); p.position.y = -3.08; p.scale.setScalar(1.26); p.rotation.y = 0.2; g.add(p); }
+  else g.add(...BUSTI[nome.replace('+', '')]!.map((b) => busto({ ...b, parla: nome.endsWith('+') })));
   return g;
 };
 

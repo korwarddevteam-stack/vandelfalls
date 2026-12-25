@@ -46,4 +46,23 @@ Comandi in rilievo sopra la scena (`stile-3d-pezzi.css`), ritratti 3D di unità 
 consegna ai pannelli), rapporto di fine ondata sulla città (`esito` in regia.ts). «Mappa di prima» sta in «Altro».
 Guardiano: contrasto di ogni scritta in `tools/misura-3d.mjs` (rosso `leggibile`).
 
+## Scene più vive (PO-178 pacchetto B, PO-179)
+- `passaggi.ts`: chi entra, chi esce, chi si sposta. Dopo una risposta (`racconta` in mondo.ts) mezzi, gente e fumo passano da uno stato
+  all'altro; altrove, e con «riduci movimento», si va subito alla fine. Lo stato finale è sempre quello di `copione.ts`.
+- `personaggi.ts` e `figure3d.ts`: bocche che parlano, braccia e faccia che cambiano; il vice reagisce alla risposta (`facciaVice` in
+  ritratti.tsx guarda gli effetti: fiducia, tensione, pressione).
+- `meteo.ts`: pioggia, neve, grandine e nebbia solo dove le racconta la chiamata o la serata (e09, e23, e31). `traffico.ts`: auto e tram
+  sulla strada davanti allo stadio, solo dove la scena la lascia libera.
+Guardiano: `tests/passaggi3d.test.ts`.
+
+## Motivi per tornare (PO-178 pacchetto C, PO-179)
+Solo nella versione 3D: con la mappa di prima le schermate restano quelle (D-289).
+- Obiettivi (`src/logica/obiettivi.ts`): tre per episodio, in sala operativa e nel verbale. Le soglie le calcola `tools/obiettivi.mjs`
+  giocando 200 volte ogni episodio e prendendo il valore raggiunto da una partita superata su dieci (`obiettivi.json`).
+- Serata a sorpresa (`src/logica/serata.ts`, `src/resa/serata-app.ts`): tre ondate da tre episodi superati, uguali per tutto il giorno,
+  diverse il giorno dopo. Non tocca storia, stelle o registro.
+- Carriera (`Carriera.tsx`): una casella per episodio, i totali, le serate.
+Salvataggio: campi facoltativi `serata`, `serate`, `episodi.X.obiettivi`; SAVE_VERSION 4 invariata.
+Testi nuovi in `data/testi/it/carriera.json`, approvati dal PO il 24/12 (D-305). Guardiano: `tests/serata.test.ts`.
+
 Aperti: fluidità sul telefono confermata dal PO a parole («Va bene da cellulare»), non misurata.

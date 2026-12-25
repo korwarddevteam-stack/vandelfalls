@@ -4,9 +4,14 @@ import { valuta } from '../logica/condizioni.ts';
 import { registra, superato, valutaEpisodio, variabiliDiPartenza, type Risultato } from '../logica/episodi.ts';
 import { iniziaMissione, type EsitoMissione, type InCorso } from '../logica/missione.ts';
 import { semeEpisodio } from '../logica/partita.ts';
+import { obiettiviPresi, unisciObiettivi, type TabellaObiettivi } from '../logica/obiettivi.ts';
+import tabella from '../logica/obiettivi.json';
 import type { Missione } from '../logica/tipi.ts';
 import type { Salvataggio } from '../salvataggi/salvataggio.ts';
 import { dichiarate, missioni } from './dati.ts';
+
+/** PO-178 C: le soglie degli obiettivi dell'episodio (tools/obiettivi.mjs). */
+export const soglieDi = (id: string) => (tabella as TabellaObiettivi)[id];
 
 export type StatoEpisodio = 'superato' | 'da_rigiocare' | 'disponibile' | 'futuro';
 
@@ -32,14 +37,17 @@ export const iniziaEpisodio = (s: Salvataggio, m: Missione): InCorso =>
  * nuovo migliore E l'episodio è l'ultimo superato (nessun episodio dopo è superato): così rigiocare un
  * episodio vecchio non costringe a ricalcolare quelli dopo (D-062). Un fallimento non cambia la storia.
  */
-export function chiudiEpisodio(s: Salvataggio, m: Missione, e: EsitoMissione): { salvataggio: Salvataggio; risultato: Risultato; migliore: boolean } {
+export function chiudiEpisodio(s: Salvataggio, m: Missione, e: EsitoMissione, ic: Pick<InCorso, 'seme' | 'partenze'>): { salvataggio: Salvataggio; risultato: Risultato; migliore: boolean; nuovi: string[] } {
   const risultato = valutaEpisodio(m, e);
   const prima = variabiliDiPartenza(s.episodi, m.id, s.variabili);
-  const { registro, migliore } = registra(s.episodi, m.id, prima, risultato, e.variabili);
+  const { registro: senza, migliore } = registra(s.episodi, m.id, prima, risultato, e.variabili);
+  // PO-178 C: gli obiettivi si prendono in qualunque tentativo superato e restano, come il risultato migliore
+  const avuti = s.episodi[m.id]?.obiettivi, tutti = unisciObiettivi(avuti, obiettiviPresi(m, e, ic, soglieDi(m.id))), nuovi = tutti.filter((x) => !avuti?.includes(x));
+  const registro = tutti.length ? { ...senza, [m.id]: { ...senza[m.id]!, obiettivi: tutti } } : senza;
   const ultimo = !missioni.some((x) => x.episodio > m.episodio && superato(registro, x.id));
   const concluse = migliore && !s.missioni_concluse.includes(m.id) ? [...s.missioni_concluse, m.id] : s.missioni_concluse;
   return {
     salvataggio: { ...s, episodi: registro, missioni_concluse: concluse, variabili: migliore && ultimo ? e.variabili : s.variabili, in_corso: null },
-    risultato, migliore,
+    risultato, migliore, nuovi,
   };
 }

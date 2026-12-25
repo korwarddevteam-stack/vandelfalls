@@ -39,6 +39,12 @@ main.tre .volo .figura3d { width: var(--tre-figura-chi); height: var(--tre-figur
 main.tre .avatar:has(.figura3d) { position: relative; width: var(--tocco-min); height: var(--tocco-min); border-width: var(--tre-tratto); overflow: visible; border-radius: var(--raggio-tondo); background: var(--tre-luce) var(--ciano); transform: none; }
 main.tre .avatar.vice:has(.figura3d) { background: var(--tre-luce) var(--magenta); }
 main.tre .avatar .figura3d { position: absolute; left: 50%; bottom: calc(-1 * var(--spazio-px)); translate: -50% 0; width: var(--tre-figura-chi); height: var(--tre-figura-chi); border-radius: 0 0 var(--tre-figura-chi) var(--tre-figura-chi); max-width: none; }
+/* Chi parla muove la bocca per il tempo di una frase (PO-178) */
+main.tre .avatar .figura3d.bocca { z-index: 1; opacity: 0; animation: parla 260ms step-end 9; }
+@keyframes parla { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+main.tre .intanto .figura3d { animation: reagisce 420ms ease-out; }
+@keyframes reagisce { from { scale: 0.4; } 60% { scale: 1.25; } to { scale: 1; } }
+@media (prefers-reduced-motion: reduce) { main.tre .figura3d.bocca { display: none; } main.tre .intanto .figura3d { animation: none; } }
 main.tre .chi .orologio { top: auto; bottom: calc(-1 * var(--spazio-1)); left: calc(var(--tocco-min) - var(--spazio-3)); width: var(--icona); height: var(--icona); border-width: var(--tre-tratto); box-shadow: none; }
 main.tre .intanto .figura3d { display: inline-block; vertical-align: middle; width: var(--tre-figura-segno); height: var(--tre-figura-segno); margin-block: calc(-1 * var(--spazio-2)); }
 main.tre .wizard .scheda .tenue:has(.figura3d) { display: flex; align-items: center; gap: var(--spazio-2); }

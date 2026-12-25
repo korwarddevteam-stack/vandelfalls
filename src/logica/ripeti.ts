@@ -1,4 +1,4 @@
-// PO-180, «Come prima»: rimette le unità dove stavano alla fine dell'ondata precedente (mosse comprese), per quante ce ne sono
+// PO-181, «Come prima»: rimette le unità dove stavano alla fine dell'ondata precedente (mosse comprese), per quante ce ne sono
 // adesso. Chi non basta per tutti i settori si divide a giro, una per settore, così nessun settore resta vuoto solo perché
 // viene dopo. Le fisse già montate non si rimettono. Pura e deterministica.
 import { disponibili, settoriAmmessi, type InCorso } from './missione.ts';

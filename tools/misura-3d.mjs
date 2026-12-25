@@ -3,7 +3,7 @@
 // staccati e dentro lo spazio libero, ogni settore con un quadrato di 44 px tutto suo, pulsante principale in vista, scena
 // disegnata, nessun errore in console. Non misura i fotogrammi al secondo: qui non c'è una scheda grafica vera.
 // L'episodio 1 si gioca da partita nuova, gli altri dalla città con un salvataggio di prova (come tools/foto-bozze.mjs).
-// Uso: node tools/misura-3d.mjs [--episodio e01] [--build dist-3d] [--larghezze 360,375,412] [--fino verbale] [--foto cartella] [--rosso tocco|cartelli|leggibile|vuota|scorre|largo]
+// Uso: node tools/misura-3d.mjs [--episodio e01] [--build dist-3d] [--larghezze 360,375,412] [--fino verbale] [--foto cartella] [--serata si] [--rosso tocco|cartelli|leggibile|vuota|scorre|largo]
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
@@ -112,24 +112,31 @@ async function gira(w) {
     await p.waitForSelector('main.tre', { state: 'attached', timeout: 15000 }).catch(() => guai.push('la mappa 3D non si apre'));
   }
   const controlla = async (nome) => { if (viste.has(nome)) return; viste.add(nome); await p.waitForSelector('main:not(.tre), .palco[data-pronta="si"]', { state: 'attached', timeout: 15000 }).catch(() => {}); await p.waitForTimeout(350); await p.evaluate(ferma); for (const g of await p.evaluate(guarda)) guai.push(`${nome}: ${g}`); if (foto) await p.screenshot({ path: join(foto, `${w}-${String(viste.size).padStart(2, '0')}-${nome}.png`) }); };
-  let ultima = '', fermi = 0;
+  let ultima = '', fermi = 0, inSerata = false; // PO-178 C: con «--serata si», dopo il verbale: carriera e serata a sorpresa fino in fondo
   for (let i = 0; i < 260; i++) {
     // «Fermo» si conta in quadri disegnati dalla pagina, non in tempo: a macchina carica 25 letture passavano prima di un quadro solo
     await p.waitForTimeout(60); await p.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok()))));
-    const s = await p.evaluate(() => { const m = document.querySelector('main'); return { n: m?.dataset.schermata, o: m?.dataset.ondata, q: document.querySelector('.film-quadro')?.dataset.quadro?.replace('/', 'di') ?? document.querySelector('[data-messaggio^="chiamata-"]')?.dataset.messaggio?.slice(9) ?? '', firma: document.querySelector('main')?.innerText }; });
+    const s = await p.evaluate(() => { const m = document.querySelector('main'); return { n: m?.dataset.schermata, o: m?.dataset.ondata, q: document.querySelector('.film-quadro')?.dataset.quadro?.replace('/', 'di') ?? document.querySelector('[data-messaggio^="chiamata-"]')?.dataset.messaggio?.slice(9) ?? (m?.dataset.schermata === 'sala' ? document.querySelector('.scena .passi')?.dataset.passo?.replace('/', 'di') : null) ?? '', firma: document.querySelector('main')?.innerText }; });
     if (s.n === 'film' && !s.q) continue; // il film sta entrando
     fermi = s.firma === ultima ? fermi + 1 : 0; ultima = s.firma; if (fermi > 25) { guai.push(`fermo su ${s.n}`); break; }
-    await controlla([s.n, s.o, s.q].filter(Boolean).join('-'));
+    await controlla([inSerata ? 'serata' : '', s.n, s.o, s.q].filter(Boolean).join('-'));
+    if (inSerata && s.n === 'serata') { if (!await p.evaluate(() => document.querySelector('[data-serata="finita"]'))) guai.push('la serata non arriva al risultato'); await controlla('serata-finita'); break; }
     if (s.n === fino) { // PO-174: il verbale fino in fondo (fine stagione compresa), poi il fischio e il finale dove ci sono
       for (let k = 2; s.n === 'verbale' && k < 9 && await clic('.scena [data-azione="passo"]'); k++) { await p.waitForTimeout(80); await controlla(`verbale-passo-${k}`); }
       if (s.n === 'verbale' && missione.episodio === 36 && await clic('.scena [data-azione="epilogo"]')) for (let k = 1; k < 12; k++) {
         await p.waitForTimeout(400); const n = await p.evaluate(() => `${document.querySelector('main')?.dataset.schermata}`); if (!['fischio', 'epilogo'].includes(n)) break;
         await controlla(`${n}-${k}`); if (!(await clic('[data-azione="film-avanti"]') || await clic('.scena [data-azione="avanti"]'))) break;
       }
-      break;
+      if (!arg('serata', '')) break;
+      for (const [tasto, nome] of [['citta', 'citta'], ['carriera', 'carriera'], ['citta', 'citta-di-nuovo'], ['serata', 'serata-pronta'], ['gioca-serata', '']]) {
+        if (!await p.waitForFunction((a) => { const e = [...document.querySelectorAll(`[data-azione="${a}"]`)].find((x) => !x.disabled && x.getClientRects().length); e?.click(); return !!e; }, tasto, { timeout: 8000 }).catch(() => false)) guai.push(`manca il pulsante «${tasto}»`);
+        await p.waitForTimeout(300); if (nome) await controlla(nome);
+      }
+      inSerata = true; continue;
     }
     if (s.n === 'schieramento') {
       if (await clic('[data-azione="conferma-davvero"]')) continue;
+      if (inSerata) { await clic('[data-azione="conferma"]'); continue; } // le unità dell'episodio misurato qui non valgono
       for (const [r, x] of SCHIERA) { await clic(`.unita[data-risorsa="${r}"][aria-pressed="false"]`); await p.waitForTimeout(20); await clic(`[data-settore="${x}"] .settore-punto`); await p.waitForTimeout(20); }
       await controlla(`schierato-${s.o}`); await clic('[data-azione="conferma"]'); continue;
     }

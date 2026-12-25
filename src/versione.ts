@@ -53,4 +53,14 @@
 //   guardiano: tests/tastiera (Invio non preme mai ciò che cancella); passo «tre-d».
 //   mappa di prima: il posto di nomi e unità dipendeva anche dal calcolo precedente (C75U01, e01 ondata 3 a 360: 10 aperture rosse su 24,
 //   ora 0 su 36). guardiano: C33-04 nel passo schieramenti.
-export const GAME_VERSION = '0.75.0';
+// 0.76.0 – scene più vive (PO-178 pacchetto B, PO-179).
+//   causa: dopo una risposta la scena cambiava di scatto e i volti stavano fermi; il tempo raccontato dalle chiamate non si vedeva.
+//   misura: la scena mossa a mano a passi di 0,05 s (quadri prima/durante/dopo una risposta): mezzi, gente e fumo passano da uno stato all'altro in
+//   1,5-2,4 s e finiscono esattamente al loro posto; con «riduci movimento» si va subito alla fine. SAVE_VERSION 4 invariata.
+//   guardiano: tests/passaggi3d; passo «tre-d».
+// 0.77.0 – motivi per tornare (PO-178 pacchetto C, PO-179).
+//   causa: superato un episodio non c'era più ragione di rigiocarlo, e i progressi si vedevano solo episodio per episodio.
+//   misura: soglie degli obiettivi da 200 partite per episodio, tutte e tre raggiunte in 36 episodi su 36; le 142 ondate giocate da sole
+//   hanno sempre almeno 3 chiamate e arrivano in fondo; dopo una serata variabili, stelle e registro sono identici a prima. SAVE_VERSION 4 invariata.
+//   guardiano: tests/serata.
+export const GAME_VERSION = '0.77.0';

@@ -25,6 +25,7 @@ export interface VoceRegistro {
   tentativi: number;
   variabili_prima: Variabili;        // da qui riparte ogni tentativo
   variabili_dopo: Variabili | null;  // della partita migliore superata
+  obiettivi?: string[];              // PO-178 C: obiettivi presi (obiettivi.ts), da qualunque tentativo superato; assente = nessuno
 }
 
 export type Registro = Record<string, VoceRegistro>;
