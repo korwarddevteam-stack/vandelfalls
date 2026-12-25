@@ -5,7 +5,7 @@
 import { creaCaso } from '../src/logica/caso.ts';
 import { attenta } from '../src/logica/bot.ts';
 import { variabiliIniziali } from '../src/logica/condizioni.ts';
-import { giocaMissione, opzioniValide, settoriAmmessi } from '../src/logica/missione.ts';
+import { giocaMissione, opzioniValide, settoriConPosto } from '../src/logica/missione.ts';
 import { valutaEpisodio } from '../src/logica/episodi.ts';
 
 const missioni = (dati) => Object.values(dati).filter((m) => m?.ondate).sort((a, b) => a.episodio - b.episodio);
@@ -17,7 +17,7 @@ export function distratto(caso, dich) {
     schiera(m, s) {
       const d = att.schiera(m, s);
       const unita = Object.entries(d).flatMap(([r, x]) => Object.entries(x).flatMap(([k, n]) => Array(n).fill([r, k])));
-      for (const [r, k] of unita) if (caso.numero() < 0.5) { d[r][k]--; const a = caso.scegli(settoriAmmessi(m, r)); d[r][a] = (d[r][a] ?? 0) + 1; break; }
+      for (const [r, k] of unita) if (caso.numero() < 0.5) { d[r][k]--; const a = caso.scegli(settoriConPosto(m, s, d, r)); d[r][a] = (d[r][a] ?? 0) + 1; break; }
       return d;
     },
     scegli: (m, s, c) => (caso.numero() < 0.4 ? caso.scegli(opzioniValide(c, s, m)).id : att.scegli(m, s, c)),

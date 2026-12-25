@@ -4,7 +4,8 @@ import type { ReactNode } from 'react';
 import { spento } from '../interruttori.ts';
 import { apriPausa } from '../logica/mossa.ts';
 import { comePrima } from '../logica/ripeti.ts';
-import { chiamateAperte, chiudiOndata, disponibili, rispondi, schiera, settoriAmmessi, type InCorso } from '../logica/missione.ts';
+import { chiamateAperte, chiudiOndata, disponibili, inCampo, rispondi, schiera, settoriAmmessi, type InCorso } from '../logica/missione.ts';
+import { pieno } from '../logica/regole.ts';
 import type { Disposizione, Missione, Opzione } from '../logica/tipi.ts';
 import { sospendi, valida, type InSospeso } from '../logica/sospesa.ts';
 import type { Salvataggio } from '../salvataggi/salvataggio.ts';
@@ -14,6 +15,7 @@ import { segniDi, type Segno } from './mappa/segni.ts';
 import { faseDi, infoOndata } from './partita.ts';
 import { Chiamata, Chiusura } from './schermate/Ondata.tsx';
 import { MandaQui } from './schermate/MandaQui.tsx';
+import { RigaRegola } from './schermate/Regola.tsx';
 import { Schieramento, usate } from './schermate/Schieramento.tsx';
 import { valeDoppio } from './serve.ts';
 
@@ -61,6 +63,7 @@ export function scenaOndata(cx: ContestoOndata): ScenaApp {
         cx.setAvviso(`${t(`risorsa.${r}`)}: in «${t(`settore.${settore}`)}» non hanno effetto, qui non si montano.`);
         return;
       }
+      if (pieno(m, inCampo(ic, bozza), settore)) { cx.setAvviso(`${t(`settore.${settore}`)}. ${t('regola.qui.massimo')}.`); return; } // PO-192
       cx.setAvviso(null);
       const d = structuredClone(bozza);
       d[r] = { ...(d[r] ?? {}), [settore]: (d[r]?.[settore] ?? 0) + 1 };
@@ -83,7 +86,7 @@ export function scenaOndata(cx: ContestoOndata): ScenaApp {
     if (posto) mappa = { ...mappa, accesi: cx.riepilogoAperto ? [] : [posto], scelto: cx.riepilogoAperto ? null : posto, ...(mappa.onSettore ? { onSettore: vai, onTogli: (_r: string, s: string) => vai(s) } : {}) };
     // PO-181: solo a schieramento vuoto e senza mosse da annullare. Rosso C180R01: niente.
     const prima = spento('C180R01') || cx.annulla || Object.keys(bozza).some((r) => usate(bozza, r) > 0) ? null : comePrima(m, ic);
-    corpo = <Schieramento posto={posto && <MandaQui m={m} ic={ic} d={bozza} posto={posto} vai={vai} metti={(r) => metti(r, posto)} togli={(r) => togli(r, posto)} />} ripeti={prima ? () => { cx.setAvviso(null); cx.cambiaBozza(prima); } : null} riepilogoAperto={cx.setRiepilogoAperto} m={m} ic={ic} d={bozza} scelta={sel} avviso={avviso} scegli={(r) => { cx.setScelta(r); cx.setAvviso(null); }} metti={metti} azzera={() => cx.cambiaBozza({})} annulla={cx.annulla}
+    corpo = <Schieramento regola={<RigaRegola m={m} ic={ic} d={bozza} posto={posto} />} posto={posto && <MandaQui m={m} ic={ic} d={bozza} posto={posto} vai={vai} metti={(r) => metti(r, posto)} togli={(r) => togli(r, posto)} />} ripeti={prima ? () => { cx.setAvviso(null); cx.cambiaBozza(prima); } : null} riepilogoAperto={cx.setRiepilogoAperto} m={m} ic={ic} d={bozza} scelta={sel} avviso={avviso} scegli={(r) => { cx.setScelta(r); cx.setAvviso(null); }} metti={metti} azzera={() => cx.cambiaBozza({})} annulla={cx.annulla}
       conferma={() => { cx.setAvviso(null); const ora = icOra(); if (ora && !ora.disposizione && ora.ondata === ic.ondata) conIc(schiera(m, ora, bozza)); }} />;
   } else if (f.tipo === 'chiamata') {
     mappa = { tensione: ic.tensione, presenze: ic.disposizione, fisse: spento('C09S02') ? null : ic.fisse, accesi: f.chiamata.settore ? [f.chiamata.settore] : [], citato: f.chiamata.settore,

@@ -5,6 +5,7 @@
 // è quello che conta per le stelle. Rosso C10S01: niente picco.
 import { ChevronRight, FileText, Moon, RotateCcw, StepForward } from 'lucide-react';
 import { settoriDegenerati, type RapportoOndata } from '../../logica/missione.ts';
+import { pesoScoperto } from '../../logica/regole.ts';
 import { settoriPersi, type Decisiva } from '../../logica/sconfitta.ts';
 import type { Missione } from '../../logica/tipi.ts';
 import { genereAttuale, t, quante } from '../dati.ts';
@@ -40,6 +41,7 @@ export function Rapporto(p: { m: Missione; r: RapportoOndata; ultima: boolean; p
     // C40-03 (D-180): se la copertura dice già «le tue risposte non bastano», le cause non le ripetono (e25 o3: «Folla, le tue
     // risposte: le tue risposte non bastano»). Rosso C119R01: come prima.
     if (c.risposte > 0 && (spento('C119R01') || quanto !== 'le tue risposte non bastano')) cosa.push('le tue risposte');
+    if (pesoScoperto(p.m, settore) > 1) cosa.push(t('evento.fragile')); // PO-192
     const testo = cosa.join(', ');
     return `${testo.charAt(0).toUpperCase()}${testo.slice(1)}: ${quanto}`;
   };
@@ -78,7 +80,8 @@ export function Rapporto(p: { m: Missione; r: RapportoOndata; ultima: boolean; p
             <li key={s.id} className="riga" data-esito-settore={s.id}>
               <span className="riga-sx"><span className={`campione liv-${scoperto && !spento('C10S02') ? Math.max(2, livello(p.r.tensione[s.id] ?? 0)) : livello(p.r.tensione[s.id] ?? 0)}`} aria-hidden="true" /><span className="nome-picco">{t(`settore.${s.id}`)}
                 {salita && <small className="picco" data-picco={s.id}><span className={`campione liv-${picco}`} aria-hidden="true" />salita, poi calmata</small>}
-                {p.r.causa?.[s.id] && <small className="causa" data-causa={s.id}>{causa(p.r.causa[s.id]!, s.id)}</small>}</span></span>
+                {p.r.causa?.[s.id] && <small className="causa" data-causa={s.id}>{causa(p.r.causa[s.id]!, s.id)}</small>}
+                {p.r.contagio?.[s.id] && <small className="causa" data-contagio={s.id}>{t('regola.rapporto.contagio')} {t(`settore.${p.r.contagio[s.id]}`)}</small>}</span></span>
               {/* C17-05: coperto ma ancora a tensione da degenerato: nero con la striscia del colore della tensione */}
               <strong className={perso || stato === 'scoperto' ? 'male' : stato === 'caldo' ? 'caldo' : 'bene'} data-stato-settore={perso ? 'perso' : stato}>
                 {perso ? 'fuori controllo' : stato === 'scoperto' ? 'scoperto' : stato === 'caldo' ? <>sotto controllo<small>ma ancora caldo</small></> : 'sotto controllo'}</strong>

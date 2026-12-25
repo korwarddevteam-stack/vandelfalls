@@ -5,7 +5,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { spento } from '../interruttori.ts';
 import { settoriAmmessi, type InCorso } from '../logica/missione.ts';
-import { mossaPossibile, sposta, spostabili, turnoMossa } from '../logica/mossa.ts';
+import { arrivi, mossaPossibile, sposta, spostabili, turnoMossa } from '../logica/mossa.ts';
 import { effettoMossa, type EffettoMossa } from '../logica/previsione.ts';
 import type { Missione } from '../logica/tipi.ts';
 import { dichiarate, t } from './dati.ts';
@@ -50,7 +50,7 @@ export function useMossa(p: { m: Missione | null; ic: InCorso | null; attiva: bo
     onTogli: (r, s) => setInMano((x) => (x && x.risorsa === r && x.settore === s ? null : { risorsa: r, settore: s })),
     onSettore: muovi,
     mossa: { spostabili: spostabili(m, ic).map((x) => `${x.risorsa}@${x.settore}`), inMano: inMano && `${inMano.risorsa}@${inMano.settore}`,
-      ammessi: inMano ? settoriAmmessi(m, inMano.risorsa).filter((k) => k !== inMano.settore) : [] },
+      ammessi: inMano ? arrivi(m, ic, inMano) : [] },
   // D-262: dopo la mossa il riquadro tiene solo l'indicazione e la previsione (compatto, il costo va nella risposta, D-258):
   // col rapporto intero la previsione era tagliata dal riquadro (alto al più metà mappa). Rosso C262E01: come prima.
   } : fatta && !spento('C262E01') ? { mossa: { spostabili: [], inMano: null, ammessi: [], fatta: true, ...(spostata ? { spostata } : {}) } } : {};

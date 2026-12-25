@@ -8,6 +8,7 @@
     "x": 90,
     "y": 4
   },
+  "regola": {"testi": "regola.mercato", "tipo": "fragile", "settore": "mercato"},
   "introduzione": [
     "testi:e04.intro1",
     "testi:e04.intro2"
@@ -128,7 +129,7 @@
           "id": "spesa",
           "tipo": "folla",
           "settore": "mercato",
-          "pressione": 5
+          "pressione": 4
         },
         {
           "id": "fonderie",
@@ -387,19 +388,19 @@
           "id": "bar_fonderie",
           "tipo": "raduno",
           "settore": "piazza_fonderie",
-          "pressione": 4
+          "pressione": 3
         },
         {
           "id": "ritardatari",
           "tipo": "arrivo",
           "settore": "parcheggi",
-          "pressione": 4
+          "pressione": 3
         },
         {
           "id": "falsi",
           "tipo": "biglietti",
           "settore": "piazzale",
-          "pressione": 3
+          "pressione": 2
         },
         {
           "id": "banchi",
@@ -578,7 +579,7 @@
           "id": "uscita_mercato",
           "tipo": "deflusso",
           "settore": "mercato",
-          "pressione": 5
+          "pressione": 4
         },
         {
           "id": "ritorno_fonderie",

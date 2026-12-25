@@ -8,6 +8,7 @@
     "x": 62,
     "y": 96
   },
+  "regola": {"testi": "regola.fuoco", "tipo": "contagio", "settori": ["quartiere", "strada_cinderwick"], "valore": 2},
   "introduzione": [
     "testi:e11.intro1",
     "testi:e11.intro2"
@@ -472,7 +473,7 @@
           "id": "fiamme11c",
           "tipo": "incendio",
           "settore": "strada_cinderwick",
-          "pressione": 3
+          "pressione": 2
         },
         {
           "id": "fonderie11c",
@@ -562,7 +563,7 @@
           "id": "scope",
           "tipo": "folla",
           "settore": "quartiere",
-          "pressione": 4
+          "pressione": 3
         },
         {
           "id": "fiamme11d",

@@ -6,7 +6,8 @@
 //   (SAVE_VERSION 4), quindi dopo una ricarica la mossa usata resta usata. Rosso __NO_C241B01: mosse illimitate.
 // - La mossa cambia la disposizione: conta per le condizioni «senza» delle chiamate dopo e per la chiusura dell'ondata.
 import { spento } from '../interruttori.ts';
-import { chiamateAperte, missioneFinita, settoriAmmessi, type InCorso } from './missione.ts';
+import { chiamateAperte, inCampo, missioneFinita, settoriAmmessi, settoriConPosto, type InCorso } from './missione.ts';
+import { pieno } from './regole.ts';
 import type { Missione, Opzione } from './tipi.ts';
 
 export interface Mossa { risorsa: string; da: string; a: string }
@@ -31,6 +32,10 @@ export function spostabili(m: Missione, s: InCorso): { risorsa: string; settore:
     .flatMap(([r, ps]) => Object.entries(ps).filter(([, n]) => n > 0).map(([settore]) => ({ risorsa: r, settore })));
 }
 
+/** I settori dove l'unità presa da «da» può andare adesso (PO-192: non quelli già al massimo). */
+export const arrivi = (m: Missione, s: InCorso, x: { risorsa: string; settore: string }): string[] =>
+  (s.disposizione ? settoriConPosto(m, s, s.disposizione, x.risorsa).filter((k) => k !== x.settore) : []);
+
 export function sposta(m: Missione, s: InCorso, x: Mossa): InCorso {
   const t = turnoMossa(m, s);
   if (t === null) throw new Error(`${m.id}: ora non si può spostare (si sposta fra una chiamata e l'altra)`);
@@ -38,6 +43,7 @@ export function sposta(m: Missione, s: InCorso, x: Mossa): InCorso {
   if (m.mappa.risorse[x.risorsa]?.fissa) throw new Error(`${m.id}: ${x.risorsa} sono fisse, non si spostano`);
   if (((s.disposizione ?? {})[x.risorsa]?.[x.da] ?? 0) < 1) throw new Error(`${m.id}: nessuna unità ${x.risorsa} in «${x.da}»`);
   if (x.a === x.da || !settoriAmmessi(m, x.risorsa).includes(x.a)) throw new Error(`${m.id}: ${x.risorsa} non si può portare in «${x.a}»`);
+  if (pieno(m, inCampo(s, s.disposizione!), x.a)) throw new Error(`${m.id}: «${x.a}» ha già il massimo di unità della serata`); // PO-192
   const d = structuredClone(s.disposizione!);
   d[x.risorsa]![x.da] = d[x.risorsa]![x.da]! - 1;
   d[x.risorsa]![x.a] = (d[x.risorsa]![x.a] ?? 0) + 1;

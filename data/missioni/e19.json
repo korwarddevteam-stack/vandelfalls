@@ -8,6 +8,7 @@
     "x": 66,
     "y": 50
   },
+  "regola": {"testi": "regola.talpa", "tipo": "talpa", "valore": 2},
   "introduzione": [
     "testi:e19.intro1",
     "testi:e19.intro2"
@@ -372,7 +373,7 @@
           "id": "retata",
           "tipo": "retata",
           "settore": "magazzino",
-          "pressione": 4
+          "pressione": 3
         },
         {
           "id": "cori_cinder19",
@@ -384,7 +385,7 @@
           "id": "cori_rovers19",
           "tipo": "curva",
           "settore": "curva_ospiti",
-          "pressione": 3
+          "pressione": 2
         }
       ],
       "chiamate": [
