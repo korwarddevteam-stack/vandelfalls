@@ -1,10 +1,11 @@
 // 3D (PO-173, D-295): i ritratti di unità e persone. Mezzi busti con gli stessi materiali della scena, disegnati una volta sola su
 // una tela a parte e consegnati come immagini (ritratti.tsx): nei pannelli non gira nessun secondo motore.
-import { CapsuleGeometry, CylinderGeometry, DirectionalLight, Group, HemisphereLight, PerspectiveCamera, Scene, SphereGeometry, TorusGeometry, WebGLRenderer, type BufferGeometry } from 'three';
+import { CapsuleGeometry, CylinderGeometry, DirectionalLight, Group, HemisphereLight, Matrix4, PerspectiveCamera, Scene, SphereGeometry, TorusGeometry, WebGLRenderer, type BufferGeometry } from 'three';
 import { haRitratto, mettiRitratto } from '../ritratti.tsx';
 import { CUBO, TUBO } from './forme.ts';
 import { col, Costruttore, libera, posa } from './materiali.ts';
-import { Personaggio } from './personaggi.ts';
+import { GIACCHE, Personaggio } from './personaggi.ts';
+import { bocca, boccaAperta, chiomaCorta, chiomaLunga, POSTO_BOCCA, POSTO_SOPR, sopracciglio, viso, type Volto } from './volti3d.ts';
 
 const LATO = 160;
 type Copricapo = 'berretto' | 'casco' | 'cappuccio' | 'cuffie' | null;
@@ -39,20 +40,20 @@ function busto(b: Busto): Group {
   metti(SPALLE, b.giacca, 0, -0.55, 0, 1.5, 1.1, 0.85); metti(PALLA, b.giacca, 0, -0.02, 0, 1.36, 0.4, 0.76); for (const l of [-1, 1]) metti(ARTO, b.giacca, l * 0.72, -0.5, 0, 0.36, 0.45, 0.4);
   metti(TUBO, pelle, 0, 0, 0.02, 0.32, 0.4, 0.32, 0.02);
   if (b.gilet) { metti(SPALLE, b.gilet, 0, -0.58, 0.02, 1.42, 1.04, 0.94); for (const l of [-1, 1]) metti(CUBO, '--bianco', l * 0.34, -1.1, 0.4, 0.13, 1.1, 0.1, 0); }
-  if (b.cravatta) { metti(CUBO, '--bianco', 0, -0.34, 0.34, 0.42, 0.42, 0.16, 0.015); metti(CUBO, b.cravatta, 0, -0.75, 0.42, 0.15, 0.8, 0.08, 0.015); }
-  metti(TESTA, pelle, 0, 0.72, 0, 0.96, 1.08, 0.96); metti(PALLA, pelle, 0, 0.64, 0.48, 0.18, 0.2, 0.18, 0.016);
-  for (const l of [-1, 1]) { metti(PALLA, pelle, l * 0.48, 0.7, 0, 0.16, 0.26, 0.2, 0.025); metti(PALLA, '--bianco', l * 0.19, 0.8, 0.4, 0.23, 0.21, 0.15, 0.014); metti(PALLA, scuro, l * 0.185, 0.795, 0.465, 0.11, 0.14, 0.07, 0); metti(CUBO, b.capelli === 4 ? 'capelli-4' : 'capelli-1', l * 0.2, 0.93, 0.44, 0.23, 0.05, 0.08, 0); }
-  if (b.parla) { metti(PALLA, scuro, 0, 0.41, 0.42, 0.25, 0.2, 0.09, 0); metti(PALLA, '--magenta', 0, 0.36, 0.44, 0.15, 0.08, 0.07, 0); } else metti(PALLA, scuro, 0, 0.42, 0.43, 0.26, 0.05, 0.07, 0);
+  if (b.cravatta) { const x = GIACCHE.m, qui = posa(0, -0.5, 0.4, 1.15, 1.1, 1), risvolto = col(b.giacca).multiplyScalar(b.giacca === 'divisa-vice' ? 1.6 : 0.8); c.aggiungi(x.scollo, col(b.cravatta === '--bianco' ? '--ciano' : '--bianco'), qui, 0).aggiungi(x.cravatta, col(b.cravatta), posa(0, -0.5, 0.43, 1.5, 1.1, 1), 0.012); for (const [r, k] of x.lati) c.aggiungi(r, risvolto, qui, 0.014).aggiungi(k, col('--bianco'), posa(0, -0.5, 0.425, 1.15, 1.1, 1), 0.012); }
+  // Il volto è lo stesso dei protagonisti (volti3d.ts, PO-190), portato a misura di busto
+  const volto: Volto = { donna: !!b.lunghi, pelle: col(pelle), chioma: col(chioma), iride: col(b.capelli === 3 ? 'iride-f' : 'iride-m') }, base = posa(0, 0.21, 0, 1.17, 1.17, 1.17), qui = (x: number, y: number, z: number) => new Matrix4().multiplyMatrices(base, posa(x, y, z));
+  viso(c, volto, base, 1.17); const di = volto.donna ? 'f' : 'm'; for (const l of [-1, 1] as const) { const [x, y, z] = POSTO_SOPR[di]; sopracciglio(c, volto, l, qui(l * x, y, z)); }
+  if (b.parla) boccaAperta(c, volto.donna, qui(...POSTO_BOCCA[di])); else bocca(c, volto, 0.6, base);
   if (b.baffi) for (const l of [-1, 1]) metti(PALLA, chioma, l * 0.11, 0.5, 0.45, 0.28, 0.11, 0.14, 0.012);
   if (b.occhiali) for (const l of [-1, 1]) { metti(CERCHIO, scuro, l * 0.2, 0.8, 0.5, 0.34, 0.32, 0.3, 0); metti(CUBO, scuro, l * 0.42, 0.79, 0.24, 0.04, 0.05, 0.5, 0); }
   if (b.testa === 'berretto') { metti(CALOTTA, b.cappello ?? 'divisa', 0, 0.93, 0, 1.12, 0.66, 1.12, 0.03); metti(TUBO, scuro, 0, 0.9, 0, 1.04, 0.14, 1.04, 0.02); metti(TUBO, scuro, 0, 0.88, 0.26, 0.92, 0.06, 0.96, 0.02); metti(PALLA, '--giallo', 0, 1.1, 0.5, 0.2, 0.2, 0.1, 0.02); }
   else if (b.testa === 'casco') { metti(CALOTTA, '--giallo', 0, 0.86, 0, 1.18, 0.98, 1.18, 0.03); metti(TUBO, '--giallo', 0, 0.84, 0.07, 1.26, 0.08, 1.32, 0.03); metti(CUBO, '--bianco', 0, 1.1, 0, 0.16, 0.28, 1.12, 0.015); }
   else if (b.testa === 'cappuccio') { metti(TESTA, b.giacca, 0, 0.82, -0.16, 1.26, 1.3, 1.05); metti(PALLA, b.giacca, 0, 0.12, 0, 1.0, 0.4, 0.84); }
   else {
-    metti(CALOTTA, chioma, 0, 1.0, -0.08, 1.04, 0.72, 1.04, 0.03); metti(PALLA, chioma, 0, 0.9, -0.2, 1.04, 0.86, 0.8, 0.025); for (const [x, r] of [[-0.24, 0.42], [0.06, 0.46], [0.3, 0.36]] as const) metti(PALLA, chioma, x, 1.17, 0.3, r, r * 0.6, r, 0.022);
-    if (b.lunghi) { metti(PALLA, chioma, 0, 0.55, -0.3, 1.16, 1.3, 0.62, 0.025); for (const l of [-1, 1]) metti(ARTO, chioma, l * 0.5, 0.5, -0.05, 0.22, 0.42, 0.34, 0.02); }
+    if (b.lunghi) chiomaLunga(c, col(chioma), base, 1.17); else chiomaCorta(c, col(chioma), base, 1.17);
   }
-  if (b.testa === 'cuffie') { metti(CERCHIO, scuro, 0, 0.8, 0, 1.12, 1.16, 1.2, 0); for (const l of [-1, 1]) metti(PALLA, '--giallo', l * 0.54, 0.72, 0.03, 0.22, 0.4, 0.38, 0.03); metti(CUBO, scuro, -0.42, 0.4, 0.4, 0.4, 0.05, 0.05, 0); metti(PALLA, scuro, -0.2, 0.42, 0.52, 0.13, 0.11, 0.11, 0); }
+  if (b.testa === 'cuffie') { metti(CERCHIO, scuro, 0, 0.78, 0.04, 1.2, 1.3, 1.4, 0.02); for (const l of [-1, 1]) metti(PALLA, '--giallo', l * 0.6, 0.72, 0.1, 0.24, 0.4, 0.38, 0.03); metti(CUBO, scuro, -0.42, 0.4, 0.4, 0.4, 0.05, 0.05, 0); metti(PALLA, scuro, -0.2, 0.42, 0.52, 0.13, 0.11, 0.11, 0); }
   if (b.telefono) { metti(CUBO, scuro, 0.56, 0.36, 0.14, 0.13, 0.66, 0.28, 0.025); metti(PALLA, pelle, 0.63, 0.42, 0.14, 0.3, 0.36, 0.36, 0.03); metti(ARTO, b.giacca, 0.78, -0.02, 0.1, 0.34, 0.4, 0.36); }
   const g = c.fine(false); g.position.set(b.x ?? 0, 0, b.z ?? 0); g.rotation.y = b.giro ?? 0; g.scale.setScalar(b.misura ?? 1); return g;
 }
