@@ -63,7 +63,7 @@ export const PASSI_GRAFICA = {
     const misura = (...a) => promisify(execFile)('node', ['tools/misura-3d.mjs', ...a, '--episodio', 'e01']).then((r) => [true, r.stdout], (e) => [false, `${e.stdout}${e.stderr}`]);
     const [bene, testo] = await misura('--larghezze', [...larghezzeGiro(), 1575].join(',')); /* 1575: computer (PO-175) */ if (!bene) guai.push(`tre-d: ${testo.slice(0, 1500)}`);
     const [serata, detto] = await misura('--episodio', 'e02', '--serata', 'si', '--larghezze', '360,1575'); if (!serata) guai.push(`tre-d/serata: ${detto.slice(0, 1500)}`); // PO-178 C: obiettivi, carriera, serata a sorpresa
-    for (const rosso of ['tocco', 'cartelli', 'leggibile', 'vuota', 'scorre', 'largo']) if (!(await misura('--larghezze', String(rosso === 'largo' ? 1575 : larghezzeGiro()[0]), '--rosso', rosso, '--fino', 'schieramento'))[0]) guai.push(`tre-d/${rosso} è cieco`);
+    for (const rosso of ['tocco', 'cartelli', 'leggibile', 'vuota', 'scorre', 'largo']) if (!(await misura('--larghezze', String(rosso === 'largo' ? 1575 : larghezzeGiro()[0]), '--rosso', rosso, '--fino', 'schieramento', ...(rosso === 'vuota' ? ['--episodio', 'e02'] : [])))[0]) guai.push(`tre-d/${rosso} è cieco`); // «vuota» su e02: dalla 0.78.0 e01 comincia senza la scheda «Stasera» (C181I01)
     return guai;
   },
   'bracci-rossi-grafica': async () => {
