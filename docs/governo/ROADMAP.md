@@ -66,12 +66,14 @@ Stati dei lotti: PROPOSTO / IN CORSO / CHIUSO.
 - Criterio d'uscita: controllo copyright a 0; build offline verificata; 0 errori di console nelle schermate principali; AAB caricato dal PO nel test chiuso; requisiti Play letti e datati in docs/RILASCIO.md.
 
 ---
+- Da risolvere prima del test chiuso (FATTO MISURATO il 25/12/2026, lettura del codice): l'app Android ha ancora la mappa piatta. `.github/workflows/catene.yml:101` e `:133` e `package.json:13` costruiscono con `vite build` senza `VALMORA_3D=1`, e `capacitor.config.json:4` prende `dist`; il sito pubblica `dist-3d`. APK e AAB vanno costruiti dal 3D e provati su un telefono vero.
 
 ## Registro delle release
 La più recente in alto. Hash = commit di main dopo la promozione (catena completa 3/3 + CI «catene» verde, D-115). Dettaglio di causa/misura/guardiano nel commento di GAME_VERSION (src/versione.ts).
 
 | Versione | Data (UTC) | Hash main | Contenuto | Misura principale | Stato |
 |---|---|---|---|---|---|
+| 0.78.0 | 2026-12-25 | – | Si capisce perché si perde e a cosa serve ogni unità; Soccorso (e09) e cinofili (e16); primo episodio più corto (PO-181…PO-185, D-306, D-307) | 36 episodi giocati a 360, 375, 412 e 1575 px: 0 problemi | sul ramo, rituali in corsa |
 | 0.77.0 | 2026-12-25 | b58f27f8 | Motivi per tornare: obiettivi per episodio, serata a sorpresa ogni giorno diversa, carriera (PO-178 pacchetto C, PO-179) | 36 episodi giocati a una larghezza ciascuno, 5 con la serata a sorpresa intera: 0 difetti aperti; catene governo, logica e grafica verdi, con altezze a 360, 375 e 412 px | pubblicata: https://vandelfalls.pages.dev (distribuzione bb333d16, 35 file su 35 uguali alla build, 0 errori di console; ritorno d5b797f1) |
 | 0.76.0 | 2026-12-24 | – | Scene più vive: la scena reagisce alla risposta, volti che parlano, tempo del racconto, traffico, vibrazione alle chiamate urgenti (PO-178 pacchetto B, PO-179) | come la 0.77.0 | esce dentro la 0.77.0 (D-304) |
 | 0.75.0 | 2026-12-24 | 5d01d2ee | Avvio più rapido, tastiera, testi che crescono con la finestra e schermo intero al computer, qualità che si adatta ai telefoni lenti (PO-178 pacchetto A, D-302, D-303) | prima cosa visibile 1,76 → 0,32 s su telefono lento simulato; 36 episodi giocati a una larghezza ciascuno: 0 difetti aperti; corretti due difetti trovati dalle catene: secondo Invio (PO-148) e nomi della mappa piatta (C33-04, rosso C75U01); catene governo, logica e grafica verdi (altezze e bracci rossi della mappa piatta dalla 0.73.0: si rifanno sulla 0.77.0) | pubblicata: https://vandelfalls.pages.dev (distribuzione d5b797f1, 35 file su 35 uguali alla build, 0 errori di console; ritorno 2025b073) |

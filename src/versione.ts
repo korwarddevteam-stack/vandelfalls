@@ -74,4 +74,7 @@
 //   guardiano: tests/sconfitta-po181 (rossi C180S01, C180F01, C180N01); altri interruttori: C180A01, C180R01, C181I01, C181E01, C181V01.
 // PO-185: a cosa serve ogni unità, più chiaro: frasi corte, «×2» sul nome dei settori dove l'unità in mano vale il doppio (guardiano
 // tests/serve-po182, rosso __NO_C185D01), aiuto con le figure (misura-3d: «in-mano-…» e «aiuto-unita» all'ondata 1).
+// PO-183, PO-184: due unità nuove, il soccorso in e09 (dove il settore regge, a fine ondata la tensione va a zero) e i cinofili in e16
+// (dimezzano furgone e arrivo). misura: 2000 partite a caso, e09 da 1391 a 1356 perse, e16 da 1408 a 1338. guardiano: tests/soccorso-po183,
+// tests/cinofili-po184. Sulla mappa piatta «Conferma» non si sposta cambiando unità (rosso C182R01, foto-d283).
 export const GAME_VERSION = '0.78.0';
