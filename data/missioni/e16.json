@@ -48,16 +48,16 @@
         "id": "magazzino",
         "tipo": "magazzino",
         "pos": {
-          "x": 85,
-          "y": 20
+          "x": 78,
+          "y": 18
         }
       },
       {
         "id": "strada_cinderwick",
         "tipo": "strada",
         "pos": {
-          "x": 60,
-          "y": 32
+          "x": 40,
+          "y": 20
         }
       },
       {
