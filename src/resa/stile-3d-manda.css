@@ -37,7 +37,9 @@ main.tre:has(> .tasto-suoni) .film-salta { right: calc(var(--tocco-min) + var(--
 /* Il titolo lascia l'angolo al tasto */
 main.tre:has(> .tasto-suoni) .home-logo { padding-right: calc(var(--tocco-min) + var(--spazio-1)); }
 main.tre:has(> .tasto-suoni) .home-logo .logo-nome { font-size: var(--testo-titolo); }
-main.tre:has(> .tasto-suoni)[data-schermata="genere"] > .scena > .testata { margin-right: calc(var(--tocco-min) + var(--spazio-1)); }
+main.tre:has(> .tasto-suoni):is([data-schermata="genere"], [data-schermata="carriera"], [data-schermata="serata"]) > .scena > .testata { margin-right: calc(var(--tocco-min) + var(--spazio-1)); }
+main.tre:has(> .tasto-suoni)[data-schermata="citta"] .stagioni { gap: var(--spazio-1); margin-right: calc(var(--tocco-min) + var(--spazio-1)); }
+main.tre:has(> .tasto-suoni):not(#_)[data-schermata="citta"] .stagioni .pulsante { padding-inline: 0; }
 main.tre > .testata .testata-t { padding-inline: var(--spazio-2); }
 main.tre > .testata .testata-t small { letter-spacing: calc(var(--spazio-px) / -4); }
 main.tre:not(#_) > .testata { gap: var(--spazio-1); }
