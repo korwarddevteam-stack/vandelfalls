@@ -124,7 +124,7 @@ export function Schieramento(p: {
       <ul className="a-cosa-servono">
         {Object.keys(p.m.mappa.risorse).map((r) => aCosaServe(p.m, r, t) && <li key={r} data-serve-aiuto={r}><span className="figura-serve"><Figura nome={r} di={iconaRisorsa(r)} /></span><span><strong>{t(`risorsa.${r}`)}.</strong> {aCosaServe(p.m, r, t)}{fisse.includes(r) && <span data-nota-fisse={r}> Una volta montate restano fino a fine serata.</span>}</span></li>)}
       </ul>
-      <p>{p.posto ? `${t('manda.aiuto')} ${t('costo.nota_pannello')}` : <>Trascina le unità sui settori, oppure tocca un'unità e poi il settore. Tocca un segnalino sulla mappa per ritirare una sola unità.</>}</p>
+      <p>{p.posto ? `${t('manda.aiuto')} ${t('costo.nota_pannello')}` : <>Trascina le unità sui settori, oppure tocca un'unità e poi il settore. Tocca un segnalino sulla mappa per ritirare una sola unità.{p.regola && ` ${t('costo.nota_pannello')}`}</>}</p>
       {/* nella serata a sorpresa la regola non vale (ondate singole, senza partenze) */}
       {!spento('C180A01') && p.ic.partenze && <p data-regola-rosso="">Se un settore diventa rosso, la serata è persa.</p>}
     </div>
