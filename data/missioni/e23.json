@@ -49,7 +49,7 @@
         "tipo": "curva",
         "club": "cinderwick_united",
         "pos": {
-          "x": 20,
+          "x": 22,
           "y": 30
         }
       },
@@ -58,8 +58,8 @@
         "tipo": "strada",
         "club": "southwind_town",
         "pos": {
-          "x": 60,
-          "y": 35
+          "x": 62,
+          "y": 36
         }
       },
       {
@@ -75,8 +75,8 @@
         "id": "piazzale",
         "tipo": "piazzale",
         "pos": {
-          "x": 35,
-          "y": 75
+          "x": 39,
+          "y": 77
         }
       },
       {
