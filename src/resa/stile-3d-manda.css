@@ -72,3 +72,12 @@ main.tre > .testata .testata-n { padding-inline: var(--spazio-2); }
 .stato-posto { margin-left: var(--spazio-1); }
 .stato-posto.regge { background: var(--tensione-0); color: var(--nero); }
 .stato-posto.attento { background: var(--tensione-2); color: var(--nero); }
+/* PO-193: con quattro tipi di unità sui telefoni corti (375×667) la mappa restava così bassa che i cartelli si toccavano: figure più
+   strette e righe attaccate, i pulsanti restano di 44 px */
+@media (min-aspect-ratio: 5 / 9) and (max-aspect-ratio: 1 / 1) {
+  .manda:has(.manda-riga:nth-child(4)) { --manda-colonne: var(--spazio-5) minmax(0, 1fr) var(--spazio-6) var(--tocco-min) var(--icona) var(--tocco-min); margin-bottom: 0; }
+  .manda:has(.manda-riga:nth-child(4)) .manda-riga { padding: 0 var(--spazio-1); }
+  .manda:has(.manda-riga:nth-child(4)) .manda-chi { line-height: 1; }
+  .manda:has(.manda-riga:nth-child(4)) .manda-chi small { line-height: 1; }
+  .manda:has(.manda-riga:nth-child(4)) .figura-serve > * { width: 100%; height: auto; }
+}
