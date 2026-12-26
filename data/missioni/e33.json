@@ -51,7 +51,7 @@
         "club": "larkspire_athletic",
         "pos": {
           "x": 85,
-          "y": 40
+          "y": 20
         }
       },
       {
@@ -59,8 +59,8 @@
         "tipo": "curva",
         "club": "mossgarth_town",
         "pos": {
-          "x": 55,
-          "y": 18
+          "x": 45,
+          "y": 30
         }
       },
       {
