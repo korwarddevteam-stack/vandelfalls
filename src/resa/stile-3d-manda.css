@@ -57,6 +57,7 @@ main.tre > .testata .testata-n { padding-inline: var(--spazio-2); }
 /* PO-193: dove serve intervenire. Sulla mappa un segno al posto della spia verde, che diceva «tutto bene» (la tensione resta nel cerchio a terra), nella testata che cosa succede,
    sopra le righe se le unità bastano. Colore e forma insieme (D-055) */
 .palco .segno-bisogno { position: absolute; right: calc(-1 * var(--spazio-px)); top: 50%; translate: 0 -50%; display: grid; place-items: center; width: var(--spazio-5); height: var(--spazio-5); border: var(--bordo-fine) solid var(--nero); border-radius: var(--raggio-tondo); background: var(--tensione-2); color: var(--nero); font: 700 var(--testo-piccolo) / 1 var(--font-titoli); }
+.palco .spia:has(.segno-bisogno) { border-color: transparent; background: none; }
 .palco .segno-bisogno.urgente { background: var(--magenta); color: var(--bianco); }
 .palco .segno-bisogno.regge { background: var(--tensione-0); }
 .palco .segno-bisogno .icona { width: var(--spazio-3); height: var(--spazio-3); }
