@@ -74,3 +74,9 @@ main.tre > .testata .testata-n { padding-inline: var(--spazio-2); }
 /* PO-194: chiusura dell'ondata, chi sta per cedere si legge per primo */
 .ultima-chi { display: block; width: fit-content; margin-bottom: var(--spazio-1); padding: 0 var(--spazio-1); border-radius: var(--raggio-1); background: var(--magenta); color: var(--bianco); }
 .ultima-chi.regge { background: var(--tensione-0); color: var(--nero); }
+/* sotto i morsi, che riempiono già il fumetto, la riga è più piccola: a 360×640 la pagina scorreva fino a 72 px (ultime-chiusure.mjs) */
+[data-messaggio="radio-dopo"] .testo-radio[data-ultima-mossa] { margin-top: var(--spazio-1); font-size: var(--testo-piccolo); }
+.testo-radio[data-tanti] { margin-top: var(--spazio-1); font-size: var(--testo-piccolo); } /* tre posti o più, senza morsi: 19 px in e36 */
+[data-messaggio="radio-dopo"] .ultima-chi { margin-bottom: 0; }
+[data-messaggio="radio-dopo"]:has([data-ultima-mossa]) { margin-top: var(--spazio-2); padding-block: var(--spazio-1); }
+[data-messaggio="radio-dopo"]:has([data-ultima-mossa]) > * { margin-block: var(--spazio-px); }

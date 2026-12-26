@@ -208,8 +208,8 @@ export interface UltimaMossa { cedono: string[]; fatta: boolean; /** c'è almeno
 
 function RigaUltima({ u }: { u: UltimaMossa }) {
   const posti = (xs: string[]) => xs.map((k) => t(`settore.${k}`)).join(', '), chi = u.cedono.length > 1 ? 'mossa.cedono' : 'mossa.cede';
-  return <p className="testo-radio" role="status" data-ultima-mossa={u.fatta ? 'fatta' : u.inMano ? 'dove' : u.puo ? 'puoi' : 'niente'} data-cedono={u.cedono.join(' ')}>
-    <strong className={`ultima-chi${u.cedono.length ? '' : ' regge'}`}>{u.cedono.length ? `${t(u.fatta ? `${chi}_ancora` : chi)} ${posti(u.cedono)}` : t('mossa.reggono')}</strong>
+  return <p className="testo-radio" role="status" data-ultima-mossa={u.fatta ? 'fatta' : u.inMano ? 'dove' : u.puo ? 'puoi' : 'niente'} data-cedono={u.cedono.join(' ')} data-tanti={u.cedono.length > 2 || undefined}>
+    <strong className={`ultima-chi${u.cedono.length ? '' : ' regge'}`}>{u.cedono.length ? `${t(u.fatta ? `${chi}_dopo` : chi)} ${posti(u.cedono)}` : t('mossa.reggono')}</strong>
     {u.scopre.length ? `${t('mossa.scopre')} ${posti(u.scopre)}.` : u.fatta ? t('mossa.fatta') : u.puo && t(u.inMano ? 'mossa.ultima_dove' : 'mossa.ultima_puoi')}
   </p>;
 }
