@@ -62,7 +62,7 @@ class Fila {
 export class Costruttore {
   readonly #p = new Fila(); readonly #n = new Fila(); readonly #c = new Fila(); readonly #i = new Fila();
 
-  aggiungi(g: BufferGeometry, colore: Color, m: Matrix4, tratto = 0.22): this {
+  aggiungi(g: BufferGeometry, colore: Color, m: Matrix4, tratto = 0.22, /** contorno lungo le normali: per le forme curve e lunghe (ciocche, busto) */ liscio = false): this {
     const { pos, nor } = sciogli(g), e = m.elements, k = NORMALI.getNormalMatrix(m).elements, quanti = pos.length, da = this.#p.posto(quanti), daC = this.#c.posto(quanti); this.#n.posto(quanti); const P = this.#p.dati, N = this.#n.dati, C = this.#c.dati;
     let ax = Infinity, ay = Infinity, az = Infinity, bx = -Infinity, by = -Infinity, bz = -Infinity;
     for (let i = 0; i < quanti; i += 3) {
@@ -76,7 +76,7 @@ export class Costruttore {
     const daI = tratto > 0 ? this.#i.posto(quanti) : 0, I = this.#i.dati;
     for (let i = 0; i < quanti; i += 3) {
       const x = P[da + i]!, y = P[da + i + 1]!, z = P[da + i + 2]!, o = terra ? 0.66 + 0.34 * Math.min(1, (y - ay) / Math.min(terra, ly)) : 1;
-      C[daC + i] = colore.r * o; C[daC + i + 1] = colore.g * o; C[daC + i + 2] = colore.b * o; if (tratto > 0) { I[daI + i] = cx + (x - cx) * sx; I[daI + i + 1] = cy + (y - cy) * sy; I[daI + i + 2] = cz + (z - cz) * sz; }
+      C[daC + i] = colore.r * o; C[daC + i + 1] = colore.g * o; C[daC + i + 2] = colore.b * o; if (tratto > 0 && liscio) { I[daI + i] = x + N[da + i]! * tratto; I[daI + i + 1] = y + N[da + i + 1]! * tratto; I[daI + i + 2] = z + N[da + i + 2]! * tratto; } else if (tratto > 0) { I[daI + i] = cx + (x - cx) * sx; I[daI + i + 1] = cy + (y - cy) * sy; I[daI + i + 2] = cz + (z - cz) * sz; }
     }
     return this;
   }

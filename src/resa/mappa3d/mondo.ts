@@ -25,7 +25,7 @@ import { stradaLibera, Traffico } from './traffico.ts';
 import { Vita } from './vita3d.ts';
 
 export interface Riquadro { x: number; y: number; w: number; h: number }
-export interface StatoMondo { /** la scena cambia per una risposta appena data */ racconta?: boolean; /** chi si schiera arriva a piedi, le espressioni cambiano piano */ vivo?: boolean; /** in sala si parla */ parla?: boolean; /** che tempo fa */ tempo?: Tempo; momento: Momento; scena: Scena3D; folla: Folla; livelli: Record<string, number | null>; accesi: string[]; presenze: Disposizione | null; cortina: boolean; film: boolean; cose: Cose; /** chi c'è in sala operativa e come sta */ chi?: ChiInSala | undefined; umore?: Umore | undefined; umoreVice?: Umore | undefined; /** luci che si spengono, 0-1 */ spento?: number; /** piovono coriandoli sullo stadio */ festa?: boolean }
+export interface StatoMondo { /** la scena cambia per una risposta appena data */ racconta?: boolean; /** chi si schiera arriva a piedi, le espressioni cambiano piano */ vivo?: boolean; /** in sala si parla */ parla?: boolean; /** che tempo fa */ tempo?: Tempo; momento: Momento; scena: Scena3D; folla: Folla; livelli: Record<string, number | null>; accesi: string[]; /** il posto scelto dello schieramento */ scelto?: string | null; presenze: Disposizione | null; cortina: boolean; film: boolean; cose: Cose; /** chi c'è in sala operativa e come sta */ chi?: ChiInSala | undefined; umore?: Umore | undefined; umoreVice?: Umore | undefined; /** luci che si spengono, 0-1 */ spento?: number; /** piovono coriandoli sullo stadio */ festa?: boolean }
 
 const CAMPO = 46; // apertura verticale della camera, in gradi
 const LUCI = { 1: { sole: 2.5, cielo: 1.25, da: [-70, 46, 60], fari: 0, vetri: 0.55 }, 2: { sole: 0.9, cielo: 1.15, da: [50, 80, 40], fari: 1, vetri: 1 }, 3: { sole: 0.8, cielo: 1.0, da: [60, 70, -20], fari: 0.6, vetri: 0.9 } } as const;
@@ -97,9 +97,9 @@ export class Mondo {
     const firma = JSON.stringify([s.momento, s.scena, s.folla, s.presenze, s.film, s.cose, s.spento, s.festa, s.tempo, s.accesi]);
     if (firma !== this.#firma) { this.#firma = firma; this.#allestisci(s, !!s.racconta); }
     for (const [id, { anello, fascio }] of Object.entries(this.#segni)) {
-      const liv = s.livelli[id] ?? null, acceso = s.accesi.includes(id), c = liv === null ? col('--giallo') : col(`--tensione-${liv}`);
+      const liv = s.livelli[id] ?? null, acceso = s.accesi.includes(id), scelto = s.scelto === id, c = scelto ? col('--ciano') : liv === null ? col('--giallo') : col(`--tensione-${liv}`);
       anello.visible = fascio.visible = !s.film && (liv !== null || acceso);
-      (anello.material as MeshBasicMaterial).color = c; const u = (fascio.material as ShaderMaterial).uniforms; u.uTinta!.value = c; u.uForza!.value = acceso ? 0.6 : 0.16 + 0.07 * (liv ?? 0);
+      (anello.material as MeshBasicMaterial).color = c; const u = (fascio.material as ShaderMaterial).uniforms; u.uTinta!.value = c; u.uForza!.value = scelto ? 1.1 : acceso ? 0.6 : 0.16 + 0.07 * (liv ?? 0);
     }
     this.#cortina.quanto.value = s.cortina ? 1 : 0; this.#cortina.punti.visible = s.cortina;
   }
@@ -185,7 +185,7 @@ export class Mondo {
     { const f = this.#fumogeni, d = this.#fumoA - f.quanto.value; if (d) { f.quanto.value += Math.sign(d) * Math.min(Math.abs(d), dt / 2.4); f.punti.visible = f.quanto.value > 0; } }
     const vive = this.#attori.vivi || this.#comparse.vive; if (vive || this.#vive) this.#r.shadowMap.needsUpdate = !vive || leggero === 0; this.#vive = vive;
     this.#traffico.muovi(this.#t); this.#partita.muovi(this.#t, s.scena.gioco); this.#stadio.muovi(this.#t); this.#attori.muovi(this.#t, dt); this.#sala.muovi(this.#t);
-    for (const [id, { anello }] of Object.entries(this.#segni)) anello.scale.setScalar(s.accesi.includes(id) && vivo ? 1 + 0.16 * (0.5 + 0.5 * Math.sin(this.#t * 4)) : 1);
+    for (const [id, { anello }] of Object.entries(this.#segni)) anello.scale.setScalar(s.accesi.includes(id) && vivo ? (s.scelto === id ? 1.15 : 1) + 0.16 * (0.5 + 0.5 * Math.sin(this.#t * 4)) : s.scelto === id ? 1.2 : 1);
   }
   disegna() { this.#r.render(this.#scena, this.#cam); }
   /** Il telefono non tiene il passo: un quarto di risoluzione in meno, fino a 1. Restituisce la qualità in uso. */

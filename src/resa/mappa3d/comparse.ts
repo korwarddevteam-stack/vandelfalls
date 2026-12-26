@@ -1,10 +1,11 @@
 // Prova 3D (PO-171, D-290): le cose che una chiamata porta in scena nel suo settore. La regia le nomina con parole brevi
 // («fila:osp:30», «furgone», «transenne»); qui diventano gente, mezzi e oggetti, sempre attorno al posto del settore.
 import { AdditiveBlending, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, type Color } from 'three';
-import { mezzo, sullaVia, transenne } from './attori.ts';
+import { sullaVia, transenne } from './attori.ts';
 import { CONO, CUBO, TETTO, TUBO } from './citta3d.ts';
 import { Fumo } from './fumo3d.ts';
 import { Gruppo, type Persona } from './gente3d.ts';
+import { mezzo } from './mezzi3d.ts';
 import { Passaggi } from './passaggi.ts';
 import { col, Costruttore, libera, posa } from './materiali.ts';
 import type { Pianta, Posto } from './pianta.ts';
@@ -79,7 +80,7 @@ export const COSE: Record<string, (c: Ctx) => void> = {
   animali: (c) => { const n = c.n || 1, k = c.arg === 'scuri' && n > 5 ? 0.5 : 1; /* piccioni e storni: piccoli */ oggetto(c, (b) => { for (let i = 0; i < n; i++) { const x = (i % 3) * 1.9 - 1.5, z = Math.floor(i / 3) * 1.7, t = c.arg === 'scuri' ? c.k('legno') : c.k('--bianco'); b.aggiungi(CUBO, t, posa(x * k, 0.6 * k, z * k, 1.5 * k, 0.9 * k, 0.8 * k), 0.14).aggiungi(CUBO, t, posa((x + 0.8) * k, 1.3 * k, z * k, 0.6 * k, 0.8 * k, 0.6 * k), 0.12).aggiungi(CONO, c.k('--mappa-corteo-1'), posa((x + 1.2) * k, 1.4 * k, z * k, 0.5 * k, 0.5 * k, 0.5 * k), 0.06); for (const d of [-0.4, 0.4]) b.aggiungi(CUBO, c.k('--mappa-corteo-1'), posa((x + d) * k, 0, z * k, 0.2 * k, 0.7 * k, 0.2 * k), 0); } }); },
   tavolo: (c) => { const [x, z] = oggetto(c, (b) => b.aggiungi(CUBO, c.k('--bianco'), posa(0, 1.2, 0, 4.4, 0.3, 2)).aggiungi(CUBO, c.k('ferro'), posa(-1.7, 0, 0, 0.3, 1.2, 1.4), 0.06).aggiungi(CUBO, c.k('ferro'), posa(1.7, 0, 0, 0.3, 1.2, 1.4), 0.06)); uno(c, x - 1.4, z - 1.6, c.k('divisa'), 2.8); uno(c, x + 1.4, z - 1.6, c.colori.primario, 2.8); },
   acqua: (c) => { const [x, z] = c.posto('cosa'), a = c.q(x, z), m = new Mesh(new CylinderGeometry(4.6, 4.6, 0.06, 20), new MeshBasicMaterial({ color: c.k('--ciano'), transparent: true, opacity: 0.7 })); m.position.set(a.x, 0.32, a.z); c.g.add(m); fumo(c, c.k('--bianco'), { n: 12, lato: 1.6, sale: 5, largo: 0.6 }); },
-  palloncini: (c) => { const f = new Fumo([{ dove: [c.p.x * 0.6, 4, c.p.z], largo: 7, sale: 16, lato: 1.7, n: 40, colore: c.k('--magenta'), vento: 0.4 }], 21); c.fumi.push(f); c.g.add(f.punti); },
+  palloncini: (c) => { const f = new Fumo([{ dove: [c.p.x * 0.6, 4, c.p.z], largo: 7, sale: 16, lato: 1.7, n: 40, colore: c.k('--magenta'), vento: 0.4 }], 21, false, true); c.fumi.push(f); c.g.add(f.punti); },
   cartello: (c) => { oggetto(c, (b) => b.aggiungi(CUBO, c.k('legno'), posa(0, 0, 0, 0.3, 3.4, 0.3), 0.08).aggiungi(CUBO, c.k('--giallo'), posa(0, 3, 0, 4, 1.9, 0.25)).aggiungi(CUBO, c.k('inchiostro'), posa(0, 3.7, 0.16, 3, 0.35, 0.1), 0)); },
   mucchio: (c) => { oggetto(c, (b) => { for (let i = 0; i < 9; i++) b.aggiungi(CUBO, c.k(['cemento', 'legno', '--ciano', 'gelati'][i % 4]!), posa((i % 4) * 1.3 - 2, (i % 2) * 0.8, Math.floor(i / 4) * 1.1, 1.6, 0.7, 1.1, i * 0.7), 0.1); }); },
   barca: (c) => { oggetto(c, (b) => b.aggiungi(CUBO, c.k('mezzo-bianco'), posa(0, 0.2, 0, 8, 1.6, 3)).aggiungi(TETTO, c.k('--ciano'), posa(-0.8, 1.8, 0, 5, 1.3, 3.2)).aggiungi(CUBO, c.k('legno'), posa(3, 1.8, 0, 0.3, 3.4, 0.3), 0.08), 0.35); },

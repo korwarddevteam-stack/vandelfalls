@@ -77,4 +77,11 @@
 // PO-183, PO-184: due unità nuove, il soccorso in e09 (dove il settore regge, a fine ondata la tensione va a zero) e i cinofili in e16
 // (dimezzano furgone e arrivo). misura: 2000 partite a caso, e09 da 1391 a 1356 perse, e16 da 1408 a 1338. guardiano: tests/soccorso-po183,
 // tests/cinofili-po184. Sulla mappa piatta «Conferma» non si sposta cambiando unità (rosso C182R01, foto-d283).
-export const GAME_VERSION = '0.78.0';
+// 0.79.0 – mandare le unità senza cercarle (PO-187), suoni con un tasto solo (PO-188), municipale (PO-186), persone rifatte (PO-190, PO-191).
+//   causa: Antonio dal telefono: «ho avuto difficoltà a piazzare le pattuglie»: prima si prendeva l'unità e poi si cercava il posto; il tasto dei
+//   suoni non era in ogni schermata; la donna fra chi gioca non si riconosceva.
+//   Ora in 3D si sceglie il posto (azzurro, con la freccia) e per ogni unità «−» e «+», col conto grande di quante ne restano. La municipale in
+//   e23 vale come una squadra in strada e dimezza le auto in sosta. Sulla mappa piatta lo schieramento resta quello di prima.
+//   misura: e23 perso dal 77,1% delle partite a caso (e22 76,5, e24 79,6: ordine D-108). SAVE_VERSION 4 invariata.
+//   guardiano: tests/manda-po187, misura-3d (posto che si apre, freccia, conti, tasto dei suoni libero; rossi C187P01, C188A01).
+export const GAME_VERSION = '0.79.0';

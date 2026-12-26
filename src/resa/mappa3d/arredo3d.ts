@@ -8,6 +8,7 @@ import { creaCaso } from '../../logica/caso.ts';
 import { CHIOMA, CONO, CUBO, TUBO } from './forme.ts';
 import { INCROCIO, terreno, VIE } from './luoghi.ts';
 import { col, Costruttore, posa } from './materiali.ts';
+import { montaMezzo } from './mezzi3d.ts';
 
 /** Una maschera, non un colore: per ogni punto quanto passa (velo, 0-1) e quanto è chiaro (luce, 0-1). */
 function maschera(lato: number, punto: (x: number, y: number) => { luce: number; velo: number }): CanvasTexture {
@@ -52,11 +53,7 @@ export function costruisciArredo(vie: CatmullRomCurve3[], posti: { x: number; z:
   // Macchine in sosta: colori diversi, tutte dello stesso modello inventato
   const vernici = [col('--ciano'), bianco, col('mattone-3'), col('casa-3'), col('ferro'), col('tram')];
   const macchina = (x: number, z: number, giro: number) => {
-    const y = terreno(x, z), v = vernici[Math.floor(r() * vernici.length)]!, co = Math.cos(giro), si = -Math.sin(giro), q = (d: number, k: number) => [x + d * co, y + k, z + d * si] as const;
-    const pezzo = (d: number, k: number, l: number, h: number, w: number, t: Color, tr: number) => { const [a, b, e] = q(d, k); c.aggiungi(CUBO, t, posa(a, b, e, l, h, w, giro), tr); };
-    pezzo(0, 0.45, 4.4, 0.95, 2, v, 0.12); pezzo(-0.25, 1.4, 2.4, 0.8, 1.8, scuro, 0.08); pezzo(-0.25, 2.2, 2.2, 0.16, 1.75, v, 0.05);
-    for (const d of [-1.35, 1.35]) pezzo(d, 0, 0.85, 0.85, 2.15, scuro, 0);
-    pezzo(2.2, 0.75, 0.08, 0.3, 1.6, col('finestra'), 0); pezzo(-2.2, 0.75, 0.08, 0.3, 1.6, col('--magenta'), 0);
+    montaMezzo(c, { l: 4.4, h: 1.95, w: 2.1, corpo: vernici[Math.floor(r() * vernici.length)]!, fascia: scuro, muso: 1.05 }, posa(x, terreno(x, z), z, 1, 1, 1, giro));
   };
   for (const [ox, oz, g, n] of [[-24, 76, 0, 5], [24, 76, 0, 5], [-50, 75, 0.35, 6], [50, 75, -0.35, 6], [-64, 92, 0.1, 5], [64, 92, -0.1, 5], [-70, -10, 1.57, 4], [70, -6, 1.57, 4]] as const) for (let i = 0; i < n; i++) {
     const d = (i - (n - 1) / 2) * 3.3, x = ox + d * Math.cos(g), z = oz - d * Math.sin(g); if (r() < 0.8 && libero(x, z, 1)) macchina(x, z, g + Math.PI / 2);

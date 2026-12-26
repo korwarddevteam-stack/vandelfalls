@@ -2,9 +2,9 @@
 // niente cortei, niente fatti, niente unità schierate. Solo resa.
 import { AdditiveBlending, CatmullRomCurve3, Group, InstancedMesh, Mesh, MeshBasicMaterial, PlaneGeometry, type Color, type Material } from 'three';
 import { macchia } from './arredo3d.ts';
-import { mezzo } from './attori.ts';
 import { INCROCIO, VIE } from './luoghi.ts';
 import { col, posa } from './materiali.ts';
+import { mezzo } from './mezzi3d.ts';
 import type { Pianta } from './pianta.ts';
 
 /** I posti che stanno sulla strada davanti: se uno è impegnato la strada è chiusa. */

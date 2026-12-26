@@ -2,7 +2,7 @@
 // (accessibilità): tocchi un'unità, poi il settore; tocchi un'unità sulla mappa per ritirarla.
 // Le unità a riposo (D-056) si vedono a parte e non si possono schierare.
 import { ArrowLeft, Check, CircleHelp, History, Lock, Moon, RotateCcw, Undo2 } from 'lucide-react';
-import { useRef, useState, type PointerEvent, useEffect } from 'react';
+import { useRef, useState, type PointerEvent, type ReactNode, useEffect } from 'react';
 import { spento } from '../../interruttori.ts';
 import { disponibili, type InCorso } from '../../logica/missione.ts';
 import type { Disposizione, Missione } from '../../logica/tipi.ts';
@@ -76,6 +76,8 @@ export function Schieramento(p: {
   riepilogoAperto?: (aperto: boolean) => void;
   /** PO-181, «Come prima»: rimette lo schieramento dell'ondata precedente; null se non c'è */
   ripeti?: (() => void) | null;
+  /** PO-187, solo nel 3D: al posto del vassoio, il posto scelto con «−» e «+» per ogni unità */
+  posto?: ReactNode;
 }) {
   const [riepilogo, setRiepilogo] = useState(false);
   const { riepilogoAperto } = p;
@@ -118,7 +120,7 @@ export function Schieramento(p: {
       <ul className="a-cosa-servono">
         {Object.keys(p.m.mappa.risorse).map((r) => aCosaServe(p.m, r, t) && <li key={r} data-serve-aiuto={r}><span className="figura-serve"><Figura nome={r} di={iconaRisorsa(r)} /></span><span><strong>{t(`risorsa.${r}`)}.</strong> {aCosaServe(p.m, r, t)}{fisse.includes(r) && <span data-nota-fisse={r}> Una volta montate restano fino a fine serata.</span>}</span></li>)}
       </ul>
-      <p>Trascina le unità sui settori, oppure tocca un'unità e poi il settore. Tocca un segnalino sulla mappa per ritirare una sola unità.</p>
+      <p>{p.posto ? `${t('manda.aiuto')} ${t('costo.nota_pannello')}` : <>Trascina le unità sui settori, oppure tocca un'unità e poi il settore. Tocca un segnalino sulla mappa per ritirare una sola unità.</>}</p>
       {/* nella serata a sorpresa la regola non vale (ondate singole, senza partenze) */}
       {!spento('C180A01') && p.ic.partenze && <p data-regola-rosso="">Se un settore diventa rosso, la serata è persa.</p>}
     </div>
@@ -127,7 +129,7 @@ export function Schieramento(p: {
     <div className={`schieramento${vecchio ? '' : ' compatto'}`}>
       {sopra && scatola}
       {p.avviso && <p className="avviso" role="status" data-avviso="si">{p.avviso}</p>}
-      <div className="vassoio" role="group" aria-label="Unità da schierare">
+      {p.posto ?? <><div className="vassoio" role="group" aria-label="Unità da schierare">
         {Object.entries(disp).map(([r, n]) => {
           const libere = n - usate(p.d, r);
           const riposo = p.ic.riposo[r] ?? 0;
@@ -162,7 +164,7 @@ export function Schieramento(p: {
       </div>
       {/* C41-03 (D-183): il pannello dice da quando contano le unità impegnate dalle risposte. Rosso C183P01: niente.
           PO-185: sotto la riga che dice a cosa serve l'unità, che è quella da leggere prima */}
-      {!spento('C183P01') && <p className="nota-unita" data-nota-unita="">{t('costo.nota_pannello')}</p>}
+      {!spento('C183P01') && <p className="nota-unita" data-nota-unita="">{t('costo.nota_pannello')}</p>}</>}
       {!sopra && scatola}
       {/* D-283 (D-12, M-2): i tre pulsanti a icona della barra hanno la parola sotto l'icona (il «title» non compare al tocco).
           Rosso C283P01: solo l'icona, come prima. */}

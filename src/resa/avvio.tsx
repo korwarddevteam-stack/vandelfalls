@@ -10,6 +10,7 @@ import './stile-idee.css';
 import './stile-d283.css';
 import './stile-3d.css';
 import './stile-3d-schermate.css';
+import './stile-3d-manda.css';
 import './stile-3d-pezzi.css';
 import './stile-3d-largo.css';
 import './stile-3d-carriera.css';
