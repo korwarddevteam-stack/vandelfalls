@@ -38,6 +38,8 @@ export interface MappaProps {
   /** ondata di cui si mostrano spalti e cortei (prima della prima: 1) */
   ondata?: number;
   accesi?: string[];
+  /** PO-187, solo 3D: il posto dove vanno le unità; azzurro, perché giallo e verde dicono già la tensione */
+  scelto?: string | null;
   /** PO-185: settori dove l'unità in mano vale il doppio (solo mappa 3D) */
   doppi?: string[];
   /** PO-089: settore di cui parla la chiamata in corso: lì la gente si muove (corteo o folla) */

@@ -39,7 +39,7 @@ export class Sala {
     this.#ufficio.add(c.fine(false));
     const alone = new Mesh(new PlaneGeometry(4, 4), new MeshBasicMaterial({ map: macchia(), color: col('lampione'), transparent: true, opacity: 0.35, blending: AdditiveBlending, depthWrite: false, fog: false })); alone.position.set(0, 4.8, -0.6);
     const riflesso = (x: number, w: number) => { const m = new Mesh(new PlaneGeometry(w, 6), new MeshBasicMaterial({ color: col('--bianco'), transparent: true, opacity: 0.045, depthWrite: false, side: DoubleSide, fog: false })); m.position.set(x, 3, -4); m.rotation.z = -0.45; return m; };
-    this.gruppo.add(alone, riflesso(-4.4, 0.8), riflesso(4.9, 1.3)); this.#luce.position.set(0, 4.6, 2.4); this.#luce.color = col('lampione'); this.gruppo.add(this.#luce);
+    this.gruppo.add(alone, riflesso(-4.4, 0.8), riflesso(4.9, 1.3)); this.#luce.position.set(0, 4.6, 2.4); this.#luce.color = col('lampione').lerp(col('--bianco'), 0.5); /* PO-191: meno gialla, o il blu delle divise diventa verde */ this.gruppo.add(this.#luce);
     this.#tutti = { m: new Personaggio({ chi: 'm' }), f: new Personaggio({ chi: 'f' }), vice: new Personaggio({ chi: 'vice' }) }; this.gruppo.add(...Object.values(this.#tutti).map((x) => x.gruppo));
     this.gruppo.position.set(SALA.x, SALA.y, SALA.z); this.chi('m'); this.gruppo.visible = false;
   }

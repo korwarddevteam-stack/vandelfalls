@@ -49,7 +49,7 @@
         "tipo": "curva",
         "club": "cinderwick_united",
         "pos": {
-          "x": 20,
+          "x": 22,
           "y": 30
         }
       },
@@ -58,8 +58,8 @@
         "tipo": "strada",
         "club": "southwind_town",
         "pos": {
-          "x": 60,
-          "y": 35
+          "x": 62,
+          "y": 36
         }
       },
       {
@@ -75,8 +75,8 @@
         "id": "piazzale",
         "tipo": "piazzale",
         "pos": {
-          "x": 35,
-          "y": 75
+          "x": 39,
+          "y": 77
         }
       },
       {
@@ -111,6 +111,15 @@
         "efficacia": {},
         "dimezza": [
           "corteo"
+        ]
+      },
+      "municipale": {
+        "quantita": 1,
+        "efficacia": {
+          "strada": 2
+        },
+        "dimezza": [
+          "sosta"
         ]
       }
     }
@@ -312,7 +321,7 @@
           "id": "parcheggi_pieni",
           "tipo": "sosta",
           "settore": "parcheggi",
-          "pressione": 4
+          "pressione": 5
         },
         {
           "id": "ingresso_quill",
@@ -672,7 +681,7 @@
           "id": "uscita_parcheggi",
           "tipo": "sosta",
           "settore": "parcheggi",
-          "pressione": 4
+          "pressione": 5
         },
         {
           "id": "piazzale23b",
