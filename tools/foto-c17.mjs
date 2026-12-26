@@ -305,7 +305,7 @@ export async function controllaVignettaEvento(pagina, m, dich, ondata, c, atteso
   if (visto !== null) atteso(`${dove}: la vignetta mostra «${visto}», i dati dicono «${voluto}» (D-112 punto 5)`, visto === voluto); else atteso(`${dove}: l'imprevisto «${c.id}» mostra una vignetta (D-206)`, !(await pagina.locator('.chiamata-corpo svg').count()));
   // PO-193 (era D-129): spicchio e «Urgente!» solo se le unità schierate sul settore non tengono (src/logica/urgenze.ts).
   // Altrimenti accanto al posto si legge «Regge» o «Dipende da te». Rossi VALMORA_ROSSI=C193C01 (la regola di D-129) e C51O01 (niente spicchio).
-  const [spicchio, timbro, targa] = await pagina.evaluate(() => { const m = document.querySelector('[data-messaggio^="chiamata-"]'); return [!!m?.querySelector('[data-urgenza]'), m?.querySelector('.timbro')?.textContent ?? '', m?.querySelector('.stato-posto')?.classList[1] ?? null]; });
+  const [spicchio, timbro, targa] = await pagina.evaluate(() => { const m = document.querySelector('[data-messaggio^="chiamata-"]'); return [!!m?.querySelector('[data-urgenza]'), m?.querySelector('.timbro')?.textContent ?? '', m?.querySelector('[data-stato-posto]')?.dataset.statoPosto ?? null]; });
   const stato = salvato && statoChiamata(m, salvato, c, dich), urge = stato === 'urgente';
   atteso(`${dove}: ${stato ?? 'senza posto'} per la logica, ma spicchio ${spicchio ? 'sì' : 'no'}, timbro «${timbro}», targa «${targa}» (D-315)`, spicchio === urge && (timbro === 'Urgente!') === urge && targa === (urge ? null : stato));
   if (visto === null) return; // D-206: senza vignetta (imprevisto) non ci sono figure da controllare. PO-103: le persone sono pallini piatti, niente omini con testa e braccia; i gruppi con gente ne mostrano.

@@ -52,8 +52,8 @@
         "id": "quartiere",
         "tipo": "quartiere",
         "pos": {
-          "x": 18,
-          "y": 78
+          "x": 14,
+          "y": 82
         }
       },
       {
@@ -61,8 +61,8 @@
         "tipo": "strada",
         "club": "quillhaven_albion",
         "pos": {
-          "x": 80,
-          "y": 82
+          "x": 84,
+          "y": 86
         }
       },
       {

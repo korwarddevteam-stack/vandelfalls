@@ -85,7 +85,7 @@ export async function giraFoto(cartella = 'out/foto', build = 'dist', dirDati = 
   const url = `http://127.0.0.1:${srv.address().port}/`;
   const percorso = process.env.VALMORA_CHROME ?? (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
   const browser = await chromium.launch({ executablePath: percorso });
-  const piano = pianoAttento(dirDati);
+  const piano = pianoAttento(dirDati), dich = new Map(leggiDati(dirDati)['stato.json'].variabili.map((d) => [d.id, d]));
   const piano2 = pianoAttento(dirDati, 1, piano.variabili); // null se c'è una sola missione
   const piano3 = piano2 && pianoAttento(dirDati, 2, piano2.variabili); const club = clubDai(dirDati);
   const giri = [];

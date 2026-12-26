@@ -23,7 +23,7 @@ export const BRACCI_PO152B = {
   // cioè secondo il carico (CI 1295 su main: cieco in 2 tentativi su 3). A segni spariti il giro radio non lo mostra in nessuno
   // dei 36 episodi; il giro previsione sì: e16 imp_nebbia, 5 mosse su 24, 5 su 5 in 9 prove (8 insieme a 8 processi)
   'C269A01,C272S01': { giri: ['previsione'], segno: '(D-269 b)', almeno: 5 },
-  'C269C01,C271U01,C272N01': { giri: ['radio'], episodi: ['e08', 'e12', 'e20', 'e25', 'e28'], segno: 'allo sparire dei segni ▲/▼', almeno: 3 }, // 1 per episodio (D-272 passo 2: sul codice nuovo e02 ed e26 a 0; 7 episodi su 35 col segno), il controllo nei fotogrammi (D-270)
+  'C269C01,C271U01,C272N01': { giri: ['radio'], episodi: ['e12', 'e20', 'e26'], segno: 'allo sparire dei segni ▲/▼', almeno: 3 }, // 0.81.0: con più unità sono questi, sui 36; 1 per episodio (D-272 passo 2: sul codice nuovo e02 ed e26 a 0; 7 episodi su 35 col segno), il controllo nei fotogrammi (D-270)
   // D-271 (S-27): misure sul merge della 0.66.0 (360×760, giro ristretto come qui). Lo spostamento piccolo delle unità (C271U01)
   // toglie a C262M01 e C269C01 i casi che li rendevano visibili (CI 74eb83f: 1 su 5 e 2 su 3; spento C271U01: 5 e 3): girano con
   // C271U01, come C215L01 con C241A01. Conteggi invariati.
@@ -39,16 +39,17 @@ export const BRACCI_PO152B = {
   // spostamento (C272W01) 0 / 0 / 9: a 360 il salto massimo resta 42 px, sotto la soglia di 44, quindi quel braccio gira a 412×760
   C272V01: { giri: ['salti'], episodi: ['e03'], segno: '(soglia 44, D-272 salti)', almeno: 20 },
   // D-272 (8/11): coi due rossi, il comportamento di 553c26fa, e05 ed e26 superano il loro tetto (EPISODI_SALTI, TETTO_EPISODIO)
-  'C272V01,C272W01': { giri: ['salti'], episodi: ['e05', 'e26'], segno: '(D-272 salti, tetto episodio)', almeno: 2 }, // e05 12 > 4, e26 14 > 6 a 360; gli stessi del verde in CI (decisione 8/11, tempi)
+  'C272V01,C272W01': { giri: ['salti'], episodi: ['e05', 'e10'], segno: '(D-272 salti, tetto episodio)', almeno: 2 }, // e05 12 > 4, e10 12 > 0 a 360 (0.81.0: con più unità e26 non lo mostra più)
   // D-272 passo 4, giro «segno» (e03, tutte le mosse: 24): senza «−1» / «+1» (C272D01) 24 problemi a 360 (prima 6 su 6 con la sola prima mossa), verde 0
   // strumento degli anelli (sonda 8/11): posizioni coi segni ▲/▼, foto dopo che spariscono, senza rilettura (C272A01): e28 voce_magazzino
   // a 360 dà «senza anello pieno» su steward e mediatore@curva_cinderwick, il caso del 7/11 (e21 a 375 quello di CI 1374), 3 su 3
-  C272A01: { giri: ['radio'], episodi: ['e28'], segno: 'senza anello pieno', almeno: 1 },
+  C272A01: { giri: ['radio'], episodi: ['e06', 'e25'], segno: 'senza anello pieno', almeno: 1 }, // 0.81.0: con più unità non più e28, ma questi due
   C272D01: { giri: ['segno'], episodi: ['e03'], segno: '(D-272 segno)', almeno: 20 },
   // e col segno a fianco del disco e sopra tutto (C272D02) 24 mosse su 24 coprono nomi o dischi altrui a 360
   C272D02: { giri: ['segno'], episodi: ['e03'], segno: 'il segno copre', almeno: 20 },
   // e col segno fermo al centro del disco (C272D03) i casi della verifica del principale: e02 «+1» sopra curva_ospiti, e04 «−1» sopra una pastiglia
-  C272D03: { giri: ['segno'], episodi: ['e02', 'e04'], segno: 'il segno copre', almeno: 22 }, // 28 a 360 su 40 mosse, verde 0
+  C272D03: { giri: ['segno'], episodi: ['e02', 'e08'], segno: 'il segno copre', almeno: 22 }, // 10 + 18 a 360, verde 0 (0.81.0: con più unità e04 non lo mostra più)
+  // 0.81.0: coi posti di e03 rifatti per le unità in più sono 4 a 360 e 4 a 412 (0 a 412 negli altri episodi provati): il braccio gira a tutte e due
   C272W01: { giri: ['salti'], episodi: ['e03'], segno: '(soglia 44, D-272 salti)', almeno: 6 },
   // D-272 passo 2, vicinanza (giro radio, soglia 95 / 93 / 93, invariata): senza il costo della distanza dal proprio disco (C103P01,
   // `lontano` in etichette.ts) in e09 le pastiglie di Tangenziale finiscono oltre 95 px in 7 stati a 360 (3 prove su 3, verde 0).
@@ -59,14 +60,16 @@ export const BRACCI_PO152B = {
   // D-278, giro «spostamento» (e26 pullman_sparsi, 24 mosse, a 360×640 come il verde: il braccio va in passi-grafica a 360x760, l'altezza dove gira po152b; 1 pagina): senza costo di spostamento e posto vuoto (C272W01 e C272V01, il
   // comportamento di 553c26fa) 58 elementi oltre 44 px contro il tetto 30 (verde 30); C272W01 da solo 48, C272V01 da solo 67. Chiave
   // con l'ordine W01,V01 perché 'C272V01,C272W01' è già il braccio del giro salti.
-  'C272W01,C272V01': { giri: ['spostamento'], episodi: ['e26'], segno: '(D-278 spostamento, tetto episodio)', almeno: 1 },
+  // 0.81.0: con più unità e26 resta sotto il tetto anche col rosso; e21 lo supera (verde sotto)
+  'C272W01,C272V01': { giri: ['spostamento'], episodi: ['e21'], segno: '(D-278 spostamento, tetto episodio)', almeno: 1 },
 };
 
 // D-274b: i bracci della parte «chiamate» (D-207) misurano solo gli imprevisti: le chiamate normali (498 su 782) non servono.
 // C215L01 (D-215) è la mediana degli imprevisti, che ha senso solo su tutti i 284; C206I01 solo gli imprevisti dei suoi episodi.
 export const BRACCI_CHIAMATE = {
-  'C215L01,C241A01': { chiamateDi: (c) => c.imprevisto, segno: 'mediana degli imprevisti', almeno: 1 },
-  C206I01: { chiamateDi: (c) => c.imprevisto && ['e04', 'e06', 'e09', 'e13'].includes(c.ep), segno: '(soglia 339, D-207)', almeno: 5 }, // e04 ×2, e06, e09, e13
+  'C215L01,C241A01,C193C01': { chiamateDi: (c) => c.imprevisto, segno: 'mediana degli imprevisti', almeno: 1 },
+  // 0.81.0 (PO-193): senza «Urgente!» sui posti che reggono le chiamate sono più basse; i due bracci girano con C193C01 (la regola di prima)
+  'C206I01,C193C01': { chiamateDi: (c) => c.imprevisto && ['e04', 'e06', 'e09', 'e13'].includes(c.ep), segno: '(soglia 339, D-207)', almeno: 5 }, // e04 ×2, e06, e09, e13
 };
 
 /** Il braccio è cieco se i problemi col suo segno sono meno del conteggio dichiarato; ritorna il messaggio o ''. */
