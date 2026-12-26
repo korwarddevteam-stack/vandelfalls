@@ -84,4 +84,10 @@
 //   e23 vale come una squadra in strada e dimezza le auto in sosta. Sulla mappa piatta lo schieramento resta quello di prima.
 //   misura: e23 perso dal 77,1% delle partite a caso (e22 76,5, e24 79,6: ordine D-108). SAVE_VERSION 4 invariata.
 //   guardiano: tests/manda-po187, misura-3d (posto che si apre, freccia, conti, tasto dei suoni libero; rossi C187P01, C188A01).
-export const GAME_VERSION = '0.79.0';
+// 0.80.0 – la regola della serata (PO-192): in nove episodi una regola cambia il modo di schierare, non solo la storia.
+//   causa: test critico PO-180: i 36 episodi cambiavano storia ma quasi mai regole.
+//   Un posto fragile che pesa di più (e04, e26), due posti che si passano la tensione (e11, e15, e21), chi manda sempre le unità nello stesso
+//   posto viene atteso (e19, e33), un massimo di unità per posto (e25, e35). La regola si legge nel briefing, in «Chi mandi qui?» e nell'aiuto.
+//   misura: 1000 semi del bot a episodio, ordine D-108 rispettato; lo schieramento migliore cambia nell'11-81% delle ondate. SAVE_VERSION 4 invariata.
+//   guardiano: tests/regole-po192, misura-3d (regola nel briefing, riga non tagliata; rossi C192F01, C192C01, C192T01, C192M01, C192V01).
+export const GAME_VERSION = '0.80.0';
