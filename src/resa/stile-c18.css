@@ -237,4 +237,7 @@ main:not(.rosso-c221r01) .riepilogo-azioni .pulsante { padding-block: var(--spaz
 main:not(.rosso-c234v01)[data-schermata="verbale"] [data-fallita] { padding-block: var(--spazio-1); font-size: var(--testo-piccolo); line-height: var(--linea-stretta); }
 main:not(.rosso-c234v01)[data-schermata="verbale"] .ripartenza .pulsante { margin-block: var(--spazio-1); padding-inline: var(--spazio-1); }
 main:not(.rosso-c234v01)[data-schermata="verbale"] .condividi { margin-bottom: var(--spazio-1); }
+/* 0.78.0 (PO-181): l'avviso dice ondata e settore e va su tre righe: a 360×640 il verbale di e18 ed e21 scorreva di 15 px */
+main:not(.tre, .rosso-c234v01)[data-schermata="verbale"] .ripartenza .pulsante { padding-block: var(--spazio-1); }
+main:not(.tre, .rosso-c234v01)[data-schermata="verbale"] .verbale.compatta { padding-block: var(--spazio-2); }
 main:not(.rosso-c234v01)[data-schermata="verbale"] .passi-nav .pulsante { margin: var(--spazio-2) 0; }
