@@ -6,8 +6,6 @@
 .manda-unita { margin: 0; padding: 0; list-style: none; }
 .manda-riga { display: grid; grid-template-columns: var(--manda-colonne); align-items: center; gap: var(--spazio-1); padding: var(--spazio-px) var(--spazio-1) var(--spazio-px) var(--spazio-2); border-top: var(--bordo-fine) solid var(--nero); }
 .manda-capo { display: grid; grid-template-columns: var(--manda-colonne); gap: var(--spazio-1); margin: 0; padding: var(--spazio-px) var(--spazio-1) 0 var(--spazio-2); text-align: center; font: 700 var(--testo-mini) / 1.2 var(--font-titoli); white-space: nowrap; }
-.manda-capo span:first-child { grid-column: 3; justify-self: center; }
-.manda-capo span:last-child { grid-column: 5; justify-self: center; }
 .manda-capo + .manda-unita > :first-child { border-top: 0; }
 .manda-libere { display: grid; place-items: center; height: var(--spazio-6); border-radius: var(--raggio-1); background: var(--nero); color: var(--giallo); font: 700 var(--testo-grande) / 1 var(--font-titoli); }
 .manda-libere.finite { background: var(--bianco); color: var(--nero); outline: var(--bordo-fine) solid var(--nero); }
@@ -55,3 +53,21 @@ main.tre > .testata .testata-n { padding-inline: var(--spazio-2); }
 .regola-intera p { margin: 0; }
 .regola-intera p + p { margin-top: var(--spazio-1); }
 .regola-intera strong { display: flex; align-items: center; gap: var(--spazio-1); }
+
+/* PO-193: dove serve intervenire. Sulla mappa un segno al posto della spia verde, che diceva «tutto bene» (la tensione resta nel cerchio a terra), nella testata che cosa succede,
+   sopra le righe se le unità bastano. Colore e forma insieme (D-055) */
+.palco .segno-bisogno { position: absolute; right: calc(-1 * var(--spazio-px)); top: 50%; translate: 0 -50%; display: grid; place-items: center; width: var(--spazio-5); height: var(--spazio-5); border: var(--bordo-fine) solid var(--nero); border-radius: var(--raggio-tondo); background: var(--tensione-2); color: var(--nero); font: 700 var(--testo-piccolo) / 1 var(--font-titoli); }
+.palco .segno-bisogno.urgente { background: var(--magenta); color: var(--bianco); }
+.palco .segno-bisogno.regge { background: var(--tensione-0); }
+.palco .segno-bisogno .icona { width: var(--spazio-3); height: var(--spazio-3); }
+.manda-posto:has(.manda-pericolo) { padding-block: var(--spazio-px); }
+.manda-posto .manda-pericolo { width: fit-content; margin: 0 auto var(--spazio-px); padding: 0 var(--spazio-1); border-radius: var(--raggio-1); }
+.manda-posto .manda-pericolo.urgente { background: var(--magenta); color: var(--bianco); }
+.manda-posto .manda-pericolo.attento { background: var(--tensione-2); }
+.manda-capo .manda-stato { grid-column: 1 / 3; justify-self: start; color: var(--magenta); }
+.manda-capo .manda-stato.regge { padding: 0 var(--spazio-1); border-radius: var(--raggio-1); background: var(--tensione-0); color: var(--nero); }
+.manda-capo > span:nth-last-child(2) { grid-column: 3; justify-self: center; }
+.manda-capo > span:last-child { grid-column: 5; justify-self: center; }
+.stato-posto { margin-left: var(--spazio-1); }
+.stato-posto.regge { background: var(--tensione-0); color: var(--nero); }
+.stato-posto.attento { background: var(--tensione-2); color: var(--nero); }

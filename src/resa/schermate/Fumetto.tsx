@@ -3,6 +3,7 @@
 import { House, Info, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { spento } from '../../interruttori.ts';
+import { t } from '../dati.ts';
 import { Icona } from '../icone.tsx';
 import { Figura } from '../ritratti.tsx';
 
@@ -50,7 +51,7 @@ export function Testata(p: { numero: string; etichetta: string; titolo: ReactNod
   );
 }
 
-export function Mittente(p: { icona: LucideIcon; nome: string; etichetta?: string; timbro?: string; vice?: boolean; figura?: ReactNode; urgenza?: boolean; /** PO-173: chi parla, come figura 3D */ chi?: string }) {
+export function Mittente(p: { icona: LucideIcon; nome: string; etichetta?: string; timbro?: string; vice?: boolean; figura?: ReactNode; urgenza?: boolean; /** PO-173: chi parla, come figura 3D */ chi?: string; /** PO-193: il posto regge comunque, o dipende dalla risposta */ stato?: 'regge' | 'attento' | undefined }) {
   return (
     <div className="chi">
       {/* D-118: nel briefing al posto dell'avatar c'è la vignetta della fonte (luogo e chi parla), alta come l'avatar */}
@@ -58,6 +59,7 @@ export function Mittente(p: { icona: LucideIcon; nome: string; etichetta?: strin
       <div>
         <div className="chi-nome">{p.nome}</div>
         {p.etichetta && <span className="etichetta">{p.etichetta}</span>}
+        {p.stato && <span className={`etichetta stato-posto ${p.stato}`} data-stato-posto={p.stato}>{t(`chiamata.${p.stato}`)}</span>}
       </div>
       {/* D-120 (PO-085): spicchio d'orologio che si svuota accanto al timbro; solo grafica, nessun tempo limite */}
       {p.timbro && p.urgenza && <span className="orologio" data-urgenza aria-hidden="true" />}

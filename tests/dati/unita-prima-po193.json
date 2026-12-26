@@ -1,0 +1,32 @@
+{
+ "e05": {
+  "squadre": 4,
+  "steward": 3,
+  "mediatore": 1
+ },
+ "e12": {
+  "squadre": 4,
+  "steward": 6,
+  "mediatore": 1
+ },
+ "e13": {
+  "squadre": 4,
+  "steward": 5,
+  "mediatore": 1
+ },
+ "e14": {
+  "squadre": 3,
+  "steward": 7,
+  "mediatore": 1
+ },
+ "e35": {
+  "squadre": 6,
+  "steward": 4,
+  "mediatore": 1
+ },
+ "e36": {
+  "squadre": 5,
+  "steward": 6,
+  "mediatore": 1
+ }
+}

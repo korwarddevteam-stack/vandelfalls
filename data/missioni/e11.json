@@ -89,7 +89,7 @@
     ],
     "risorse": {
       "squadre": {
-        "quantita": 5,
+        "quantita": 6,
         "efficacia": {
           "strada": 2,
           "quartiere": 2,
@@ -98,7 +98,7 @@
         }
       },
       "steward": {
-        "quantita": 3,
+        "quantita": 4,
         "efficacia": {
           "stazione": 2,
           "piazza": 1,

@@ -90,4 +90,11 @@
 //   posto viene atteso (e19, e33), un massimo di unità per posto (e25, e35). La regola si legge nel briefing, in «Chi mandi qui?» e nell'aiuto.
 //   misura: 1000 semi del bot a episodio, ordine D-108 rispettato; lo schieramento migliore cambia nell'11-81% delle ondate. SAVE_VERSION 4 invariata.
 //   guardiano: tests/regole-po192, misura-3d (regola nel briefing, riga non tagliata; rossi C192F01, C192C01, C192T01, C192M01, C192V01).
-export const GAME_VERSION = '0.80.0';
+// 0.81.0 – dove serve intervenire si vede, e le unità bastano (PO-193, D-315). Esce insieme alla 0.80.0.
+//   causa: Antonio giocando e21: «troppo difficile, poche unità, non è chiarissimo quali sono le reali urgenze». Mentre si schierava i
+//   posti dove arrivava il pericolo erano verdi come gli altri; «Urgente!» compariva anche dove le unità bastavano già.
+//   Ora ogni posto dice che cosa sta per succedere e se regge; nelle chiamate «Urgente!», «Dipende da te» o «Regge»; più squadre e steward
+//   in tutti gli episodi. misura: 36 episodi × 300 partite con risposte a caso, perse in media dal 39,7 al 20,1% per chi non
+//   guarda i segni, dal 17,6 al 4,4% per chi li segue; ordine D-108 e D-162 rispettato. SAVE_VERSION 4 invariata.
+//   guardiano: tests/urgenze-po193, misura-3d (segni, posto di partenza, chiamate; rosso C193U01), foto-c17 (rosso C193C01).
+export const GAME_VERSION = '0.81.0';

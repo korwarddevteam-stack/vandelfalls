@@ -10,6 +10,7 @@ import { collocaSegni } from './segno-mossa.ts';
 // Interruttore rosso C05S08: nomi e unità restano al posto fisso (difetto C-008).
 // D-272 (passo 3): si ricalcola solo se cambiano gli ingressi (congela.ts)
 const disponi = (el: HTMLElement) => { if (!spento('C05S08') && !rimettiUguale(el)) { const f = firmaDi(el); disponiEtichette(el, primaDi(el, f)); tieni(el, f); } collocaRadio(el); collocaSegni(el); }; // D-255; D-272 passo 4: il segno della mossa dove non copre: il riquadro radio dopo le unità
+import type { Bisogno } from '../../logica/urgenze.ts';
 import type { Disposizione, Missione } from '../../logica/tipi.ts';
 import { spento } from '../../interruttori.ts';
 import { club, t, quante } from '../dati.ts';
@@ -42,6 +43,8 @@ export interface MappaProps {
   scelto?: string | null;
   /** PO-185: settori dove l'unità in mano vale il doppio (solo mappa 3D) */
   doppi?: string[];
+  /** PO-193: dove arriva il pericolo e se le unità messe bastano (solo mappa 3D, mentre si schiera) */
+  bisogni?: Record<string, Bisogno> | null;
   /** PO-089: settore di cui parla la chiamata in corso: lì la gente si muove (corteo o folla) */
   citato?: string;
   /** PO-085: segni dell'ultima risposta (▲/▼ pressione o tensione, squadre), per un attimo */

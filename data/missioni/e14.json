@@ -89,7 +89,7 @@
     ],
     "risorse": {
       "squadre": {
-        "quantita": 3,
+        "quantita": 4,
         "efficacia": {
           "piazzale": 2,
           "tornelli": 1,
@@ -97,7 +97,7 @@
         }
       },
       "steward": {
-        "quantita": 7,
+        "quantita": 9,
         "efficacia": {
           "tornelli": 2,
           "curva": 2,

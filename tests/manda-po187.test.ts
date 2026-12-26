@@ -19,7 +19,8 @@ describe('chi mandi qui', () => {
     }
   });
   it('ogni testo «manda» esiste e nessuno avanza', () => {
-    const codice = ['schermate/MandaQui.tsx', 'schermate/Schieramento.tsx', 'serve.ts', 'mappa3d/Wizard.tsx'].map((f) => readFileSync(`src/resa/${f}`, 'utf8')).join('\n'), usate = new Set([...codice.matchAll(/'(manda\.[a-z_]+)'/g)].map(([, k]) => k!));
+    const codice = ['schermate/MandaQui.tsx', 'schermate/Schieramento.tsx', 'serve.ts', 'mappa3d/Wizard.tsx', 'mappa3d/Mappa3D.tsx'].map((f) => readFileSync(`src/resa/${f}`, 'utf8')).join('\n'), usate = new Set([...codice.matchAll(/'(manda\.[a-z_]+)'/g)].map(([, k]) => k!));
+    for (const k of ['urgente', 'attento']) usate.add(`manda.${k}`); // PO-193: il pericolo, dalla logica
     for (const m of ms) for (const e of m.mappa.risorse.municipale?.dimezza ?? []) usate.add(`manda.${e}`);
     for (const k of usate) t(k); expect(Object.keys(testi).filter((k) => k.startsWith('manda.') && !usate.has(k))).toEqual([]);
   });

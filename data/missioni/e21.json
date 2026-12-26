@@ -93,7 +93,7 @@
     ],
     "risorse": {
       "squadre": {
-        "quantita": 4,
+        "quantita": 5,
         "efficacia": {
           "magazzino": 2,
           "piazzale": 2,
@@ -101,7 +101,7 @@
         }
       },
       "steward": {
-        "quantita": 6,
+        "quantita": 7,
         "efficacia": {
           "curva": 2,
           "piazzale": 2,
@@ -499,13 +499,13 @@
           "id": "curiosi",
           "tipo": "folla",
           "settore": "piazzale",
-          "pressione": 3
+          "pressione": 2
         },
         {
           "id": "cortile_pieno",
           "tipo": "presidio",
           "settore": "ex_fonderia",
-          "pressione": 3
+          "pressione": 4
         }
       ],
       "chiamate": [

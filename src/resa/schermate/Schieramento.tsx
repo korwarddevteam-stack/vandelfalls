@@ -81,6 +81,8 @@ export function Schieramento(p: {
   posto?: ReactNode;
   /** PO-192: la regola della serata in una riga, sopra le unità */
   regola?: ReactNode;
+  /** PO-193: i posti in pericolo che con queste unità non reggono, dal più urgente: li dice il riepilogo */
+  pericoli?: string[];
 }) {
   const [riepilogo, setRiepilogo] = useState(false);
   const { riepilogoAperto } = p;
@@ -105,7 +107,7 @@ export function Schieramento(p: {
   const restano = Object.entries(disp).map(([r, n]) => [r, n - usate(p.d, r)] as const).filter(([, n]) => n > 0);
   const tutte = restano.length === 0;
   // S-12 (PO-061): prima di confermare, il riepilogo di cosa va dove e di cosa resta. Rosso C17C01: conferma subito.
-  if (riepilogo && !spento('C17C01')) return <Riepilogo m={p.m} d={p.d} restano={restano} indietro={() => setRiepilogo(false)} conferma={p.conferma} />;
+  if (riepilogo && !spento('C17C01')) return <Riepilogo m={p.m} d={p.d} restano={restano} pericoli={p.pericoli ?? []} indietro={() => setRiepilogo(false)} conferma={p.conferma} />;
   const libereScelta = p.scelta ? (disp[p.scelta] ?? 0) - usate(p.d, p.scelta) : 0;
   // S-24 (PO, «Compatto», C16-02): sotto la mappa solo la fila delle unità e una riga; le istruzioni dietro «?»;
   // barra fissa in basso con Annulla e Ritira a sola icona e «Conferma» grande. Rosso C27S01: la disposizione di S-12.
@@ -118,6 +120,7 @@ export function Schieramento(p: {
   // C18-07: aperto col «?», l'aiuto va sotto la riga del «?» e si porta in vista: sopra le unità le spingeva sotto la
   // barra «Conferma» (375×667). Rosso C42A01: sopra le unità, come prima.
   const sopra = vecchio || spento('C42A01');
+  const segni = p.posto && !spento('C193U01') ? `${t('manda.aiuto_urgenze')} ` : '';
   const scatola = (aiuto || vecchio) && (
     <div className="scheda aiuto-schieramento" data-aiuto ref={finestraAiuto}>
       <RegolaAiuto m={p.m} />
@@ -125,8 +128,9 @@ export function Schieramento(p: {
         {Object.keys(p.m.mappa.risorse).map((r) => aCosaServe(p.m, r, t) && <li key={r} data-serve-aiuto={r}><span className="figura-serve"><Figura nome={r} di={iconaRisorsa(r)} /></span><span><strong>{t(`risorsa.${r}`)}.</strong> {aCosaServe(p.m, r, t)}{fisse.includes(r) && <span data-nota-fisse={r}> Una volta montate restano fino a fine serata.</span>}</span></li>)}
       </ul>
       <p>{p.posto ? `${t('manda.aiuto')} ${t('costo.nota_pannello')}` : <>Trascina le unità sui settori, oppure tocca un'unità e poi il settore. Tocca un segnalino sulla mappa per ritirare una sola unità.{p.regola && ` ${t('costo.nota_pannello')}`}</>}</p>
+      {/* PO-193: i segni della mappa nella stessa riga del rosso: un capoverso in più usciva dallo schermo a 375×667 */}
       {/* nella serata a sorpresa la regola non vale (ondate singole, senza partenze) */}
-      {!spento('C180A01') && p.ic.partenze && <p data-regola-rosso="">Se un settore diventa rosso, la serata è persa.</p>}
+      {!spento('C180A01') && p.ic.partenze ? <p data-regola-rosso="">{segni}Se un settore diventa rosso, la serata è persa.</p> : segni && <p>{segni}</p>}
     </div>
   );
   return (
@@ -188,7 +192,7 @@ export function Schieramento(p: {
 const elenco = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} e ${xs.at(-1)}` : xs[0] ?? '');
 
 /** Seconda conferma (S-12, PO-061): cosa hai messo dove e, se avanzano unità, quante. */
-function Riepilogo(p: { m: Missione; d: Disposizione; restano: (readonly [string, number])[]; indietro: () => void; conferma: () => void }) {
+function Riepilogo(p: { m: Missione; d: Disposizione; restano: (readonly [string, number])[]; pericoli: string[]; indietro: () => void; conferma: () => void }) {
   const righe = p.m.mappa.settori.map((s) => [s.id, Object.entries(p.d).map(([r, ps]) => [r, ps[s.id] ?? 0] as const).filter(([, n]) => n > 0)] as const)
     .filter(([, xs]) => xs.length);
   const titolo = useRef<HTMLHeadingElement>(null);
@@ -201,6 +205,7 @@ function Riepilogo(p: { m: Missione; d: Disposizione; restano: (readonly [string
           <ul>{righe.map(([s, xs]) => <li key={s} data-riepilogo-settore={s}><strong>{t(`settore.${s}`)}</strong>: {elenco(xs.map(([r, n]) => quante(n, r)))}</li>)}</ul>
         ) : <p className="tenue">Nessuna unità schierata.</p>}
       </div>
+      {p.pericoli.length > 0 && <p className="avviso" role="alert" data-pericoli={p.pericoli.join()}>{t('manda.restano_scoperti')} {elenco(p.pericoli.map((s) => t(`settore.${s}`)))}.</p>}
       {p.restano.length > 0 && (
         <p className="avviso" role="alert" data-restano={p.restano.reduce((a, [, n]) => a + n, 0)}>
           {tiResta(p.restano.reduce((a, [, n]) => a + n, 0))} {elenco(p.restano.map(([r, n]) => quante(n, r)))}: confermi lo stesso?

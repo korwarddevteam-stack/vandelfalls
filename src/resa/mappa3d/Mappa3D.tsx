@@ -1,7 +1,7 @@
 // Prova 3D (PO-171, D-287): la mappa di un episodio in tre dimensioni, a tutto schermo dietro i comandi. Stessi dati e stessi
 // tocchi della mappa di prima (MappaProps): qui cambia solo come si vede. Sotto la tela, che i lettori di schermo saltano,
 // ogni settore resta un pulsante vero col suo nome e la sua situazione.
-import { ArrowBigDown, Eye, Hand, Lock, Map as IconaMappa, ZoomIn } from 'lucide-react';
+import { ArrowBigDown, Check, Eye, Hand, Lock, Map as IconaMappa, ZoomIn } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { quante, t } from '../dati.ts';
 import { Icona, iconaRisorsa } from '../icone.tsx';
@@ -152,18 +152,18 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
       onPointerDown={giuDito} onPointerMove={muoviDito} onPointerUp={suDito} onPointerCancel={suDito} onPointerLeave={suDito} onClickCapture={(e) => { if (mosso.current) { e.stopPropagation(); e.preventDefault(); mosso.current = false; } }}>
       <canvas className="palco-tela" ref={tela} aria-hidden="true" />
       {!vista.film && settori.map((s) => {
-        const liv = livelli[s.id] ?? null, nome = t(`settore.${s.id}`), vietato = !!p.vietati?.includes(s.id), ammesso = !!p.mossa?.ammessi.includes(s.id);
+        const liv = livelli[s.id] ?? null, bisogno = p.bisogni?.[s.id], pericolo = bisogno && bisogno.pericolo !== 'calmo' ? bisogno : null, nome = t(`settore.${s.id}`), vietato = !!p.vietati?.includes(s.id), ammesso = !!p.mossa?.ammessi.includes(s.id);
         const conta = (d: typeof p.presenze) => Object.entries(d ?? {}).map(([r, ps]) => [r, ps[s.id] ?? 0] as const).filter(([, n]) => n > 0), qui = conta(p.presenze), fisse = conta(p.fisse);
         const spento = !p.onSettore || vietato || (!!p.mossa && !ammesso), tocca = () => { if (!spento) p.onSettore?.(s.id); };
         return (
           <div key={s.id} hidden data-settore={s.id} className={`luogo${liv !== null ? ` liv-${liv}` : ''}${p.accesi?.includes(s.id) ? ' acceso' : ''}${ammesso ? ' ammesso' : ''}${vietato ? ' vietato' : ''}${p.scelto === s.id ? ' scelto' : ''}`}>
             <button type="button" className="settore-punto" disabled={spento} onClick={tocca}
               aria-current={p.scelto === s.id || undefined}
-              aria-label={`${ammesso ? `${t('mossa.porta_qui')}: ` : ''}${nome}${liv !== null ? `, situazione ${PAROLE[liv]}` : ''}${qui.length ? `, ${qui.map(([r, n]) => quante(n, r)).join(', ')}` : ''}${p.doppi?.includes(s.id) ? ', qui l\'unità scelta vale il doppio' : ''}`} />
+              aria-label={`${ammesso ? `${t('mossa.porta_qui')}: ` : ''}${nome}${liv !== null ? `, situazione ${PAROLE[liv]}` : ''}${qui.length ? `, ${qui.map(([r, n]) => quante(n, r)).join(', ')}` : ''}${pericolo ? `, ${t(`manda.${pericolo.pericolo}`)}, ${t(pericolo.regge ? 'manda.regge' : 'manda.scoperto')}` : ''}${p.doppi?.includes(s.id) ? ', qui l\'unità scelta vale il doppio' : ''}`} />
             <span className="luogo-filo" aria-hidden="true" />
             {p.scelto === s.id && <span className="luogo-freccia" aria-hidden="true"><Icona di={ArrowBigDown} /></span>}
             <div className="cartello">
-              <span className="cartello-nome settore-nome" aria-hidden="true" onClick={tocca}><span className={`spia${liv !== null ? ` liv-${liv}` : ''}`} data-livello={liv ?? ''} />{nome}{p.doppi?.includes(s.id) && <span className="vale-doppio" data-doppio={s.id}>×2</span>}</span>
+              <span className="cartello-nome settore-nome" aria-hidden="true" onClick={tocca}><span className={`spia${liv !== null ? ` liv-${liv}` : ''}`} data-livello={liv ?? ''}>{pericolo && <span className={`segno-bisogno ${pericolo.regge ? 'regge' : pericolo.pericolo}`} data-bisogno={pericolo.regge ? 'regge' : pericolo.pericolo}>{pericolo.regge ? <Icona di={Check} /> : '!'}</span>}</span>{nome}{p.doppi?.includes(s.id) && <span className="vale-doppio" data-doppio={s.id}>×2</span>}</span>
               {(qui.length > 0 || fisse.length > 0) && <span className="cartello-unita">
                 {fisse.map(([r, n]) => <span key={`f-${r}`} className="tocco-pastiglia" data-fissa={`${r}@${s.id}`}><span className="pastiglia fissa"><Icona di={Lock} /><Figura nome={r} di={iconaRisorsa(r)} />{n}</span></span>)}
                 {qui.map(([r, n]) => { const k = `${r}@${s.id}`; return (

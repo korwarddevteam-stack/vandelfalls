@@ -94,7 +94,7 @@
     ],
     "risorse": {
       "squadre": {
-        "quantita": 3,
+        "quantita": 4,
         "efficacia": {
           "strada": 2,
           "quartiere": 2,
@@ -103,7 +103,7 @@
         }
       },
       "steward": {
-        "quantita": 5,
+        "quantita": 6,
         "efficacia": {
           "curva": 2,
           "piazzale": 2,
@@ -348,7 +348,7 @@
           "id": "cori_casa",
           "tipo": "curva",
           "settore": "curva_larkspire",
-          "pressione": 3
+          "pressione": 2
         },
         {
           "id": "clacson",
@@ -551,7 +551,7 @@
           "id": "tensione_casa",
           "tipo": "curva",
           "settore": "curva_larkspire",
-          "pressione": 4
+          "pressione": 5
         },
         {
           "id": "mezzanotte",
@@ -703,7 +703,7 @@
           "id": "notte",
           "tipo": "protesta",
           "settore": "quartiere",
-          "pressione": 7
+          "pressione": 6
         },
         {
           "id": "piazzale_notte",

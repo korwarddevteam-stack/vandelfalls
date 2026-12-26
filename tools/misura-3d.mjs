@@ -3,17 +3,20 @@
 // staccati e dentro lo spazio libero, ogni settore con un quadrato di 44 px tutto suo, pulsante principale in vista, scena
 // disegnata, nessun errore in console. Non misura i fotogrammi al secondo: qui non c'è una scheda grafica vera.
 // L'episodio 1 si gioca da partita nuova, gli altri dalla città con un salvataggio di prova (come tools/foto-bozze.mjs).
-// Uso: node tools/misura-3d.mjs [--episodio e01] [--build dist-3d] [--larghezze 360,375,412] [--fino verbale] [--foto cartella] [--serata si] [--rosso tocco|cartelli|leggibile|vuota|scorre|largo]
+// Uso: node tools/misura-3d.mjs [--episodio e01] [--build dist-3d] [--larghezze 360,375,412] [--fino verbale] [--foto cartella] [--serata si] [--rosso tocco|cartelli|leggibile|vuota|scorre|largo|urgenze]
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
+import { bisogni, perUrgenza, statoChiamata } from '../src/logica/urgenze.ts';
+import { leggiDati } from './dati-disco.mjs';
 import { missioniDai, salvataggioTutti } from './foto-bozze.mjs';
 
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : process.argv[i + 1]; };
 const build = resolve(arg('build', 'dist-3d')), foto = arg('foto', ''), rosso = arg('rosso', ''), fino = arg('fino', 'verbale'), ep = arg('episodio', 'e01');
 const { missioni, v0 } = missioniDai('data'), missione = missioni.find((m) => m.id === ep);
 if (!missione) { console.error(`episodio sconosciuto: ${ep}`); process.exit(2); }
+const dich = new Map(leggiDati('data')['stato.json'].variabili.map((x) => [x.id, x]));
 const ALTEZZE = { 360: 760, 375: 667, 412: 915, 1575: 945 }, TIPI = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 if (!existsSync(join(build, 'index.html'))) { console.error(`Manca ${build}: VALMORA_3D=1 npx vite build`); process.exit(2); }
 if (foto) mkdirSync(foto, { recursive: true });
@@ -21,7 +24,7 @@ const server = createServer((q, s) => { const u = decodeURIComponent(q.url.split
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const ROSSI = { tocco: '.palco-tasto, .opzione { min-height: 20px !important; height: 20px !important; padding: 0 !important }', cartelli: '.palco .cartello { left: 0 !important; top: 200px !important }',
   vuota: '.stasera > :not(.etichetta) { display: none !important }', leggibile: 'main.tre :is(.scheda, .messaggio) p { color: #fff !important }',
-  scorre: 'main.tre > .scena :is(.passi-nav, .decidi-risposta)::before { inset: 50% -16px -24px !important }', largo: 'main.tre { max-width: 480px !important }' }; // com'era prima di PO-176 e di PO-175
+  urgenze: '', /* PO-193: __NO_C193U01 */ scorre: 'main.tre > .scena :is(.passi-nav, .decidi-risposta)::before { inset: 50% -16px -24px !important }', largo: 'main.tre { max-width: 480px !important }' }; // com'era prima di PO-176 e di PO-175
 
 /** Nella pagina: aspetta che la schermata sia ferma (pulsanti e cartelli allo stesso posto per 5 letture di fila), al massimo 8 secondi:
  *  a macchina carica 350 ms non bastavano e si misurava l'entrata a metà (PO-174). Un difetto vero resta lì anche da fermo. */
@@ -109,15 +112,16 @@ await Promise.all([0, 1].map(async () => { for (let w = coda.shift(); w; w = cod
 async function gira(w) {
   const guai = [], viste = new Set(), p = await browser.newPage({ viewport: { width: w, height: ALTEZZE[w] ?? 800 }, deviceScaleFactor: Number(arg('dsf', '1')), reducedMotion: 'reduce', hasTouch: true });
   p.on('console', (m) => m.type() === 'error' && guai.push(`console: ${m.text().slice(0, 160)}`)); p.on('pageerror', (e) => guai.push(`errore: ${e.message}`));
-  await p.addInitScript(() => { globalThis.__VALMORA_SECONDO_MS = 1; globalThis.__VALMORA_SEME_PARTITA = 1; });
-  await p.goto(`http://127.0.0.1:${server.address().port}/`); if (rosso) await p.addStyleTag({ content: ROSSI[rosso] });
+  await p.addInitScript(() => { globalThis.__VALMORA_SECONDO_MS = 1; globalThis.__VALMORA_SEME_PARTITA = 1; }); if (rosso === 'urgenze') await p.addInitScript(() => { globalThis.__NO_C193U01 = true; });
+  await p.goto(`http://127.0.0.1:${server.address().port}/`); if (ROSSI[rosso]) await p.addStyleTag({ content: ROSSI[rosso] });
   const clic = (sel) => p.evaluate((s) => { const e = [...document.querySelectorAll(s)].find((x) => !x.disabled && x.getClientRects().length); e?.click(); return !!e; }, sel);
   if (ep !== 'e01') {
-    await p.evaluate((v) => localStorage.setItem('vandelfalls-salvataggio', v), JSON.stringify(prova)); await p.reload(); if (rosso) await p.addStyleTag({ content: ROSSI[rosso] });
+    await p.evaluate((v) => localStorage.setItem('vandelfalls-salvataggio', v), JSON.stringify(prova)); await p.reload(); if (ROSSI[rosso]) await p.addStyleTag({ content: ROSSI[rosso] });
     for (const passo of [['main button[data-azione="continua"], main .pulsante'], [`[data-stagione="${missione.stagione}"]`], [`[data-episodio="${ep}"] .settore-punto, button[data-episodio="${ep}"]`], ['[data-azione="avvia-episodio"]']]) { await p.waitForSelector(passo[0], { state: 'attached', timeout: 40_000 }).catch(() => guai.push(`manca ${passo[0]}`)); await p.waitForTimeout(120); await clic(passo[0]); }
     await p.waitForSelector('main.tre', { state: 'attached', timeout: 40_000 }).catch(() => guai.push('la mappa 3D non si apre'));
   }
   const controlla = async (nome) => { if (viste.has(nome)) return; viste.add(nome); await p.waitForSelector('main:not(.tre), .palco[data-pronta="si"]', { state: 'attached', timeout: 15000 }).catch(() => {}); await p.waitForTimeout(350); await p.evaluate(ferma); for (const g of await p.evaluate(guarda)) guai.push(`${nome}: ${g}`); if (foto) await p.screenshot({ path: join(foto, `${w}-${String(viste.size).padStart(2, '0')}-${nome}.png`) }); };
+  const inCorso = () => p.evaluate(() => JSON.parse(localStorage.getItem('vandelfalls-salvataggio')).in_corso);
   let ultima = '', fermi = 0, inSerata = false; // PO-178 C: con «--serata si», dopo il verbale: carriera e serata a sorpresa fino in fondo
   for (let i = 0; i < 260; i++) {
     // «Fermo» si conta in quadri disegnati dalla pagina, non in tempo: a macchina carica 25 letture passavano prima di un quadro solo
@@ -140,6 +144,14 @@ async function gira(w) {
         await p.waitForTimeout(300); if (nome) await controlla(nome);
       }
       inSerata = true; continue;
+    }
+    if (s.n === 'chiamata' && !inSerata) { // PO-193: «Urgente!», «Regge» o «Dipende da te» come dice la logica
+      const ic = await inCorso(), c = missione.ondate[ic.ondata - 1].chiamate.find((x) => x.id === s.q), vuole = c && statoChiamata(missione, ic, c, dich), vede = await p.evaluate(() => { const m = document.querySelector('[data-messaggio^="chiamata-"]'); return m?.querySelector('.timbro') ? 'urgente' : m?.querySelector('[data-stato-posto]')?.dataset.statoPosto ?? null; });
+      if (c && !ic.risposte?.[c.id] && vede !== vuole) guai.push(`chiamata ${s.q}: si legge ${vede}, la logica dice ${vuole}`);
+    }
+    if (s.n === 'schieramento' && !inSerata && !(await p.$('[data-azione="conferma-davvero"]'))) { // PO-193: i posti in pericolo si vedono prima di schierare, e si parte dal primo
+      const b = bisogni(missione, await inCorso(), {}, dich), vuole = missione.mappa.settori.map((x) => `${x.id} ${b[x.id].pericolo === 'calmo' ? null : b[x.id].regge ? 'regge' : b[x.id].pericolo}`).join(), [vede, posto, testata] = await p.evaluate(() => [[...document.querySelectorAll('.palco [data-settore]')].map((e) => `${e.dataset.settore} ${e.querySelector('[data-bisogno]')?.dataset.bisogno ?? null}`).join(), document.querySelector('[data-posto]')?.dataset.posto, document.querySelector('[data-pericolo]')?.dataset.pericolo]);
+      if (vede !== vuole) guai.push(`ondata ${s.o}: segni «${vede}», la logica dice «${vuole}»`); if (s.o === '1' && (posto !== perUrgenza(b)[0] || testata !== b[posto].pericolo)) guai.push(`si parte da ${posto} (${testata}), il più urgente è ${perUrgenza(b)[0]}`);
     }
     if (s.n === 'schieramento') {
       if (await clic('[data-azione="conferma-davvero"]')) continue;

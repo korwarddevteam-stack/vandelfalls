@@ -2,19 +2,20 @@
 // alla scelta, poi la chiusura col rapporto. Ogni scelta si salva subito: una ricarica riporta alla
 // chiamata successiva (la risposta già letta non torna).
 import { Check, ChevronDown, ChevronRight, Coffee, FileText, Radio, Undo2 } from 'lucide-react';
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { spento } from '../../interruttori.ts';
 import { opzioniEsaurite, opzioniValide, unitaFinita, type InCorso } from '../../logica/missione.ts';
 import { morsiDellOndata } from '../../logica/dopo.ts';
 import type { Chiamata as TChiamata, EffettoMissione, Missione, Opzione } from '../../logica/tipi.ts';
 import type { Decisione } from '../../logica/sospesa.ts';
-import { t } from '../dati.ts';
+import { dichiarate, t } from '../dati.ts';
 import { Icona, iconaFonte } from '../icone.tsx';
 import { LETTERE, Mittente } from './Fumetto.tsx';
 import { facciaVice, Figura, figuraFonte } from '../ritratti.tsx';
 import { Messaggio } from './Scena.tsx';
 import { chiDi, iconaChi, VignettaChiamata } from '../vignette-chiamata.tsx';
 import { urgente } from '../vignette-evento.tsx';
+import { statoChiamata } from '../../logica/urgenze.ts';
 import { altoNellaPagina, scorriPerIntero } from '../vista.ts';
 import { EffettiOpzione, quandoCosta } from '../effetti-opzione.tsx';
 
@@ -42,7 +43,10 @@ export function Chiamata(p: { m: Missione; ic: InCorso; c: TChiamata; numero: nu
   useLayoutEffect(() => { if (inAttesa) barraDecidi.current?.scrollIntoView({ block: 'nearest' }); }, [inAttesa]);
   // C-010 C09-03: se le opzioni sono sotto la piega, un indicatore in basso dice che c'è da scorrere.
   const opzioni = useRef<HTMLDivElement>(null);
-  const urgenteQui = urgente(p.m, p.c, p.ic.variabili); // D-126 c: spicchio e «Urgente!» solo con un evento sul settore
+  // PO-193 (sostituisce D-129): «Urgente!» solo se le unità che ci sono non tengono; altrimenti accanto al posto si legge se regge.
+  // Rosso C193C01: urgente con un evento grave sul settore, anche se è già coperto.
+  const stato = useMemo(() => (spento('C193C01') ? null : statoChiamata(p.m, p.ic, p.c, dichiarate)), [p.m, p.ic, p.c]);
+  const urgenteQui = spento('C193C01') ? urgente(p.m, p.c, p.ic.variabili) : stato === 'urgente';
   const imprevistoQui = !!p.c.imprevisto && !spento('C190I01'); // PO-022 (D-190)
   // D-206 (C45-05, scelta del PO): nell'imprevisto niente vignetta e niente riga «Imprevisto», opzioni strette. Rosso C206I01
   const asciutto = imprevistoQui && !spento('C206I01');
@@ -95,7 +99,7 @@ export function Chiamata(p: { m: Missione; ic: InCorso; c: TChiamata; numero: nu
       {imprevistoQui && !asciutto && <p className="avviso-imprevisto" data-imprevisto={p.c.id} role="status">Imprevisto: interrompe le chiamate</p>}
       <Messaggio key={p.c.id} classe={`radio ultimo${imprevistoQui ? ' imprevisto' : ''}`} dati={`chiamata-${p.c.id}`}>
         {/* C22-09: l'avatar segue la stessa regola dell'icona accanto alla vignetta (prima: 222/498 chiamate con l'icona generica). Rosso C59A01 */}
-        <Mittente chi={figuraFonte(p.c.fonte, chiDi(p.c.fonte))} icona={(!spento('C59A01') && iconaChi(p.c.fonte)) || iconaFonte(p.c.fonte)} nome={t(`fonte.${p.c.fonte}`)} etichetta={p.c.settore ? t(`settore.${p.c.settore}`) : undefined} timbro={urgenteQui ? 'Urgente!' : undefined} urgenza={urgenteQui && !spento('C51O01')} />
+        <Mittente chi={figuraFonte(p.c.fonte, chiDi(p.c.fonte))} icona={(!spento('C59A01') && iconaChi(p.c.fonte)) || iconaFonte(p.c.fonte)} nome={t(`fonte.${p.c.fonte}`)} etichetta={p.c.settore ? t(`settore.${p.c.settore}`) : undefined} stato={stato === 'regge' || stato === 'attento' ? stato : undefined} timbro={urgenteQui ? 'Urgente!' : undefined} urgenza={urgenteQui && !spento('C51O01')} />
         {/* C18-05: «Rispondi» dentro il fumetto, sotto il mittente: fisso in basso copriva il testo. Rosso C42R01: fisso. */}
         {serve && !spento('C42R01') && indicatore}
         {/* PO-089 (scelta A del PO): vignetta piccola a sinistra del testo, dentro il fumetto */}

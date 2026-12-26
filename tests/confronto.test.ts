@@ -11,6 +11,7 @@ import { confrontoScelte, daTabella, inRighe, type TabellaConfronti } from '../s
 import { tabellaConfronti } from '../tools/confronti.mjs';
 import { readFileSync } from 'node:fs';
 import type { Dichiarazione, Missione } from '../src/logica/tipi.ts';
+import { comeAllora } from './dati/unita-prima.ts';
 
 const d = leggiDati() as Record<string, unknown>;
 const dich = new Map((d['stato.json'] as { variabili: Dichiarazione[] }).variabili.map((x) => [x.id, x]));
@@ -40,15 +41,15 @@ function contraddizioni(semi = 20) {
 }
 
 describe('bilancio contro le altre risposte (C38-03)', () => {
-  const e14 = ms.find((m) => m.id === 'e14')!;
+  const e14 = comeAllora(ms.find((m) => m.id === 'e14')!);
   it('e14 «restino in piedi» (fallite 0 % contro ~10 %) è fra gli aiuti, non fra i pesi; rosso: fra i pesi', () => {
     const r = partita(e14, 'in_piedi');
     expect(r.scelte.some((x) => x.opzione === 'in_piedi')).toBe(true);
-    const b = bilancio(e14, r, 10, confrontoScelte(e14, dich));
+    const b = bilancio(e14, r, 10, confrontoScelte(e14, dich, undefined, false));
     expect(b.aiuti.map((x) => x.opzione)).toContain('in_piedi');
     expect(b.pesi.map((x) => x.opzione)).not.toContain('in_piedi');
     g.__NO_C38B01 = true;
-    expect(bilancio(e14, r, 10, confrontoScelte(e14, dich)).pesi.map((x) => x.opzione)).toContain('in_piedi');
+    expect(bilancio(e14, r, 10, confrontoScelte(e14, dich, undefined, false)).pesi.map((x) => x.opzione)).toContain('in_piedi');
   });
   it('36 episodi: nessun peso che il confronto dice migliore (né aiuto peggiore) di ≥ 5 punti; rosso: ce ne sono', () => {
     expect(contraddizioni()).toEqual([]);
@@ -72,8 +73,8 @@ describe('bilancio contro le altre risposte (C38-03)', () => {
   // C40-01 (D-180): casi del collaudo C-040, con lo schieramento del bot peggiore e le risposte del giocatore.
   const CASI: Record<string, string[]> = { e35: ['segui_barca', 'stampa_vicina', 'lascia_coda'], e13: ['palco_si', 'lascia_cori', 'senso_unico', 'resistano'], e12: ['scorta12', 'mediatore12', 'rinforzi12'] };
   /** Voci che contraddicono la partita: aiuti che hanno caricato un settore poi scoperto, pesi che l'hanno scaricato. */
-  const smentite = (m: Missione, r: ReturnType<typeof giocaMissione>) => {
-    const b = bilancio(m, r, 3, confrontoScelte(m, dich)); const fuori: string[] = [];
+  const smentite = (m: Missione, r: ReturnType<typeof giocaMissione>, conf = confrontoScelte(m, dich)) => {
+    const b = bilancio(m, r, 3, conf); const fuori: string[] = [];
     for (const [lista, segno] of [[b.aiuti, 1], [b.pesi, -1]] as const) for (const v of lista) {
       const colpiti = new Set(r.rapporti.filter((o) => o.n >= v.ondata).flatMap((o) => Object.entries(o.scoperto).filter(([, n]) => n > 0).map(([k]) => k)));
       if (v.impatti.some((i) => (i.tipo === 'pressione' || i.tipo === 'tensione') && i.dove && colpiti.has(i.dove) && Math.sign(i.valore) === segno)) fuori.push(`${m.id} ${segno > 0 ? 'aiuto' : 'peso'} ${v.opzione}`);
@@ -83,12 +84,13 @@ describe('bilancio contro le altre risposte (C38-03)', () => {
   // D-194: i casi del collaudo C-040 si rigiocano sulle missioni di allora, senza imprevisti (rosso __NO_S14I01): con gli
   // imprevisti il bilancio ha altre scelte fra cui scegliere le tre voci, e il caso del collaudo non sarebbe più lo stesso.
   g.__NO_S14I01 = true; const senzaImprevisti = Object.entries(leggiDati() as Record<string, unknown>).filter(([k]) => k.startsWith('missioni/')).map(([, m]) => m as Missione); delete g.__NO_S14I01;
-  const casoCollaudo = (id: string) => { const m = senzaImprevisti.find((x) => x.id === id)!; const b = peggiore(creaCaso(1), dich);
+  const confAllora = new Map(Object.keys(CASI).map((id) => [id, confrontoScelte(comeAllora(ms.find((m) => m.id === id)!), dich, undefined, false)]));
+  const casoCollaudo = (id: string) => { const m = comeAllora(senzaImprevisti.find((x) => x.id === id)!); const b = peggiore(creaCaso(1), dich);
     return [m, giocaMissione(m, v0, dich, { schiera: b.schiera, scegli: (mm, s, c) => { const o = opzioniValide(c, s, mm); return (o.find((x) => CASI[id]!.includes(x.id)) ?? o[0]!).id; } })] as const; };
   it('C40-01 e12, e13, e35 del collaudo: nessuna voce smentita dalla partita; rosso __NO_C40B01: le voci del collaudo', () => {
-    for (const id of Object.keys(CASI)) { const [m, r] = casoCollaudo(id); expect(smentite(m, r)).toEqual([]); }
+    for (const id of Object.keys(CASI)) { const [m, r] = casoCollaudo(id); expect(smentite(m, r, confAllora.get(id))).toEqual([]); }
     g.__NO_C40B01 = true;
-    const rosso = Object.keys(CASI).flatMap((id) => { const [m, r] = casoCollaudo(id); return smentite(m, r); });
+    const rosso = Object.keys(CASI).flatMap((id) => { const [m, r] = casoCollaudo(id); return smentite(m, r, confAllora.get(id)); });
     // D-194: con la tabella dei confronti dei dati di oggi (imprevisti compresi) cambiano le altre voci del bilancio; resta,
     // per ognuno dei tre casi, una voce smentita su una risposta scelta nel collaudo (prima: anche segui_barca, stampa_vicina,
     // lascia_cori). Misurato con tests/confronto.test.ts su c7aedc4.

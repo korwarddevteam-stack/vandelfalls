@@ -93,7 +93,7 @@
     ],
     "risorse": {
       "squadre": {
-        "quantita": 4,
+        "quantita": 6,
         "efficacia": {
           "strada": 2,
           "stazione": 2,
@@ -102,7 +102,7 @@
         }
       },
       "steward": {
-        "quantita": 6,
+        "quantita": 7,
         "efficacia": {
           "curva": 2,
           "tornelli": 2,
@@ -303,7 +303,7 @@
           "id": "corteo_ospiti",
           "tipo": "corteo",
           "settore": "viale_stazione",
-          "pressione": 2
+          "pressione": 1
         },
         {
           "id": "falsi",

@@ -10,8 +10,9 @@ import { giocaMissione, opzioniValide } from '../src/logica/missione.ts';
 import { STRATEGIE, attenta } from '../src/logica/bot.ts';
 import { creaCaso } from '../src/logica/caso.ts';
 import { bilancio, type VoceScelta } from '../src/logica/bilancio.ts';
-import { daTabella, type TabellaConfronti } from '../src/logica/confronto.ts';
+import { confrontoScelte, daTabella, type TabellaConfronti } from '../src/logica/confronto.ts';
 import tabella from '../src/logica/confronti.json';
+import { comeAllora } from './dati/unita-prima.ts';
 import type { Chiamata, Dichiarazione, Missione } from '../src/logica/tipi.ts';
 
 const g = globalThis as Record<string, unknown>;
@@ -80,13 +81,14 @@ describe('C45-03 un aiuto con tutti gli effetti contro (o un peso con tutti a fa
     return { senza, con, miste };
   }
   it('e36 +2 pressione fra gli aiuti porta la dicitura (rosso: no); e05 «Declina» +1 fiducia +1 pressione fra i pesi no (D-205)', () => {
-    const e36 = ms.find((m) => m.id === 'e36')!, e05 = ms.find((m) => m.id === 'e05')!;
+    const e36 = comeAllora(ms.find((m) => m.id === 'e36')!), e05 = comeAllora(ms.find((m) => m.id === 'e05')!);
     // e36: casuale, seme della misura (node tools/misura-c45.mjs: 4 casi su 1000, semi 505, 664, 719, 793)
     const r36 = giocaMissione(e36, v0, dich, STRATEGIE.casuale!(creaCaso('c45:e36:casuale:505'), dich));
     const caso = creaCaso('c45e05:1'); // e05: schieramento attento, «Declina» quando c'è, il resto a caso
     const r05 = giocaMissione(e05, v0, dich, { schiera: attenta(caso, dich).schiera, scegli: (mm, st, c) => { const o = opzioniValide(c, st, mm); return (o.find((x) => x.id === 'volontari_no') ?? caso.scegli(o)).id; } });
-    const voci = () => [bilancio(e36, r36, 3, daTabella(tabella as TabellaConfronti, 'e36')!).aiuti.find((v) => v.opzione === 'niente_cantiere'),
-      bilancio(e05, r05, 3, daTabella(tabella as TabellaConfronti, 'e05')!).pesi.find((v) => v.opzione === 'volontari_no')];
+    const c36 = confrontoScelte(e36, dich, undefined, false), c05 = confrontoScelte(e05, dich, undefined, false); // PO-193: il confronto di allora
+    const voci = () => [bilancio(e36, r36, 3, c36).aiuti.find((v) => v.opzione === 'niente_cantiere'),
+      bilancio(e05, r05, 3, c05).pesi.find((v) => v.opzione === 'volontari_no')];
     const [a, p] = voci();
     expect(a!.impatti.map((i) => [i.tipo, i.valore])).toEqual([['pressione', 2]]); expect(a!.controcorrente).toBe(true);
     expect(p!.impatti.map((i) => [i.tipo, i.valore])).toEqual([['credito', 1], ['pressione', 1]]); expect(p!.controcorrente).toBeUndefined();

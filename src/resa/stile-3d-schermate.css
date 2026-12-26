@@ -65,7 +65,7 @@ main.tre[data-schermata="tono"] .tono-ondata { display: block; }
 .wizard.prova[data-passo="unita"] .scheda p { min-height: 3lh; } /* la scheda non cambia altezza fra una scena e l'altra */
 /* PO-185: «×2» sul nome del settore dove l'unità in mano vale il doppio; sta sull'angolo, così il cartello non si allarga */
 .palco .vale-doppio { position: absolute; right: var(--spazio-1); top: calc(-1 * var(--spazio-3)); padding: var(--spazio-px) var(--spazio-1); border: var(--bordo-fine) solid var(--nero); border-radius: var(--raggio-1); background: var(--ciano); color: var(--nero); font-size: var(--testo-mini); font-weight: 700; line-height: 1; }
-.a-cosa-servono { display: grid; gap: var(--spazio-2); margin: 0 0 var(--spazio-2); padding: 0; list-style: none; }
+.a-cosa-servono { display: grid; gap: var(--spazio-1); margin: 0 0 var(--spazio-1); padding: 0; list-style: none; }
 .a-cosa-servono li { display: grid; grid-template-columns: var(--tocco-min) 1fr; align-items: center; gap: var(--spazio-2); }
 .figura-serve { display: grid; place-items: center; }
 .figura-serve .figura3d { width: 100%; height: auto; }
