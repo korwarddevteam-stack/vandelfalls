@@ -98,10 +98,10 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm ci
-      - run: npx vite build
-      - run: npx cap sync android
+      - run: npm run android  # PO-195: lo stesso gioco in 3D del sito (tools/app-android.mjs)
       - run: ./gradlew assembleDebug --no-daemon
         working-directory: android
+      - run: node tools/pacchetto-android.mjs android/app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: valmora-debug-apk
@@ -115,6 +115,41 @@ jobs:
           gh release view apk-debug >/dev/null 2>&1 || gh release create apk-debug --prerelease --title "APK di prova (debug)" --notes "APK di debug, ricostruito a ogni pubblicazione su main. Non è la versione per il Play Store."
           gh release upload apk-debug vandelfalls.apk --clobber  # PO-157: nome nuovo (era valmora-debug.apk)
           gh release edit apk-debug --notes "APK di debug costruito da main ${GITHUB_SHA::7}. Non è la versione per il Play Store."
+  # PO-195: l'APK appena costruito si gioca su un emulatore Android senza rete, a 360, 375 e 412 px: si apre in 3D, si arriva allo
+  # schieramento coi segni delle urgenze, chiuso e riaperto ritrova la partita (tools/prova-app.mjs). La fluidità non si misura qui.
+  app:
+    name: app (emulatore)
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      IMMAGINE: system-images;android-36;google_apis;x86_64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: valmora-debug-apk
+          path: out
+      - name: emulatore
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          STRUMENTI="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$STRUMENTI/sdkmanager" --licenses > /dev/null || true
+          "$STRUMENTI/sdkmanager" --install emulator platform-tools "$IMMAGINE" > /dev/null
+          echo no | "$STRUMENTI/avdmanager" create avd -n prova -k "$IMMAGINE" -d pixel_6
+          mkdir -p out/app
+          nohup "$ANDROID_HOME/emulator/emulator" -avd prova -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > out/app/emulatore.log 2>&1 &
+          timeout 600 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+      - run: ADB="$ANDROID_HOME/platform-tools/adb" node tools/prova-app.mjs out/app-debug.apk --foto out/app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: foto-app
+          path: out/app
   # D-212/D-214 (PO-144): AAB di rilascio. Job separato: non tocca gli altri 9 e gira sempre. Nessun segreto e nessuna
   # firma: l'AAB esce NON firmato e serve solo a controllare che la build riesca (il PO firma in locale con Android Studio).
   aab:
@@ -130,8 +165,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm ci
-      - run: npx vite build
-      - run: npx cap sync android
+      - run: npm run android  # PO-195: lo stesso gioco in 3D del sito (tools/app-android.mjs)
       - run: ./gradlew bundleRelease --no-daemon
         working-directory: android
       - name: controllo dell'AAB (tools/aab.mjs)
@@ -141,6 +175,7 @@ jobs:
         run: |
           set -o pipefail
           curl -sSfL -o "$RUNNER_TEMP/bundletool.jar" https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+          node tools/pacchetto-android.mjs android/app/build/outputs/bundle/release/app-release.aab
           node tools/aab.mjs android/app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/bundletool.jar"
           if unzip -Z1 android/app/build/outputs/bundle/release/app-release.aab | grep -qE '^META-INF/[^/]+\.(RSA|EC|DSA)$'; then echo "AAB FIRMATO"; else echo "::warning::AAB NON FIRMATO (atteso, D-214): serve solo a controllare la build"; fi
       - uses: actions/upload-artifact@v4

@@ -1,0 +1,34 @@
+name: prova-prima
+on:
+  push:
+    branches: ['claude/project-thread-bjf617']
+jobs:
+  app:
+    name: app di prima (provvisorio)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      IMMAGINE: system-images;android-36;google_apis;x86_64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: mkdir -p out && curl -sSfL -o out/app-debug.apk https://github.com/korwarddevteam-stack/vandelfalls/releases/download/apk-debug/vandelfalls.apk
+      - name: emulatore
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          STRUMENTI="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$STRUMENTI/sdkmanager" --licenses > /dev/null || true
+          "$STRUMENTI/sdkmanager" --install emulator platform-tools "$IMMAGINE" > /dev/null
+          echo no | "$STRUMENTI/avdmanager" create avd -n prova -k "$IMMAGINE" -d pixel_6
+          mkdir -p out/app
+          nohup "$ANDROID_HOME/emulator/emulator" -avd prova -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > out/app/emulatore.log 2>&1 &
+          timeout 600 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+      - run: ADB="$ANDROID_HOME/platform-tools/adb" node tools/prova-app.mjs out/app-debug.apk --foto out/app --piatta
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: foto-app-prima
+          path: out/app
