@@ -247,7 +247,7 @@ main:not(.rosso-c234v01)[data-schermata="verbale"] .passi-nav .pulsante { margin
    le due righe del rapporto si stringono. Il 3D non cambia. Rosso C193A01 */
 main:not(.tre, .rosso-c193a01):has(> .mappa[data-nascosta]) .scena[data-scena="rapporto"] > :is(.riposo, .tenue) { line-height: var(--linea-stretta); }
 main:not(.tre, .rosso-c193a01) .riepilogo ~ [data-pericoli] + [data-restano] { margin-top: calc(var(--spazio-2) * -1); border-top: 0; }
-@media (max-height: 660px) {
+@media (min-aspect-ratio: 5 / 9) {
   main:not(.tre, .rosso-c193a01) .schieramento:has(> .avviso) .nota-unita { display: none; }
-  main:not(.tre, .rosso-c193a01):has([data-pericoli]) .riepilogo h3 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  main:not(.tre, .rosso-c193a01):has([data-pericoli]) .riepilogo h3 { position: absolute; width: var(--spazio-px); height: var(--spazio-px); margin: 0; overflow: hidden; clip-path: inset(50%); }
 }
