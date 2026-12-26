@@ -48,8 +48,8 @@ main.tre > .testata .testata-n { padding-inline: var(--spazio-2); }
 .manda-posto .riga-regola.nel-posto { display: block; width: fit-content; margin: 0 auto; padding: 0 var(--spazio-1); border: 0; font-weight: 600; white-space: nowrap; }
 .manda-posto .riga-regola.nel-posto.attento { background: var(--giallo); }
 .riga-regola .icona, .regola-intera .icona { flex: none; }
-/* mappa piatta, telefoni bassi: la riga prende il posto della nota sulle risposte, che passa nell'aiuto (e35 scorreva di 56 px a 360×640 e di 32 a 375×667). Rosso C192S01 */
-@media (max-height: 700px) { main:not(.rosso-c192s01) .riga-regola ~ .nota-unita { display: none; } }
+/* mappa piatta, telefoni corti (9:16, non 9:19): la riga prende il posto della nota sulle risposte, che passa nell'aiuto (e35 scorreva di 56 px a 360×640 e di 32 a 375×667). Rosso C192S01 */
+@media (min-aspect-ratio: 5 / 9) { main:not(.rosso-c192s01) .riga-regola ~ .nota-unita { display: none; } }
 .regola-intera p { margin: 0; }
 .regola-intera p + p { margin-top: var(--spazio-1); }
 .regola-intera strong { display: flex; align-items: center; gap: var(--spazio-1); }
