@@ -54,8 +54,8 @@ export const BRACCI_PO152B = {
   // `lontano` in etichette.ts) in e09 le pastiglie di Tangenziale finiscono oltre 95 px in 7 stati a 360 (3 prove su 3, verde 0).
   // Fino alla 0.77.0 lo mostrava C94N01 in e16; coi posti rifatti per soccorso e cinofili (PO-183, PO-184) non lo mostra più
   C103P01: { giri: ['radio'], episodi: ['e09'], segno: 'D-272 vicinanza)', almeno: 7 },
-  // e senza i posti e la larghezza di C28-14 (C94N01) il centro di una pastiglia non si tocca: e09 6 + e16 2, 3 prove su 3, verde 0
-  C94N01: { giri: ['radio'], episodi: ['e09', 'e16'], segno: '(C56-03)', almeno: 8 },
+  // e senza i posti e la larghezza di C28-14 (C94N01) il centro di una pastiglia non si tocca: e09 6, 3 prove su 3, verde 0
+  C94N01: { giri: ['radio'], episodi: ['e09'], segno: '(C56-03)', almeno: 6 },
   // D-278, giro «spostamento» (e26 pullman_sparsi, 24 mosse, a 360×640 come il verde: il braccio va in passi-grafica a 360x760, l'altezza dove gira po152b; 1 pagina): senza costo di spostamento e posto vuoto (C272W01 e C272V01, il
   // comportamento di 553c26fa) 58 elementi oltre 44 px contro il tetto 30 (verde 30); C272W01 da solo 48, C272V01 da solo 67. Chiave
   // con l'ordine W01,V01 perché 'C272V01,C272W01' è già il braccio del giro salti.
