@@ -48,7 +48,9 @@ export const PASSI_GRAFICA = {
   // D-187 (PO-052, PO-058): scorrimento di ogni schermata di e01 alle altezze dei telefoni della larghezza del giro
   altezze: async () => { const a = await import('./sonda-altezze.mjs'); return [...a.controllaAltezze(await a.giraAltezze({ vps: larghezzeGiro().flatMap((w) => a.VP_PER_LARGHEZZA[w] ?? []) })),
     // D-283: correzioni piccole fuori dalla mappa (schieramento, verbale, Crediti) alla larghezza del giro (tools/foto-d283.mjs)
-    ...(await (await import('./foto-d283.mjs')).giraD283('dist', larghezzeGiro())).flatMap((g) => g.male)]; },
+    ...(await (await import('./foto-d283.mjs')).giraD283('dist', larghezzeGiro())).flatMap((g) => g.male),
+    // PO-192: la regola della serata sulla mappa piatta, nei nove episodi che ne hanno una (tools/regola-piatta.mjs)
+    ...(await (async (r) => r.giraRegolaPiatta({ vps: r.VP_REGOLA.filter((v) => larghezzeGiro().includes(Number(v.split('x')[0]))) }))(await import('./regola-piatta.mjs'))).male]; },
   // D-257: caratteri inclusi, anche su una macchina senza Inter; resa senza hinting (tools/caratteri.mjs)
   caratteri: async () => (await import('./caratteri.mjs')).giraCaratteri('dist'),
   // S-22 (C14-01): il gioco installato funziona offline (service worker), su http://localhost
@@ -96,6 +98,10 @@ export const PASSI_GRAFICA = {
         compiti[r === 'C272V01,C272W01' || r === 'C272W01,C272V01' ? 'unshift' : 'push'](async () => { const b = BRACCI_PO152B[r], bc = BRACCI_CHIAMATE[r]; // D-270: i bracci po152b solo dove il rosso si vede, col conteggio dichiarato; D-272: il braccio dei salti su più episodi parte per primo, non allunga la coda
           const male = a.controllaAltezze(await a.giraAltezze({ vps: [vp], rossi: r.split(','), parti: PARTE_ROSSO[r.split(',')[0]] ?? ['e01'], chiusureMax: 4 /* C253C01: 4 episodi bastano al braccio */, po152b: b ? { giri: b.giri, episodi: b.episodi } : {}, chiamateDi: bc?.chiamateDi }));
           const cieco = b || bc ? braccioCieco(r, male) : male.length ? '' : `altezze/${r} è cieco`; if (cieco) ciechi.push(cieco); }); }
+    // PO-192: senza la riga della regola, e con la nota che resta sotto la riga (e35 scorre), il giro della mappa piatta lo dice
+    if (larghezzeGiro().includes(360)) for (const [r, vp, segno] of [['C192V01', '360x760', 'non si legge'], ['C192S01', '360x640', 'la pagina scorre']]) compiti.push(async () => {
+      const g = await (await import('./regola-piatta.mjs')).giraRegolaPiatta({ vps: [vp], rossi: [r] });
+      if (!g.male.some((x) => x.includes(segno))) ciechi.push(`regola-piatta/${r} è cieco`); });
     // D-283: ogni rosso del giro d283 deve dare almeno i problemi dichiarati (BRACCI_D283), a 360
     if (larghezzeGiro().includes(360)) { const d = await import('./foto-d283.mjs'); for (const r of Object.keys(d.BRACCI_D283)) compiti.push(async () => { const c = await d.braccioD283(r); if (c) ciechi.push(c); }); }
     // D-257: senza i file di Inter (C254F01) il guardiano dei caratteri è rosso
