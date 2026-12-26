@@ -12,6 +12,8 @@ import { dichiarate, t } from './dati.ts';
 import type { Segno } from './mappa/segni.ts';
 import type { MappaProps } from './mappa/Mappa.tsx';
 
+/** Quello che serve alla schermata; PO-194: alla chiusura dell'ondata lo usa scenaOndata (app-ondata.tsx). */
+export type MossaApp = NonNullable<ReturnType<typeof useMossa>>;
 type PropsMossa = Pick<MappaProps, 'onTogli' | 'onSettore' | 'mossa'>;
 
 export function useMossa(p: { m: Missione | null; ic: InCorso | null; attiva: boolean; icOra: () => InCorso | null; conIc: (ic: InCorso) => unknown }) {
@@ -44,7 +46,7 @@ export function useMossa(p: { m: Missione | null; ic: InCorso | null; attiva: bo
     setInMano(null);
     // C56-05 (D-268): dopo la mossa il fuoco va su «Avanti» (prima finiva su «i» in cima: da tastiera si ripassava tutta
     // l'intestazione). Rosso C268F01: il fuoco resta dove lo mette il browser.
-    if (!spento('C268F01')) requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-azione="continua"]')?.focus({ preventScroll: true }));
+    if (!spento('C268F01')) requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-azione="continua"], [data-azione="rapporto"]')?.focus({ preventScroll: true }));
   };
   const mappa: PropsMossa = possibile ? {
     onTogli: (r, s) => setInMano((x) => (x && x.risorsa === r && x.settore === s ? null : { risorsa: r, settore: s })),
@@ -92,5 +94,5 @@ export function useMossa(p: { m: Missione | null; ic: InCorso | null; attiva: bo
       </p>
     );
   }
-  return { mappa, indicazione, segni, sotto };
+  return { mappa, indicazione, segni, sotto, fatta: stato === 'fatta', inMano };
 }

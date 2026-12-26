@@ -5,20 +5,26 @@
 // - Una per chiamata: la mossa fatta si segna in «mosse» con «ondata:chiamata» dell'ultima risposta; finisce nel salvataggio
 //   (SAVE_VERSION 4), quindi dopo una ricarica la mossa usata resta usata. Rosso __NO_C241B01: mosse illimitate.
 // - La mossa cambia la disposizione: conta per le condizioni «senza» delle chiamate dopo e per la chiusura dell'ondata.
+// - PO-194, l'ultima mossa: finite le chiamate, prima che l'ondata si chiuda, se ne può fare ancora una (turno «ondata:chiusura»).
+//   È il momento in cui si vede che cosa hanno lasciato le risposte. Rosso __NO_C194M01: l'ondata si chiude senza, come prima.
 import { spento } from '../interruttori.ts';
-import { chiamateAperte, inCampo, missioneFinita, settoriAmmessi, settoriConPosto, type InCorso } from './missione.ts';
+import { chiamateAperte, inCampo, missioneFinita, settoriAmmessi, settoriConPosto, turnoChiusura, type InCorso } from './missione.ts';
 import { pieno } from './regole.ts';
-import type { Missione, Opzione } from './tipi.ts';
+import type { Disposizione, Missione, Opzione } from './tipi.ts';
 
 export interface Mossa { risorsa: string; da: string; a: string }
 
 /** Il turno della mossa («ondata:chiamata» dell'ultima risposta), o null se ora non si può muovere. */
 export function turnoMossa(m: Missione, s: InCorso): string | null {
   if (!s.disposizione || missioneFinita(m, s)) return null;
+  if (!chiamateAperte(m, s).length) return spento('C194M01') ? null : turnoChiusura(s);
   const ultima = s.scelte.filter((x) => x.ondata === s.ondata).at(-1);
-  if (!ultima || !chiamateAperte(m, s).length) return null;
+  if (!ultima) return null;
   return `${s.ondata}:${ultima.chiamata}`;
 }
+
+/** Le chiamate sono finite: la mossa che resta è l'ultima dell'ondata. */
+export const allaChiusura = (m: Missione, s: InCorso): boolean => { const t = turnoMossa(m, s); return t !== null && t === turnoChiusura(s); };
 
 export function mossaPossibile(m: Missione, s: InCorso): boolean {
   const t = turnoMossa(m, s);
@@ -35,6 +41,13 @@ export function spostabili(m: Missione, s: InCorso): { risorsa: string; settore:
 /** I settori dove l'unità presa da «da» può andare adesso (PO-192: non quelli già al massimo). */
 export const arrivi = (m: Missione, s: InCorso, x: { risorsa: string; settore: string }): string[] =>
   (s.disposizione ? settoriConPosto(m, s, s.disposizione, x.risorsa).filter((k) => k !== x.settore) : []);
+
+/** La disposizione senza l'unità presa in mano (PO-194: che cosa resta scoperto se parte). */
+export function senzaUnita(d: Disposizione, x: { risorsa: string; settore: string }): Disposizione {
+  const y = structuredClone(d);
+  y[x.risorsa] = { ...y[x.risorsa], [x.settore]: Math.max(0, (y[x.risorsa]?.[x.settore] ?? 0) - 1) };
+  return y;
+}
 
 export function sposta(m: Missione, s: InCorso, x: Mossa): InCorso {
   const t = turnoMossa(m, s);
@@ -56,7 +69,7 @@ export function sposta(m: Missione, s: InCorso, x: Mossa): InCorso {
 const APERTA = 'aperta:';
 export function apriPausa(m: Missione, s: InCorso): InCorso {
   const t = turnoMossa(m, s);
-  return t === null || !mossaPossibile(m, s) || (s.mosse ?? []).includes(APERTA + t) ? s : { ...s, mosse: [...(s.mosse ?? []), APERTA + t] };
+  return t === null || allaChiusura(m, s) || !mossaPossibile(m, s) || (s.mosse ?? []).includes(APERTA + t) ? s : { ...s, mosse: [...(s.mosse ?? []), APERTA + t] };
 }
 
 /** C56-02 (D-262): dopo una ricarica la risposta su cui si può ancora muovere torna (la mossa di quella pausa non si perde):
@@ -64,7 +77,7 @@ export function apriPausa(m: Missione, s: InCorso): InCorso {
  *  risposta ha il suo testo (come a schermo). */
 export function rispostaDaRiprendere(m: Missione, s: InCorso): Opzione | null {
   const t = turnoMossa(m, s);
-  if (t === null || !mossaPossibile(m, s) || !(s.mosse ?? []).includes(APERTA + t)) return null;
+  if (t === null || allaChiusura(m, s) || !mossaPossibile(m, s) || !(s.mosse ?? []).includes(APERTA + t)) return null;
   const u = s.scelte.filter((x) => x.ondata === s.ondata).at(-1);
   const o = u && m.ondate.flatMap((x) => x.chiamate ?? []).find((c) => c.id === u.chiamata)?.opzioni.find((x) => x.id === u.opzione);
   return o?.risposta ? o : null;
@@ -75,5 +88,5 @@ export function rispostaDaRiprendere(m: Missione, s: InCorso): Opzione | null {
  *  tools/foto.mjs: «dopo la prima risposta»). Il salvataggio resta nello stesso formato (SAVE_VERSION 4). */
 export function rinunciaMossa(m: Missione, s: InCorso): InCorso {
   const t = turnoMossa(m, s);
-  return t === null || !mossaPossibile(m, s) ? s : { ...s, mosse: [...(s.mosse ?? []), t] };
+  return t === null || allaChiusura(m, s) || !mossaPossibile(m, s) ? s : { ...s, mosse: [...(s.mosse ?? []), t] }; // PO-194: l'ultima mossa non si perde lasciando la risposta
 }

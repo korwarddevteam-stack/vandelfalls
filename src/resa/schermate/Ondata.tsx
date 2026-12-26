@@ -203,7 +203,18 @@ export function RapportoCosto(p: { m: Missione; ic: InCorso; o: Opzione; sotto?:
   );
 }
 
-export function Chiusura(p: { m: Missione; ic: InCorso; chiudi: () => void }) {
+/** PO-194: l'ultima mossa dell'ondata: chi sta per cedere e, con un'unità in mano, chi cederebbe se parte. */
+export interface UltimaMossa { cedono: string[]; fatta: boolean; /** c'è almeno un'unità da spostare */ puo: boolean; inMano: boolean; scopre: string[] }
+
+function RigaUltima({ u }: { u: UltimaMossa }) {
+  const posti = (xs: string[]) => xs.map((k) => t(`settore.${k}`)).join(', '), chi = u.cedono.length > 1 ? 'mossa.cedono' : 'mossa.cede';
+  return <p className="testo-radio" role="status" data-ultima-mossa={u.fatta ? 'fatta' : u.inMano ? 'dove' : u.puo ? 'puoi' : 'niente'} data-cedono={u.cedono.join(' ')}>
+    <strong className={`ultima-chi${u.cedono.length ? '' : ' regge'}`}>{u.cedono.length ? `${t(u.fatta ? `${chi}_ancora` : chi)} ${posti(u.cedono)}` : t('mossa.reggono')}</strong>
+    {u.scopre.length ? `${t('mossa.scopre')} ${posti(u.scopre)}.` : u.fatta ? t('mossa.fatta') : u.puo && t(u.inMano ? 'mossa.ultima_dove' : 'mossa.ultima_puoi')}
+  </p>;
+}
+
+export function Chiusura(p: { m: Missione; ic: InCorso; chiudi: () => void; /** PO-194; null: nessuno cede, si legge il rapporto come prima */ ultima?: UltimaMossa | null }) {
   // D-241 idea C: le scelte «comode» che mordono alla chiusura di quest'ondata parlano qui, al posto di «La radio tace»
   // (src/logica/dopo.ts; rosso __NO_C241C01: nessun morso, la radio tace)
   const morsi = morsiDellOndata(p.m, p.ic.scelte, p.ic.ondata);
@@ -217,11 +228,12 @@ export function Chiusura(p: { m: Missione; ic: InCorso; chiudi: () => void }) {
         {morsi.map((x) => <p key={`${x.chiamata}/${x.opzione}`} className={spento('C253C01') ? 'testo-radio' : 'costo'} data-radio-dopo>
           {/* C54-04 (D-253): il morso dice cosa è costato, una parola sul tipo di effetto. Rosso C253C02: solo il racconto. */}
           {!spento('C253C02') && <strong data-costo-morso>{x.dopo.effetti.map(costoMorso).join(' · ')}. </strong>}{t(x.dopo.rapporto)}</p>)}
+        {p.ultima && <RigaUltima u={p.ultima} />}
       </Messaggio> : <Messaggio classe="radio ultimo">
         <Mittente chi="radio" icona={Radio} nome="Centrale" timbro="In corso" />
-        <p className="testo-radio">La radio tace. Le unità sono ai loro posti: l'ondata fa il suo corso.</p>
+        {p.ultima ? <RigaUltima u={p.ultima} /> : <p className="testo-radio">La radio tace. Le unità sono ai loro posti: l'ondata fa il suo corso.</p>}
       </Messaggio>}
-      <button className="pulsante" data-azione="rapporto" onClick={p.chiudi}><Icona di={FileText} />Leggi il rapporto</button>
+      <button className="pulsante" data-azione="rapporto" onClick={p.chiudi}><Icona di={FileText} />{p.ultima ? t('mossa.chiudi') : 'Leggi il rapporto'}</button>
     </>
   );
 }

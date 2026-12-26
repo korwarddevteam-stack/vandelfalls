@@ -71,3 +71,6 @@ main.tre > .testata .testata-n { padding-inline: var(--spazio-2); }
 .stato-posto { margin-left: var(--spazio-1); }
 .stato-posto.regge { background: var(--tensione-0); color: var(--nero); }
 .stato-posto.attento { background: var(--tensione-2); color: var(--nero); }
+/* PO-194: chiusura dell'ondata, chi sta per cedere si legge per primo */
+.ultima-chi { display: block; width: fit-content; margin-bottom: var(--spazio-1); padding: 0 var(--spazio-1); border-radius: var(--raggio-1); background: var(--magenta); color: var(--bianco); }
+.ultima-chi.regge { background: var(--tensione-0); color: var(--nero); }

@@ -97,4 +97,10 @@
 //   in tutti gli episodi. misura: 36 episodi × 300 partite con risposte a caso, perse in media dal 39,7 al 20,1% per chi non
 //   guarda i segni, dal 17,6 al 4,4% per chi li segue; ordine D-108 e D-162 rispettato. SAVE_VERSION 4 invariata.
 //   guardiano: tests/urgenze-po193, misura-3d (segni, posto di partenza, chiamate; rosso C193U01), foto-c17 (rosso C193C01).
-export const GAME_VERSION = '0.81.0';
+// 0.82.0 – l'ultima mossa (PO-194, D-317): a chiamate finite, prima che l'ondata si chiuda, si vede chi sta per cedere e si sposta un'unità.
+//   causa: dopo l'ultima risposta la mossa non c'era mai (2840 ondate su 2840), ed è lì che si vede il danno: con un posto scoperto una mossa
+//   l'avrebbe ridotto nel 92% dei casi. Con un'unità in mano la mappa mostra già chi cede se parte. Se nessuno cede, tutto come prima.
+//   misura: 36 episodi × 40 partite con schieramento e risposte a caso, perse dal 52,3 al 27,7% portando un'unità al posto che cede; per chi
+//   schiera seguendo i segni dal 10,6 al 4,5%. I bot di D-108 e D-162 non la usano. SAVE_VERSION 4 invariata (segno «ondata:chiusura» in «mosse»).
+//   guardiano: tests/ultima-mossa-po194, misura-3d (chi cede e i due tocchi; rosso C194M01).
+export const GAME_VERSION = '0.82.0';
