@@ -1,6 +1,6 @@
 // Guardiano offline (S-22, C14-01: pagina bianca offline). Su http://localhost (dove il service worker si
 // registra), con la build in dist/:
-//  O1 sola home visitata online, poi offline → «Nuova partita» → città e film del primo episodio con la scena 3D, nessun errore;
+//  O1 service worker installato online, poi offline: home → «Nuova partita» → città e film del primo episodio con la scena 3D, nessun errore;
 //  O2 offline, uno script che non esiste non riceve index.html (prima: pagina HTML al posto del modulo);
 //  O3 offline, modulo della scena 3D tolto dalla cache → avviso con «Riprova», non una pagina bianca;
 //  O4 rilascio nuovo (sw.js con un'altra versione) aperto online → la cache della build vecchia non c'è più.
@@ -19,6 +19,7 @@ export async function giraOffline(build = 'dist', rossi = (process.env.VALMORA_R
   const srv = createServer((q, r) => {
     if (!rete) { r.destroy(); return; }
     const u = decodeURIComponent((q.url ?? '/').split('?')[0]);
+    if (u === '/vuota') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<!doctype html><title>vuota</title>'); }
     const p = join(radice, u === '/' ? 'index.html' : u);
     if (!existsSync(p) || (sparito && sparito.test(u))) { r.writeHead(404); return r.end(); }
     let corpo = readFileSync(p);
@@ -31,13 +32,19 @@ export async function giraOffline(build = 'dist', rossi = (process.env.VALMORA_R
   const problemi = [];
   const atteso = (cosa, ok) => { if (!ok) problemi.push(`offline: ${cosa}`); };
   const scena = (p, n) => p.waitForFunction((n) => { const s = document.querySelectorAll('.scena'); return s.length === 1 && s[0].dataset.scena === n && getComputedStyle(s[0]).opacity === '1'; }, n, { timeout: ATTESA });
-  async function contesto(ricarica = true) {
+  async function contesto(soloWorker = false) {
     const ctx = await browser.newContext({ viewport: { width: 360, height: 760 }, reducedMotion: 'reduce' });
     if (rossi.length) await ctx.addInitScript((xs) => { for (const x of xs) globalThis[`__NO_${x}`] = true; }, rossi);
     const p = await ctx.newPage(); p.errori = [];
     p.on('pageerror', (e) => p.errori.push(e.message.slice(0, 120)));
     rete = true; versioneFinta = null; sparito = null;
-    await p.goto(URL); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(300); if (ricarica) await p.reload(); await scena(p, 'titolo');
+    if (soloWorker) {
+      // Il worker si installa da una pagina vuota: in cache c'è solo quello che mette da parte lui. Dalla home, su una macchina lenta, la
+      // scena si scaricava col worker già attivo e finiva in cache lo stesso: il rosso C14O01 non si vedeva (CI 52143473036, 27/12/2026).
+      await p.goto(`${URL}vuota`); await p.evaluate(async (x) => { await navigator.serviceWorker.register(`./sw.js${x}`); await navigator.serviceWorker.ready; }, rossi.length ? `?rossi=${rossi.join(',')}` : '');
+      await p.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: ATTESA }); return { ctx, p };
+    }
+    await p.goto(URL); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(300); await p.reload(); await scena(p, 'titolo');
     return { ctx, p };
   }
   const offline = async (ctx) => { rete = false; await ctx.setOffline(true); };
@@ -48,8 +55,8 @@ export async function giraOffline(build = 'dist', rossi = (process.env.VALMORA_R
   };
   try {
     { // O1
-      const { ctx, p } = await contesto(false); await offline(ctx); // una visita sola: conta quello che il service worker ha messo da parte da sé (rosso C14O01)
-      await p.reload();
+      const { ctx, p } = await contesto(true); await offline(ctx);
+      await p.goto(URL);
       const home = await scena(p, 'titolo').then(() => nuova(p)).then(() => true, () => false); // senza la scena la home lascia il posto all'avviso
       // 0.78.0 (C181I01): la guida porta dritti al primo episodio, che si apre col film sulla scena 3D
       const citta = home && await p.waitForFunction(() => document.querySelector('.scena')?.dataset.scena === 'citta' || !!document.querySelector('main.tre .scena[data-scena="film"]'), null, { timeout: ATTESA }).then(() => true, () => false);
