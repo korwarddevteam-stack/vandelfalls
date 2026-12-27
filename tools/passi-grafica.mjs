@@ -1,5 +1,5 @@
 // Passi della catena «grafica». Ognuno restituisce l'elenco dei problemi.
-import { execFile, execSync } from 'node:child_process'; import { pazienza } from './attese.mjs';
+import { execFile, execSync } from 'node:child_process'; import { pazienza, rifaiSeFermo } from './attese.mjs';
 import { promisify } from 'node:util';
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { controllaToken, controllaGiro, controllaEmail } from './controlli-grafica.mjs';
@@ -117,7 +117,7 @@ export const PASSI_GRAFICA = {
       if (!a.controllaAltezze(await a.giraAltezze({ vps: ['360x640'], rossi: ['C269B01'], parti: ['risposte'], limiteRisposte: 120 })).some((x) => x.includes('C53-02'))) ciechi.push('altezze/risposte C269B01 è cieco'); });
     // D-207: ogni braccio delle altezze gira solo la parte dove il suo rosso si vede
     // D-202: i bracci sono indipendenti (rossi come parametro, cartelle separate): PARALLELI insieme, ognuno col suo browser
-    await insieme(compiti, PARALLELI);
+    await insieme(compiti.map((x) => () => rifaiSeFermo(x)), PARALLELI);
     if (!controllaToken({ 'src/resa/x.css': '.a { color: #fff; }' }).length) ciechi.push('token/colore è cieco');
     if (!controllaToken({ 'src/resa/x.css': '.a { margin: 3px; }' }).length) ciechi.push('token/misura è cieco');
     if (!controllaToken({ 'src/resa/X.tsx': '<div style={{ color: "red" }} />' }).length) ciechi.push('token/stile in linea è cieco');
