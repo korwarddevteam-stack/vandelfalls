@@ -166192,45 +166192,31 @@
       "esito": "verde"
     },
     {
-      "catena": "grafica",
-      "data": "2026-12-27T14:32:49.282Z",
-      "commit": "17318938",
+      "catena": "governo",
+      "data": "2026-12-27T14:45:49.038Z",
+      "commit": "5fcc905",
       "modifiche_non_committate": true,
-      "passi_scelti": "token,build,solo-3d",
       "passi": [
         {
-          "passo": "token",
-          "esito": "rosso",
-          "tentativi": 3,
+          "passo": "documenti",
+          "esito": "verde",
+          "tentativi": 1,
           "secondi": [
-            0.1,
-            0.1,
-            0.1
+            0
           ],
-          "problemi": [
-            "src/resa/mappa3d/Mappa3D.tsx:163: stile in linea fuori dai token («<div key={s.id} hidden data-settore={s.id} className={`luogo»)"
-          ],
-          "precedenti": [
-            [
-              "src/resa/mappa3d/Mappa3D.tsx:163: stile in linea fuori dai token («<div key={s.id} hidden data-settore={s.id} className={`luogo»)"
-            ],
-            [
-              "src/resa/mappa3d/Mappa3D.tsx:163: stile in linea fuori dai token («<div key={s.id} hidden data-settore={s.id} className={`luogo»)"
-            ]
-          ]
-        }
-      ],
-      "esito": "rosso"
-    },
-    {
-      "catena": "grafica",
-      "data": "2026-12-27T14:33:41.680Z",
-      "commit": "17318938",
-      "modifiche_non_committate": true,
-      "passi_scelti": "token,build,solo-3d",
-      "passi": [
+          "problemi": []
+        },
         {
-          "passo": "token",
+          "passo": "backlog",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "segreti",
           "esito": "verde",
           "tentativi": 1,
           "secondi": [
@@ -166239,57 +166225,47 @@
           "problemi": []
         },
         {
-          "passo": "build",
+          "passo": "versione",
           "esito": "verde",
           "tentativi": 1,
           "secondi": [
-            1.1
+            0
           ],
           "problemi": []
         },
         {
-          "passo": "solo-3d",
+          "passo": "store",
           "esito": "verde",
           "tentativi": 1,
           "secondi": [
-            0.1
-          ],
-          "problemi": []
-        }
-      ],
-      "esito": "verde"
-    },
-    {
-      "catena": "grafica",
-      "data": "2026-12-27T14:41:01.503Z",
-      "commit": "17318938",
-      "modifiche_non_committate": true,
-      "passi_scelti": "token,build,solo-3d",
-      "passi": [
-        {
-          "passo": "token",
-          "esito": "verde",
-          "tentativi": 1,
-          "secondi": [
-            0.1
+            0
           ],
           "problemi": []
         },
         {
-          "passo": "build",
+          "passo": "modello",
           "esito": "verde",
           "tentativi": 1,
           "secondi": [
-            1.2
+            0.3
           ],
           "problemi": []
         },
         {
-          "passo": "solo-3d",
+          "passo": "bracci-rossi",
           "esito": "verde",
           "tentativi": 1,
           "secondi": [
-            0.1
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "governo.html",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
           ],
           "problemi": []
         }

@@ -1,14 +1,16 @@
 // Il gioco funziona, giocato dall'inizio alla fine sulla scena 3D (PO-196). misura-3d.mjs guarda come sta ogni schermata; qui si guarda che
 // cosa succede: l'esito sullo schermo è quello del motore, una ricarica non perde niente, chi perde riparte, il salvataggio si porta via e si
 // rimette, e dove il 3D non parte si legge un avviso. Ogni prova ha i suoi interruttori rossi (ROSSI, in fondo).
-// Uso: node tools/partita-3d.mjs [--build dist] [--larghezza 360] [--prove avviso,home,partita,perso,archivio] [--rossi C321A01,…]
+// Uso: node tools/partita-3d.mjs [--build dist] [--larghezza 360] [--prove avviso,home,partita,seguito,perso,archivio] [--rossi C321A01,…]
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { attenta, peggiore } from '../src/logica/bot.ts';
+import { creaCaso } from '../src/logica/caso.ts';
 import { ondataVincibile } from '../src/logica/ripartenza.ts';
 import { migra } from '../src/salvataggi/salvataggio.ts';
 import { GAME_VERSION } from '../src/versione.ts';
-import { apriBrowser, pianoAttento, SEME_PARTITA, servi } from './partite.mjs';
+import { apriBrowser, gioca, pianoAttento, SEME_PARTITA, servi } from './partite.mjs';
 
 const CHIAVE = 'vandelfalls-salvataggio', RISERVA = `${CHIAVE}-riserva`, ATTESA = 60_000; // la scena la disegna il processore: si aspetta, non si misura il tempo
 const AVANTI = ['[data-azione="film-avanti"]', '[data-azione="guida-salta"]', '.scena [data-azione="passo"]', '.scena [data-azione="prossimo"]', '.scena [data-azione="inizia"]', '.scena [data-azione="continua"]', '.scena [data-azione="avanti"]'];
@@ -95,7 +97,9 @@ async function giocaEpisodio(g, piano, atteso, prova = false) {
     const { disposizione } = await g.inCorso(), firma = (d) => JSON.stringify(Object.entries(d).flatMap(([r, x]) => Object.entries(x).filter(([, q]) => q > 0).map(([s, q]) => `${r}@${s}:${q}`)).sort());
     atteso(`ondata ${n}: schierato ${firma(disposizione)}, il motore ${firma(o.disposizione)}`, firma(disposizione) === firma(o.disposizione));
     for (const [j, [c, op]] of o.risposte.entries()) {
-      await g.finoA('chiamata'); await p.waitForSelector(`[data-messaggio="chiamata-${c}"]`, { state: 'attached', timeout: ATTESA }).catch(async () => { throw new Error(`ondata ${n}: aspettavo la chiamata «${c}», si vede «${await p.evaluate(() => document.querySelector('[data-messaggio^="chiamata-"]')?.dataset.messaggio)}»`); });
+      let vista = ''; // la chiamata di prima può essere ancora sullo schermo: si va avanti finché non c'è questa
+      for (let k = 0; k < 100 && vista !== `chiamata-${c}`; k++) { await g.finoA('chiamata'); vista = await p.evaluate(() => document.querySelector('[data-messaggio^="chiamata-"]')?.dataset.messaggio); if (vista !== `chiamata-${c}`) await p.waitForTimeout(100); }
+      if (vista !== `chiamata-${c}`) throw new Error(`ondata ${n}: aspettavo la chiamata «${c}», si vede «${vista}»`);
       const altra = m.ondate[i].chiamate?.find((x) => x.id === c)?.opzioni.find((x) => x.id !== op)?.id;
       if (prova && n === 1 && j === 0 && altra) { // C-005 R01: due tocchi a 40 ms su due risposte: vale il primo
         await p.evaluate(([a, b]) => new Promise((ok) => { document.querySelector(`[data-opzione="${a}"]`).click(); setTimeout(() => { document.querySelector(`[data-opzione="${b}"]`)?.click(); setTimeout(ok, 60); }, 40); }), [op, altra]);
@@ -117,6 +121,18 @@ async function giocaEpisodio(g, piano, atteso, prova = false) {
 const SENZA_WEBGL = () => { const vero = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...x) { return /webgl/.test(t) ? null : vero.call(this, t, ...x); }; };
 const SI_FERMA = () => { const vero = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...x) { return /webgl/.test(t) && this.isConnected ? null : vero.call(this, t, ...x); }; };
 const conPartita = (testo) => `localStorage.setItem('${CHIAVE}', ${JSON.stringify(testo)});`;
+
+/** Da quale ondata si può ancora vincere, per il motore. */
+const daDove = (f, dich) => ondataVincibile(f.m, { rapporti: f.ondate.map((o) => o.rapporto), variabili: f.variabili }, f.ic, dich);
+/** Una serata persa da cui si riparte a metà: bene le prime ondate, poi il giocatore peggiore. */
+function persaDopo({ m, dich, fallimento }) {
+  const bene = attenta(creaCaso(1), dich), male = peggiore(creaCaso(1), dich);
+  for (let k = 1; k < m.ondate.length; k++) {
+    const chi = (s) => (s.ondata <= k ? bene : male), f = { ...gioca(m, dich, { schiera: (a, s) => chi(s).schiera(a, s), scegli: (a, s, c) => chi(s).scegli(a, s, c) }), m };
+    if (f.fallita && daDove(f, dich) > 1) return f;
+  }
+  const f = { ...fallimento, m }; return f.fallita && daDove(f, dich) > 1 ? f : null;
+}
 
 const PROVE = {
   /** PO-196: niente WebGL, o motore che non parte: un avviso, mai una schermata vuota né un'altra versione del gioco; la partita resta. */
@@ -145,7 +161,7 @@ const PROVE = {
     atteso(`richieste fuori dal gioco: ${fuori.join(', ')}`, !fuori.length); await p.close();
   },
 
-  /** e01 giocato come il motore: stesso esito e stelle; ogni ricarica torna dov'era; l'episodio dopo si apre col suo film. */
+  /** e01 giocato come il motore: stesso esito e stelle; ogni ricarica torna dov'era. */
   async partita({ atteso, apri, larghezza }) {
     const piano = pianoAttento(), g = await apri(), { p } = g, genere = larghezza === 375 ? 'f' : 'm';
     await g.su('titolo'); await p.getByRole('button', { name: 'Nuova partita' }).click(); await g.su('genere'); await g.tocca(`[data-genere="${genere}"]`); await g.finoA('film', 'sala', 'citta');
@@ -157,21 +173,30 @@ const PROVE = {
     await giocaEpisodio(g, piano, atteso, true);
     const stelle = await p.locator('.scena [data-stelle]').first().getAttribute('data-stelle'); atteso(`${stelle} stelle, il motore dice ${piano.stelle}`, stelle === String(piano.stelle));
     for (let i = 0; i < 8 && !(await g.seC_e('.scena [data-azione="prossimo"]')); i++) { await g.seC_e('.scena [data-azione="passo"]'); await p.waitForTimeout(400); }
-    const poi = await g.su('film', 'sala'); atteso('il secondo episodio della stessa seduta si apre senza il suo film (C321F01)', poi === 'film');
-    const s = JSON.parse(await g.leggi()); atteso(`${piano.m.id} non è fra gli episodi superati`, s.missioni_concluse.includes(piano.m.id));
+    await g.su('film', 'sala'); const s = JSON.parse(await g.leggi()); atteso(`${piano.m.id} non è fra gli episodi superati`, s.missioni_concluse.includes(piano.m.id));
     await g.ricarica(); const prima = await g.leggi(); await p.getByRole('button', { name: 'Nuova partita' }).click(); // C-005 R02, PO-066
     if (atteso('«Nuova partita» con una partita salvata non chiede conferma', (await g.su('conferma', 'genere')) === 'conferma')) { await g.tocca('[data-azione="annulla-nuova"]'); await g.su('titolo'); }
     atteso('il «No» alla nuova partita ha cambiato il salvataggio', (await g.leggi()) === prima); await p.close();
   },
 
+  /** Due episodi di fila senza mai chiudere il gioco: anche il secondo si apre col suo film (le ricariche di «partita» lo nasconderebbero). */
+  async seguito({ atteso, apri }) {
+    const piano = pianoAttento(), g = await apri(), { p } = g;
+    await g.su('titolo'); await p.getByRole('button', { name: 'Nuova partita' }).click(); await g.su('genere'); await g.tocca('[data-genere="m"]');
+    await giocaEpisodio(g, piano, atteso);
+    for (let i = 0; i < 8 && !(await g.seC_e('.scena [data-azione="prossimo"]')); i++) { await g.seC_e('.scena [data-azione="passo"]'); await p.waitForTimeout(400); }
+    await p.waitForFunction(() => !document.querySelector('[data-esito]') && document.querySelectorAll('.scena').length === 1, null, { timeout: ATTESA });
+    atteso('il secondo episodio della stessa seduta si apre senza il suo film', (await g.su('film', 'sala')) === 'film'); await p.close();
+  },
+
   /** Chi perde: il verbale lo dice, e si riparte dall'ondata che dice il motore, o da capo. */
   async perso({ atteso, apri }) {
-    const piano = pianoAttento(), f = { ...piano.fallimento, m: piano.m }, g = await apri(), { p } = g;
-    if (!atteso(`il giocatore peggiore non perde ${piano.m.id}: la prova non vale`, f.fallita)) return;
+    const piano = pianoAttento(), f = persaDopo(piano), g = await apri(), { p } = g;
+    if (!atteso(`nessuna serata di ${piano.m.id} persa dopo la prima ondata: la prova non vale`, f)) return;
     await g.su('titolo'); await p.getByRole('button', { name: 'Nuova partita' }).click(); await g.su('genere'); await g.tocca('[data-genere="m"]');
     await giocaEpisodio(g, f, atteso);
     atteso('il verbale non dice che la serata è persa', (await p.locator('[data-fallita="si"]').count()) === 1);
-    const n = ondataVincibile(f.m, { rapporti: f.ondate.map((o) => o.rapporto), variabili: f.variabili }, f.ic, piano.dich);
+    const n = daDove(f, piano.dich);
     for (let i = 0; i < 8 && !(await p.locator('[data-azione="rigioca"]').count()); i++) { await g.seC_e('.scena [data-azione="passo"]'); await p.waitForTimeout(400); }
     const visto = await p.locator('[data-azione="riparti"]').first().getAttribute('data-ondata', { timeout: 1000 }).catch(() => null);
     atteso(`si riparte dall'ondata ${visto ?? '—'}, il motore dice ${n > 1 ? n : 'da capo'}`, n > 1 ? visto === String(n) : visto === null);
@@ -203,15 +228,15 @@ const PROVE = {
 
 /** Rosso → la prova che lo deve vedere e le parole con cui lo dice. */
 export const ROSSI = {
-  C321A01: ['avviso', 'avviso «pezzo»'], C05S09: ['home', 'build non valida'], C321F01: ['partita', 'senza il suo film'], C05R04: ['partita', 'sul rapporto'], C35B01: ['partita', 'le unità sulla mappa sono'], C05R02: ['partita', 'non chiede conferma'],
+  C321A01: ['avviso', 'avviso «pezzo»'], C05S09: ['home', 'build non valida'], C321F01: ['seguito', 'senza il suo film'], C05R04: ['partita', 'sul rapporto'], C35B01: ['partita', 'le unità sulla mappa sono'], C05R02: ['partita', 'non chiede conferma'],
   C21R01: ['perso', 'si riparte dall\'ondata'], C34S01: ['archivio', 'copia rovinati'], C34I01: ['archivio', 'file estraneo'],
 };
-/** I rossi, una pagina di gioco per prova: quelli della stessa prova insieme, che non si disturbano. Restituisce i ciechi. */
+/** I rossi: insieme quelli della stessa prova che non si disturbano (C05R04 e C35B01 cambiano il resto della partita). Restituisce i ciechi. */
 export async function partitaCiechi(build = 'dist', larghezza = 360) {
   const ciechi = [];
-  for (const prova of new Set(Object.values(ROSSI).map(([x]) => x))) {
-    const suoi = Object.entries(ROSSI).filter(([, [x]]) => x === prova), detto = await giraPartita({ build, larghezza, prove: [prova], rossi: suoi.map(([r]) => r) });
-    for (const [r, [, segno]] of suoi) if (!detto.some((x) => x.includes(segno))) ciechi.push(`partita-3d/${r} è cieco (${detto.length} problemi visti)`);
+  for (const gruppo of [['C321A01'], ['C05S09'], ['C321F01'], ['C05R02'], ['C05R04'], ['C35B01'], ['C21R01'], ['C34S01', 'C34I01']]) {
+    const detto = await giraPartita({ build, larghezza, prove: [ROSSI[gruppo[0]][0]], rossi: gruppo });
+    for (const r of gruppo) if (!detto.some((x) => x.includes(ROSSI[r][1]))) ciechi.push(`partita-3d/${r} è cieco: ${detto.join(' · ').slice(0, 300) || 'nessun problema visto'}`);
   }
   return ciechi;
 }
