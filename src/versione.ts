@@ -104,4 +104,11 @@
 //   misura: 36 episodi × 40 partite con schieramento e risposte a caso, perse dal 52,3 al 27,7% portando un'unità al posto che cede; per chi
 //   schiera seguendo i segni dal 10,6 al 4,5%. I bot di D-108 e D-162 non la usano. SAVE_VERSION 4 invariata (segno «ondata:chiusura» in «mosse»).
 //   guardiano: tests/ultima-mossa-po194, misura-3d (chi cede e i due tocchi; rosso C194M01).
-export const GAME_VERSION = '0.82.0';
+// 0.83.0 – l'app Android è lo stesso gioco in 3D del sito (PO-195, D-320).
+//   causa: l'APK e l'AAB si costruivano da «dist» (mappa piatta, senza i segni delle urgenze), il sito da «dist-3d», e nessuna catena lo vedeva.
+//   Ora un solo comando, «npm run android», per la CI e per il computer del PO. Barre di sistema nere come il gioco, prima bianche.
+//   misura: APK e AAB con 35 file su 35 uguali alla build del sito; APK giocato su un emulatore Android 16 senza rete a 360, 375 e 412 px fino
+//   al primo schieramento, coi segni visibili e la partita ritrovata dopo la chiusura. La fluidità resta da vedere su un telefono vero.
+//   Il sito non cambia. SAVE_VERSION 4 invariata.
+//   guardiano: tests/app-3d-po195, tools/pacchetto-android e tools/prova-app (CI: apk, aab, app); l'APK di prima è rosso.
+export const GAME_VERSION = '0.83.0';
