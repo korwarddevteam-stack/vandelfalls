@@ -1,6 +1,6 @@
 # Il 3D in tutti i 36 episodi (PO-171, D-290) – piano di lavoro
 
-Ramo: `claude/project-thread-kwwoob`. Build di prova: `VALMORA_3D=1 npx vite build` → `dist-3d`. Misura: `node tools/misura-3d.mjs`.
+Ramo: `claude/project-thread-kwwoob`. Build: `npx vite build` → `dist` (dalla 0.84.0 l'unica, D-321). Misura: `node tools/misura-3d.mjs`.
 Anteprima: Cloudflare Pages, progetto `vandelfalls`, `--branch anteprima-3d` (mai `main`). Niente su main né nel gioco pubblicato senza il PO.
 
 ## Fondamenta (una volta per tutti)

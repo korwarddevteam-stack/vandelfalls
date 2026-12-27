@@ -47,7 +47,7 @@ export const PASSI_GRAFICA = {
   'bracci-rossi-grafica': async () => {
     const ciechi = [];
     // Uno alla volta: ogni pagina disegna il 3D col processore, insieme si fermano a vicenda
-    for (const r of ['C14O01', 'C14O02', 'C14O03', 'C28W01']) await rifaiSeFermo(async () => { if (!(await giraOffline('dist', [r])).length) ciechi.push(`offline/${r} è cieco`); });
+    for (const r of ['C14O01', 'C14O02', 'C14O03', 'C28W01']) await rifaiSeFermo(async () => { if (!(await giraOffline('dist', [r])).some((x) => /O[1235] /.test(x))) ciechi.push(`offline/${r} è cieco`); });
     // D-257: senza i file di Inter (C254F01) il guardiano è rosso; con l'hinting acceso (C257H01, com'era la CI) cambia la larghezza del campione
     if (!(await giraCaratteri('dist', ['C254F01'])).length) ciechi.push('caratteri/C254F01 è cieco');
     if (!(await giraCaratteri('dist', ['C257H01'])).some((e) => e.includes('larghezza campione'))) ciechi.push('caratteri/C257H01 è cieco');

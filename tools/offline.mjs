@@ -31,27 +31,28 @@ export async function giraOffline(build = 'dist', rossi = (process.env.VALMORA_R
   const problemi = [];
   const atteso = (cosa, ok) => { if (!ok) problemi.push(`offline: ${cosa}`); };
   const scena = (p, n) => p.waitForFunction((n) => { const s = document.querySelectorAll('.scena'); return s.length === 1 && s[0].dataset.scena === n && getComputedStyle(s[0]).opacity === '1'; }, n, { timeout: ATTESA });
-  async function contesto() {
+  async function contesto(ricarica = true) {
     const ctx = await browser.newContext({ viewport: { width: 360, height: 760 }, reducedMotion: 'reduce' });
     if (rossi.length) await ctx.addInitScript((xs) => { for (const x of xs) globalThis[`__NO_${x}`] = true; }, rossi);
     const p = await ctx.newPage(); p.errori = [];
     p.on('pageerror', (e) => p.errori.push(e.message.slice(0, 120)));
     rete = true; versioneFinta = null; sparito = null;
-    await p.goto(URL); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(300); await p.reload(); await scena(p, 'titolo');
+    await p.goto(URL); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(300); if (ricarica) await p.reload(); await scena(p, 'titolo');
     return { ctx, p };
   }
   const offline = async (ctx) => { rete = false; await ctx.setOffline(true); };
   const nuova = async (p) => {
-    await p.getByRole('button', { name: 'Nuova partita' }).click(); await scena(p, 'genere'); await p.click('[data-genere="m"]');
+    await p.getByRole('button', { name: 'Nuova partita' }).click({ timeout: ATTESA }); await scena(p, 'genere'); await p.click('[data-genere="m"]');
     await p.waitForFunction(() => ['guida', 'citta'].includes(document.querySelector('.scena')?.dataset.scena) || document.querySelector('[data-errore-carica]'), null, { timeout: ATTESA }).catch(() => {});
     if (await p.locator('[data-azione="guida-salta"]').count()) await p.click('[data-azione="guida-salta"]');
   };
   try {
     { // O1
-      const { ctx, p } = await contesto(); await offline(ctx); await p.reload(); await scena(p, 'titolo');
-      await nuova(p);
+      const { ctx, p } = await contesto(false); await offline(ctx); // una visita sola: conta quello che il service worker ha messo da parte da sé (rosso C14O01)
+      await p.reload();
+      const home = await scena(p, 'titolo').then(() => nuova(p)).then(() => true, () => false); // senza la scena la home lascia il posto all'avviso
       // 0.78.0 (C181I01): la guida porta dritti al primo episodio, che si apre col film sulla scena 3D
-      const citta = await p.waitForFunction(() => document.querySelector('.scena')?.dataset.scena === 'citta' || !!document.querySelector('main.tre .scena[data-scena="film"]'), null, { timeout: ATTESA }).then(() => true, () => false);
+      const citta = home && await p.waitForFunction(() => document.querySelector('.scena')?.dataset.scena === 'citta' || !!document.querySelector('main.tre .scena[data-scena="film"]'), null, { timeout: ATTESA }).then(() => true, () => false);
       const mappa = citta && await p.waitForSelector('.palco[data-pronta="si"]', { timeout: ATTESA }).then(() => true, () => false);
       atteso(`O1 home online, poi offline «Nuova partita»: città ${citta ? 'sì' : 'no'}, mappa ${mappa ? 'sì' : 'no'}, errori: ${p.errori.slice(0, 2).join(' | ')}`, citta && mappa && !p.errori.length);
       // O2: offline uno script che manca non deve ricevere la pagina
