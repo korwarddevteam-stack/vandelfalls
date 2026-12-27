@@ -66,6 +66,7 @@ Stati dei lotti: PROPOSTO / IN CORSO / CHIUSO.
 - Criterio d'uscita: controllo copyright a 0; build offline verificata; 0 errori di console nelle schermate principali; AAB caricato dal PO nel test chiuso; requisiti Play letti e datati in docs/RILASCIO.md.
 
 ---
+- 0.86.0 (PO-200, PO-201, PO-202): sul ramo claude/project-thread-477v3m, rituali in corsa; via del PO il 27/12/2026 («Sì, a prove verdi»).
 - Schieramento in evidenza, testi brevi, sottofondo tolto (PO-197, PO-198, PO-199): nella 0.85.0 del 27/12/2026.
 - Solo 3D (PO-196, D-321): nella 0.84.0 del 27/12/2026, una sola build per sito e app.
 - App Android in 3D (PO-195): nella 0.83.0 del 27/12/2026, APK e AAB uguali alla build del sito. Prima del test chiuso resta la prova su un telefono vero.
