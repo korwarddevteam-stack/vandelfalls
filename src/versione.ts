@@ -122,7 +122,7 @@
 //   causa: mentre si schierava i posti si confondevano con la città, sotto ogni scena c'era un vociare continuo, e prima di schierare si leggevano 11 schermate.
 //   Ora la città va in ombra, ogni posto si accende col colore di come sta e le unità sono carte; restano gli effetti e la pioggia dove piove.
 //   Intro da 11 a 8 schermate (9 nelle serate con una regola); risposte da 84 a 60 caratteri in media. Opzioni e costi invariati.
-//   misura: sottofondo di e01 da −21,5…−35,1 dBFS a −120 (silenzio); le misure 3D dei 36 episodi sono in STABILITA.json e RELEASE_HISTORY.
+//   misura: sottofondo di e01 da −21,5…−35,1 dBFS a −120 (silenzio); 36 episodi a 360, 375, 412 e 1575 px fino allo schieramento, 144 misure, 0 problemi.
 //   Regole invariate, SAVE_VERSION 4 invariata.
 //   guardiano: misura-3d «evidenza» (rosso C198E01), tests/sonoro, tests/carte-intro (rosso C199C01).
 export const GAME_VERSION = '0.85.0';
