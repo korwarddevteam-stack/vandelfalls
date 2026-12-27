@@ -10,7 +10,7 @@
     "build": "vite build",
     "test": "vitest run",
     "tipi": "tsc --noEmit -p .",
-    "android": "vite build && cap sync android"
+    "android": "node tools/app-android.mjs"
   },
   "devDependencies": {
     "@capacitor/cli": "8.5.3",
