@@ -1,5 +1,5 @@
 // PO-175 (D-300): che cosa si sente in ogni scena. Il rosso è il gioco muto o la sirena a sproposito.
-// PO-197 (D-322): nessun sottofondo. Si contano le sorgenti che non finiscono mai; il rosso è un brusio in giro continuo come quello di prima.
+// PO-197 (D-328): nessun sottofondo. Si contano le sorgenti che non finiscono mai; il rosso è un brusio in giro continuo come quello di prima.
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { effettoDi, pioggiaDi, type Istante } from '../src/resa/mappa3d/sonoro.ts';

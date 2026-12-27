@@ -118,7 +118,7 @@
 //   misura: build da 4,1 a 3,2 MB, 234 regole di stile e circa 30 file di schermate in meno; misura-3d su 8 episodi, 0 problemi (e01 a 360, 375, 412 e 1575 px).
 //   SAVE_VERSION 4 invariata.
 //   guardiano: tools/partita-3d.mjs (e01 vinto e perso, riprese, archivio, avviso), passo «solo-3d» della catena grafica, misura-3d.
-// 0.85.0 – schieramento in evidenza (PO-198, D-323, D-326), via il sottofondo (PO-197, D-322), testi brevi e intro più corta (PO-199, D-324, D-325).
+// 0.85.0 – schieramento in evidenza (PO-198, D-323, D-326), via il sottofondo (PO-197, D-328), testi brevi e intro più corta (PO-199, D-324, D-325).
 //   causa: mentre si schierava i posti si confondevano con la città, sotto ogni scena c'era un vociare continuo, e prima di schierare si leggevano 11 schermate.
 //   Ora la città va in ombra, ogni posto si accende col colore di come sta e le unità sono carte; restano gli effetti e la pioggia dove piove.
 //   Intro da 11 a 8 schermate (9 nelle serate con una regola); risposte da 84 a 60 caratteri in media. Opzioni e costi invariati.
