@@ -65,7 +65,7 @@ export function sposta(m: Missione, s: InCorso, x: Mossa): InCorso {
 
 /** C56-02 (D-262): la pausa con la mossa aperta a schermo si segna nel salvataggio («aperta:<turno>» in «mosse», stesso
  *  formato, SAVE_VERSION 4). Senza questo segno un salvataggio a metà ondata non dice se la risposta era ancora a schermo o già
- *  lasciata: i salvataggi vecchi (0.4.0 … 0.62.0) riportavano la risposta dell'ultima scelta (giro foto, tools/foto-po121.mjs). */
+ *  lasciata: i salvataggi vecchi (0.4.0 … 0.62.0) riportavano la risposta dell'ultima scelta . */
 const APERTA = 'aperta:';
 export function apriPausa(m: Missione, s: InCorso): InCorso {
   const t = turnoMossa(m, s);
@@ -85,7 +85,7 @@ export function rispostaDaRiprendere(m: Missione, s: InCorso): Opzione | null {
 
 /** C56-02 (D-262): «Avanti» senza mossa chiude la pausa: il turno si segna in «mosse» come una mossa usata, così dopo una
  *  ricarica la risposta già lasciata non torna (si riprende dalla chiamata dopo, come prima di C56-02; giro foto di
- *  tools/foto.mjs: «dopo la prima risposta»). Il salvataggio resta nello stesso formato (SAVE_VERSION 4). */
+ *  tools/partita-3d.mjs: «dopo la prima risposta»). Il salvataggio resta nello stesso formato (SAVE_VERSION 4). */
 export function rinunciaMossa(m: Missione, s: InCorso): InCorso {
   const t = turnoMossa(m, s);
   return t === null || allaChiusura(m, s) || !mossaPossibile(m, s) ? s : { ...s, mosse: [...(s.mosse ?? []), t] }; // PO-194: l'ultima mossa non si perde lasciando la risposta

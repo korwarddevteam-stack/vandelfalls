@@ -1,4 +1,4 @@
-// Prova 3D (PO-171, D-290): le cose che una chiamata porta in scena nel suo settore. La regia le nomina con parole brevi
+// Scena 3D (PO-171, D-290): le cose che una chiamata porta in scena nel suo settore. La regia le nomina con parole brevi
 // («fila:osp:30», «furgone», «transenne»); qui diventano gente, mezzi e oggetti, sempre attorno al posto del settore.
 import { AdditiveBlending, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, type Color } from 'three';
 import { sullaVia, transenne } from './attori.ts';

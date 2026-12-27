@@ -1,4 +1,4 @@
-// Prova 3D (PO-171, D-290): copione della Stagione 3, episodi 25-36. Stesse regole di copione-s1.ts: solo fatti dei testi approvati.
+// Scena 3D (PO-171, D-290): copione della Stagione 3, episodi 25-36. Stesse regole di copione-s1.ts: solo fatti dei testi approvati.
 export const STAGIONE_3: Record<string, string> = {
   e25: `
 nulla_osta: folla:n:46 cartello > aspetta_modulo: folla:n:46 tavolo; scorta_senza_modulo: folla:n:46 polizia furgone; mediatore_corteo: folla:n:36 tizio; mostra_busta: folla:n:46 polizia:3; chiama_comando: folla:n:46 polizia furgone

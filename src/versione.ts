@@ -111,4 +111,11 @@
 //   al primo schieramento, coi segni visibili e la partita ritrovata dopo la chiusura. La fluidità resta da vedere su un telefono vero.
 //   Il sito non cambia. SAVE_VERSION 4 invariata.
 //   guardiano: tests/app-3d-po195, tools/pacchetto-android e tools/prova-app (CI: apk, aab, app); l'APK di prima è rosso.
-export const GAME_VERSION = '0.83.0';
+// 0.84.0 – un gioco solo, in 3D (PO-196, D-321): via la mappa piatta, il pulsante «Mappa di prima», le vignette e la seconda build.
+//   causa: dalla 0.73.0 ogni modifica andava fatta e provata due volte. Dove il 3D non parte c'è un avviso (senza3d.*) e la partita resta;
+//   se il motore si fermava dopo l'avvio l'avviso dava la colpa alla rete (rosso C321A01). Provando il 3D fino in fondo è uscito un difetto
+//   vecchio: il secondo episodio giocato di fila si apriva senza il suo film (rosso C321F01).
+//   misura: build da 4,1 a 3,2 MB, 234 regole di stile e circa 30 file di schermate in meno; misura-3d su 8 episodi, 0 problemi (e01 a 360, 375, 412 e 1575 px).
+//   SAVE_VERSION 4 invariata.
+//   guardiano: tools/partita-3d.mjs (e01 vinto e perso, riprese, archivio, avviso), passo «solo-3d» della catena grafica, misura-3d.
+export const GAME_VERSION = '0.84.0';

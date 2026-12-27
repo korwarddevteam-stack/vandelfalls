@@ -1,4 +1,4 @@
-// Prova 3D (PO-171): la città attorno allo stadio, costruita una volta con seme fisso (caso.ts): terreno, strade, case,
+// Scena 3D (PO-171): la città attorno allo stadio, costruita una volta con seme fisso (caso.ts): terreno, strade, case,
 // fonderie di Kiln e collina di Skyfield (D-032). Una maglia per tutto, più il contorno.
 import { BufferAttribute, BufferGeometry, Color, CylinderGeometry, DoubleSide, Group, InstancedMesh, Mesh, MeshBasicMaterial, PlaneGeometry, type CatmullRomCurve3 } from 'three';
 import { creaCaso } from '../../logica/caso.ts';

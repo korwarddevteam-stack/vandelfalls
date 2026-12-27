@@ -1,8 +1,7 @@
 // Service worker di Vandel Falls (PO-049): il gioco installato funziona anche offline.
 // Rete prima (così una versione nuova arriva subito), copia in cache come riserva quando la rete manca.
 // S-22 (C14-01, pagina bianca offline):
-//  (a) all'installazione entra in cache TUTTA la build, compresi i moduli caricati a richiesta (StratoCitta,
-//      StratoPixi…): l'elenco FILE e la VERSIONE li scrive il build (vite.config.ts, «precache») qui sotto;
+//  (a) all'installazione entra in cache TUTTA la build, compresi i moduli caricati a richiesta (la scena 3D): l'elenco FILE e la VERSIONE li scrive il build (vite.config.ts, «precache») qui sotto;
 //  (b) senza rete, la pagina si dà solo alle navigazioni: mai index.html al posto di uno script;
 //  (d) all'attivazione si tolgono le cache delle build vecchie.
 // Rossi (dal parametro «rossi» con cui la pagina registra il worker): C14O01 = in cache solo i file citati

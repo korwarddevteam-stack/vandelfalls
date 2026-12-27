@@ -1,6 +1,6 @@
 // C56-02 (D-262): una ricarica nella pausa con la mossa ancora da fare riporta la risposta (e quindi la mossa), dal salvataggio
 // vero della 0.57.0 migrato (SAVE_VERSION 4). La resa (App.tsx, riprendi) la usa; rosso __NO_C262R01 solo nella resa
-// (tools/foto-po152-b.mjs, giro «ricarica»).
+// (tools/partita-3d.mjs, prova «partita»).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { leggiDati } from '../tools/dati-disco.mjs';

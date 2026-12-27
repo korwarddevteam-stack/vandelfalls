@@ -1,5 +1,5 @@
-// PO-195: l'APK e l'AAB contengono lo stesso gioco in 3D del sito. Prima si costruivano da «dist» (mappa piatta) e nessuna catena lo vedeva.
-// Uso: node tools/pacchetto-android.mjs <file.apk|file.aab> [dist-3d]   (job «apk» e «aab» di .github/workflows/catene.yml)
+// PO-195: l'APK e l'AAB contengono lo stesso gioco del sito (dist), file per file.
+// Uso: node tools/pacchetto-android.mjs <file.apk|file.aab> [dist]   (job «apk» e «aab» di .github/workflows/catene.yml)
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -26,7 +26,7 @@ export function fileDellaBuild(cartella) {
 
 export function controllaPacchetto(pacchetto, build) {
   const problemi = [];
-  if (!Object.keys(pacchetto).some((f) => /^assets\/Mappa3D-.*\.js$/.test(f))) problemi.push('pacchetto: manca il 3D (Mappa3D), l\'app avrebbe la mappa piatta');
+  if (!Object.keys(pacchetto).some((f) => /^assets\/Mappa3D-.*\.js$/.test(f))) problemi.push('pacchetto: manca la scena 3D (Mappa3D)');
   for (const [f, crc] of Object.entries(build)) if (pacchetto[f] !== crc) problemi.push(`pacchetto: «${f}» ${pacchetto[f] ? 'diverso dalla' : 'manca, c\'è nella'} build del sito`);
   for (const f of Object.keys(pacchetto)) if (!(f in build) && !DI_CAPACITOR.includes(f)) problemi.push(`pacchetto: «${f}» non è nella build del sito`);
   return problemi;
@@ -35,7 +35,7 @@ export function controllaPacchetto(pacchetto, build) {
 /** Da dove si costruisce l'app: la cartella del sito e il comando unico, nella configurazione e nella CI. */
 export function controllaSorgente(capacitor, ci) {
   const problemi = [], webDir = JSON.parse(capacitor).webDir;
-  if (webDir !== 'dist-3d') problemi.push(`capacitor.config.json: webDir «${webDir}», atteso «dist-3d» (la build del sito)`);
+  if (webDir !== 'dist') problemi.push(`capacitor.config.json: webDir «${webDir}», atteso «dist» (la build del sito)`);
   for (const job of ['apk', 'aab']) {
     const testo = new RegExp(`^  ${job}:\\n((?:(?:    .*)?\\n)+)`, 'm').exec(ci)?.[1] ?? '';
     if (!testo.includes('npm run android') || /vite build/.test(testo)) problemi.push(`catene.yml, job «${job}»: l'app si prepara solo con «npm run android»`);
@@ -45,10 +45,10 @@ export function controllaSorgente(capacitor, ci) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const [file, cartella = 'dist-3d'] = process.argv.slice(2);
+  const [file, cartella = 'dist'] = process.argv.slice(2);
   const problemi = !file || !existsSync(file) ? [`pacchetto assente: ${file}`]
     : controllaPacchetto(fileDelPacchetto(execFileSync('unzip', ['-v', file], { encoding: 'utf8' })), fileDellaBuild(cartella));
   for (const p of problemi) console.log(`✘ ${p}`);
-  console.log(problemi.length ? `${problemi.length} problemi` : `✔ ${file}: stesso gioco in 3D del sito (${Object.keys(fileDellaBuild(cartella)).length} file uguali)`);
+  console.log(problemi.length ? `${problemi.length} problemi` : `✔ ${file}: stesso gioco del sito (${Object.keys(fileDellaBuild(cartella)).length} file uguali)`);
   process.exit(problemi.length ? 1 : 0);
 }

@@ -2,7 +2,7 @@
 // (e30: «Il giorno dopo, niente partita»). Rosso __NO_C67S01: «arrivo», come prima.
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
-import { follaDellOndata } from '../src/resa/mappa/folla.ts';
+import { follaDellOndata } from '../src/resa/folla.ts';
 import type { Missione } from '../src/logica/tipi.ts';
 
 const g = globalThis as Record<string, unknown>;

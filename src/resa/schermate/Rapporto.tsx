@@ -1,4 +1,4 @@
-// Rapporto dell'ondata: la mappa sopra mostra la tensione per settore a colori (D-055), qui si dice
+// Rapporto dell'ondata: la scena mostra la tensione per settore a colori (D-055), qui si dice
 // solo se il settore è rimasto coperto, quante unità vanno a riposo (D-056) e quante ce ne sono
 // nella prossima ondata (rinforzi e perdite contano da lì, C01-A04). Nessun numero di tensione.
 // Se durante l'ondata la tensione è salita più in alto di dove è finita, si vede anche il picco (C09-01):
@@ -8,9 +8,7 @@ import { settoriDegenerati, type RapportoOndata } from '../../logica/missione.ts
 import { pesoScoperto } from '../../logica/regole.ts';
 import { settoriPersi, type Decisiva } from '../../logica/sconfitta.ts';
 import type { Missione } from '../../logica/tipi.ts';
-import { genereAttuale, t, quante } from '../dati.ts';
-import { tonoOndata } from '../espressioni.ts';
-import { VignettaOndata } from '../vignette-gioco.tsx';
+import { t, quante } from '../dati.ts';
 import { Icona } from '../icone.tsx';
 import { spento } from '../../interruttori.ts';
 import { livello, statoSettore } from '../partita.ts';
@@ -21,8 +19,6 @@ import type { InCorso } from '../../logica/missione.ts';
 export function Rapporto(p: { m: Missione; r: RapportoOndata; ultima: boolean; prossime: Record<string, number>; avanti: () => void; scelte?: InCorso['scelte'];
   /** PO-181: l'ondata in cui la serata è già persa, e come ripartire subito senza giocare il resto */ persa?: Decisiva | null; riparti?: { n: number; vai: () => void } | null;
   /** PO-178 C: ondata della serata a sorpresa: i suoi punti, e se è l'ultima */ serata?: { punti: number; ultima: boolean } | undefined }) {
-  // PO-059: protagonista e vice con l'espressione della tensione più alta a fine ondata. Rosso C96P01: niente vignetta.
-  const tono = tonoOndata(p.m.mappa.settori.map((s) => livello(p.r.tensione[s.id] ?? 0)), Object.values(p.r.scoperto).filter((n) => n > 0).length);
   const riposo = Object.entries(p.r.aRiposo).filter(([, n]) => n > 0);
   // PO-087: «scoperto» dice sempre perché: cosa ha pesato sul settore e quanto lo coprivi
   const causa = (c: NonNullable<RapportoOndata['causa']>[string], settore: string) => {
@@ -64,7 +60,6 @@ export function Rapporto(p: { m: Missione; r: RapportoOndata; ultima: boolean; p
   ) : null;
   return (
     <>
-      {!spento('C96P01') && <div className="vignetta-cornice" data-tono={tono}><VignettaOndata tono={tono} genere={genereAttuale() === 'f' ? 'f' : 'm'} /></div>}
       {/* C18-09: la riga della fiducia prima dei settori: in fondo finiva sotto il pulsante fisso. Rosso C42F01: in fondo. */}
       {p.serata ? <div className="serata-stelle"><Stelle n={p.serata.punti} /></div> : !spento('C42F01') && fiducia}
       {allarme}

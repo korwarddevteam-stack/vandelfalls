@@ -1,9 +1,9 @@
-// Guardiano della prova 3D (PO-171, D-287): gioca un episodio in Chromium sulla build di prova (VALMORA_3D=1 → dist-3d) e in
+// Guardiano della scena 3D (PO-171, D-287): gioca un episodio in Chromium sulla build del gioco (dist) e in
 // ogni schermata misura quello che serve per giocare col dito: niente scorrimento laterale, pulsanti da almeno 44 px, cartelli
 // staccati e dentro lo spazio libero, ogni settore con un quadrato di 44 px tutto suo, pulsante principale in vista, scena
 // disegnata, nessun errore in console. Non misura i fotogrammi al secondo: qui non c'è una scheda grafica vera.
-// L'episodio 1 si gioca da partita nuova, gli altri dalla città con un salvataggio di prova (come tools/foto-bozze.mjs).
-// Uso: node tools/misura-3d.mjs [--episodio e01] [--build dist-3d] [--larghezze 360,375,412] [--fino verbale] [--foto cartella] [--serata si] [--rosso tocco|cartelli|leggibile|vuota|scorre|largo|urgenze|ultima-mossa]
+// L'episodio 1 si gioca da partita nuova, gli altri dalla città con un salvataggio di prova (tools/partite.mjs).
+// Uso: node tools/misura-3d.mjs [--episodio e01] [--build dist] [--larghezze 360,375,412] [--fino verbale] [--foto cartella] [--serata si] [--rosso tocco|cartelli|leggibile|vuota|scorre|largo|urgenze|ultima-mossa]
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
@@ -11,15 +11,15 @@ import { chromium } from 'playwright-core';
 import { bisogni, cheCedono, perUrgenza, statoChiamata } from '../src/logica/urgenze.ts';
 import { arrivi, spostabili } from '../src/logica/mossa.ts';
 import { leggiDati } from './dati-disco.mjs';
-import { missioniDai, salvataggioTutti } from './foto-bozze.mjs';
+import { missioniDai, salvataggioTutti } from './partite.mjs';
 
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : process.argv[i + 1]; };
-const build = resolve(arg('build', 'dist-3d')), foto = arg('foto', ''), rosso = arg('rosso', ''), fino = arg('fino', 'verbale'), ep = arg('episodio', 'e01');
+const build = resolve(arg('build', 'dist')), foto = arg('foto', ''), rosso = arg('rosso', ''), fino = arg('fino', 'verbale'), ep = arg('episodio', 'e01');
 const { missioni, v0 } = missioniDai('data'), missione = missioni.find((m) => m.id === ep);
 if (!missione) { console.error(`episodio sconosciuto: ${ep}`); process.exit(2); }
 const dich = new Map(leggiDati('data')['stato.json'].variabili.map((x) => [x.id, x]));
 const ALTEZZE = { 360: 760, 375: 667, 412: 915, 1575: 945 }, TIPI = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
-if (!existsSync(join(build, 'index.html'))) { console.error(`Manca ${build}: VALMORA_3D=1 npx vite build`); process.exit(2); }
+if (!existsSync(join(build, 'index.html'))) { console.error(`Manca ${build}: npx vite build`); process.exit(2); }
 if (foto) mkdirSync(foto, { recursive: true });
 const server = createServer((q, s) => { const u = decodeURIComponent(q.url.split('?')[0]), p = join(build, u === '/' ? 'index.html' : u); if (!existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TIPI[extname(p)] ?? 'application/octet-stream' }); return s.end(readFileSync(p)); });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));

@@ -25,14 +25,6 @@ export function aCosaServe(m: Missione, r: string, t: (k: string) => string): st
   return `Tengono calmo un settore. ${doppio} ${elenco(dove((v) => v === max).map((x) => t(`posto.${x}`)))}.${no}`;
 }
 
-/** PO-185: i settori dove l'unità in mano vale il doppio: sulla mappa portano «×2». Dice quanto vale l'unità, non dove arriva il
- *  pericolo: la scelta resta a chi gioca. Rosso C185D01: nessun segno. */
-export function valeDoppio(m: Missione, r: string | null | undefined): string[] {
-  const ris = r ? m.mappa.risorse[r] : undefined; if (!ris || spento('C185D01')) return [];
-  const vale = (s: { tipo: string }) => ris.efficacia[s.tipo] ?? 0, max = Math.max(0, ...m.mappa.settori.map(vale)), altri = m.mappa.settori.map(vale).filter((v) => v > 0 && v < max);
-  return altri.length && altri.every((v) => v * 2 <= max) ? m.mappa.settori.filter((s) => vale(s) === max).map((s) => s.id) : [];
-}
-
 /** PO-187: che effetto ha l'unità nel posto scelto, in poche parole. */
 export function effettoQui(m: Missione, r: string, settore: string, t: (k: string) => string): string {
   const ris = m.mappa.risorse[r], s = m.mappa.settori.find((x) => x.id === settore); if (!ris || !s) return '';

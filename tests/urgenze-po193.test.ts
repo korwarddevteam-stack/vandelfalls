@@ -8,7 +8,7 @@ import { STRATEGIE } from '../src/logica/bot.ts';
 import { creaCaso } from '../src/logica/caso.ts';
 import { chiamateAperte, chiudiOndata, iniziaMissione, missioneFinita, opzioniValide, rispondi, schiera, type InCorso } from '../src/logica/missione.ts';
 import { bisogni, perUrgenza, statoChiamata } from '../src/logica/urgenze.ts';
-import { urgente } from '../src/resa/vignette-evento.tsx';
+import { urgente } from '../src/resa/urgente.ts';
 import type { Chiamata, Dichiarazione, Disposizione, Missione } from '../src/logica/tipi.ts';
 
 const d = leggiDati() as Record<string, unknown>;

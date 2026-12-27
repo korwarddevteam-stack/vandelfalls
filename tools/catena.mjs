@@ -45,7 +45,7 @@ const PASSI = {
 const CATENE = {
   governo: ['documenti', 'backlog', 'segreti', 'versione', 'store', 'modello', 'bracci-rossi', 'governo.html'],
   logica: ['tipi', 'confini', 'schema', 'test', 'bot', 'storia', 'salvataggi-reali', 'bracci-rossi-logica'],
-  grafica: ['token', 'build', 'email', 'foto', 'schieramenti', 'offline', 'caratteri', 'altezze', 'tre-d', 'bracci-rossi-grafica'],
+  grafica: ['token', 'build', 'solo-3d', 'email', 'stemmi', 'offline', 'caratteri', 'partita', 'tre-d', 'bracci-rossi-grafica'],
 };
 CATENE.completa = [...CATENE.governo, ...CATENE.logica, ...CATENE.grafica];
 
@@ -54,8 +54,6 @@ CATENE.completa = [...CATENE.governo, ...CATENE.logica, ...CATENE.grafica];
 // Solo per le catene con passi della grafica: il lavoro «governo» della CI non installa node_modules (playwright-core).
 if ((CATENE[process.argv[2]] ?? []).some((p) => CATENE.grafica.includes(p))) (await import('./caratteri.mjs')).resaFissa();
 const nome = process.argv[2];
-// D-272: nella catena «completa» (quella del Play) il giro «salti» guarda tutti i 36 episodi e il giro «segno» 5 (e02, e03, e04, e05, e13)
-if (nome === 'completa') { process.env.VALMORA_SALTI_TUTTI = '1'; process.env.VALMORA_SEGNO_TUTTI = '1'; }
 if (!CATENE[nome]) {
   console.error(`Catena sconosciuta «${nome}». Disponibili: ${Object.keys(CATENE).join(', ')}`);
   process.exit(2);
