@@ -4,13 +4,14 @@
 import { BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CircleGeometry, CylinderGeometry, InstancedBufferAttribute, InstancedMesh, LatheGeometry, MeshBasicMaterial, SphereGeometry, Vector2, type Color } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { col, comuni, fumetto } from './materiali.ts';
+import { TRATTO } from './statura.ts';
 
 /** Che pezzo è: decide il colore, come si muove e su chi si vede. Le gambe stanno fra 1.9 e 3.1, le braccia da 4.9 in su. */
 const P = { maglia: 0, sciarpa: 0.3, fascia: 0.4, viso: 1, occhio: 1.7, bocca: 1.8, gambaS: 2, scarpaS: 2.2, scarpaD: 2.8, gambaD: 3, capelli: 4, lunghi: 4.3, coda: 4.4, cuffia: 4.5, berretto: 4.6, visiera: 4.7, braccioS: 5, manoS: 5.5, braccioD: 6, manoD: 6.5 } as const;
 
 /** Sagoma alta 1, che guarda verso +z. «guscio» è di quanto si gonfia ogni vertice per il contorno d'inchiostro. */
 function sagoma(/** da lontano (spalti): pochi triangoli, niente dettagli */ semplice = false): BufferGeometry {
-  const pezzo = (g: BufferGeometry, x: number, y: number, z: number, k: number, tratto = 0.026) => {
+  const pezzo = (g: BufferGeometry, x: number, y: number, z: number, k: number, tratto: number = TRATTO) => {
     const q = g.index ? g.toNonIndexed() : g, v = q.getAttribute('position'), n = new Float32Array(v.count * 3);
     for (let i = 0; i < v.count; i++) { const a = v.getX(i), b = v.getY(i), c = v.getZ(i), l = Math.hypot(a, b, c) || 1; n[i * 3] = (a / l) * tratto; n[i * 3 + 1] = (b / l) * tratto; n[i * 3 + 2] = (c / l) * tratto; }
     q.translate(x, y, z); q.deleteAttribute('uv'); q.setAttribute('pelle', new BufferAttribute(new Float32Array(v.count).fill(k), 1)); q.setAttribute('guscio', new BufferAttribute(n, 3)); return q;
@@ -23,16 +24,16 @@ function sagoma(/** da lontano (spalti): pochi triangoli, niente dettagli */ sem
   const lati = [-1, 1] as const, busto = new LatheGeometry(([[0.165, -0.2], [0.158, -0.08], [0.2, 0.09], [0.185, 0.16], [0.07, 0.21]] as const).map(([r, y]) => new Vector2(r, y)), 8).scale(1.06, 1, 0.76);
   return mergeGeometries([
     ...lati.flatMap((l) => [
-      pezzo(new CylinderGeometry(0.075, 0.058, 0.33, 5, 1, true), l * 0.082, 0.2, 0, l < 0 ? P.gambaS : P.gambaD), pezzo(new BoxGeometry(0.115, 0.07, 0.2), l * 0.085, 0.035, 0.03, l < 0 ? P.scarpaS : P.scarpaD, 0.018),
-      pezzo(new CylinderGeometry(0.064, 0.046, 0.34, 5), l * 0.25, 0.54, 0, l < 0 ? P.braccioS : P.braccioD), pezzo(new BoxGeometry(0.075, 0.085, 0.08), l * 0.25, 0.345, 0, l < 0 ? P.manoS : P.manoD, 0.018),
+      pezzo(new CylinderGeometry(0.075, 0.058, 0.33, 5, 1, true), l * 0.082, 0.2, 0, l < 0 ? P.gambaS : P.gambaD), pezzo(new BoxGeometry(0.115, 0.07, 0.2), l * 0.085, 0.035, 0.03, l < 0 ? P.scarpaS : P.scarpaD, 0.012),
+      pezzo(new CylinderGeometry(0.064, 0.046, 0.34, 5), l * 0.25, 0.54, 0, l < 0 ? P.braccioS : P.braccioD), pezzo(new BoxGeometry(0.075, 0.085, 0.08), l * 0.25, 0.345, 0, l < 0 ? P.manoS : P.manoD, 0.012),
       pezzo(new BoxGeometry(0.03, 0.044, 0.02), l * 0.054, 0.87, 0.146, P.occhio, 0),
     ]),
     pezzo(busto, 0, 0.55, 0, P.maglia), pezzo(new BoxGeometry(0.056, 0.014, 0.02), 0, 0.797, 0.142, P.bocca, 0),
-    pezzo(new CylinderGeometry(0.115, 0.15, 0.08, 7, 1, true), 0, 0.735, 0.005, P.sciarpa, 0.016), pezzo(new BoxGeometry(0.075, 0.17, 0.03), 0.06, 0.63, 0.15, P.sciarpa, 0.014),
+    pezzo(new CylinderGeometry(0.115, 0.15, 0.08, 7, 1, true), 0, 0.735, 0.005, P.sciarpa, 0.012), pezzo(new BoxGeometry(0.075, 0.17, 0.03), 0.06, 0.63, 0.15, P.sciarpa, 0.014),
     pezzo(new CylinderGeometry(0.212, 0.196, 0.06, 8, 1, true).scale(1.06, 1, 0.8), 0, 0.575, 0, P.fascia, 0),
-    pezzo(new SphereGeometry(0.146, 8, 5), 0, 0.855, 0.012, P.viso), pezzo(new SphereGeometry(0.166, 8, 3, 0, Math.PI * 2, 0, 1.4).rotateX(-0.3), 0, 0.872, -0.016, P.capelli, 0.02),
-    pezzo(new SphereGeometry(0.15, 7, 4).scale(1.3, 1.62, 0.7), 0, 0.775, -0.07, P.lunghi, 0.02), pezzo(new SphereGeometry(0.07, 5, 3).scale(0.9, 1.9, 0.9), 0, 0.8, -0.21, P.coda, 0.02),
-    pezzo(new SphereGeometry(0.182, 8, 3, 0, Math.PI * 2, 0, 1.45).rotateX(-0.12), 0, 0.888, -0.01, P.cuffia, 0.018), pezzo(new CylinderGeometry(0.19, 0.172, 0.12, 9), 0, 0.98, -0.012, P.berretto, 0.018), pezzo(new BoxGeometry(0.24, 0.024, 0.13), 0, 0.925, 0.175, P.visiera, 0.014),
+    pezzo(new SphereGeometry(0.146, 8, 5), 0, 0.855, 0.012, P.viso), pezzo(new SphereGeometry(0.166, 8, 3, 0, Math.PI * 2, 0, 1.4).rotateX(-0.3), 0, 0.872, -0.016, P.capelli, 0.012),
+    pezzo(new SphereGeometry(0.15, 7, 4).scale(1.3, 1.62, 0.7), 0, 0.775, -0.07, P.lunghi, 0.012), pezzo(new SphereGeometry(0.07, 5, 3).scale(0.9, 1.9, 0.9), 0, 0.8, -0.21, P.coda, 0.012),
+    pezzo(new SphereGeometry(0.182, 8, 3, 0, Math.PI * 2, 0, 1.45).rotateX(-0.12), 0, 0.888, -0.01, P.cuffia, 0.012), pezzo(new CylinderGeometry(0.19, 0.172, 0.12, 9), 0, 0.98, -0.012, P.berretto, 0.012), pezzo(new BoxGeometry(0.24, 0.024, 0.13), 0, 0.925, 0.175, P.visiera, 0.014),
   ])!;
 }
 

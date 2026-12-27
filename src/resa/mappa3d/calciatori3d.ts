@@ -7,7 +7,7 @@ import { token } from '../token.ts';
 import { aVuoto, Calcio, CAMPO, type Uomo } from './calcio.ts';
 import { col, fumetto } from './materiali.ts';
 import { divise } from './divise.ts';
-import { STATURA } from './statura.ts';
+import { STATURA, TRATTO } from './statura.ts';
 import type { ClubDueColori } from './stadio3d.ts';
 
 const ALTO = STATURA.calciatore, TERRA = 0.3, N = 25;
@@ -16,7 +16,7 @@ const P = { maglia: 0, bordo: 1, vita: 2, pelle: 3, occhio: 4, capelli: 5, coda:
 const GAMBA = { calzoncino: 0, coscia: 1, calzettone: 2, scarpa: 3, risvolto: 4 } as const, BRACCIO = { manica: 0, pelle: 1, mano: 2, guanto: 3, bandiera: 4, polsino: 5 } as const;
 
 function sagoma(): BufferGeometry {
-  const pezzo = (g: BufferGeometry, x: number, y: number, z: number, k: number, tratto = 0.02) => {
+  const pezzo = (g: BufferGeometry, x: number, y: number, z: number, k: number, tratto: number = TRATTO) => {
     const q = g.index ? g.toNonIndexed() : g, v = q.getAttribute('position'), n = new Float32Array(v.count * 3);
     for (let i = 0; i < v.count; i++) { const a = v.getX(i), b = v.getY(i), c = v.getZ(i), l = Math.hypot(a, b, c) || 1; n[i * 3] = (a / l) * tratto; n[i * 3 + 1] = (b / l) * tratto; n[i * 3 + 2] = (c / l) * tratto; }
     q.translate(x, y, z); q.deleteAttribute('uv'); q.setAttribute('pezzo', new BufferAttribute(new Float32Array(v.count).fill(k), 1)); q.setAttribute('guscio', new BufferAttribute(n, 3)); return q;
@@ -71,7 +71,7 @@ function numeri(): CanvasTexture {
 }
 
 /** Il pallone coi pentagoni: per ogni punto della sfera, la faccia più vicina fra i dodici pentagoni e i venti esagoni. */
-function cuoio(): CanvasTexture {
+export function cuoio(): CanvasTexture {
   const F = (1 + Math.sqrt(5)) / 2, penta: Vector3[] = [], esa: Vector3[] = [], w = 256, h = 128;
   for (const a of [-1, 1]) for (const b of [-F, F]) penta.push(new Vector3(0, a, b), new Vector3(a, b, 0), new Vector3(b, 0, a)); for (const v of penta) v.normalize();
   for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) for (let k = j + 1; k < 12; k++) { const [a, b, c] = [penta[i]!, penta[j]!, penta[k]!]; if (a.dot(b) > 0.4 && b.dot(c) > 0.4 && a.dot(c) > 0.4) esa.push(a.clone().add(b).add(c).normalize()); }

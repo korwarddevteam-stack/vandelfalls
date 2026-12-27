@@ -10,7 +10,7 @@ secondo_treno: treno:osp festa:osp:30 > accoglienza: + steward; binario_lontano:
 tornelli_falsi: folla:osp:46 steward > respingi: folla:osp:60 polizia; settore_separato: fila:osp:24 transenne steward; chiudi_occhio: gente:osp:12
 corteo_viale: folla:osp:44 bandiera:osp > corteo_scortato: + furgone polizia; corteo_no: sparsi:osp:18; mediatore_corteo: + tizio
 comitato_quartiere: gente:n:14 telefoni > presidio_quartiere: polizia:8; comunicato: gente:n:14
-striscione_ospiti: striscione:osp > chiedi: ; rimuovi_str: steward; ignora_str: =
+striscione_ospiti: striscione:osp:7 > chiedi: ; rimuovi_str: steward; ignora_str: =
 caldo_casa: bandiera festa:sky:14 > mediatore_casa: tizio; niente: = ; niente_senza_mediatore: =
 biglietti_rete: grigio tizio > annota: grigio; lascia_perdere: grigio
 risultato: bandiera:osp@curva_ospiti festa:osp:12@curva_ospiti gente:sky:20@tornelli > trattieni_ospiti: steward:8@curva_ospiti; prima_ospiti: fila:osp:26@viale_stazione furgone@viale_stazione
@@ -95,7 +95,7 @@ imp_cavo: casse camion sparsi:n:16 > tecnici_cavo: camion; cartoni_cavo: casse g
 imp_sciarpe_saldo: banco:sky folla:n:30 > porta_banco: banco:sky@piazzale; banco_muro: banco:sky fila:n:18; saldi: =`,
   e06: `
 palco: folla:n:50 tizio > squadre_palco: folla:n:50 polizia:8; niente_palco: folla:n:60
-sponsor: striscione:n folla:n:40 > chiama_impresa: folla:n:40 tizio; annota_sponsor: =
+sponsor: striscione:n:14 folla:n:40 > chiama_impresa: folla:n:40 tizio; annota_sponsor: =
 corteo_cinderwick: folla:kiln:50 bandiera:kiln > mediatore6: folla:kiln:40 tizio; chiudi_accesso: folla:kiln:40 transenne furgone; lascia_corteo6: folla:kiln:40@piazza_concerto
 ospiti_concerto: folla:osp:30 > dritti_stadio: fila:osp:24 steward; salto_concerto: gente:osp:26@piazza_concerto
 volume: folla:n:60 festa:n:20 > abbassa: folla:n:50; gara_volume: =
@@ -181,7 +181,7 @@ furgone_sparito: polizia:3 mucchio > chiudi_servizio: transenne furgone; annota_
 non_erano_nostri: tizio:osp troupe > conferma: tizio:osp polizia:1; nessun_commento: tizio:osp troupe
 imp_gregge: animali:chiari:9 folla:sky:24 > ferma_tutti: animali:chiari:9 polizia:3; fra_le_pecore: animali:chiari:9 fila:sky:20; aspetta_pastore: =
 imp_malore_coda: auto:3 bimbo > spingi_auto: auto:2 polizia; corsia_unica: auto:3 polizia:2; aspetta_soccorso: = 
-imp_pallone: gonfiabile > sgonfia_pallone: steward:3; rimanda_su: festa:sky:14; lascia_arbitro: =
+imp_pallone: pallonegrande > sgonfia_pallone: steward:3; rimanda_su: festa:sky:14; lascia_arbitro: =
 imp_cancello: transenne:3 folla:n:40 > apri_forza: fila:n:24 polizia; uno_alla_volta: transenne:3 fila:n:26; aspetta_manutentore: =
 imp_meloni: camion mucchio auto:2 > raccogli_meloni: camion polizia; meloni_al_bordo: camion mucchio; aspetta_autista: =
 imp_gatto: animali:scuri:1 telefoni > custode_gatto: tizio; panino_esca: animali:scuri:1; lascia_dormire: =
@@ -192,7 +192,7 @@ foto_cerchiate: telefoni@piazzale gente:n:18@piazzale > comunicato10: ; silenzio
 collina_risponde: folla:sky:44 bandiera:sky > corteo_casa_no: polizia:6; corteo_casa_scortato: folla:sky:44 polizia furgone
 ragazzo_ricorda: folla:kiln:44 tizio > al_ponte: folla:kiln:44 furgone polizia; mediatore_ponte: folla:kiln:36 tizio
 ragazzo_offeso: folla:kiln:44 tizio > pagalo_ora: folla:kiln:44 furgone; niente_soldi: folla:kiln:44
-due_coreografie: striscione bandiera striscione@curva_larkspire > steward_confine: striscione steward:8; lascia_coreografie: =
+due_coreografie: striscione:11 bandiera striscione:12@curva_larkspire > steward_confine: striscione:11 steward:8; lascia_coreografie: =
 rispetto_trasferta: tizio:kiln > rispetto10: tizio:kiln steward:3; nessun_rispetto: polizia
 patto_trasferta: tizio:kiln bandiera > fidati10: tizio:kiln bandiera; controlla10: tizio:kiln steward
 sgarbo_trasferta: tizio:kiln festa:kiln:14 > chiarisci10: tizio:kiln; tieni_punto10: =
@@ -229,16 +229,16 @@ imp_scale_mobili: treno:kiln folla:kiln:44 cartello > annuncio_scale: treno:kiln
 imp_doppia_fila: auto:1 pompieri > citofoni: pompieri polizia:2; sul_marciapiede: pompieri auto:1; aspetta_carro: =
 imp_acquazzone: acqua folla:n:40 > tutti_a_casa: sparsi:n:14; stringetevi: folla:n:40; lascia_piovere: =
 imp_spazzatrice: camion auto:3 > dirigi_traffico: camion polizia:2 auto:2; senso_alternato: camion auto:2; aspetta_meccanico: =
-imp_laurea: palloncini festa:n:20 casse > zio_laureato: gente:n:12; altro_marciapiede: festa:n:20; aspetta_torta: =
+imp_laurea: coriandoli festa:n:20 casse > zio_laureato: gente:n:12; altro_marciapiede: festa:n:20; aspetta_torta: =
 imp_latte: camion casse casse gente:n:12 > scarico_vicolo: camion; corridoio_casse: camion casse fila:n:16; aspetta_scarico: =
 imp_gallo: animali:chiari:1 gente:n:16 > tovaglia_gabbia: casse; giu_tapparelle: animali:chiari:1; aspetta_gallo: =
 imp_edicola: banco fila:n:24 > copie_stazione: banco casse fila:n:14; copia_in_due: banco fila:n:16; lascia_edicolante: =`,
   e12: `
 portone: folla:kiln:34 folla:osp:20 cartello > mediatore12: folla:kiln:30 tizio; chiudi_portone: folla:kiln:30 transenne furgone; presidio_libero: folla:kiln:46 striscione:kiln
 lavagna: tavolo@piazzale > tutto_rapporto: ; dopo_partita:
-ultimo_corteo: folla:kiln:50 striscione:kiln bandiera:kiln > scorta12: folla:kiln:50 polizia furgone; devia12: fila:kiln:26 transenne
+ultimo_corteo: folla:kiln:50 striscione:kiln:8 bandiera:kiln > scorta12: folla:kiln:50 polizia furgone; devia12: fila:kiln:26 transenne
 stesso_posto: tizio grigio casse > chiedi_soldi: tizio polizia:1; grazie12: grigio
-coreografia12: striscione bandiera festa:kiln:16 > steward12: striscione steward:8; lascia12: =
+coreografia12: striscione:13 bandiera festa:kiln:16 > steward12: striscione:13 steward:8; lascia12: =
 salvezza: tizio festa:osp:16 > cordone12: steward:10; fiducia12: festa:osp:16
 chiudiamo_citta: tizio:kiln folla:kiln:40 > tratta12: folla:kiln:40 polizia:2; no_dessi12: folla:kiln:50
 parola_fabbro: tizio:kiln folla:kiln:40 > fidati12: folla:kiln:46 tizio:kiln; regole12: folla:kiln:40 steward

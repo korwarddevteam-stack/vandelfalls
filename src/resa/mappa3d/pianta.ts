@@ -43,7 +43,7 @@ export function piantaDi(m: Missione): Pianta {
     if (s.id === 'piazzale') { metti(s.id, s.tipo, 0, 0, 38, { buca: 'centro' }, RIPRESE.piazzale); return false; }
     if (s.tipo === 'tribuna') { metti(s.id, s.tipo, 0, 9, -21, { alto: true, lato: 'fondo' }, RIPRESE.tribuna); return false; }
     if (s.tipo === 'retro') { metti(s.id, s.tipo, 0, 0, -38, {}, { centro: [0, 3, -37], raggio: 16, az: 2.5, el: 0.5 }); return false; }
-    if (s.tipo === 'tornelli') { const x = haPiazzale ? (s.id === 'biglietteria' ? -21 : 19) : 0; metti(s.id, s.tipo, x, 0, 33, {}, { centro: [x, 2, 33], raggio: 14, az: x < 0 ? -0.35 : 0.35, el: 0.5 }); return false; }
+    if (s.tipo === 'tornelli') { const x = haPiazzale ? (s.id === 'biglietteria' ? -21 : 19) : 0; metti(s.id, s.tipo, x, 0, 33, {}, { centro: [x, 2, 33], raggio: 14, az: x < 0 ? -0.35 : x > 0 ? 0.12 : 0.35, el: 0.5 }); return false; }
     return true;
   });
   const buche = (Object.keys(BUCHE) as Buca[]).filter((b) => b !== 'centro' || (!haPiazzale && liberi.length > 4));

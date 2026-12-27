@@ -46,7 +46,7 @@ export class Mondo {
   readonly #volta: ShaderMaterial; #citta: Citta; #stadio: Stadio3D; #spalti: Spalti; #partita: Partita; #cortei: Record<string, Corteo>; #scorta: Corteo; #attori: Attori; #comparse: Comparse; readonly #pianta: Pianta;
   #camini: Fumo; #fumogeni: Fumo; #cortina: Fumo; #api: Fumo; #segni: Record<string, Segno> = {}; #tribuna: Mesh; readonly #sala = new Sala(); #vita: Vita;
   #stato: StatoMondo | null = null; #firma = ''; #firme: Record<string, string> = {}; #fumoA = 0; #foschia = 0; readonly #precipita = new Precipita(); readonly #traffico = new Traffico(); #vive = false; #eraFilm = true; #W = 1; #H = 1; #libero: Riquadro = { x: 0, y: 0, w: 1, h: 1 };
-  #ora: Ripresa = RIPRESE.tutto; #da: Ripresa = RIPRESE.tutto; #a: Ripresa = RIPRESE.tutto; #k = 1; #giro = 0; #alza = 0; #zoom = 1; #deriva = 0; #segue = 0; // PO-200: quanto la camera è andata dietro al pallone
+  #ora: Ripresa = RIPRESE.tutto; #da: Ripresa = RIPRESE.tutto; #a: Ripresa = RIPRESE.tutto; #k = 1; #coni = 0; #giro = 0; #alza = 0; #zoom = 1; #deriva = 0; #segue = 0; // PO-200: quanto la camera è andata dietro al pallone
   readonly #fermo: boolean; #luce = { sole: 1, cielo: 1 }; #scuro = 0; #acceso = 0; // PO-198: quanto è scura la città (0-1) e da quanti secondi si accendono i posti
   #versoSala = false; #nebbia = new Fog(0, 1, 2); #cupola: Mesh; #t = 0; #lenti = 0; #qualita: number;
 
@@ -127,7 +127,7 @@ export class Mondo {
     this.#foschia = aria.foschia; comuni.uBagnato.value = aria.bagnato; comuni.uBianco.value = aria.bianco; this.#precipita.tempo(s.tempo ?? 'sereno', notte, GENTE[leggero]!);
     this.#traffico.apri(s.scena.corteo === 'cammina' && !s.scena.incrocio && !s.scena.pullman && stradaLibera(this.#pianta, { cortei: s.folla.cortei.map((x) => x.settore), accesi: s.accesi, cose: s.cose, presenze: s.film ? null : s.presenze }), notte); this.#traffico.muovi(this.#t);
     this.#volta.uniforms.uAstro!.value = c('sole'); this.#volta.uniforms.uNotte!.value = notte ? 1 : 0; (this.#volta.uniforms.uDa!.value as Vector3).set(...(notte ? [0.55, 0.3, -1] : [-0.75, 0.16, -1]) as [number, number, number]);
-    this.#fari.color = col('--mappa-faro'); this.#fari.intensity = 95 * l.fari; this.#stadio.coni.opacity = 0.05 * l.fari; this.#stadio.notte(l.fari > 0); this.#stadio.lampade.color = l.fari ? col('--mappa-faro') : col('cemento-scuro');
+    this.#fari.color = col('--mappa-faro'); this.#fari.intensity = 95 * l.fari; this.#coni = 0.05 * l.fari; this.#sfumaConi(); this.#stadio.notte(l.fari > 0); this.#stadio.lampade.color = l.fari ? col('--mappa-faro') : col('cemento-scuro');
     this.#citta.finestre.color = col('finestra').lerp(col('inchiostro'), 1 - l.vetri); comuni.uSole.value = notte ? 0.4 : 1; comuni.uOrlo.value.copy(c('cielo-basso')).multiplyScalar(notte ? 0.5 : 0.35);
     const lume = s.momento === 1 ? 0 : via; this.#citta.arredo.pozze.opacity = 0.6 * lume; this.#citta.arredo.aloni.opacity = 0.55 * lume; this.#citta.arredo.bulbi.color = col(lume > 0.2 ? 'lampione' : 'cemento');
     const velo = notte ? new Color(0.62, 0.62, 0.86) : new Color(1, 0.94, 0.88); this.#camini.luce(velo); this.#cortina.luce(velo); this.#fumogeni.luce(new Color(1, 1, 1));
@@ -174,19 +174,21 @@ export class Mondo {
   ruota(dx: number, dy: number) { this.#giro = Math.max(-0.75, Math.min(0.75, this.#giro - dx * 0.006)); this.#alza = Math.max(-0.35, Math.min(0.4, this.#alza + dy * 0.004)); this.#camera(); }
   ingrandisci(k: number) { this.#zoom = Math.max(0.55, Math.min(1.35, this.#zoom / k)); this.#camera(); }
 
+  /** Col teleobiettivo la camera sta fuori dai coni dei fari: guardarci attraverso schiarirebbe tutto. */
+  #sfumaConi() { this.#stadio.coni.opacity = this.#coni * Math.max(0, Math.min(1, ((this.#ora.tele ?? CAMPO) - 26) / (CAMPO - 26))); }
   #camera() {
     const e = this.#k < 0.5 ? 4 * this.#k ** 3 : 1 - (-2 * this.#k + 2) ** 3 / 2, m = (a: number, b: number) => a + (b - a) * e, { x, y, w, h } = this.#libero;
     const d = this.#da, a = this.#a;
-    this.#ora = { centro: [m(d.centro[0], a.centro[0]), m(d.centro[1], a.centro[1]), m(d.centro[2], a.centro[2])], raggio: m(d.raggio, a.raggio), az: m(d.az, a.az), el: m(d.el, a.el) };
-    const o = this.#ora, tan = Math.tan((CAMPO * Math.PI) / 360), mezzo = Math.atan(tan * (Math.min(w, h * 1.12) / this.#H)), dist = (o.raggio * this.#zoom) / Math.sin(mezzo);
+    this.#ora = { centro: [m(d.centro[0], a.centro[0]), m(d.centro[1], a.centro[1]), m(d.centro[2], a.centro[2])], raggio: m(d.raggio, a.raggio), az: m(d.az, a.az), el: m(d.el, a.el), tele: m(d.tele ?? CAMPO, a.tele ?? CAMPO) };
+    const o = this.#ora, tan = Math.tan(((o.tele ?? CAMPO) * Math.PI) / 360), mezzo = Math.atan(tan * (Math.min(w, h * 1.12) / this.#H)), dist = (o.raggio * this.#zoom) / Math.sin(mezzo);
     const az = o.az + this.#giro + this.#deriva, el = Math.max(0.06, Math.min(1.35, o.el + this.#alza)), c = new Vector3(o.centro[0] + this.#segue, o.centro[1], o.centro[2]);
-    this.#cam.aspect = this.#W / this.#H; this.#cam.setViewOffset(this.#W, this.#H, this.#W / 2 - (x + w / 2), this.#H / 2 - (y + h / 2), this.#W, this.#H);
+    this.#cam.fov = o.tele ?? CAMPO; this.#cam.aspect = this.#W / this.#H; this.#cam.setViewOffset(this.#W, this.#H, this.#W / 2 - (x + w / 2), this.#H / 2 - (y + h / 2), this.#W, this.#H);
     this.#cam.position.set(c.x + dist * Math.sin(az) * Math.cos(el), c.y + dist * Math.sin(el), c.z + dist * Math.cos(az) * Math.cos(el)); this.#cam.lookAt(c); this.#cam.updateProjectionMatrix(); this.#cam.updateMatrixWorld();
     // La foschia parte dietro a quello che si guarda: da vicino e da lontano il soggetto resta nitido
     const largo = o.raggio < 6 ? 130 : 0, q = this.#foschia; this.#nebbia.near = dist + largo + 45 - 60 * q; this.#nebbia.far = dist + largo + 260 - 165 * q; this.#precipita.centro(o.centro[0], o.centro[2]); this.#cupola.position.copy(this.#cam.position);
     // Da vicino la colonna di luce si abbassa a un bordo che segna il posto senza coprire la scena
     const vicino = Math.max(0.12, Math.min(1, (o.raggio - 18) / 26)); for (const { fascio } of Object.values(this.#segni)) fascio.scale.y = vicino;
-    const punto = (this.#H * this.#r.getPixelRatio()) / (2 * tan); this.#camini.misura.value = this.#fumogeni.misura.value = this.#cortina.misura.value = this.#api.misura.value = this.#vita.misura.value = punto; for (const x of this.#comparse.fumi) x.misura.value = punto; comuni.uPunto.value = 3 * this.#r.getPixelRatio();
+    this.#sfumaConi(); const punto = (this.#H * this.#r.getPixelRatio()) / (2 * tan); this.#camini.misura.value = this.#fumogeni.misura.value = this.#cortina.misura.value = this.#api.misura.value = this.#vita.misura.value = punto; for (const x of this.#comparse.fumi) x.misura.value = punto; comuni.uPunto.value = 3 * this.#r.getPixelRatio();
   }
   /** Dove cade un settore sullo schermo, in pixel della tela, con l'inquadratura «tutto» o con quella di adesso. */
   dove(id: string): { x: number; y: number } {

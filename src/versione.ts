@@ -132,5 +132,7 @@
 //   si batte da fermo. Nessun gol: il risultato lo dicono i testi. L'ondata della partita si apre sul campo, come in televisione.
 //   misura: 25 minuti di gioco simulati, svolte del pallone senza un tocco da 3403 a 1, falcate sul posto dal 16% del tempo a 0, 0 palloni in rete.
 //   Regole e testi invariati, SAVE_VERSION 4 invariata.
-//   guardiano: tests/calcio-po200 (rossi C200P01, C200D01), tests/statura-po201.
+//   Poi (PO-202, D-331, D-332): chi sta in primo piano, contorno e berretto compresi, non ingombra più dello spettatore medio; allo stadio si
+//   guarda col teleobiettivo; gli oggetti sono a misura di persona e sono quello che dice il testo (palloni, ombrelloni e mascotte erano pupazzi).
+//   guardiano: tests/calcio-po200 (rossi C200P01, C200D01), tests/statura-po201, tests/oggetti-po202.
 export const GAME_VERSION = '0.86.0';

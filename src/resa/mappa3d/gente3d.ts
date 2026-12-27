@@ -6,6 +6,7 @@ import { col, fumetto, posa } from './materiali.ts';
 import { STADIO } from './luoghi.ts';
 import { abbina, dolce } from './passaggi.ts';
 import { maglia, quanti, ruoli } from './sagome3d.ts';
+import { STATURA } from './statura.ts';
 import { latoDi, posto, type ClubDueColori, type Lato } from './stadio3d.ts';
 
 export const tinta = (m: InstancedMesh, i: number, c: Color) => m.setColorAt(i, c);
@@ -22,7 +23,7 @@ export class Spalti {
       const xs = posti[l]; for (let i = xs.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [xs[i], xs[j]] = [xs[j]!, xs[i]!]; } // mescolati: con meno gente si svuota ovunque
       const m = maglia(xs.length), s = m.geometry.getAttribute('salto');
       xs.forEach(([x, y, z], i) => {
-        const h = 1.9 + r() * 0.4; m.setMatrixAt(i, posa(x, y, z, h, h, h, Math.atan2(-x, -z)));
+        const h = STATURA.spalti + r() * STATURA.vario; m.setMatrixAt(i, posa(x, y, z, h, h, h, Math.atan2(-x, -z)));
         const c = l === 'centro' ? vari[Math.floor(r() * (r() < 0.2 ? 5 : 3))]! : i % 4 ? club[l].primario : club[l].secondario;
         m.setColorAt(i, c); s.setXY(i, r() * 6.28, 0.12);
       });
@@ -48,7 +49,7 @@ export class Corteo {
   #via: CatmullRomCurve3; #fila: { u: number; x: number; h: number }[]; #passo = 0;
   constructor(via: CatmullRomCurve3, n: number, club: ClubDueColori, bandiere = 0, /** solo ai lati della via (scorta) */ bordo = 0) {
     const caso = creaCaso(n * 31 + bandiere), r = () => caso.numero();
-    this.#via = via; this.#fila = Array.from({ length: n }, (_, i) => ({ u: (i + r()) / n, x: bordo ? (i % 2 ? bordo : -bordo) : (r() - 0.5) * 6.4, h: 1.95 + r() * 0.35 }));
+    this.#via = via; this.#fila = Array.from({ length: n }, (_, i) => ({ u: (i + r()) / n, x: bordo ? (i % 2 ? bordo : -bordo) : (r() - 0.5) * 6.4, h: STATURA.corteo + r() * STATURA.passo }));
     this.gente = maglia(n, true); const s = this.gente.geometry.getAttribute('salto');
     for (let i = 0; i < n; i++) { this.gente.setColorAt(i, i % 4 ? club.primario : club.secondario); s.setXYZW(i, r() * 6.28, 0.1, 1, bordo ? 1 : 0); }
     this.aste = new InstancedMesh(new CylinderGeometry(0.07, 0.07, 1, 4).translate(0, 0.5, 0), fumetto({ color: col('legno') }), Math.max(1, bandiere));

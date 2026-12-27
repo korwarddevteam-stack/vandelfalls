@@ -68,7 +68,7 @@ function cane(): Group {
 
 /** PO-201: il segnale sopra chi conta nella storia (il capo della curva, il presidente, il tizio della chiamata). */
 export function segnale(): Group {
-  const c = new Costruttore(); c.aggiungi(CONO, col('--giallo'), new Matrix4().makeRotationX(Math.PI).multiply(new Matrix4().makeScale(1.1, 1.1, 1.1)), 0.12).aggiungi(TUBO, col('--giallo'), posa(0, 0, 0, 0.5, 0.7, 0.5), 0.12);
+  const c = new Costruttore(); c.aggiungi(CONO, col('--giallo'), new Matrix4().makeRotationX(Math.PI).multiply(new Matrix4().makeScale(0.85, 0.85, 0.85)), 0.1).aggiungi(TUBO, col('--giallo'), posa(0, 0, 0, 0.4, 0.55, 0.4), 0.1);
   return c.fine(false);
 }
 
@@ -93,9 +93,9 @@ export class Attori {
     const banco = new Costruttore(); banco.aggiungi(CUBO, col('legno'), posa(0, 0, 0, 4.6, 1.5, 1.8)).aggiungi(TETTO, club.sx.primario, posa(0, 4, 0, 5.4, 1.5, 3));
     for (const x of [-2.2, 2.2]) banco.aggiungi(CUBO, col('legno'), posa(x, 0, -0.7, 0.25, 4, 0.25), 0.08);
     for (let i = 0; i < 6; i++) banco.aggiungi(CUBO, i % 2 ? club.sx.secondario : club.sx.primario, posa(-1.9 + i * 0.76, 1.5, 0.4, 0.5, 0.2, 1.4), 0.06);
-    const capo = new Costruttore(); capo.aggiungi(CONO, bianco, new Matrix4().makeTranslation(0.85, 4.35, 0).multiply(new Matrix4().makeRotationZ(Math.PI / 2)).multiply(new Matrix4().makeScale(0.75, 0.95, 0.75)), 0.08).aggiungi(CUBO, col('ferro'), posa(-0.4, 0, 0, 2, 2.4, 3));
+    const capo = new Costruttore(); capo.aggiungi(CONO, bianco, new Matrix4().makeTranslation(0.8, 4.15, 0).multiply(new Matrix4().makeRotationZ(Math.PI / 2)).multiply(new Matrix4().makeScale(0.6, 0.8, 0.6)), 0.08).aggiungi(CUBO, col('ferro'), posa(-0.4, 0, 0, 2, 2.4, 3));
     const porta = (aperta: boolean) => { const c = new Costruttore(); c.aggiungi(CUBO, col('inchiostro'), posa(0, 0, 0, 3.6, 4.8, 0.4)); c.aggiungi(CUBO, aperta ? col('--magenta') : col('ferro'), aperta ? posa(2.6, 0, 1.3, 0.3, 4.4, 3) : posa(0, 0, 0.3, 3, 4.4, 0.3)); return c.fine(); };
-    const bandierone = new Costruttore(); bandierone.aggiungi(CUBO, col('legno'), posa(0, 0, 0, 0.3, 11, 0.3), 0.08); for (let i = 0; i < 4; i++) bandierone.aggiungi(CUBO, i % 2 ? club.sx.secondario : club.sx.primario, posa(0, 5 + i * 1.5, 3.9, 0.25, 1.5, 7.4), i ? 0 : 0.1);
+    const bandierone = new Costruttore(); bandierone.aggiungi(CUBO, col('legno'), posa(0, 0, 0, 0.2, 9, 0.2), 0.06); for (let i = 0; i < 4; i++) bandierone.aggiungi(CUBO, i % 2 ? club.sx.secondario : club.sx.primario, posa(0, 5.6 + i * 0.85, 2.6, 0.12, 0.85, 5), i ? 0 : 0.08);
     const [p1, p2] = [pullman(), pullman()], fila = new Group(); fila.add(p1, p2);
     const posto = furgone(); const blocco = new Group(), tr = transenne(5); blocco.add(tr, posto); sullaVia(tr, VIE.strada_cinderwick!, 0.74); sullaVia(posto, VIE.strada_cinderwick!, 0.8, 0, true);
     const chiuso = transenne(4); sullaVia(chiuso, INCROCIO, 0.5);
@@ -109,7 +109,7 @@ export class Attori {
     for (const [id, s] of Object.entries(this.spiazzi)) { const g = mezzoSoccorso(), v = Math.sign(s.x) || 1; g.position.set(s.x - v * 13, 0.15, s.z - 1); g.rotation.y = v > 0 ? 0.4 : 2.7; g.visible = false; this.#soccorsi[id] = g; } // PO-183
     for (const [id, s] of Object.entries(this.spiazzi)) { const g = cane(); g.position.set(s.x + Math.sin(s.giro) * 4.6 + 0.9, s.y, s.z + Math.cos(s.giro) * 4.6); g.rotation.y = s.giro - Math.PI / 2; g.visible = false; this.#cani[id] = g; } // PO-184
     for (const [id, s] of Object.entries(this.spiazzi)) { const g = mezzo({ l: 5, h: 2.3, w: 2.6, corpo: bianco, fascia: col('--ciano'), muso: 1.4 }), v = Math.sign(s.x) || 1; this.#lampeggiante(g, 0.2, 2.8); g.position.set(s.x - v * 12, 0.15, s.z - 1); g.rotation.y = v > 0 ? 0.4 : 2.7; g.visible = false; this.#auto[id] = g; } // PO-186
-    this.gruppo.add(...Object.values(this.#pezzi), ...Object.values(this.#furgoni), ...Object.values(this.#soccorsi), ...Object.values(this.#cani), ...Object.values(this.#auto), this.unita.gente, this.comparse.gente, ...Object.values(this.#segnali)); this.#segnali.capo.position.set(-23, 6, 0); this.#segnali.tribuna.position.set(0, 15, -21.4);
+    this.gruppo.add(...Object.values(this.#pezzi), ...Object.values(this.#furgoni), ...Object.values(this.#soccorsi), ...Object.values(this.#cani), ...Object.values(this.#auto), this.unita.gente, this.comparse.gente, ...Object.values(this.#segnali)); this.#segnali.capo.position.set(-23, 5.7, 0); this.#segnali.tribuna.position.set(0, 14.7, -21.4);
   }
   #lampeggiante(g: Group, x: number, y: number) {
     for (const s of [-1, 1]) { const l = new Mesh(new CylinderGeometry(0.42, 0.42, 0.6, 8), new MeshBasicMaterial({ color: col('lampeggiante') })); l.position.set(x, y, s * 0.8); g.add(l); this.#lampi.push(l); }
