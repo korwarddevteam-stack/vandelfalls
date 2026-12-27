@@ -2,11 +2,12 @@
 // Staccato da App.tsx (D-241, debito) a codice invariato: lo stato resta in App, qui arriva come contesto.
 import type { ReactNode } from 'react';
 import { spento } from '../interruttori.ts';
-import { apriPausa } from '../logica/mossa.ts';
+import { apriPausa, arrivi, senzaUnita, spostabili } from '../logica/mossa.ts';
 import { comePrima } from '../logica/ripeti.ts';
 import { chiamateAperte, chiudiOndata, disponibili, inCampo, rispondi, schiera, settoriAmmessi, type InCorso } from '../logica/missione.ts';
 import { pieno } from '../logica/regole.ts';
-import { bisogni, perUrgenza } from '../logica/urgenze.ts';
+import { bisogni, cheCedono, perUrgenza } from '../logica/urgenze.ts';
+import type { MossaApp } from './mossa-ui.tsx';
 import type { Disposizione, Missione, Opzione } from '../logica/tipi.ts';
 import { sospendi, valida, type InSospeso } from '../logica/sospesa.ts';
 import type { Salvataggio } from '../salvataggi/salvataggio.ts';
@@ -14,7 +15,7 @@ import { dichiarate, t, testoSe } from './dati.ts';
 import type { MappaProps } from './mappa/Mappa.tsx';
 import { segniDi, type Segno } from './mappa/segni.ts';
 import { faseDi, infoOndata } from './partita.ts';
-import { Chiamata, Chiusura } from './schermate/Ondata.tsx';
+import { Chiamata, Chiusura, type UltimaMossa } from './schermate/Ondata.tsx';
 import { MandaQui } from './schermate/MandaQui.tsx';
 import { RigaRegola } from './schermate/Regola.tsx';
 import { Schieramento, usate } from './schermate/Schieramento.tsx';
@@ -23,7 +24,7 @@ import { valeDoppio } from './serve.ts';
 export type TestataApp = { etichetta: string; titolo: string; info?: string | null };
 export type ScenaApp = { nome: string; testata: TestataApp | null; mappa: Omit<MappaProps, 'm'> | null; corpo: ReactNode };
 export type ContestoOndata = {
-  m: Missione; ic: InCorso; titolo: ReactNode;
+  m: Missione; ic: InCorso; titolo: ReactNode; /** PO-194: l'ultima mossa, a chiamate finite */ mossa: MossaApp | null;
   bozza: Disposizione; scelta: string | null; avviso: string | null; riepilogoAperto: boolean; annulla: (() => void) | null;
   setScelta: (r: string | null) => void; setAvviso: (a: string | null) => void; setRiepilogoAperto: (aperto: boolean) => void;
   /** PO-187: nel 3D «scelta» è il posto della mappa, non l'unità in mano */
@@ -118,7 +119,16 @@ export function scenaOndata(cx: ContestoOndata): ScenaApp {
       decidi={(esito) => { const q = cx.sospesa.current, ora = icOra(); cx.sospesa.current = null; if (esito === 'confermata' && q && ora && valida(ora, q)) conferma(q.opzione); }} />;
   } else if (f.tipo === 'chiusura') {
     mappa = { tensione: ic.tensione, presenze: ic.disposizione, fisse: spento('C09S02') ? null : ic.fisse };
-    corpo = <Chiusura m={m} ic={ic} chiudi={() => {
+    // PO-194: se un posto sta per cedere si può spostare ancora un'unità. A chiamate finite i segni sono la chiusura vera; con un'unità
+    // in mano mostrano la mappa senza di lei: si vede prima se il posto che lascia cede.
+    const u = cx.mossa, ora0 = u && bisogni(m, ic, ic.disposizione!, dichiarate), cedono = ora0 ? cheCedono(ora0) : [];
+    let ultima: UltimaMossa | null = null;
+    if (u && ora0 && (cedono.length || u.fatta)) {
+      const senza = u.inMano ? bisogni(m, ic, senzaUnita(ic.disposizione!, u.inMano), dichiarate) : null;
+      mappa = { ...mappa, ...u.mappa, bisogni: senza ?? ora0 };
+      ultima = { cedono, fatta: u.fatta, puo: spostabili(m, ic).some((x) => arrivi(m, ic, x).length > 0), inMano: !!u.inMano, scopre: senza ? cheCedono(senza).filter((k) => !cedono.includes(k)) : [] };
+    }
+    corpo = <Chiusura m={m} ic={ic} ultima={ultima} chiudi={() => {
       const ora = icOra();
       if (!ora || faseDi(m, ora).tipo !== 'chiusura') return; // già chiusa (doppio tocco)
       const dopo = chiudiOndata(m, ora, dichiarate);

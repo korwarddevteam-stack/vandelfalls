@@ -35,6 +35,9 @@ export function bisogni(m: Missione, s: InCorso, d: Disposizione, dich: Dich): R
 /** I posti dal più in pericolo: a parità, l'ordine della mappa. */
 export const perUrgenza = (b: Record<string, Bisogno>): string[] => { const peso = { urgente: 0, attento: 1, calmo: 2 }; return Object.keys(b).sort((x, y) => peso[b[x]!.pericolo] - peso[b[y]!.pericolo]); };
 
+/** PO-194: i posti che cedono se l'ondata si chiude così, dal più in pericolo. */
+export const cheCedono = (b: Record<string, Bisogno>): string[] => perUrgenza(b).filter((k) => !b[k]!.regge);
+
 /** La chiamata: «urgente» se le unità che ci sono non tengono e la tensione arriva in alto, «regge» se il posto tiene qualunque cosa
  *  rispondi, «attento» negli altri casi. Null se la chiamata non riguarda un posto. */
 export function statoChiamata(m: Missione, s: InCorso, c: Chiamata, dich: Dich): 'urgente' | 'attento' | 'regge' | null {

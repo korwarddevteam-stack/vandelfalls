@@ -7,7 +7,7 @@ import { leggiDati } from '../tools/dati-disco.mjs';
 import { attenta } from '../src/logica/bot.ts';
 import { creaCaso } from '../src/logica/caso.ts';
 import { variabiliIniziali } from '../src/logica/condizioni.ts';
-import { chiamateAperte, giocaMissione, iniziaMissione, missioneFinita, rispondi, schiera, settoriAmmessi, type InCorso } from '../src/logica/missione.ts';
+import { chiamateAperte, chiudiOndata, giocaMissione, iniziaMissione, missioneFinita, rispondi, schiera, settoriAmmessi, type InCorso } from '../src/logica/missione.ts';
 import { mossaPossibile, sposta, spostabili } from '../src/logica/mossa.ts';
 import { controllaSalvataggio, migra, SAVE_VERSION } from '../src/salvataggi/salvataggio.ts';
 import type { Dichiarazione, Missione } from '../src/logica/tipi.ts';
@@ -60,12 +60,13 @@ describe('una mossa per chiamata', () => {
     expect(ripreso.disposizione).toEqual(mosso.disposizione);
     expect(mossaPossibile(e01, ripreso)).toBe(false);
     const c = chiamateAperte(e01, ripreso)[0]!, poi = rispondi(e01, ripreso, c.id, bot.scegli(e01, ripreso, c), dich);
-    expect(mossaPossibile(e01, poi)).toBe(chiamateAperte(e01, poi).length > 0);
+    expect(mossaPossibile(e01, poi)).toBe(true); // PO-194: anche a chiamate finite, è l'ultima mossa
   });
-  it('non prima della prima risposta dell\'ondata, non dopo l\'ultima chiamata', () => {
+  it('non prima della prima risposta dell\'ondata, non a ondata chiusa', () => {
     let s = schiera(e01, iniziaMissione(e01, v0, dich), bot.schiera(e01, iniziaMissione(e01, v0, dich)));
     expect(mossaPossibile(e01, s)).toBe(false);
     for (let c = chiamateAperte(e01, s)[0]; c; c = chiamateAperte(e01, s)[0]) s = rispondi(e01, s, c.id, bot.scegli(e01, s, c), dich);
+    s = chiudiOndata(e01, s, dich); // PO-194: a chiamate finite resta l'ultima mossa (ultima-mossa-po194), dopo la chiusura no
     expect(mossaPossibile(e01, s)).toBe(false);
     expect(() => sposta(e01, s, { risorsa: 'squadre', da: 'x', a: 'y' })).toThrow(/fra una chiamata/);
   });

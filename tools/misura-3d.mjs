@@ -3,12 +3,13 @@
 // staccati e dentro lo spazio libero, ogni settore con un quadrato di 44 px tutto suo, pulsante principale in vista, scena
 // disegnata, nessun errore in console. Non misura i fotogrammi al secondo: qui non c'è una scheda grafica vera.
 // L'episodio 1 si gioca da partita nuova, gli altri dalla città con un salvataggio di prova (come tools/foto-bozze.mjs).
-// Uso: node tools/misura-3d.mjs [--episodio e01] [--build dist-3d] [--larghezze 360,375,412] [--fino verbale] [--foto cartella] [--serata si] [--rosso tocco|cartelli|leggibile|vuota|scorre|largo|urgenze]
+// Uso: node tools/misura-3d.mjs [--episodio e01] [--build dist-3d] [--larghezze 360,375,412] [--fino verbale] [--foto cartella] [--serata si] [--rosso tocco|cartelli|leggibile|vuota|scorre|largo|urgenze|ultima-mossa]
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
-import { bisogni, perUrgenza, statoChiamata } from '../src/logica/urgenze.ts';
+import { bisogni, cheCedono, perUrgenza, statoChiamata } from '../src/logica/urgenze.ts';
+import { arrivi, spostabili } from '../src/logica/mossa.ts';
 import { leggiDati } from './dati-disco.mjs';
 import { missioniDai, salvataggioTutti } from './foto-bozze.mjs';
 
@@ -24,7 +25,7 @@ const server = createServer((q, s) => { const u = decodeURIComponent(q.url.split
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const ROSSI = { tocco: '.palco-tasto, .opzione { min-height: 20px !important; height: 20px !important; padding: 0 !important }', cartelli: '.palco .cartello { left: 0 !important; top: 200px !important }',
   vuota: '.stasera > :not(.etichetta) { display: none !important }', leggibile: 'main.tre :is(.scheda, .messaggio) p { color: #fff !important }',
-  urgenze: '', /* PO-193: __NO_C193U01 */ scorre: 'main.tre > .scena :is(.passi-nav, .decidi-risposta)::before { inset: 50% -16px -24px !important }', largo: 'main.tre { max-width: 480px !important }' }; // com'era prima di PO-176 e di PO-175
+  urgenze: '', /* PO-193: __NO_C193U01 */ 'ultima-mossa': '', /* PO-194: __NO_C194M01 */ scorre: 'main.tre > .scena :is(.passi-nav, .decidi-risposta)::before { inset: 50% -16px -24px !important }', largo: 'main.tre { max-width: 480px !important }' }; // com'era prima di PO-176 e di PO-175
 
 /** Nella pagina: aspetta che la schermata sia ferma (pulsanti e cartelli allo stesso posto per 5 letture di fila), al massimo 8 secondi:
  *  a macchina carica 350 ms non bastavano e si misurava l'entrata a metà (PO-174). Un difetto vero resta lì anche da fermo. */
@@ -112,7 +113,7 @@ await Promise.all([0, 1].map(async () => { for (let w = coda.shift(); w; w = cod
 async function gira(w) {
   const guai = [], viste = new Set(), p = await browser.newPage({ viewport: { width: w, height: ALTEZZE[w] ?? 800 }, deviceScaleFactor: Number(arg('dsf', '1')), reducedMotion: 'reduce', hasTouch: true });
   p.on('console', (m) => m.type() === 'error' && guai.push(`console: ${m.text().slice(0, 160)}`)); p.on('pageerror', (e) => guai.push(`errore: ${e.message}`));
-  await p.addInitScript(() => { globalThis.__VALMORA_SECONDO_MS = 1; globalThis.__VALMORA_SEME_PARTITA = 1; }); if (rosso === 'urgenze') await p.addInitScript(() => { globalThis.__NO_C193U01 = true; });
+  await p.addInitScript(() => { globalThis.__VALMORA_SECONDO_MS = 1; globalThis.__VALMORA_SEME_PARTITA = 1; }); if (rosso === 'urgenze') await p.addInitScript(() => { globalThis.__NO_C193U01 = true; }); if (rosso === 'ultima-mossa') await p.addInitScript(() => { globalThis.__NO_C194M01 = true; });
   await p.goto(`http://127.0.0.1:${server.address().port}/`); if (ROSSI[rosso]) await p.addStyleTag({ content: ROSSI[rosso] });
   const clic = (sel) => p.evaluate((s) => { const e = [...document.querySelectorAll(s)].find((x) => !x.disabled && x.getClientRects().length); e?.click(); return !!e; }, sel);
   if (ep !== 'e01') {
@@ -169,6 +170,20 @@ async function gira(w) {
         const prima = await n(); await clic(`[data-togli="${r}"]`); await p.waitForTimeout(20); const meno = await n(); await clic(`[data-metti="${r}"]`); await p.waitForTimeout(20); if (meno !== prima - 1 || await n() !== prima) guai.push(`«−» e «+» non tornano: ${prima}, ${meno}, ${await n()}`);
       }
       await controlla(`schierato-${s.o}`); await clic('[data-azione="conferma"]'); continue;
+    }
+    if (s.n === 'chiusura' && !inSerata) { // PO-194: chi sta per cedere è chi cede davvero, e l'ultima mossa si fa coi due tocchi della mappa
+      const riga = () => p.evaluate(() => { const e = document.querySelector('[data-ultima-mossa]'); return e ? { stato: e.dataset.ultimaMossa, cedono: e.dataset.cedono } : null; });
+      const ic = await inCorso(), vuole = cheCedono(bisogni(missione, ic, ic.disposizione, dich)).join(' '), usata = ic.mosse?.some((x) => x.endsWith(':chiusura')), vede = await riga();
+      if ((vede?.cedono ?? '') !== vuole) guai.push(`chiusura ${s.o}: si legge che cede «${vede?.cedono ?? 'nessuno'}», la logica dice «${vuole}»`);
+      if (vede?.stato === 'puoi' && !usata) {
+        const primo = vuole.split(' ')[0], prova = spostabili(missione, ic).find((x) => arrivi(missione, ic, x).includes(primo));
+        if (prova) {
+          await clic(`[data-presenza="${prova.risorsa}@${prova.settore}"]`); await p.waitForTimeout(40); await controlla(`ultima-in-mano-${s.o}`); if ((await riga())?.stato !== 'dove') guai.push(`chiusura ${s.o}: l'unità non si prende`);
+          await clic(`[data-settore="${primo}"] .settore-punto`); await p.waitForTimeout(40); await controlla(`ultima-fatta-${s.o}`);
+          const dopo = await inCorso(), ora = cheCedono(bisogni(missione, dopo, dopo.disposizione, dich)).join(' '), r = await riga();
+          if (r?.stato !== 'fatta' || r.cedono !== ora) guai.push(`chiusura ${s.o}: dopo la mossa si legge ${JSON.stringify(r)}, la logica dice «${ora}»`);
+        }
+      }
     }
     // PO-181: la scena del tono passa da sola al rapporto; il tocco dato qui cadeva sul rapporto e lo chiudeva prima del controllo
     if (s.n === 'tono') { await p.waitForFunction(() => document.querySelector('main')?.dataset.schermata !== 'tono', null, { timeout: 1500 }).catch(() => clic('.scena [data-azione="avanti"]')); continue; }

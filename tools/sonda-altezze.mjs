@@ -14,14 +14,13 @@ import { servi, SEME_FOTO } from './foto.mjs';
 import { migra } from '../src/salvataggi/salvataggio.ts';
 import { chiamateDellaPartita, semeDa } from '../src/logica/partita.ts';
 // D-241: la partita e01 col seme delle foto (VALMORA_SEME_PARTITA per provarne un altro); lo schieramento si calcola sulla stessa partita
-const SEME = Number(process.env.VALMORA_SEME_PARTITA ?? SEME_FOTO);
-import { leggiDati } from './dati-disco.mjs';
+const SEME = Number(process.env.VALMORA_SEME_PARTITA ?? SEME_FOTO); import { leggiDati } from './dati-disco.mjs';
 import * as M from '../src/logica/missione.ts';
 import { attenta, STRATEGIE } from '../src/logica/bot.ts';
 import { creaCaso } from '../src/logica/caso.ts';
 import { variabiliIniziali } from '../src/logica/condizioni.ts';
 import { GAME_VERSION } from '../src/versione.ts';
-import { controllaCitta } from './foto-c17.mjs';
+import { ultimeCostruite } from './ultime-chiusure.mjs'; import { controllaCitta } from './foto-c17.mjs';
 
 // Massimo scorrimento per schermata (px), misurato il 19/10 dopo D-191 e D-193 con questo pilota; le schermate non
 // elencate: 0 (crediti liberi). Restano la chiamata, che D-114 lascia scorrere (soglia: il massimo di prima), e la risposta a
@@ -338,14 +337,15 @@ export async function giraAltezze({ build = 'dist', dirDati = 'data', vps, rossi
         ris.push({ vp, nome: `riepilogo ${c.ep}`, ...(await misura(q)) }); if (cartella) await q.screenshot({ path: join(cartella, `${vp}-riepilogo-${c.ep}.png`), fullPage: true });
         await q.close();
       }
-      if (parti.includes('chiusure')) for (const c of chiusureCostruite(dati, dich).slice(0, chiusureMax)) { // C54-01 (D-253): a ogni altezza
+      if (parti.includes('chiusure')) for (const c of [...chiusureCostruite(dati, dich).slice(0, chiusureMax), ...ultimeCostruite(dati, dich)]) { // C54-01 (D-253): a ogni altezza
         const q = await b.newPage({ viewport: { width: w, height: h }, hasTouch: true, reducedMotion: 'reduce' });
         if (rossi.length) await q.addInitScript((xs) => { for (const x of xs) globalThis[`__NO_${x}`] = true; }, rossi);
         await q.goto(url); await q.evaluate((x) => localStorage.setItem('vandelfalls-salvataggio', x), c.sal); await q.reload();
         await q.getByRole('button', { name: 'Riprendi' }).click();
         if (!(await q.waitForSelector('[data-azione="rapporto"]', { timeout: ATTESA }).then(() => true).catch(() => false))) { errori.push(`${vp}: chiusura ${c.ep} non si apre (C54-01)`); await q.close(); continue; }
         await lento(q); await q.waitForTimeout(250);
-        if (!(await q.locator('[data-radio-dopo]').count())) errori.push(`${vp}: chiusura ${c.ep} senza morsi (C54-01)`);
+        if (c.cedono) { const vede = await q.evaluate(() => document.querySelector('[data-ultima-mossa]')?.dataset.cedono ?? 'niente'); if (vede !== c.cedono) errori.push(`${vp}: chiusura ${c.ep}: cede «${vede}», atteso «${c.cedono}» (PO-194)`); }
+        else if (!(await q.locator('[data-radio-dopo]').count())) errori.push(`${vp}: chiusura ${c.ep} senza morsi (C54-01)`);
         ris.push({ vp, nome: `chiusura ${c.ep}`, ...(await misura(q)) }); if (cartella) await q.screenshot({ path: join(cartella, `${vp}-chiusura-${c.ep}.png`), fullPage: true });
         await q.close();
       }

@@ -54,7 +54,7 @@ import { Serata } from './schermate/Serata.tsx';
 import { Carriera } from './schermate/Carriera.tsx';
 import { apriTappa, chiudiTappa, serataDiOggi, testataSerata } from './serata-app.ts';
 import { puntiOndata, type Serata as DatiSerata } from '../logica/serata.ts';
-import { rinunciaMossa, rispostaDaRiprendere } from '../logica/mossa.ts';
+import { allaChiusura, rinunciaMossa, rispostaDaRiprendere } from '../logica/mossa.ts';
 
 type Schermata = 'titolo' | 'crediti' | 'privacy' | 'conferma' | 'genere' | 'guida' | 'citta' | 'sala' | 'briefing' | 'gioco' | 'rapporto' | 'verbale' | 'fischio' | 'epilogo' | 'serata' | 'carriera';
 
@@ -124,8 +124,9 @@ export function App() {
   const conIc = (ic: InCorso | null, extra: Partial<Salvataggio> = {}) => ultimo.current && aggiorna({ ...ultimo.current, in_corso: ic, bozza: null, ...(ic ? { sconfitta: null } : {}), ...extra });
 
   impostaGenere(sal?.genere ?? 'm');
-  // D-241 idea B: la mossa fra una chiamata e l'altra, nella risposta (mossa-ui.tsx)
-  const mossa = useMossa({ m: sal?.in_corso ? missione(sal.in_corso.missione) : null, ic: sal?.in_corso ?? null, attiva: schermata === 'gioco' && !!eco, icOra, conIc });
+  // D-241 idea B: la mossa fra una chiamata e l'altra, nella risposta (mossa-ui.tsx); PO-194: l'ultima sta nella chiusura dell'ondata, non nella risposta
+  const inGioco = sal?.in_corso ? missione(sal.in_corso.missione) : null, finale = !!inGioco && allaChiusura(inGioco, sal!.in_corso!);
+  const mossa = useMossa({ m: inGioco, ic: sal?.in_corso ?? null, attiva: schermata === 'gioco' && !!eco !== finale, icOra, conIc });
   const prova = useProva3D(schermata); // PO-171: mappa 3D dell'episodio 1, solo nella build di prova
   const nuova = (genere: Genere) => {
     const seme = nuovoSeme();
@@ -280,7 +281,7 @@ export function App() {
     corpo = <Risposta m={m} ic={ic} o={eco} istruzione={mossa?.sotto} avanti={() => { // C56-02: «Avanti» senza mossa chiude la pausa anche nel salvataggio
       const ora = icOra(); if (ora && !spento('C262R01')) { const dopo = rinunciaMossa(m, ora); if (dopo !== ora) conIc(dopo); } setEco(null); }} />;
   } else {
-    ({ nome, testata, mappa, corpo } = scenaOndata({ m, ic, perPosto: prova.attiva, titolo, bozza, scelta, avviso, riepilogoAperto, annulla: storia.length ? annulla : null,
+    ({ nome, testata, mappa, corpo } = scenaOndata({ m, ic, mossa, perPosto: prova.attiva, titolo, bozza, scelta, avviso, riepilogoAperto, annulla: storia.length ? annulla : null,
       setScelta, setAvviso, setRiepilogoAperto, cambiaBozza, vola, mostraSegni, setEco, sospesa, icOra, conIc, alRapporto: () => setSchermata('rapporto') }));
   }
 

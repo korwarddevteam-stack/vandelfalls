@@ -98,4 +98,17 @@
 //   guarda i segni, dal 17,6 al 4,4% per chi li segue; ordine D-108 e D-162 rispettato. SAVE_VERSION 4 invariata.
 //   guardiano: tests/urgenze-po193, misura-3d (segni, posto di partenza, chiamate; rosso C193U01), foto-c17 (rosso C193C01).
 //   Sulla mappa piatta, con le unità in più, a 360 px scorrevano schieramento (21 px), riepilogo (37) e rapporto (7): ora 0 (rosso C193A01).
-export const GAME_VERSION = '0.81.0';
+// 0.82.0 – l'ultima mossa (PO-194, D-317): a chiamate finite, prima che l'ondata si chiuda, si vede chi sta per cedere e si sposta un'unità.
+//   causa: dopo l'ultima risposta la mossa non c'era mai (2840 ondate su 2840), ed è lì che si vede il danno: con un posto scoperto una mossa
+//   l'avrebbe ridotto nel 92% dei casi. Con un'unità in mano la mappa mostra già chi cede se parte. Se nessuno cede, tutto come prima.
+//   misura: 36 episodi × 40 partite con schieramento e risposte a caso, perse dal 52,3 al 27,7% portando un'unità al posto che cede; per chi
+//   schiera seguendo i segni dal 10,6 al 4,5%. I bot di D-108 e D-162 non la usano. SAVE_VERSION 4 invariata (segno «ondata:chiusura» in «mosse»).
+//   guardiano: tests/ultima-mossa-po194, misura-3d (chi cede e i due tocchi; rosso C194M01).
+// 0.83.0 – l'app Android è lo stesso gioco in 3D del sito (PO-195, D-320).
+//   causa: l'APK e l'AAB si costruivano da «dist» (mappa piatta, senza i segni delle urgenze), il sito da «dist-3d», e nessuna catena lo vedeva.
+//   Ora un solo comando, «npm run android», per la CI e per il computer del PO. Barre di sistema nere come il gioco, prima bianche.
+//   misura: APK e AAB con 35 file su 35 uguali alla build del sito; APK giocato su un emulatore Android 16 senza rete a 360, 375 e 412 px fino
+//   al primo schieramento, coi segni visibili e la partita ritrovata dopo la chiusura. La fluidità resta da vedere su un telefono vero.
+//   Il sito non cambia. SAVE_VERSION 4 invariata.
+//   guardiano: tests/app-3d-po195, tools/pacchetto-android e tools/prova-app (CI: apk, aab, app); l'APK di prima è rosso.
+export const GAME_VERSION = '0.83.0';
