@@ -5,6 +5,7 @@ on:
     # la CI lì produceva solo mail «Run failed» (C-030, controllo «modello» sui commit della collaudatrice).
     branches-ignore:
       - 'claude/valmora-collaudo-*'
+      - 'claude/project-thread-bjf617' # PROVVISORIO
   pull_request:
 jobs:
   # PO-128: i commit che toccano SOLO docs/**, coordination/** o STABILITA.json non fanno girare logica, grafica e apk
