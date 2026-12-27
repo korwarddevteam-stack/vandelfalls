@@ -31,7 +31,7 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
   const [tutto, setTutto] = useState(false), [pronta, setPronta] = useState(false), [rotto, setRotto] = useState(false);
   const dovuto = useRef(0);
   const { vista, giu } = p, settori = p.m.mappa.settori;
-  const generale = !vista.film && (tutto || vista.ripresa === 'tutto'), detta = vista.aperta ? undefined : vista.storia?.scelte.at(-1);
+  const generale = !vista.film && (tutto || (vista.ripresa === 'tutto' && !vista.soloAccesi)), detta = vista.aperta ? undefined : vista.storia?.scelte.at(-1);
   const ripresa = tutto && !vista.film ? 'tutto' : vista.ripresa === 'fatto' ? doveGuardare(p.m.id, vista.aperta?.id ?? detta?.chiamata ?? '', detta?.opzione) : vista.ripresa;
   useEffect(() => setTutto(false), [vista.ripresa, vista.film]);
 
