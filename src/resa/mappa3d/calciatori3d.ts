@@ -90,7 +90,7 @@ const SU = new Vector3(0, 1, 0), ASSE = new Vector3(), Q = new Quaternion(), Q2 
 /** La partita in scena: ventidue giocatori, l'arbitro, due assistenti e il pallone. */
 export class Partita {
   readonly gruppo = new Group(); readonly calcio = new Calcio();
-  #gente: InstancedMesh; #palla = new Group(); #ombra: Mesh; #gioco: InstancedBufferAttribute; #prima = [0, 0]; #terra: InstancedMesh; #corsa = new Float32Array(N); #inizio = true;
+  #gente: InstancedMesh; #palla = new Group(); #ombra: Mesh; #gioco: InstancedBufferAttribute; #prima = [0, 0]; #terra: InstancedMesh; #corsa = new Float32Array(N); #inizio = true; #giocava = false;
 
   constructor(club: { sx: ClubDueColori; dx: ClubDueColori }) {
     const g = sagoma(), scuro = col('inchiostro'), d = divise(club, col), per = (n: number, fai: (i: number) => number[]) => new InstancedBufferAttribute(new Float32Array(Array.from({ length: N }, (_, i) => fai(i)).flat()), n), rgb = (c: Color) => [c.r, c.g, c.b], quale = (i: number) => (i > 21 ? d.terna : d.squadre[i < 11 ? 0 : 1]![i % 11 === 0 ? 'portiere' : 'campo']);
@@ -114,6 +114,8 @@ export class Partita {
   muovi(t: number, dt: number, siGioca: boolean) {
     if (!this.gruppo.visible) return; const c = this.calcio, b = c.palla;
     if (this.#inizio) { this.#inizio = false; if (siGioca) for (let i = 0; i < 14 * 30; i++) c.avanza(1 / 30); else for (let i = 0; i < 8 * 30; i++) c.avanza(1 / 30, false); } // si arriva a partita già cominciata
+    if (this.#giocava && !siGioca && dt < 0.005) for (let i = 0; i < 8 * 30; i++) c.avanza(1 / 30, false); // immagine ferma (riduci movimento): si vedono già raccolti
+    this.#giocava = siGioca;
     if (spento('C200P01')) aVuoto(c, t, siGioca); else c.avanza(dt, siGioca);
     c.uomini.forEach((u, i) => {
       const va = Math.hypot(u.vx, u.vz), corre = Math.min(1, va / 3.9), k = u.dura ? Math.min(1, u.g / u.dura) : 0; this.#corsa[i]! += (corre - this.#corsa[i]!) * Math.min(1, dt * 10); this.#gioco.setXYZW(i, u.passo, this.#corsa[i]!, GESTI[u.gesto], k);
