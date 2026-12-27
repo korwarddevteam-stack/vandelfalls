@@ -1,4 +1,4 @@
-// Prova 3D (PO-171): le persone in scena, ripetute con l'instancing (sagome3d.ts): spalti, cortei, giocatori e unità costano una
+// Scena 3D (PO-171): le persone in scena, ripetute con l'instancing (sagome3d.ts): spalti, cortei, giocatori e unità costano una
 // chiamata di disegno per gruppo. Chi sta sugli spalti salta nello shader, senza lavoro del processore.
 import { Color, CylinderGeometry, InstancedMesh, PlaneGeometry, SphereGeometry, type CatmullRomCurve3, type InstancedBufferAttribute } from 'three';
 import { creaCaso } from '../../logica/caso.ts';

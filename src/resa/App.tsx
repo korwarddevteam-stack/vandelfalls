@@ -1,6 +1,6 @@
 // Flusso: titolo → mappa della città (D-061) → episodio: sala operativa → briefing → per ogni ondata
-// schieramento → chiamate → rapporto → verbale (stelle; se fallito si rigioca, D-059) → città. La mappa tattica resta fissa in alto, le scene cambiano
-// sotto. La resa legge e mostra; i calcoli stanno in src/logica. Si salva dopo ogni passo (D-040):
+// schieramento → chiamate → rapporto → verbale (stelle; se fallito si rigioca, D-059) → città. La scena 3D (scena3d.tsx) sta dietro, i comandi cambiano
+// sopra. La resa legge e mostra; i calcoli stanno in src/logica. Si salva dopo ogni passo (D-040):
 // la scena dentro l'ondata si ricava dal salvataggio (partita.ts), quindi una ricarica riprende lì.
 import { AnimatePresence, MotionConfig } from 'motion/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -11,14 +11,13 @@ import type { Disposizione, Missione, Opzione } from '../logica/tipi.ts';
 import { SAVE_VERSION, type Salvataggio } from '../salvataggi/salvataggio.ts';
 import { GAME_VERSION } from '../versione.ts';
 import { carica, guidaVista, segnaGuidaVista, nuovoSeme, salva, ultimoAvviso } from './archivio.ts';
-import { dichiarate, genereAttuale, impostaGenere, missione, missioni, testoSe } from './dati.ts';
+import { dichiarate, impostaGenere, missione, missioni, testoSe } from './dati.ts';
 import type { Genere } from '../dati/testi.ts';
 import { ConfermaNuova, SceltaGenere } from './schermate/SceltaGenere.tsx';
-import { Guida } from './schermate/Guida.tsx';
 import { chiudiEpisodio, iniziaEpisodio, prossimoEpisodio, soglieDi } from './episodi.ts';
 import type { Risultato } from '../logica/episodi.ts';
-import { Mappa, type MappaProps } from './mappa/Mappa.tsx';
-import { centro, Voli, type Volo } from './mappa/Volo.tsx';
+import type { MappaProps } from './mappa3d/props.ts';
+import { centro, Voli, type Volo } from './Volo.tsx';
 import { infoOndata, livello, tono } from './partita.ts';
 import { Briefing } from './schermate/Briefing.tsx';
 import { postiDi, sentiteAlla } from './schermate/carte.ts';
@@ -33,7 +32,7 @@ import { Sala } from './schermate/Sala.tsx';
 import { Scena } from './schermate/Scena.tsx';
 import { Titolo } from './schermate/Titolo.tsx';
 import { Verbale } from './schermate/Verbale.tsx';
-import { datiFinale, Epilogo } from './schermate/Epilogo.tsx';
+import { datiFinale } from './schermate/Epilogo.tsx';
 import { Fischio } from './schermate/Fischio.tsx';
 import { chiudeStagione, epilogo, fineStagione, ultimoEpisodio } from '../logica/epilogo.ts';
 import { superato } from '../logica/episodi.ts';
@@ -41,7 +40,7 @@ import { ondataVincibile } from '../logica/ripartenza.ts';
 import { ondataDecisiva } from '../logica/sconfitta.ts';
 import type { InSospeso } from '../logica/sospesa.ts';
 import { valutaEpisodio } from '../logica/episodi.ts';
-import type { Segno } from './mappa/segni.ts';
+import type { Segno } from './segni.ts';
 import { due, Testata } from './schermate/Fumetto.tsx';
 import { t } from './dati.ts';
 import { Fiducia } from './fiducia.tsx';
@@ -49,7 +48,7 @@ import { useIndietroApp } from './indietro.ts';
 import { scenaOndata, type TestataApp } from './app-ondata.tsx';
 import { useMossa } from './mossa-ui.tsx';
 import { TastoSuoni } from './TastoSuoni.tsx';
-import { segnaGuida3d, useProva3D } from './prova3d.tsx';
+import { segnaGuida3d, useScena3D } from './scena3d.tsx';
 import { Obiettivi } from './schermate/Obiettivi.tsx';
 import { Serata } from './schermate/Serata.tsx';
 import { Carriera } from './schermate/Carriera.tsx';
@@ -61,7 +60,7 @@ type Schermata = 'titolo' | 'crediti' | 'privacy' | 'conferma' | 'genere' | 'gui
 
 // Interruttori rossi che agiscono sul CSS (token.css): C05R06 testi a 10 px e nomi sul bordo, C05R07 etichetta
 // lunga, C05N01 stato del rapporto che va a capo sotto il nome.
-const ROSSI_CSS = ['C193A01', 'C272S01', 'C272D02', 'C05R06', 'C05R07', 'C05N01', 'C10S03', 'C14T01', 'C35C01', 'C38A01', 'C38R01', 'C40C01', 'C40C02', 'C42V01', 'C44I02', 'C58I01', 'C60I01', 'C89C01', 'C90V01', 'C98V01', 'C113V01', 'C182R01', 'C187C01', 'C187V01', 'C192S01', 'C191C01', 'C193S01', 'C196V01', 'C201R01', 'C201C01', 'C203R01', 'C206I01', 'C210C01', 'C215L01', 'C218R01', 'C218S01', 'C221R01', 'C224A01', 'C230C01', 'C234V01', 'C236T01', 'C237S01', 'C237P01', 'C241N01', 'C261E01', 'C265N01', 'C265C01', 'C271T01', 'C271V01', 'C283A01', 'C283E01', 'C283E02', 'C283N01', 'C283C01', 'C283F01'];
+const ROSSI_CSS = ['C272S01', 'C05R06', 'C05R07', 'C05N01', 'C10S03', 'C38A01', 'C38R01', 'C40C01', 'C40C02', 'C42V01', 'C44I02', 'C58I01', 'C60I01', 'C89C01', 'C90V01', 'C98V01', 'C113V01', 'C187C01', 'C187V01', 'C191C01', 'C193S01', 'C196V01', 'C201R01', 'C201C01', 'C206I01', 'C210C01', 'C215L01', 'C218R01', 'C221R01', 'C224A01', 'C230C01', 'C234V01', 'C236T01', 'C237P01', 'C265N01', 'C271V01', 'C283A01', 'C283E01', 'C283N01', 'C283C01', 'C283F01'];
 
 export function App() {
   const [sal, setSal] = useState<Salvataggio | null>(() => carica());
@@ -69,7 +68,6 @@ export function App() {
   const [schermata, setSchermata] = useState<Schermata>('titolo');
   const [visti, setVisti] = useState(0);
   const [guidaDaHome, setGuidaDaHome] = useState(false); // PO-173: guida 3D aperta dalla home, si chiude sulla home
-  const [mappaNascosta, setMappaNascosta] = useState(false); // D-191: rapporto senza mappa, «Home» nella testata
   const [bozza, setBozza] = useState<Disposizione>({});
   // S-12 (PO-061): ogni mossa dello schieramento si può annullare («Annulla l'ultima»).
   const [storia, setStoria] = useState<Disposizione[]>([]);
@@ -80,7 +78,7 @@ export function App() {
   };
   const cambiaBozza = (d: Disposizione) => { setStoria((s) => [...s, bozza]); setBozza(d); salvaBozza(d); };
   const nuovaBozza = () => { setStoria([]); setBozza({}); };
-  const annulla = () => { if (!storia.length || spento('C17C02')) return; setBozza(storia.at(-1)!); salvaBozza(storia.at(-1)!); setStoria(storia.slice(0, -1)); setAvviso(null); };
+  const annulla = () => { if (!storia.length || spento('C17C02')) return; setBozza(storia.at(-1)!); salvaBozza(storia.at(-1)!); setStoria(storia.slice(0, -1)); };
   const [scelta, setScelta] = useState<string | null>(null);
   const [esito, setEsito] = useState<{ m: Missione; e: EsitoMissione; r: Risultato; migliore: boolean; ic: InCorso; nuovi?: string[] } | null>(null);
   const [serataFinita, setSerataFinita] = useState<DatiSerata | null>(null); // PO-178 C: il risultato della serata appena chiusa
@@ -96,24 +94,18 @@ export function App() {
   useEffect(() => { if (!segni.length || spento('C193T01')) return; const id = setTimeout(() => setSegni([]), 1800); timerSegni.current = id; return () => clearTimeout(id); }, [segni]);
   const mostraSegni = (xs: Segno[]) => {
     if (timerSegni.current) clearTimeout(timerSegni.current); setSegni(xs);
-    // D-193: il conto di 1,8 s parte quando i segni sono sulla pagina (effetto qui sotto), non al tocco: con la mappa che
-    // cambia altezza fra chiamata e risposta (D-187) il disegno arrivava dopo e i segni potevano scadere prima di vedersi
-    // (CI a 375, PO-085). Rosso C193T01: dal tocco, come prima.
+    // D-193: il conto di 1,8 s parte quando i segni sono sulla pagina (effetto qui sopra), non al tocco (CI a 375, PO-085). Rosso C193T01: dal tocco, come prima.
     if (spento('C193T01')) timerSegni.current = setTimeout(() => setSegni([]), 1800);
-    // C20-07: se la mappa è scorsa via (opzione toccata in fondo alla pagina), torna in vista. Rosso C44E04: no.
-    const mappa = document.querySelector('.mappa');
-    if (xs.length && mappa && !spento('C44E04') && mappa.getBoundingClientRect().top < 0) mappa.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
   const contaVoli = useRef(0);
   const vola = (risorsa: string, settore: string) => {
     document.documentElement.dataset.volo = `${risorsa}>${settore}`; // per le foto: anche quando il volo non si vede
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    // dal vassoio dello schieramento; nella chiamata (PO-089) dal bordo basso della mappa, cioè dalla centrale
-    const da = centro(`[data-risorsa="${risorsa}"]`) ?? centro('.mappa', 'basso'), a = centro(`[data-settore="${settore}"] .settore-punto`);
+    // dalla riga dell'unità mentre si schiera; nella chiamata (PO-089) dal bordo basso della scena, cioè dalla centrale
+    const da = centro(`[data-risorsa="${risorsa}"]`) ?? centro('.palco', 'basso'), a = centro(`[data-settore="${settore}"] .settore-punto`);
     if (da && a) setVoli((v) => [...v, { id: ++contaVoli.current, risorsa, da, a }]);
   };
-  const [avviso, setAvviso] = useState<string | null>(null);
-  const [riepilogoAperto, setRiepilogoAperto] = useState(false); // C15-06: col riepilogo aperto la mappa non si tocca // transenne su un settore dove non si montano (D-082)
+  const [riepilogoAperto, setRiepilogoAperto] = useState(false); // C15-06: col riepilogo aperto la mappa non si tocca
   const [eco, setEco] = useState<Opzione | null>(null); // risposta all'ultima scelta, solo a schermo
   // Ogni azione parte dal salvataggio PIÙ RECENTE (ref), non da quello catturato quando la scena è stata
   // disegnata: un secondo tocco durante l'uscita della scena trova la chiamata già chiusa e non fa nulla (C-005 R01).
@@ -128,7 +120,7 @@ export function App() {
   // D-241 idea B: la mossa fra una chiamata e l'altra, nella risposta (mossa-ui.tsx); PO-194: l'ultima sta nella chiusura dell'ondata, non nella risposta
   const inGioco = sal?.in_corso ? missione(sal.in_corso.missione) : null, finale = !!inGioco && allaChiusura(inGioco, sal!.in_corso!);
   const mossa = useMossa({ m: inGioco, ic: sal?.in_corso ?? null, attiva: schermata === 'gioco' && !!eco !== finale, icOra, conIc });
-  const prova = useProva3D(schermata); // PO-171: mappa 3D dell'episodio 1, solo nella build di prova
+  const scena = useScena3D(schermata);
   const nuova = (genere: Genere) => {
     const seme = nuovoSeme();
     const s: Salvataggio = { save_version: SAVE_VERSION, game_version: GAME_VERSION, seme, caso: seme, variabili: variabiliIniziali(dichiarate.values()), missioni_concluse: [], episodi: {}, genere, in_corso: null, rapporto_aperto: null };
@@ -136,7 +128,7 @@ export function App() {
     // S-18 (PO-056): alla prima partita su questo telefono, la guida a passi (saltabile) prima della città.
     // Rosso C22G01: niente guida.
     // C16-04: «vista» quando la chiudi o la finisci, non prima di mostrarla (rosso C28G01: prima, come allora)
-    if ((!guidaVista() || prova.guidaNuova) && !spento('C22G01')) { if (spento('C28G01')) segnaGuidaVista(); setScelto(prossimoEpisodio(s)?.id ?? null); setGuidaDaHome(false); setSchermata('guida'); return; }
+    if ((!guidaVista() || scena.guidaNuova) && !spento('C22G01')) { if (spento('C28G01')) segnaGuidaVista(); setScelto(prossimoEpisodio(s)?.id ?? null); setGuidaDaHome(false); setSchermata('guida'); return; }
     alla_citta(s);
   };
   // Sulla mappa è già scelto il prossimo episodio da giocare; se sono tutti superati, l'ultimo.
@@ -165,10 +157,10 @@ export function App() {
   };
   const giocaEpisodio = (id: string) => { setScelto(id); setSchermata('sala'); };
 
-  // PO-178 C: serata a sorpresa, solo nel 3D. «inSerata» = l'ondata in corso è una sua tappa.
+  // PO-178 C: serata a sorpresa. «inSerata» = l'ondata in corso è una sua tappa.
   const inSerata = sal?.in_corso && sal.serata ? sal.serata : null;
   const giocaSerata = () => { const s = ultimo.current, x = s && serataDiOggi(s); if (!s || !x || s.in_corso) return; nuovaBozza(); setEco(null); setSerataFinita(null); aggiorna(apriTappa(s, x)); setSchermata('gioco'); };
-  const obiettiviDi = (x: Missione, nuovi?: string[]) => { const s = soglieDi(x.id); return prova.attiva && s ? <Obiettivi key="obiettivi" soglie={s} ondate={x.ondate.length} presi={sal?.episodi[x.id]?.obiettivi ?? []} nuovi={nuovi} /> : undefined; };
+  const obiettiviDi = (x: Missione, nuovi?: string[]) => { const s = soglieDi(x.id); return s ? <Obiettivi key="obiettivi" soglie={s} ondate={x.ondate.length} presi={sal?.episodi[x.id]?.obiettivi ?? []} nuovi={nuovi} /> : undefined; };
 
   const ic = sal?.in_corso ?? null;
   const m = ic ? missione(ic.missione) : scelto ? missione(scelto) : null;
@@ -192,12 +184,12 @@ export function App() {
     const stato = n > 1 ? riprendiDallOndata(x.ic, n) : null;
     return stato ? { n, vai: () => { nuovaBozza(); setEsito(null); setScelto(x.m.id); conIc(stato, { rapporto_aperto: null }); setSchermata('gioco'); } } : null;
   };
-  const titolo = <Titolo avviso={aggiornato} puoRiprendere={!!sal} nuova={() => setSchermata(sal && !spento('C05R02') ? 'conferma' : 'genere')} riprendi={riprendi} crediti={() => setSchermata('crediti')} privacy={() => setSchermata('privacy')} sal={sal} importata={aggiorna} guida={prova.attiva ? () => { setGuidaDaHome(true); setSchermata('guida'); } : undefined} mappa={prova.tasto} />;
+  const titolo = <Titolo avviso={aggiornato} puoRiprendere={!!sal} nuova={() => setSchermata(sal && !spento('C05R02') ? 'conferma' : 'genere')} riprendi={riprendi} crediti={() => setSchermata('crediti')} privacy={() => setSchermata('privacy')} sal={sal} importata={aggiorna} guida={() => { setGuidaDaHome(true); setSchermata('guida'); }} />;
   if (schermata === 'crediti') corpo = <Crediti indietro={() => setSchermata('titolo')} />;
   else if (schermata === 'privacy') corpo = <Privacy indietro={() => setSchermata('titolo')} />; // PO-145
   else if (schermata === 'conferma') corpo = <ConfermaNuova si={() => setSchermata('genere')} no={() => setSchermata('titolo')} />;
   else if (schermata === 'genere') corpo = <SceltaGenere scegli={nuova} indietro={() => setSchermata('titolo')} />;
-  else if (schermata === 'guida' && sal) { nome = 'guida'; corpo = <Guida introduttiva chiudi={() => { segnaGuidaVista(); alla_citta(sal); }} />; }
+  else if (schermata === 'guida') nome = 'guida'; // la disegna tutta scena3d.tsx (Wizard)
   else if (schermata === 'verbale' && esito && sal) {
     // D-283 (D-10, M-8): nel verbale la barra della fiducia sta sotto la testata, come nelle altre schermate (prima sopra,
     // perché la testata del verbale è nella scena). Rosso C283V02: sopra la testata, come prima.
@@ -209,17 +201,16 @@ export function App() {
       epilogo={ultimoEpisodio(missioni)?.id === esito.m.id ? () => { setSpenti(0); setScelto(esito.m.id); setSchermata(spento('C165F01') ? 'epilogo' : 'fischio'); } : undefined} />;
   } else if (schermata === 'epilogo' && sal && !ic) {
     // D-161: epilogo della campagna; si torna alla città (e dalla città si rilegge, finché l'ultimo episodio è superato)
-    corpo = <Epilogo e={epilogo(missioni, sal.episodi, sal.variabili, dichiarate.values())} citta={() => alla_citta(sal)} home={home}
-      genere={sal.genere} fiducia={Number(sal.variabili.credito ?? 0)} fiduciaMax={Number(dichiarate.get('credito')?.max ?? 10)} />;
+    nome = 'epilogo'; // il film dei fili della partita: scena3d.tsx
   } else if (schermata === 'fischio' && sal && !ic && m) {
-    // D-165 parte 1: fischio dell'ultimo derby sulla mappa dell'episodio, poi l'epilogo
+    // D-165 parte 1: fischio dell'ultimo derby sulla città dell'episodio, poi l'epilogo
     const n = m.mappa.settori.length;
-    mappa = { spenti: m.mappa.settori.slice(0, spenti).map((x) => x.id), vuota: true, buio: spenti > n };
+    mappa = {};
     testata = { etichetta: t('finale.fischio.etichetta'), titolo: t('finale.fischio.titolo') };
     corpo = <Fischio settori={n} spenti={spenti} spegni={(k) => setSpenti((x) => Math.min(n + 1, k < 0 ? x + 1 : k))} avanti={() => setSchermata('epilogo')} />;
   } else if (schermata === 'citta' && sal && !ic) {
     const fine = ultimoEpisodio(missioni);
-    corpo = <Citta tre={prova.attiva} serata={serataDiOggi(sal) ? () => { setSerataFinita(null); setSchermata('serata'); } : null} carriera={() => setSchermata('carriera')} sal={sal} scelto={m} scegli={setScelto} avvia={(x) => giocaEpisodio(x.id)} home={home}
+    corpo = <Citta serata={serataDiOggi(sal) ? () => { setSerataFinita(null); setSchermata('serata'); } : null} carriera={() => setSchermata('carriera')} sal={sal} scelto={m} scegli={setScelto} avvia={(x) => giocaEpisodio(x.id)} home={home}
       epilogo={fine && superato(sal.episodi, fine.id) && !spento('C161E01') ? () => setSchermata('epilogo') : undefined} />;
   }
   else if (schermata === 'serata' && sal && !ic && (serataFinita ?? serataDiOggi(sal))) {
@@ -233,7 +224,7 @@ export function App() {
     // C17-17: in sala non pulsa niente (non c'è ancora una chiamata). Rosso C35S01: tutti accesi, come prima.
     mappa = { accesi: spento('C35S01') ? m.mappa.settori.map((s) => s.id) : [] };
     testata = { etichetta: 'Sala operativa', titolo: t(m.titolo) };
-    corpo = <Sala m={m} breve={prova.attiva && !spento('C181I01') && m.id === missioni[0]!.id && !sal.episodi[m.id]?.tentativi} obiettivi={obiettiviDi(m)} avanti={() => { setVisti(sentiteAlla(0, m.briefing.length)); setSchermata('briefing'); }} />;
+    corpo = <Sala m={m} breve={!spento('C181I01') && m.id === missioni[0]!.id && !sal.episodi[m.id]?.tentativi} obiettivi={obiettiviDi(m)} avanti={() => { setVisti(sentiteAlla(0, m.briefing.length)); setSchermata('briefing'); }} />;
   } else if (schermata === 'briefing') {
     mappa = { accesi: postiDi(m.briefing, visti) };
     testata = { etichetta: `Briefing · ${Math.min(visti, m.briefing.length)} di ${m.briefing.length} fonti`, titolo: t(m.titolo) };
@@ -242,10 +233,10 @@ export function App() {
       nuovaBozza(); conIc(iniziaEpisodio(sal, m)); setSchermata('gioco');
     }} />;
   } else if (schermata === 'rapporto' && ic?.rapporti.length && !spento('C110V01') && tonoVisto !== `${m.id}-${ic.rapporti.at(-1)!.n}`) {
-    // C33-06 (D-143): prima del rapporto la scena del tono con la vignetta grande; rosso C110V01: il rapporto subito
+    // C33-06 (D-143): prima del rapporto la scena del tono; rosso C110V01: il rapporto subito
     const r = ic.rapporti.at(-1)!, visto = `${m.id}-${r.n}`;
     nome = 'tono';
-    corpo = <Tono n={r.n} genere={genereAttuale() === 'f' ? 'f' : 'm'} avanti={() => setTonoVisto(visto)}
+    corpo = <Tono n={r.n} avanti={() => setTonoVisto(visto)}
       tono={tonoOndata(m.mappa.settori.map((x) => livello(r.tensione[x.id] ?? 0)), Object.values(r.scoperto).filter((x) => x > 0).length)} />;
   } else if (schermata === 'rapporto' && ic?.rapporti.length) {
     const r = ic.rapporti.at(-1)!;
@@ -281,20 +272,20 @@ export function App() {
     corpo = <Risposta m={m} ic={ic} o={eco} istruzione={mossa?.sotto} avanti={() => { // C56-02: «Avanti» senza mossa chiude la pausa anche nel salvataggio
       const ora = icOra(); if (ora && !spento('C262R01')) { const dopo = rinunciaMossa(m, ora); if (dopo !== ora) conIc(dopo); } setEco(null); }} />;
   } else {
-    ({ nome, testata, mappa, corpo } = scenaOndata({ m, ic, mossa, perPosto: prova.attiva, titolo, bozza, scelta, avviso, riepilogoAperto, annulla: storia.length ? annulla : null,
-      setScelta, setAvviso, setRiepilogoAperto, cambiaBozza, vola, mostraSegni, setEco, sospesa, icOra, conIc, alRapporto: () => setSchermata('rapporto') }));
+    ({ nome, testata, mappa, corpo } = scenaOndata({ m, ic, mossa, titolo, bozza, scelta, riepilogoAperto, annulla: storia.length ? annulla : null,
+      setScelta, setRiepilogoAperto, cambiaBozza, vola, mostraSegni, setEco, sospesa, icOra, conIc, alRapporto: () => setSchermata('rapporto') }));
   }
 
   if (inSerata && testata) testata = testataSerata(testata, inSerata);
 
   // PO-181: finita la guida della prima partita si va dritti al primo episodio («Iniziamo»). Rosso C181I01: prima la città
-  const primo = sal && prova.attiva && !spento('C181I01') && !Object.keys(sal.episodi).length ? missioni[0]!.id : null;
-  const tre = prova.monta({ m, ic, schermata, nome, testata, mappa, corpo, eco: schermata === 'gioco' ? eco : null, finale: schermata === 'verbale' ? esito?.ic ?? null : null,
+  const primo = sal && !spento('C181I01') && !Object.keys(sal.episodi).length ? missioni[0]!.id : null;
+  const tre = scena.monta({ m, ic, schermata: nome === 'titolo' ? 'titolo' : schermata, nome, testata, mappa, corpo, eco: schermata === 'gioco' ? eco : null, finale: schermata === 'verbale' ? esito?.ic ?? null : null,
     tonoOndata: m && ic?.rapporti.length ? tonoOndata(m.mappa.settori.map((x) => livello(ic.rapporti.at(-1)!.tensione[x.id] ?? 0)), Object.values(ic.rapporti.at(-1)!.scoperto).filter((x) => x > 0).length) : undefined,
     tonoEsito: esito ? (esito.r.fallita ? 'fallita' : tono(esito.m, esito.e.esito)) : undefined, spento: m && schermata === 'fischio' ? spenti / (m.mappa.settori.length + 1) : 0,
     guida: { introduttiva: !guidaDaHome, chiudi: () => { segnaGuidaVista(); segnaGuida3d(); if (guidaDaHome || !sal) setSchermata('titolo'); else if (primo) giocaEpisodio(primo); else alla_citta(sal); } },
     epilogo: schermata === 'epilogo' && sal && !ic ? { ...datiFinale(epilogo(missioni, sal.episodi, sal.variabili, dichiarate.values()), Number(sal.variabili.credito ?? 0), Number(dichiarate.get('credito')?.max ?? 10)), fine: () => alla_citta(sal) } : null });
-  if (tre) ({ nome, testata, mappa, corpo } = tre);
+  ({ nome, testata, mappa, corpo } = tre);
   const tuttiSegni = mossa?.segni.length ? [...segni, ...mossa.segni] : segni;
 
   // Barra della fiducia (D-097): durante l'episodio, e (C15-07) anche in sala e briefing col valore da cui parte
@@ -306,12 +297,11 @@ export function App() {
   const chiave = nome === 'film' ? `film-${schermata}-${ic?.ondata ?? 0}` : (nome === 'chiamata' || nome === 'risposta') && ic ? `${nome}-${ic.ondata}-${Object.keys(ic.risposte).length}` : `${nome}-${ic?.ondata ?? 0}`;
   return (
     <MotionConfig reducedMotion="user">
-      <main data-schermata={nome} data-ondata={ic?.ondata ?? 0} className={[...ROSSI_CSS.filter((x) => spento(x)).map((x) => `rosso-${x.toLowerCase()}`), ...(tre ? [tre.classe] : [])].join(' ')}>
-        {mappa && m && testata && <Testata numero={due(m.episodio)} etichetta={testata.etichetta} titolo={testata.titolo} info={testata.info} home={mappaNascosta || tre ? home : undefined} casaRiserva={schermata === 'gioco' && eco && mossa && !spento('C261H01') ? home : undefined} />}
-        {prova.ritorno(m, schermata)}
-        {tre && !spento('C188A01') && <TastoSuoni />}
+      <main data-schermata={nome} data-ondata={ic?.ondata ?? 0} className={[...ROSSI_CSS.filter((x) => spento(x)).map((x) => `rosso-${x.toLowerCase()}`), tre.classe].join(' ')}>
+        {mappa && m && testata && <Testata numero={due(m.episodio)} etichetta={testata.etichetta} titolo={testata.titolo} info={testata.info} home={home} />}
+        {!spento('C188A01') && <TastoSuoni />}
         {fiducia !== null && nome !== 'film' && <Fiducia valore={fiducia} max={Number(dichiarate.get('credito')?.max ?? 10)} />}
-        {tre ? tre.palco(home, tuttiSegni) : mappa && m && <Mappa m={m} home={home} nascosta={setMappaNascosta} segni={tuttiSegni} ondata={schermata === 'rapporto' ? ic?.rapporti.at(-1)?.n : Math.min(ic?.ondata ?? 1, m.ondate.length)} {...mappa} />}
+        {tre.palco(tuttiSegni)}
         <Voli voli={voli} finito={(id) => setVoli((v) => v.filter((x) => x.id !== id))} />
         {/* PO-097: versione su ogni schermata, in basso a destra, piccola e non toccabile. Rosso C38V01: niente. */}
         {!spento('C38V01') && <small className="versione-angolo" data-versione-angolo aria-hidden="true">v{GAME_VERSION}</small>}

@@ -10,9 +10,9 @@ import { Figura } from '../ritratti.tsx';
 export const due = (n: number) => String(n).padStart(2, '0');
 export const LETTERE = 'ABCDEFGH';
 
-/** Pulsante «Home» (S-21, C14-05): nella testata del verbale e nell'angolo delle mappe; la partita resta salvata. */
-export function TastoHome(p: { vai: () => void; angolo?: string; riserva?: boolean }) {
-  return <button type="button" className={`tasto-home${p.angolo ? ` ${p.angolo}` : ''}`} data-azione={p.riserva ? 'home-riserva' : 'home'} aria-label="Torna alla home (la partita resta salvata)" onClick={p.vai}><Icona di={House} /></button>;
+/** Pulsante «Home» (S-21, C14-05): nella testata; la partita resta salvata. */
+export function TastoHome(p: { vai: () => void }) {
+  return <button type="button" className="tasto-home" data-azione="home" aria-label="Torna alla home (la partita resta salvata)" onClick={p.vai}><Icona di={House} /></button>;
 }
 
 /** «home» (S-21, C14-05): pulsante per tornare alla home, la partita resta salvata. */
@@ -38,24 +38,20 @@ function InfoOndata(p: { testo: string }) {
   );
 }
 
-export function Testata(p: { numero: string; etichetta: string; titolo: ReactNode; home?: () => void; info?: string | null; casaRiserva?: () => void }) {
+export function Testata(p: { numero: string; etichetta: string; titolo: ReactNode; home?: () => void; info?: string | null }) {
   return (
     <header className="testata">
       <div className="testata-n" aria-hidden="true">{p.numero}</div>
       <div className="testata-t"><small>{p.etichetta}</small><h1>{p.titolo}</h1>{p.info && <InfoOndata key={p.info} testo={p.info} />}</div>
       {p.home && <TastoHome vai={p.home} />}
-      {/* D-261: nella risposta con la mossa «Home» di riserva, nascosta finché la mappa abbassata non la manda qui
-          (.mappa[data-casa-fuori], adatta.ts): solo CSS, niente stato (con lo stato le «Home» visibili erano 0 o 2) */}
-      {!p.home && p.casaRiserva && <span className="casa-riserva"><TastoHome vai={p.casaRiserva} riserva /></span>}
     </header>
   );
 }
 
-export function Mittente(p: { icona: LucideIcon; nome: string; etichetta?: string; timbro?: string; vice?: boolean; figura?: ReactNode; urgenza?: boolean; /** PO-173: chi parla, come figura 3D */ chi?: string; /** PO-193: il posto regge comunque, o dipende dalla risposta */ stato?: 'regge' | 'attento' | undefined }) {
+export function Mittente(p: { icona: LucideIcon; nome: string; etichetta?: string; timbro?: string; vice?: boolean; urgenza?: boolean; /** PO-173: chi parla, come figura 3D */ chi?: string; /** PO-193: il posto regge comunque, o dipende dalla risposta */ stato?: 'regge' | 'attento' | undefined }) {
   return (
     <div className="chi">
-      {/* D-118: nel briefing al posto dell'avatar c'è la vignetta della fonte (luogo e chi parla), alta come l'avatar */}
-      {p.figura ? <span className="figura-fonte" data-figura-fonte>{p.figura}</span> : <span className={`avatar${p.vice ? ' vice' : ''}`}>{p.chi ? <Figura nome={p.chi} di={p.icona} parla /> : <Icona di={p.icona} />}</span>}
+      <span className={`avatar${p.vice ? ' vice' : ''}`}>{p.chi ? <Figura nome={p.chi} di={p.icona} parla /> : <Icona di={p.icona} />}</span>
       <div>
         <div className="chi-nome">{p.nome}</div>
         {p.etichetta && <span className="etichetta">{p.etichetta}</span>}

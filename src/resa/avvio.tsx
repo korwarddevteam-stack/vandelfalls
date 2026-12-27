@@ -14,10 +14,13 @@ import './stile-3d-manda.css';
 import './stile-3d-pezzi.css';
 import './stile-3d-largo.css';
 import './stile-3d-carriera.css';
+import { spento } from '../interruttori.ts';
 import { App } from './App.tsx';
-import { Contenitore } from './errore.tsx';
+import { AvvisoSenza3D, Contenitore } from './errore.tsx';
 import { preparaSuoni } from './suoni.ts';
 import { preparaTastiera } from './tastiera.ts';
+import { webglDisponibile } from './webgl.ts';
 
 preparaSuoni(); preparaTastiera();
-createRoot(document.getElementById('app')!).render(<Contenitore><App /></Contenitore>);
+// Rosso C321A01: il gioco non controlla il 3D prima di partire e, quando si ferma, dà la colpa alla rete
+createRoot(document.getElementById('app')!).render(webglDisponibile() || spento('C321A01') ? <Contenitore><App /></Contenitore> : <AvvisoSenza3D />);

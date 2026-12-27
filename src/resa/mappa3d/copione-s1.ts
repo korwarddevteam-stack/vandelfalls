@@ -1,4 +1,4 @@
-// Prova 3D (PO-171, D-290): copione della Stagione 1, episodi 2-12 (l'1 ha la sua regia in regia.ts). Le parole stanno in
+// Scena 3D (PO-171, D-290): copione della Stagione 1, episodi 2-12 (l'1 ha la sua regia in regia.ts). Le parole stanno in
 // comparse.ts, la forma delle righe in copione.ts. Solo fatti scritti nei testi già approvati (data/testi/it).
 export const STAGIONE_1: Record<string, string> = {
   e02: `

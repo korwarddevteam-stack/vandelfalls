@@ -52,12 +52,11 @@ Fonti: https://support.google.com/googleplay/android-developer/answer/9842756 e 
 ```
 git pull
 npm ci
-npx vite build
-npx cap sync android
+npm run android
 ```
 
-Li ho verificati il 2026-10-20 in una cartella pulita, appena clonata da `claude/valmora-aab` (c4d2243), con Node 22.22.0 e npm 10.9.4: esito 0 in 7,9 s.
-- `vite build` → «✓ built in 1.39s», con l'avviso sui blocchi oltre 500 kB, che non blocca la build.
+`npm run android` (tools/app-android.mjs) costruisce il gioco in 3D, lo stesso del sito, e lo copia nel progetto Android (PO-195). Verificato il 2026-12-27 su Linux:
+- `vite build` → «✓ built», con l'avviso sui blocchi oltre 500 kB, che non blocca la build.
 - `cap sync android` → «Copying web assets from dist to android/app/src/main/assets/public … Sync finished».
 - Dopo i comandi `git status` è vuoto: la cartella resta pulita per il prossimo `git pull`.
 
@@ -80,7 +79,9 @@ Li ho verificati il 2026-10-20 in una cartella pulita, appena clonata da `claude
 - Fai sempre `git pull` e i comandi sopra prima di costruire.
 - Non caricare due volte la stessa GAME_VERSION. Google la rifiuta: «You can't upload … with a versionCode you have already used» (https://developer.android.com/studio/publish/versioning).
 
-Il job CI «aab» (.github/workflows/catene.yml) costruisce lo stesso AAB **non firmato**. Serve solo a controllare che la build riesca e che il manifest abbia versione e permessi giusti (tools/aab.mjs). Non è da caricare.
+Il job CI «aab» (.github/workflows/catene.yml) costruisce lo stesso AAB **non firmato**. Serve solo a controllare che la build riesca, che il manifest abbia versione e permessi giusti (tools/aab.mjs) e che dentro ci sia, file per file, il gioco in 3D del sito (tools/pacchetto-android.mjs, PO-195). Non è da caricare.
+
+Il job «app» installa l'APK di debug su un emulatore Android 16 senza rete e lo gioca a 360, 375 e 412 px (tools/prova-app.mjs). La fluidità e il calore si vedono solo su un telefono vero: lì l'emulatore non dice niente.
 
 ### 2.3 Alternative (non scelte, per riferimento)
 
@@ -118,7 +119,7 @@ Comandi eseguiti il 2026-10-20 sul commit di questo documento:
 - `grep -rnE "fetch\(|XMLHttpRequest|sendBeacon|WebSocket|analytics|gtag|firebase|navigator\.geolocation" src` → **nessun risultato** nel codice del gioco.
 - Salvataggio solo nel telefono: `localStorage` in src/resa/archivio.ts:52-77.
 - `public/sw.js:20,35`: `fetch` del service worker della **versione web** (cache per l'uso offline del sito); nell'app Android il gioco è servito dai file locali di Capacitor. IPOTESI non misurata sul telefono.
-- Dipendenze (package.json:26-38): Capacitor, React, PixiJS, Motion, Lucide, Ajv, caratteri Fontsource. **Nessun SDK di analisi, pubblicità o crash report**.
+- Dipendenze (package.json:26-38): Capacitor, React, three.js, Motion, Lucide, Ajv, caratteri Fontsource. **Nessun SDK di analisi, pubblicità o crash report**.
 - Collegamenti esterni aperti solo su azione del giocatore: condivisione del verbale (Web Share / appunti, src/resa/collegamenti.ts:12-17), email «Idee» (`mailto:`, src/resa/collegamenti.ts:26-27, src/resa/schermate/Titolo.tsx:34). «Sostieni» è nascosto nell'app Android (src/resa/schermate/Titolo.tsx:32, `!Capacitor.isNativePlatform()`).
 - Permessi nel manifest: solo `android.permission.INTERNET` (android/app/src/main/AndroidManifest.xml:40, messo dal modello di Capacitor). Non serve ai file locali del gioco (IPOTESI, non misurata su telefono): toglierlo è una **decisione** (opzioni nel rapporto S-21). Il guardiano tools/aab.mjs lo segnala e boccia qualunque altro permesso nel manifest finale dell'AAB.
 - `android:allowBackup="true"` (AndroidManifest.xml:5): il salvataggio può finire nel backup Google del telefono dell'utente. Se questo conti come «raccolta» ai fini del modulo: **Non posso confermarlo**; leggere la parte sulla raccolta dei dati di answer 10787469 prima di rispondere.
@@ -167,4 +168,4 @@ Il PO incolla i testi e carica le immagini nella pagina **Main store listing** d
 
 ## Versione web (Cloudflare Pages, D-288, D-293)
 
-Dal 0.73.0 si pubblica la build col 3D: `VALMORA_3D=1 npx vite build` → `dist-3d`, poi `npx wrangler pages deploy dist-3d --project-name vandelfalls --branch main` (wrangler fuori dal repository). `dist` è la stessa versione con la mappa piatta: serve alle catene, che controllano quello che si vede con «Mappa di prima» o senza WebGL; la build pubblicata la controlla il passo «tre-d».
+Dalla 0.84.0 il gioco è solo in 3D (D-321) e la build è una: `npx vite build` → `dist`, poi `npx wrangler pages deploy dist --project-name vandelfalls --branch main` (wrangler fuori dal repository). È la stessa cartella che provano le catene.

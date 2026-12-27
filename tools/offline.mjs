@@ -1,21 +1,20 @@
 // Guardiano offline (S-22, C14-01: pagina bianca offline). Su http://localhost (dove il service worker si
 // registra), con la build in dist/:
-//  O1 sola home visitata online, poi offline → «Nuova partita» → città (in 3D: film del primo episodio) con la mappa, nessun errore;
+//  O1 sola home visitata online, poi offline → «Nuova partita» → città e film del primo episodio con la scena 3D, nessun errore;
 //  O2 offline, uno script che non esiste non riceve index.html (prima: pagina HTML al posto del modulo);
-//  O3 offline, modulo della città tolto dalla cache → avviso con «Riprova», non una pagina bianca;
+//  O3 offline, modulo della scena 3D tolto dalla cache → avviso con «Riprova», non una pagina bianca;
 //  O4 rilascio nuovo (sw.js con un'altra versione) aperto online → la cache della build vecchia non c'è più.
 //  O5 online durante un rilascio, un file della build vecchia risponde 404 ma è in cache: si usa la cache (C16-03).
-// Uso a mano: node tools/offline.mjs [dist]; VALMORA_ROSSI=C14O01,… accende i rossi (come in foto.mjs).
+// Uso a mano: node tools/offline.mjs [dist]; VALMORA_ROSSI=C14O01,… accende i rossi.
 import { createServer } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, extname, resolve } from 'node:path';
-import { chromium } from 'playwright-core';
-import { pazienza } from './attese.mjs';
+import { apriBrowser } from './partite.mjs';
 
 const TIPI = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.webmanifest': 'application/manifest+json' };
 
 export async function giraOffline(build = 'dist', rossi = (process.env.VALMORA_ROSSI ?? '').split(',').filter(Boolean)) {
-  const radice = resolve(build), lento = /3d$/.test(build) ? 6 : 1; // il 3D qui lo disegna la CPU: si aspetta di più, i controlli sono gli stessi
+  const radice = resolve(build), ATTESA = 48_000; // il 3D qui lo disegna il processore: si aspetta di più, i controlli sono gli stessi
   let rete = true, versioneFinta = null, sparito = null; // sparito: file che il server non ha più (rilascio nuovo)
   const srv = createServer((q, r) => {
     if (!rete) { r.destroy(); return; }
@@ -28,53 +27,51 @@ export async function giraOffline(build = 'dist', rossi = (process.env.VALMORA_R
   });
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
   const URL = `http://localhost:${srv.address().port}/`;
-  const percorso = process.env.VALMORA_CHROME ?? (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
-  const browser = pazienza(await chromium.launch({ executablePath: percorso, ...(/3d$/.test(build) ? { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : {}) }));
+  const browser = await apriBrowser();
   const problemi = [];
   const atteso = (cosa, ok) => { if (!ok) problemi.push(`offline: ${cosa}`); };
-  const scena = (p, n) => p.waitForFunction((n) => { const s = document.querySelectorAll('.scena'); return s.length === 1 && s[0].dataset.scena === n && getComputedStyle(s[0]).opacity === '1'; }, n, { timeout: 8000 * lento });
-  async function contesto() {
+  const scena = (p, n) => p.waitForFunction((n) => { const s = document.querySelectorAll('.scena'); return s.length === 1 && s[0].dataset.scena === n && getComputedStyle(s[0]).opacity === '1'; }, n, { timeout: ATTESA });
+  async function contesto(ricarica = true) {
     const ctx = await browser.newContext({ viewport: { width: 360, height: 760 }, reducedMotion: 'reduce' });
     if (rossi.length) await ctx.addInitScript((xs) => { for (const x of xs) globalThis[`__NO_${x}`] = true; }, rossi);
     const p = await ctx.newPage(); p.errori = [];
     p.on('pageerror', (e) => p.errori.push(e.message.slice(0, 120)));
     rete = true; versioneFinta = null; sparito = null;
-    await p.goto(URL); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(300); await p.reload(); await scena(p, 'titolo');
+    await p.goto(URL); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(300); if (ricarica) await p.reload(); await scena(p, 'titolo');
     return { ctx, p };
   }
   const offline = async (ctx) => { rete = false; await ctx.setOffline(true); };
   const nuova = async (p) => {
-    await p.getByRole('button', { name: 'Nuova partita' }).click(); await scena(p, 'genere'); await p.click('[data-genere="m"]');
-    await p.waitForFunction(() => ['guida', 'citta'].includes(document.querySelector('.scena')?.dataset.scena) || document.querySelector('[data-errore-carica]'), null, { timeout: 8000 * lento }).catch(() => {});
+    await p.getByRole('button', { name: 'Nuova partita' }).click({ timeout: ATTESA }); await scena(p, 'genere'); await p.click('[data-genere="m"]');
+    await p.waitForFunction(() => ['guida', 'citta'].includes(document.querySelector('.scena')?.dataset.scena) || document.querySelector('[data-errore-carica]'), null, { timeout: ATTESA }).catch(() => {});
     if (await p.locator('[data-azione="guida-salta"]').count()) await p.click('[data-azione="guida-salta"]');
   };
   try {
     { // O1
-      const { ctx, p } = await contesto(); await offline(ctx); await p.reload(); await scena(p, 'titolo');
-      await nuova(p);
-      // 0.78.0 (C181I01): in 3D la guida porta dritti al primo episodio, che si apre col film sulla mappa 3D; sulla mappa piatta c'è la città
-      const citta = await p.waitForFunction(() => document.querySelector('.scena')?.dataset.scena === 'citta' || !!document.querySelector('main.tre .scena[data-scena="film"]'), null, { timeout: 8000 * lento }).then(() => true, () => false);
-      const mappa = citta && await p.waitForSelector('.mappa[data-pronta="si"], .palco[data-pronta="si"]', { timeout: 5000 * lento }).then(() => true, () => false);
+      const { ctx, p } = await contesto(false); await offline(ctx); // una visita sola: conta quello che il service worker ha messo da parte da sé (rosso C14O01)
+      await p.reload();
+      const home = await scena(p, 'titolo').then(() => nuova(p)).then(() => true, () => false); // senza la scena la home lascia il posto all'avviso
+      // 0.78.0 (C181I01): la guida porta dritti al primo episodio, che si apre col film sulla scena 3D
+      const citta = home && await p.waitForFunction(() => document.querySelector('.scena')?.dataset.scena === 'citta' || !!document.querySelector('main.tre .scena[data-scena="film"]'), null, { timeout: ATTESA }).then(() => true, () => false);
+      const mappa = citta && await p.waitForSelector('.palco[data-pronta="si"]', { timeout: ATTESA }).then(() => true, () => false);
       atteso(`O1 home online, poi offline «Nuova partita»: città ${citta ? 'sì' : 'no'}, mappa ${mappa ? 'sì' : 'no'}, errori: ${p.errori.slice(0, 2).join(' | ')}`, citta && mappa && !p.errori.length);
       // O2: offline uno script che manca non deve ricevere la pagina
       const r = await p.evaluate(() => fetch('./assets/non-esiste.js').then((x) => x.headers.get('content-type') ?? 'nessun tipo', () => 'errore di rete'));
       atteso(`O2 offline uno script mancante riceve «${r}» invece di un errore`, r === 'errore di rete' || !/html/.test(r));
       await ctx.close();
     }
-    { // O3: modulo della città tolto dalla cache → avviso con «Riprova»
+    { // O3: modulo della scena 3D tolto dalla cache → avviso con «Riprova»
       const { ctx, p } = await contesto();
-      await p.evaluate(async () => { for (const n of await caches.keys()) { const c = await caches.open(n); for (const r of await c.keys()) if (/StratoCitta|Mappa3D/.test(r.url)) await c.delete(r); } });
-      await offline(ctx); await p.reload(); await scena(p, 'titolo'); await nuova(p); await p.waitForTimeout(1500 * lento);
-      const avviso = (await p.locator('[data-errore-carica] [data-azione="riprova"]').count()) === 1;
-      const conMappa = (await p.locator('.mappa[data-pronta="si"], .palco[data-pronta="si"]').count()) === 1; // senza WebGL la città non carica il modulo
-      atteso('O3 modulo mancante offline: niente «Riprova», pagina bianca', avviso || conMappa);
+      await p.evaluate(async () => { for (const n of await caches.keys()) { const c = await caches.open(n); for (const r of await c.keys()) if (/Mappa3D/.test(r.url)) await c.delete(r); } });
+      await offline(ctx); await p.reload();
+      const avviso = await p.waitForSelector('[data-errore-carica] [data-azione="riprova"]', { timeout: 30_000 }).then(() => true, () => false); // PO-196: la scena 3D sta già dietro la home: l'avviso arriva subito
+      atteso('O3 modulo mancante offline: niente «Riprova», pagina bianca', avviso);
       await ctx.close();
     }
-    { // O5 (C16-03): online, scheda della build vecchia aperta, il server non ha più il modulo della città (404)
+    { // O5 (C16-03): online, scheda della build vecchia aperta, il server non ha più il modulo della scena 3D (404)
       const { ctx, p } = await contesto();
-      sparito = /StratoCitta|Mappa3D/;
-      await nuova(p);
-      const citta = await p.waitForSelector('.mappa[data-pronta="si"], .palco[data-pronta="si"]', { timeout: 6000 * lento }).then(() => true, () => false);
+      sparito = /Mappa3D/; await p.reload();
+      const citta = await p.waitForSelector('.palco[data-pronta="si"]', { timeout: ATTESA }).then(() => true, () => false);
       atteso(`O5 online durante un rilascio: modulo vecchio 404 sul server ma in cache, la città ${citta ? 'si apre' : 'non si apre'} (C16-03)`, citta && !(await p.locator('[data-errore-carica]').count()));
       await ctx.close();
     }

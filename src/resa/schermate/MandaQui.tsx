@@ -1,6 +1,5 @@
 // PO-187: si sceglie prima il posto, poi quante unità mandarci con «−» e «+». Il posto si cambia toccando la mappa o con le frecce.
-// Prima si toccava un'unità e poi un punto della città: chi gioca non capiva che cosa era in mano. Solo nel 3D: la mappa piatta
-// resta com'era. Rosso C187P01: torna il vassoio con l'unità in mano.
+// Prima si toccava un'unità e poi un punto della città: chi gioca non capiva che cosa era in mano.
 import type { ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react';
 import { disponibili, settoriConPosto, type InCorso } from '../../logica/missione.ts';

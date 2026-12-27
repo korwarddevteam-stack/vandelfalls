@@ -1,4 +1,4 @@
-// Prova 3D (PO-171): fumo a fumetto (la «cortina di fumo» del titolo): ciminiere di Kiln, fumogeni in curva, cortina del film.
+// Scena 3D (PO-171): fumo a fumetto (la «cortina di fumo» del titolo): ciminiere di Kiln, fumogeni in curva, cortina del film.
 // Un solo gruppo di punti: ogni sbuffo nasce, sale, si allarga e svanisce nello shader.
 import { BufferAttribute, BufferGeometry, Color, NormalBlending, Points, ShaderMaterial, Vector3 } from 'three';
 import { creaCaso } from '../../logica/caso.ts';

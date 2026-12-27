@@ -15,7 +15,6 @@ p { margin: var(--spazio-2) 0; }
 .riga-sx { display: inline-flex; align-items: center; gap: var(--spazio-2); }
 .bene { color: var(--colore-bene); }
 .male { color: var(--colore-male); }
-.medio { color: var(--colore-medio); }
 
 /* Testata: numero nero inclinato + riquadro bianco con ombra piatta */
 .testata { display: flex; align-items: stretch; gap: var(--spazio-2); margin: var(--spazio-2) 0 var(--spazio-3); }
@@ -35,7 +34,7 @@ p { margin: var(--spazio-2) 0; }
 .scena:focus { outline: none; } /* C28-09: la scena prende il fuoco perso, ma non è un comando */
 .titolo-fuoco:focus { outline: none; } /* C34-01: il titolo di un riepilogo o di una conferma prende il fuoco, ma non è un comando */
 /* C28-09: casa, «i», «?», pastiglie e «Rispondi» avevano l'anello del browser; ora il contorno del gioco. Rosso C89C01 */
-main:not(.rosso-c89c01) :is(.tasto-home, .info, .aiuto, .tocco-pastiglia, .indicatore):focus-visible { outline: var(--bordo) solid var(--magenta); outline-offset: var(--spazio-1); }
+main:not(.rosso-c89c01) :is(.tasto-home, .info, .aiuto, .tocco-pastiglia):focus-visible { outline: var(--bordo) solid var(--magenta); outline-offset: var(--spazio-1); }
 .pulsante:focus-visible, .opzione:focus-visible, .unita:focus-visible, .settore-punto:focus-visible { outline: var(--bordo) solid var(--magenta); outline-offset: var(--spazio-1); }
 .azioni { display: flex; gap: var(--spazio-3); flex-wrap: nowrap; }
 .azioni .pulsante { margin: var(--spazio-3) 0; }
@@ -84,43 +83,15 @@ main:not(.rosso-c89c01) :is(.tasto-home, .info, .aiuto, .tocco-pastiglia, .indic
 .etichetta { display: inline-block; margin-top: var(--spazio-1); padding: 0 var(--spazio-2); background: var(--nero); color: var(--giallo); font: 700 var(--testo-mini) / 1.5 var(--font-titoli); letter-spacing: var(--spaziatura-etichetta); text-transform: uppercase; }
 .timbro { margin-left: auto; padding: var(--spazio-1) var(--spazio-2); border: var(--bordo) solid var(--nero); background: var(--magenta); color: var(--bianco); font: 700 var(--testo-piccolo) var(--font-titoli); text-transform: uppercase; transform: rotate(var(--rotazione-timbro)); white-space: nowrap; }
 .timbro.vero { background: var(--tensione-0); color: var(--nero); }
-.timbro.ciano { background: var(--ciano); color: var(--nero); }
 
-/* Mappa aerea: Pixi sotto, settori HTML sopra; posizioni in % da --x/--y (dati 0-100) */
-.mappa { position: relative; width: 100%; aspect-ratio: var(--mappa-proporzione); margin: var(--spazio-2) 0 var(--spazio-3); border: var(--bordo) solid var(--nero); box-shadow: var(--ombra-2); background: var(--mappa-asfalto); overflow: hidden; touch-action: manipulation; }
-.mappa-tela { position: absolute; inset: 0; width: 100%; height: 100%; }
-.settore { position: absolute; width: 0; height: 0; pointer-events: none;
-  left: calc(var(--settore) / 2 + (100% - var(--settore)) * var(--x) / 100);
-  top: calc(var(--settore) / 2 + (100% - var(--settore) - var(--margine-nomi)) * var(--y) / 100); }
+/* Punti e nomi dei settori sopra la scena */
 .settore-punto { pointer-events: auto; position: absolute; left: calc(var(--settore) / -2); top: calc(var(--settore) / -2); width: var(--settore); height: var(--settore); padding: 0; border: 0; border-radius: var(--raggio-tondo); background: transparent; cursor: pointer; }
 .settore-punto::after { content: ""; position: absolute; inset: 22%; border-radius: var(--raggio-tondo); background: var(--bianco); border: var(--bordo) solid var(--nero); box-shadow: var(--ombra-premuto); }
 .settore-punto:disabled { cursor: default; }
-.settore.acceso .settore-punto::after { background: var(--giallo); }
-.settore-nome, .settore-unita { position: absolute; left: 0; transform: translateX(-50%); }
+.settore-nome { position: absolute; left: 0; transform: translateX(-50%); }
 .settore-nome { top: calc(var(--settore) / 2 - var(--spazio-1)); width: max-content; max-width: var(--nome-max); padding: var(--spazio-px) var(--spazio-1); background: var(--nero); color: var(--giallo); font: 700 var(--testo-mini) / var(--linea-stretta) var(--font-titoli); text-transform: uppercase; text-align: center; }
-.settore-unita { bottom: calc(var(--settore) / 2 - var(--spazio-2)); display: flex; flex-wrap: wrap; width: max-content; max-width: calc(var(--tocco-min) * 3); gap: 0; pointer-events: auto; }
-.lato-sinistra .settore-nome, .lato-sinistra .settore-unita { left: calc(var(--settore) / -2); transform: none; text-align: left; }
-.lato-destra .settore-nome, .lato-destra .settore-unita { left: calc(var(--settore) / 2); transform: translateX(-100%); text-align: right; }
 .tocco-pastiglia { display: grid; place-items: end center; min-width: var(--tocco-min); min-height: var(--tocco-min); padding: 0; border: 0; background: transparent; cursor: pointer; }
 .tocco-pastiglia:disabled { cursor: default; }
-.pastiglia-rossa { padding: 0; border: 0; background: transparent; }
-/* Posti di nomi e unità scelti da mappa/etichette.ts misurando le sovrapposizioni (C-008) */
-.settore[data-nome="sopra"] .settore-nome { top: auto; bottom: calc(var(--settore) / 2 - var(--spazio-1)); }
-.settore[data-nome="destra"] .settore-nome { top: 50%; bottom: auto; left: calc(var(--settore) / 2); right: auto; transform: translateY(-50%); text-align: left; }
-.settore[data-nome="sinistra"] .settore-nome { top: 50%; bottom: auto; left: auto; right: calc(var(--settore) / 2); transform: translateY(-50%); text-align: right; }
-.settore[data-nome="sotto-sx"] .settore-nome { left: auto; right: calc(var(--settore) / -2); transform: none; text-align: right; }
-.settore[data-nome="sotto-dx"] .settore-nome { left: calc(var(--settore) / -2); right: auto; transform: none; text-align: left; }
-/* C15-04: anche sopra, allineato a sinistra o a destra del punto */
-.settore[data-nome="sopra-sx"] .settore-nome { top: auto; bottom: calc(var(--settore) / 2 - var(--spazio-1)); left: auto; right: calc(var(--settore) / -2); transform: none; text-align: right; }
-.settore[data-nome="sopra-dx"] .settore-nome { top: auto; bottom: calc(var(--settore) / 2 - var(--spazio-1)); left: calc(var(--settore) / -2); right: auto; transform: none; text-align: left; }
-.settore[data-unita="sopra"] .settore-unita { bottom: calc(var(--settore) / 2); }
-.settore[data-unita="destra"] .settore-unita { bottom: auto; top: calc(var(--tocco-min) / -2); left: calc(var(--settore) / 2); right: auto; transform: none; }
-.settore[data-unita="sinistra"] .settore-unita { bottom: auto; top: calc(var(--tocco-min) / -2); left: auto; right: calc(var(--settore) / 2); transform: none; }
-.settore[data-unita="sotto"] .settore-unita { bottom: auto; top: calc(var(--settore) / 2); }
-.settore[data-unita="destra-alto"] .settore-unita { bottom: 0; top: auto; left: calc(var(--settore) / 2); right: auto; transform: none; }
-.settore[data-unita="sinistra-alto"] .settore-unita { bottom: 0; top: auto; left: auto; right: calc(var(--settore) / 2); transform: none; }
-.settore[data-unita="destra-basso"] .settore-unita { bottom: auto; top: 0; left: calc(var(--settore) / 2); right: auto; transform: none; } /* C28-14 */
-.settore[data-unita="sinistra-basso"] .settore-unita { bottom: auto; top: 0; left: auto; right: calc(var(--settore) / 2); transform: none; }
 .pastiglia { display: inline-flex; align-items: center; gap: var(--spazio-px); min-height: var(--pastiglia); padding: 0 var(--spazio-1); border: var(--bordo-fine) solid var(--nero); background: var(--giallo); color: var(--nero); font: 700 var(--testo-piccolo) var(--font); }
 .pastiglia .icona { width: var(--testo-piccolo); height: var(--testo-piccolo); }
 /* Tensione a colori (D-055) */
@@ -139,34 +110,13 @@ main:not(.rosso-c89c01) :is(.tasto-home, .info, .aiuto, .tocco-pastiglia, .indic
 
 /* Vassoio delle unità da schierare */
 .vassoio { display: flex; flex-wrap: wrap; gap: var(--spazio-3); margin: var(--spazio-3) 0; }
-.vassoio-voce { display: flex; flex-direction: column; gap: var(--spazio-1); }
 .unita { display: inline-flex; align-items: center; gap: var(--spazio-2); min-height: var(--tocco-min); padding: 0 var(--spazio-3); border: var(--bordo) solid var(--nero); background: var(--bianco); box-shadow: var(--ombra-1); color: var(--nero); font: 700 var(--testo-piccolo) var(--font-titoli); text-transform: uppercase; touch-action: none; cursor: grab; transition: transform 80ms, box-shadow 80ms; }
 .unita strong { display: grid; place-items: center; min-width: var(--pastiglia); height: var(--pastiglia); background: var(--nero); color: var(--giallo); }
 .unita.scelta { background: var(--ciano); }
 .unita:disabled { opacity: var(--opaco); cursor: default; box-shadow: none; }
-.unita.in-volo { position: relative; z-index: 2; transform: translate(var(--dx), var(--dy)) rotate(var(--rotazione-avatar)); box-shadow: var(--ombra-2); }
 .riposo { display: inline-flex; align-items: center; gap: var(--spazio-1); font-size: var(--testo-piccolo); font-weight: 600; opacity: var(--opaco-tenue); }
 p.riposo { opacity: 1; }
 .volo { position: fixed; left: 0; top: 0; z-index: 10; pointer-events: none; }
-
-/* Città degli episodi e stelle (D-060, D-061) */
-.mappa.citta { aspect-ratio: var(--citta-proporzione); /* PO-052: la mappa si stringe perché la scheda resti nello schermo */ width: min(100%, max(var(--citta-larghezza-min), calc((100dvh - var(--citta-riserva)) * 4 / 5))); margin-inline: auto; }
-/* C17-12: su schermi bassi la mappa della città resta bassa ma prende tutta la larghezza (prima si stringeva fino a 208 px
-   e i dischi degli episodi si coprivano). Rosso C35C01: la regola di prima. */
-main:not(.rosso-c35c01) .mappa.citta { aspect-ratio: auto; width: 100%; height: clamp(var(--citta-altezza-min), calc(100dvh - var(--citta-riserva)), var(--citta-altezza-max)); }
-main[data-schermata="sala"] .mappa, main[data-schermata="briefing"] .mappa { aspect-ratio: var(--mappa-proporzione-passi); }
-/* le stelline sotto un episodio sono decorative: non devono rubare il tocco al punto vicino (difetto trovato dalla sviluppatrice a 360×760) */
-.episodio .settore-unita { pointer-events: none; }
-.episodio .settore-punto { border: var(--bordo) solid var(--nero); background: var(--bianco); box-shadow: var(--ombra-1); color: var(--nero); font: 700 var(--testo-grande) var(--font-titoli); }
-.episodio .settore-punto::after { display: none; }
-.episodio.superato .settore-punto { background: var(--tensione-0); }
-.episodio.da_rigiocare .settore-punto { background: var(--magenta); color: var(--bianco); }
-.episodio.disponibile .settore-punto { background: var(--giallo); }
-.episodio.futuro { opacity: var(--opaco); }
-/* D-265 (PO-158): numeri delle bolle bloccate leggibili: bolla piena coi token, niente trasparenza. Rosso C265C01: trasparente, come prima */
-main:not(.rosso-c265c01) .episodio.futuro { opacity: 1; }
-main:not(.rosso-c265c01) .episodio.futuro .settore-punto { background: var(--citta-bolla-bloccata); color: var(--citta-bolla-bloccata-testo); }
-.episodio.acceso .settore-punto { outline: var(--bordo) solid var(--ciano); outline-offset: var(--spazio-1); }
 .stelle { display: inline-flex; gap: var(--spazio-1); }
 .stella { width: var(--stella); height: var(--stella); color: var(--nero); }
 .stella.piena { fill: var(--giallo); }
@@ -177,17 +127,12 @@ main:not(.rosso-c265c01) .episodio.futuro .settore-punto { background: var(--cit
 .avviso { padding: var(--spazio-2) var(--spazio-3); border: var(--bordo) solid var(--nero); background: var(--magenta); color: var(--bianco); font-weight: 700; }
 .avviso.buono { background: var(--bianco); color: var(--nero); }
 
-/* Transenne fisse (D-082): montate restano, col lucchetto; settori vietati spenti mentre le scegli */
+/* Transenne fisse (D-082): montate restano, col lucchetto */
 .pastiglia.fissa { background: var(--nero); color: var(--giallo); border-color: var(--giallo); }
-.settore.vietato .settore-punto { cursor: not-allowed; }
-.settore.vietato .settore-punto::after { background: var(--grigio-testo); opacity: var(--opaco); }
-.nota-fisse { display: block; font-size: var(--testo-piccolo); margin: var(--spazio-3) 0; }
-.nota-fisse .icona { vertical-align: text-bottom; }
 
 /* C-010 C09-03: il pulsante principale resta visibile in basso anche quando la scena è lunga */
 .scena .pulsante[data-azione="avanti"], .scena .pulsante[data-azione="prossimo"], .scena .pulsante[data-azione="inizia"],
 .scena .pulsante[data-azione="rapporto"], .scena .pulsante[data-azione="continua"], .scena .azioni { position: sticky; bottom: var(--spazio-3); z-index: 4; }
-.indicatore { position: sticky; bottom: var(--spazio-3); z-index: 4; display: flex; align-items: center; gap: var(--spazio-1); margin: 0 auto; padding: var(--spazio-2) var(--spazio-4); min-height: var(--tocco-min); border: var(--bordo) solid var(--nero); background: var(--magenta); color: var(--bianco); box-shadow: var(--ombra-1); font: 700 var(--testo-base) var(--font-titoli); text-transform: uppercase; cursor: pointer; }
 
 /* Bilancio nel verbale (D-085): verde quello che ha aiutato, magenta quello che ha pesato */
 .bilancio h3 { display: flex; align-items: center; gap: var(--spazio-2); margin: 0 0 var(--spazio-2); font: 700 var(--testo-base) var(--font-titoli); text-transform: uppercase; }

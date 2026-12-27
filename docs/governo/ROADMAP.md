@@ -66,7 +66,8 @@ Stati dei lotti: PROPOSTO / IN CORSO / CHIUSO.
 - Criterio d'uscita: controllo copyright a 0; build offline verificata; 0 errori di console nelle schermate principali; AAB caricato dal PO nel test chiuso; requisiti Play letti e datati in docs/RILASCIO.md.
 
 ---
-- Da risolvere prima del test chiuso (FATTO MISURATO il 25/12/2026, lettura del codice): l'app Android ha ancora la mappa piatta. `.github/workflows/catene.yml:101` e `:133` e `package.json:13` costruiscono con `vite build` senza `VALMORA_3D=1`, e `capacitor.config.json:4` prende `dist`; il sito pubblica `dist-3d`. APK e AAB vanno costruiti dal 3D e provati su un telefono vero.
+- Solo 3D (PO-196, D-321): 0.84.0 pronta sul ramo, aspetta il testo dell'avviso e il via del PO.
+- App Android in 3D (PO-195): fatta il 27/12/2026 su ramo, APK e AAB uguali alla build del sito. Prima del test chiuso resta la prova su un telefono vero.
 
 ## Registro delle release
 La più recente in alto. Hash = commit di main dopo la promozione (catena completa 3/3 + CI «catene» verde, D-115). Dettaglio di causa/misura/guardiano nel commento di GAME_VERSION (src/versione.ts).

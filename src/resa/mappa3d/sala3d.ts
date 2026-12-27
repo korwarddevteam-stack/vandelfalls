@@ -1,7 +1,7 @@
 // 3D (PO-173): la sala operativa. Una stanza in alto davanti allo stadio: vetrata, consolle coi monitor, lampada, chi gioca e il
 // vice. La città che si vede dalla finestra è quella vera della scena, non un disegno.
 import { AdditiveBlending, CanvasTexture, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, PointLight, SRGBColorSpace } from 'three';
-import { token } from '../mappa/sfondo.ts';
+import { token } from '../token.ts';
 import { macchia } from './arredo3d.ts';
 import { CUBO, TUBO } from './forme.ts';
 import { col, Costruttore, posa } from './materiali.ts';

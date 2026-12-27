@@ -1,4 +1,4 @@
-// Prova 3D (PO-171): dove stanno le cose nella scena dell'episodio 1. x verso destra, y in alto, z verso chi guarda; lo
+// Scena 3D (PO-171): dove stanno le cose nella scena dell'episodio 1. x verso destra, y in alto, z verso chi guarda; lo
 // stadio è al centro. Kiln (fonderie) a sinistra, Skyfield (la collina) a destra: D-032, D-034.
 import { CatmullRomCurve3, Vector3 } from 'three';
 

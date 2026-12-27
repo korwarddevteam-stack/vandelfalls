@@ -1,7 +1,7 @@
 // Durante l'ondata: le chiamate una alla volta (fonte, testo, commento del vice, opzioni), la risposta
 // alla scelta, poi la chiusura col rapporto. Ogni scelta si salva subito: una ricarica riporta alla
 // chiamata successiva (la risposta già letta non torna).
-import { Check, ChevronDown, ChevronRight, Coffee, FileText, Radio, Undo2 } from 'lucide-react';
+import { Check, ChevronRight, Coffee, FileText, Radio, Undo2 } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { spento } from '../../interruttori.ts';
 import { opzioniEsaurite, opzioniValide, unitaFinita, type InCorso } from '../../logica/missione.ts';
@@ -13,10 +13,9 @@ import { Icona, iconaFonte } from '../icone.tsx';
 import { LETTERE, Mittente } from './Fumetto.tsx';
 import { facciaVice, Figura, figuraFonte } from '../ritratti.tsx';
 import { Messaggio } from './Scena.tsx';
-import { chiDi, iconaChi, VignettaChiamata } from '../vignette-chiamata.tsx';
-import { urgente } from '../vignette-evento.tsx';
+import { chiDi, iconaChi } from '../chi-chiama.ts';
+import { urgente } from '../urgente.ts';
 import { statoChiamata } from '../../logica/urgenze.ts';
-import { altoNellaPagina, scorriPerIntero } from '../vista.ts';
 import { EffettiOpzione, quandoCosta } from '../effetti-opzione.tsx';
 
 
@@ -32,8 +31,8 @@ export function Chiamata(p: { m: Missione; ic: InCorso; c: TChiamata; numero: nu
   // compaiono «Annulla» (toglie la scelta) e «Conferma» (applica la risposta); niente vale prima di «Conferma». Il fuoco non
   // va da solo sui due pulsanti (un Invio involontario non decide): resta sull'opzione scelta, che non si può ripremere.
   // Senza sospendi (rosso C107A01) la risposta vale subito, come prima. Rosso C236C01: la risposta vale già al tocco,
-  // anche se i pulsanti compaiono; C236A01: «Annulla» conferma; C236T01 (CSS): pulsanti più bassi di 44 px. Il guardiano
-  // tools/foto-po121.mjs deve vederli tutti.
+  // anche se i pulsanti compaiono; C236A01: «Annulla» conferma; C236T01 (CSS): pulsanti più bassi di 44 px. Guardiani:
+  // tools/partita-3d.mjs e tools/misura-3d.mjs.
   const [inAttesa, setInAttesa] = useState(false);
   const { decidi } = p;
   const annulla = () => { setInAttesa(false); setScelta(null); decidi?.(spento('C236A01') ? 'confermata' : 'annullata'); }; // rosso C236A01: «Annulla» conferma
@@ -41,15 +40,11 @@ export function Chiamata(p: { m: Missione; ic: InCorso; c: TChiamata; numero: nu
   // i due pulsanti compaiono sotto le opzioni: la pagina scorre fin lì (senza dar loro il fuoco), così si vedono subito
   const barraDecidi = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => { if (inAttesa) barraDecidi.current?.scrollIntoView({ block: 'nearest' }); }, [inAttesa]);
-  // C-010 C09-03: se le opzioni sono sotto la piega, un indicatore in basso dice che c'è da scorrere.
-  const opzioni = useRef<HTMLDivElement>(null);
   // PO-193 (sostituisce D-129): «Urgente!» solo se le unità che ci sono non tengono; altrimenti accanto al posto si legge se regge.
   // Rosso C193C01: urgente con un evento grave sul settore, anche se è già coperto.
   const stato = useMemo(() => (spento('C193C01') ? null : statoChiamata(p.m, p.ic, p.c, dichiarate)), [p.m, p.ic, p.c]);
   const urgenteQui = spento('C193C01') ? urgente(p.m, p.c, p.ic.variabili) : stato === 'urgente';
   const imprevistoQui = !!p.c.imprevisto && !spento('C190I01'); // PO-022 (D-190)
-  // D-206 (C45-05, scelta del PO): nell'imprevisto niente vignetta e niente riga «Imprevisto», opzioni strette. Rosso C206I01
-  const asciutto = imprevistoQui && !spento('C206I01');
   // C28-02: col mouse, alla nuova chiamata l'opzione sotto il puntatore fermo appariva già accesa (106/156): l'evidenza
   // al passaggio vale solo dopo che il puntatore si è mosso. Rosso C87H01: subito, come prima.
   const [fermo, setFermo] = useState(true);
@@ -60,59 +55,21 @@ export function Chiamata(p: { m: Missione; ic: InCorso; c: TChiamata; numero: nu
     addEventListener('pointermove', via, { once: true });
     return () => removeEventListener('pointermove', via);
   }, [p.c.id]);
-  const [nascoste, setNascoste] = useState(false);
-  const [serve, setServe] = useState(false); // C18-05: una volta comparso nel fumetto resta, così il testo non salta scorrendo
-  // Calcolo diretto (non IntersectionObserver, che risponde solo attraversando soglie e in ritardo): prima del disegno,
-  // a ogni scorrimento e ridimensionamento e quando cambia il layout della pagina (mappa pronta, caratteri caricati).
-  useLayoutEffect(() => {
-    const el = opzioni.current?.querySelector('.opzione'); // la prima opzione deve vedersi tutta
-    if (!el) return;
-    const misura = () => {
-      const r = el.getBoundingClientRect();
-      const visibile = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0));
-      const n = r.height > 0 && visibile / r.height < 0.99;
-      setNascoste(n); if (n) setServe(true);
-    };
-    misura();
-    addEventListener('scroll', misura, { passive: true }); addEventListener('resize', misura);
-    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(misura);
-    ro?.observe(document.body);
-    return () => { removeEventListener('scroll', misura); removeEventListener('resize', misura); ro?.disconnect(); };
-  }, []);
-  // C25-08: all'apertura (e quando compare «Rispondi», che sposta il fumetto) l'icona di chi chiama non resta tagliata
-  // dal fondo della finestra: la pagina scorre quanto basta. Posizione dall'impaginazione, non dall'animazione d'entrata.
-  useLayoutEffect(() => {
-    const b = document.querySelector<HTMLElement>('.chiamata-corpo [data-chi-icona]');
-    if (!b) return;
-    const alto = altoNellaPagina(b) - scrollY, margine = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spazio-2')) || 0;
-    const d = scorriPerIntero(alto, alto + b.offsetHeight, innerHeight, margine);
-    if (d) scrollBy({ top: d, behavior: 'instant' });
-  }, [p.c.id, serve]);
-  const indicatore = (
-    <button type="button" className="indicatore" data-indicatore="opzioni" onClick={() => opzioni.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>
-      Rispondi <Icona di={ChevronDown} />
-    </button>
-  );
   return (
     <>
       {/* PO-022 (D-190): l'imprevisto interrompe la sequenza; nessun conto alla rovescia. Rosso C190I01: chiamata come le altre */}
-      {imprevistoQui && !asciutto && <p className="avviso-imprevisto" data-imprevisto={p.c.id} role="status">Imprevisto: interrompe le chiamate</p>}
+      
       <Messaggio key={p.c.id} classe={`radio ultimo${imprevistoQui ? ' imprevisto' : ''}`} dati={`chiamata-${p.c.id}`}>
-        {/* C22-09: l'avatar segue la stessa regola dell'icona accanto alla vignetta (prima: 222/498 chiamate con l'icona generica). Rosso C59A01 */}
+        {/* C22-09: l'avatar segue la fonte (prima: 222/498 chiamate con l'icona generica). Rosso C59A01 */}
         <Mittente chi={figuraFonte(p.c.fonte, chiDi(p.c.fonte))} icona={(!spento('C59A01') && iconaChi(p.c.fonte)) || iconaFonte(p.c.fonte)} nome={t(`fonte.${p.c.fonte}`)} etichetta={p.c.settore ? t(`settore.${p.c.settore}`) : undefined} stato={stato === 'regge' || stato === 'attento' ? stato : undefined} timbro={urgenteQui ? 'Urgente!' : undefined} urgenza={urgenteQui && !spento('C51O01')} />
-        {/* C18-05: «Rispondi» dentro il fumetto, sotto il mittente: fisso in basso copriva il testo. Rosso C42R01: fisso. */}
-        {serve && !spento('C42R01') && indicatore}
-        {/* PO-089 (scelta A del PO): vignetta piccola a sinistra del testo, dentro il fumetto */}
         <div className="chiamata-corpo">
-          {!asciutto && <VignettaChiamata m={p.m} c={p.c} variabili={p.ic.variabili} chiFuori />}
           <div>
             <p className="testo-radio">{t(p.c.testo)}</p>
             {p.c.commento && <p className="vice-a-margine">{/* PO-181: se alla radio c'è già il vice, non si presenta due volte. Rosso C181V01: sempre «Il vice —» */}{(p.c.fonte !== 'vice' || spento('C181V01')) && <span className="chi-vice">Il vice — </span>}{t(p.c.commento)}</p>}
           </div>
         </div>
       </Messaggio>
-      {nascoste && spento('C42R01') && indicatore}
-      <div className="opzioni" ref={opzioni} role="group" aria-label="Che cosa rispondi?" data-fermo={fermo ? '' : undefined}>
+      <div className="opzioni" role="group" aria-label="Che cosa rispondi?" data-fermo={fermo ? '' : undefined}>
         {opzioniValide(p.c, p.ic, p.m).map((o, i) => (
           <button key={o.id} className={`opzione${scelta === o.id ? ' scelta' : ''}`} data-opzione={o.id} disabled={scelta !== null && !spento('C05R01') && !(inAttesa && scelta === o.id)}
             aria-disabled={inAttesa && scelta === o.id ? true : undefined}
@@ -188,8 +145,7 @@ export const costoMorso = (e: EffettoMissione): string => ('tensione' in e ? `Te
   : 'aggiungi' in e && e.aggiungi === 'credito' ? `Fiducia ${conSegno(e.valore)}` : '');
 
 /** PO-152 (D-241): dopo «Conferma» il costo della risposta arriva per radio (D-078 rivisto: sempre nei dati, mostrato dopo),
- *  sulla mappa insieme ai segni ▲/▼ (Mappa, prop radio: sopra la mappa, la risposta non si allunga; a 360×640 restavano
- *  6 px prima della soglia di sonda-altezze). Rosso C241A01: niente, il costo era già sotto l'opzione. */
+ *  sulla mappa insieme ai segni ▲/▼ (Mappa, prop radio: sopra la mappa, così la risposta non si allunga). Rosso C241A01: niente, il costo era già sotto l'opzione. */
 // D-258 (opzione B del PO): «sotto» è la copia nella risposta, sotto la mappa; si vede solo quando il riquadro della mossa
 // non ha posto per il rapporto (stretto, compatto, muto: radio-mappa.tsx), così il costo si vede sempre. Rosso C258S01: niente copia.
 export function RapportoCosto(p: { m: Missione; ic: InCorso; o: Opzione; sotto?: boolean }) {

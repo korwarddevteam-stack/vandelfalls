@@ -1,4 +1,4 @@
-/* Prova 3D (PO-171, D-287): scena a tutto schermo, testata sopra, comandi in una scheda in basso. Vale solo con main.tre. */
+/* Scena 3D (PO-171, D-287): a tutto schermo, testata sopra, comandi in una scheda in basso. */
 main.tre { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; max-width: var(--larghezza-max); margin: 0 auto; overflow: hidden; background: var(--tre-inchiostro); }
 main.tre:not(#_) > .testata { position: relative; z-index: 3; margin: var(--spazio-2) var(--spazio-3) 0; }
 main.tre > .testata .testata-n { font-size: var(--testo-titolo); padding: var(--spazio-1) var(--spazio-3); }
@@ -21,16 +21,13 @@ main.tre > .scena .pulsante { margin: var(--spazio-2) 0; }
 main.tre > .scena .vassoio { margin: 0 0 var(--spazio-2); }
 main.tre > .scena .passi-nav { bottom: 0; }
 
-/* La chiamata: la scena 3D è già l'illustrazione, la vignetta non serve; le risposte sono strette */
-main.tre .chiamata-corpo > .vignetta, main.tre .chiamata-corpo > .vignetta-chi, main.tre .indicatore { display: none; }
+/* La chiamata: la scena 3D è già l'illustrazione, le risposte sono strette */
 main.tre .chiamata-corpo { margin-top: var(--spazio-2); }
 main.tre .vice-a-margine { margin-top: var(--spazio-2); padding: var(--spazio-1) var(--spazio-2); }
 main.tre .opzioni { gap: var(--spazio-2); margin: var(--spazio-2) 0 var(--spazio-1); }
 main.tre .opzione { padding: var(--spazio-1) var(--spazio-2); font-size: var(--testo-piccolo); }
 main.tre .decidi-risposta { position: sticky; bottom: 0; }
 main.tre .avatar { width: var(--tasto-lettera); height: var(--tasto-lettera); }
-main.tre .rapporto-sotto, main.tre .istruzione-sotto { display: block; }
-main:not(.tre) .stasera-fatto, main.tre[data-schermata="sala"] .stasera .vignetta, main.tre[data-schermata="verbale"] .vignetta-cornice, main.tre[data-schermata="rapporto"] .vignetta-cornice { display: none; }
 main.tre[data-schermata="rapporto"] .elenco-settori li { padding-block: var(--spazio-1); }
 
 /* Schermi corti (375×667: larghi più di metà dell'altezza): titolo su una riga, messaggi più stretti, scheda un po' più alta: così la chiamata sta senza scorrere */
@@ -65,7 +62,6 @@ main.tre[data-schermata="rapporto"] .elenco-settori li { padding-block: var(--sp
 .palco .cartello-nome::before { content: ''; position: absolute; inset: calc(-1 * var(--cartello-aria)) 0 0; }
 .palco .luogo.acceso .cartello-nome { background: var(--giallo); color: var(--nero); outline: var(--bordo) solid var(--nero); }
 .palco .luogo.ammesso .cartello-nome { outline: var(--bordo) solid var(--magenta); background: var(--bianco); color: var(--nero); }
-.palco .luogo.vietato .cartello { opacity: var(--opaco-tenue); }
 /* Tensione: colore più forma, senza numeri (D-055, D-283): lo spicchio cresce, al massimo è una croce */
 .palco .spia { position: relative; flex: none; width: var(--spia); height: var(--spia); border: var(--bordo-fine) solid var(--bianco); border-radius: var(--raggio-tondo); background: conic-gradient(var(--nero) var(--quanta, 0%), var(--tinta, var(--bianco)) 0); outline: var(--spazio-px) solid var(--nero); }
 .palco .spia.liv-0 { --tinta: var(--tensione-0); }

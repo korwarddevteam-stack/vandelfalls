@@ -1,4 +1,4 @@
-// PO-178 pacchetto C: i tre obiettivi di un episodio, con quelli già presi. Solo nella versione 3D (la mappa piatta resta com'è, D-289).
+// PO-178 pacchetto C: i tre obiettivi di un episodio, con quelli già presi.
 import { Circle, CircleCheckBig } from 'lucide-react';
 import { OBIETTIVI, type Obiettivo, type Soglie } from '../../logica/obiettivi.ts';
 import { t } from '../dati.ts';

@@ -1,4 +1,4 @@
-// Prova 3D (PO-171, D-290): copione della Stagione 2, episodi 13-24. Stesse regole di copione-s1.ts: solo fatti dei testi approvati.
+// Scena 3D (PO-171, D-290): copione della Stagione 2, episodi 13-24. Stesse regole di copione-s1.ts: solo fatti dei testi approvati.
 export const STAGIONE_2: Record<string, string> = {
   e13: `
 viale_pieno: folla:n:44 auto:2 casse > scorta_strada: fila:n:26 polizia auto:2; chiudi_strada: folla:n:40 transenne furgone; aspettino: =

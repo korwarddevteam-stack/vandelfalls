@@ -1,5 +1,6 @@
 {
   "appId": "io.github.antoniovairo.vandelfalls",
   "appName": "Vandel Falls",
-  "webDir": "dist"
+  "webDir": "dist",
+  "plugins": { "SystemBars": { "style": "DARK" } }
 }

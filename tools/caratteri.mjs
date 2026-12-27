@@ -11,7 +11,7 @@ import { readFileSync, readdirSync, existsSync, writeFileSync, mkdtempSync } fro
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { chromium } from 'playwright-core';
-import { servi } from './foto.mjs';
+import { DISEGNO, servi } from './partite.mjs';
 
 export const FONTCONFIG = resolve('tools/caratteri/fonts.conf');
 // D-257 (misura del 2026-11-02, CI su 9dd63e8): il Chromium completo prende l'hinting dal fontconfig, ma il «headless
@@ -50,11 +50,11 @@ export async function giraCaratteri(dir = 'dist', rossi = []) {
   const hinting = rossi.includes('C257H01') ? join(mkdtempSync(join(tmpdir(), 'c257h01-')), 'fonts.conf') : null;
   if (hinting) writeFileSync(hinting, readFileSync(FONTCONFIG, 'utf8').replace('<bool>false</bool></edit>\n    <edit name="hintstyle"', '<bool>true</bool></edit>\n    <edit name="hintstyle"').replace('hintnone', 'hintfull'));
   // Senza argomenti propri: misura con lo stesso lancio di tutte le altre sonde (resaFissa), così ne guarda anche quello.
-  const browser = pazienza(await chromium.launch({ executablePath: percorso, ...(hinting ? { args: ['--font-render-hinting=full'], env: { ...process.env, FONTCONFIG_FILE: hinting } } : { env: { ...process.env, FONTCONFIG_FILE: FONTCONFIG } }) }));
+  const browser = pazienza(await chromium.launch({ executablePath: percorso, ...(hinting ? { args: [...DISEGNO, '--font-render-hinting=full'], env: { ...process.env, FONTCONFIG_FILE: hinting } } : { args: DISEGNO, env: { ...process.env, FONTCONFIG_FILE: FONTCONFIG } }) }));
   try {
     const p = await browser.newPage({ viewport: { width: 360, height: 640 } });
     if (rossi.includes('C254F01')) await p.route(/inter-latin-[0-9]+-normal[^/]*\.woff2$/, (r) => r.abort());
-    await p.goto(url); await p.waitForSelector('button');
+    await p.goto(url); await p.waitForSelector('.scena[data-scena="titolo"] button');
     const caratteri = caratteriDelGioco(), casi = [];
     for (const fam of ['var(--font)', 'var(--font-titoli)']) for (const w of PESI) casi.push({ fam, w, testo: caratteri.join('') });
     await p.evaluate(({ casi, campione }) => {

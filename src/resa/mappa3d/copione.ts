@@ -1,4 +1,4 @@
-// Prova 3D (PO-171, D-290): il copione degli episodi. Per ogni chiamata dice che cosa si vede nel suo settore e che cosa resta dopo
+// Scena 3D (PO-171, D-290): il copione degli episodi. Per ogni chiamata dice che cosa si vede nel suo settore e che cosa resta dopo
 // ogni risposta, con le parole del vocabolario (comparse.ts). Una riga per chiamata:
 //   chiamata: cose  >  risposta: cose; risposta: cose
 // Dopo una risposta: vuoto = il fatto sparisce, «=» = resta com'è, «+ cose» = resta e si aggiunge, altrimenti si sostituisce.

@@ -1,13 +1,9 @@
-/* PO-140 (D-179): home della proposta A approvata dal PO. Vignetta di sala e stadio, frase-obiettivo, premessa,
-   azioni secondarie nel menu «Altro». Solo token. La vignetta prende lo spazio libero (PO-092, useRiempi) fra il
-   minimo e il massimo: sulle finestre basse si abbassa e si ritaglia (slice). */
+/* PO-140 (D-179): home della proposta A approvata dal PO: finestra sulla città, frase-obiettivo, premessa, azioni secondarie nel
+   menu «Altro». Solo token. */
 .home-logo { margin: var(--spazio-3) 0; }
 .home-logo .logo-icona { width: var(--home-logo-icona); height: var(--home-logo-icona); }
 .home-logo .logo-nome { font-size: var(--testo-numero); }
 .home-logo .logo-sotto { margin-top: var(--spazio-2); font-size: var(--testo-base); }
-.home-vignetta { position: relative; margin: var(--spazio-4) 0 0; border: var(--bordo) solid var(--nero); box-shadow: var(--ombra-2); background: var(--nero); }
-.home-vignetta > .vignetta { display: block; width: 100%; height: var(--home-vignetta-min); min-height: var(--home-vignetta-min); max-height: var(--home-vignetta-max); margin: 0; }
-.home-didascalia { position: absolute; left: calc(var(--spazio-2) * -1); top: calc(var(--spazio-2) * -1); background: var(--giallo); border: var(--bordo-fine) solid var(--nero); padding: var(--spazio-px) var(--spazio-2); font: 700 var(--testo-mini) var(--font-titoli); text-transform: uppercase; }
 .home-obiettivo { margin: var(--spazio-4) 0 var(--spazio-2); background: var(--nero); color: var(--giallo); padding: var(--spazio-2) var(--spazio-3); font: 700 var(--testo-grande) / var(--linea-stretta) var(--font-titoli); text-transform: uppercase; transform: skew(var(--inclinazione)); }
 .home-premessa { margin: 0 0 var(--spazio-2); font-size: var(--testo-piccolo); }
 .home-premessa ~ .pulsante { margin: var(--spazio-3) 0; }
@@ -22,17 +18,11 @@
 /* D-187: il margine dell'ultimo paragrafo usciva da main (margini che collassano) e useRiempi non lo contava: la home
    scorreva di 4 px a 360×640 e 375×667 */
 main:not(.rosso-c187c01) .home-premessa ~ .avviso-finzione { margin-bottom: 0; }
-/* D-210: la striscia della home in testa alla città (96 px) e la vignetta in testa al primo passo della guida */
-.citta-striscia { margin: 0 0 var(--spazio-1); }
-.guida-testata { margin: 0 0 var(--spazio-3); }
-.guida-testata > .vignetta { height: var(--home-vignetta-max); }
 .solo-lettore { position: absolute; width: var(--spazio-px); height: var(--spazio-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* D-210: con la striscia meno margine sotto la pagina (la mappa resta a 260: a 252 i dischi si coprivano per 255 px² a 360×760, C17-12) */
-#app:has(main[data-schermata="citta"] [data-citta-striscia]) { padding-bottom: var(--spazio-3); }
-/* D-224 (C48-02): il menu «Altro» aperto stava sotto la piega (360×640: 202 px senza salvataggio, 265 con). Aperto, la vignetta,
+/* D-224 (C48-02): il menu «Altro» aperto stava sotto la piega (360×640: 202 px senza salvataggio, 265 con). Aperto, la finestra,
    la frase-obiettivo e la premessa lasciano il posto (tornano alla chiusura), le voci stanno tre per riga e sotto la pagina
    c'è il margine piccolo (niente barra fissa nella home). Rosso C224A01 */
-main:not(.rosso-c224a01):has(.home-altro:not([hidden])) :is(.home-vignetta, .home-obiettivo, .home-premessa) { display: none; }
+main:not(.rosso-c224a01):has(.home-altro:not([hidden])) :is(.home-finestra, .home-obiettivo, .home-premessa) { display: none; }
 main:not(.rosso-c224a01) .home-altro .secondari .pulsante.piccolo { flex: 1 1 30%; padding-inline: var(--spazio-1); }
 #app:has(main:not(.rosso-c224a01) .home-altro:not([hidden])) { padding-bottom: var(--spazio-3); }
 /* D-230 (C49-01, C49-02): 640 e 667 sono altezze supportate (D-191). Città sotto i 700 px con un episodio scelto (stagione 3
@@ -45,15 +35,9 @@ main:not(.rosso-c230c01)[data-schermata="citta"] [data-scheda-episodio] .stella 
 main:not(.rosso-c230c01)[data-schermata="titolo"] .home-obiettivo { margin-top: var(--spazio-2); }
 main:not(.rosso-c230c01)[data-schermata="titolo"] .home-premessa ~ .pulsante { margin-block: var(--spazio-2); }
 #app:has(main:not(.rosso-c230c01):is([data-schermata="citta"], [data-schermata="titolo"])) { padding-bottom: var(--spazio-3); }
-/* PO-149 (D-237, foto del PO a 412×915): con la striscia (finestra ≥ 700 px) la mappa della città prende più altezza;
-   la striscia prende lo spazio che resta (Citta.tsx). Rosso C237S01: come prima */
-main:not(.rosso-c237s01):not(.rosso-c35c01)[data-schermata="citta"]:has([data-citta-striscia]) .mappa.citta { height: clamp(var(--citta-altezza-min), calc(100dvh - var(--citta-riserva-striscia)), var(--citta-altezza-max)); }
 /* PO-149: i pulsanti della scheda (anche Tripla e «Prossimo») stanno dentro il suo riquadro interno, ombra compresa, con
    --spazio-1 di margine su ogni lato (prima toccavano i bordi e l'ombra li superava). Rosso C237P01: come prima */
 main:not(.rosso-c237p01)[data-schermata="citta"] .scena .scheda .pulsante { width: calc(100% - 2 * var(--spazio-1) - var(--ombra-1-scarto)); margin-inline: var(--spazio-1) calc(var(--spazio-1) + var(--ombra-1-scarto)); margin-bottom: calc(var(--spazio-1) + var(--ombra-1-scarto)); }
-/* PO-149: il margine sotto dell'ultimo elemento usciva da main e la striscia, che misura main (vignetta.tsx), cresceva di 4-8 px
-   troppo (la pagina scorreva). Il distacco dal fondo resta il padding di #app. Rosso C237S01: come prima */
-main:not(.rosso-c237s01)[data-schermata="citta"]:has([data-citta-striscia]) .scena > :last-child { margin-bottom: 0; }
 /* D-243 (C52-01/02): con la striscia la scheda sotto la mappa (o l'invito) ha la stessa altezza in ogni stato, quella di «Da
    giocare»: la striscia prende lo spazio libero e la mappa resta ferma. Testi su una riga con l'ellissi (il testo intero resta
    nella pagina, per il lettore di schermo), stelle nella riga in alto, pulsanti in fila; la Tripla aperta torna all'altezza del

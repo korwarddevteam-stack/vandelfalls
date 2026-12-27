@@ -1,5 +1,5 @@
 // Che cosa si sente in ogni scena (PO-175): il fondo segue l'inquadratura e la folla, gli effetti i cambi di schermata.
-import type { Folla } from '../mappa/folla.ts';
+import type { Folla } from '../folla.ts';
 import type { Effetto, Fondo } from '../suoni.ts';
 import type { Tempo } from './meteo.ts';
 import type { Vista3D } from './regia.ts';

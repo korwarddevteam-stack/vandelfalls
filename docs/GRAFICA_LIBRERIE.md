@@ -8,7 +8,7 @@ Il peso vero dipenderà da cosa usiamo: queste sono misure di partenza, non di a
 
 | libreria | versione | licenza | peso minimo (gzip) | a cosa serve per Valmora |
 |---|---|---|---|---|
-| pixi.js + @pixi/react | 8.22.0 / 8.0.5 | MIT | 143 KB | mappa tattica in WebGL: tante figure animate (folla che si muove) anche su telefoni economici |
+| pixi.js + @pixi/react (tolte con la 0.84.0, D-321: il gioco è in 3D con three.js) | 8.22.0 / 8.0.5 | MIT | 143 KB | mappa tattica in WebGL: tante figure animate (folla che si muove) anche su telefoni economici |
 | konva + react-konva | 10.7.1 / 19.3.0 | MIT | 54 KB | mappa su canvas 2D con trascinamento già pronto; più leggera, meno adatta a centinaia di figure animate (IPOTESI, da misurare) |
 | phaser | 4.2.1 | MIT | 343 KB | motore di gioco completo; si sovrappone a React e all'architettura (D-006), quindi sconsigliato |
 | motion | 14.1.0 | MIT | 18 KB | transizioni fra le scene del wizard, entrate dei rapporti radio |
