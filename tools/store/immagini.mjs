@@ -76,8 +76,8 @@ try {
     if (errori.length) throw new Error(`schermata ${n}: ${errori.join('; ')}`);
     // C54-02 (D-268): il bollo della versione invecchiava le foto a ogni rilascio (lo store aveva «v0.56.0» con la 0.57.0):
     // nelle schermate dello store non c'è. Guardiano: se dopo averlo nascosto si vede ancora, lo strumento si ferma.
-    // Rosso C268S01: non si nasconde (e il guardiano lo deve vedere).
-    if (!rossi.has('C268S01')) await q.addStyleTag({ content: '[data-versione-angolo] { visibility: hidden !important; }' });
+    // Rosso C268S01: si rimette in vista (il gioco in 3D non lo mostra più, stile-3d.css) e il guardiano lo deve vedere.
+    await q.addStyleTag({ content: rossi.has('C268S01') ? 'main.tre > [data-versione-angolo] { display: block !important; }' : '[data-versione-angolo] { visibility: hidden !important; }' });
     if (await q.evaluate(() => [...document.querySelectorAll('[data-versione-angolo]')].some((e) => e.checkVisibility({ visibilityProperty: true }))))
       throw new Error(`schermata ${n}: si vede il bollo della versione (C54-02: le foto dello store non lo portano)`);
     writeFileSync(join(cartella, `schermata-${n}.jpg`), await q.screenshot({ type: 'jpeg', quality: 92 }));
