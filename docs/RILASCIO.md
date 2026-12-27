@@ -157,11 +157,11 @@ Da completare dal PO: data, indirizzo di contatto, URL di pubblicazione. Il test
 
 Cartella: `store/it-IT/`. Rigenerare: `npx vite build && node tools/store/immagini.mjs`. Misurare: `node tools/store/misure.mjs` (anche passo «store» della catena «governo», con bracci rossi).
 
-| File | Cosa | Misura (2026-10-21, script) | Requisito (answer 9866151) |
+| File | Cosa | Misura (script; immagini del 2026-12-27) | Requisito (answer 9866151) |
 |---|---|---|---|
 | `icona.png` | icona 512, dalla sorgente tools/icona/icona.svg.mjs | PNG 512×512, 32 bit con alfa, 19 KB | 32-bit PNG con alfa, 512×512, ≤ 1024 KB |
-| `grafica.jpg` | grafica in evidenza, logo e token del gioco | JPEG 1024×500, 24 bit, senza alfa, 57 KB | JPEG o PNG 24 bit senza alfa, 1024×500 |
-| `schermata-1.jpg` … `-4.jpg` | home, città, una chiamata (e01), il verbale (e01) dal gioco vero, 360×640 × 3 | JPEG 1080×1920, 24 bit, senza alfa, 258-355 KB | per i giochi, consigliate tre 9:16 verticali da almeno 1080×1920 |
+| `grafica.jpg` | grafica in evidenza: lo stadio in 3D della schermata iniziale col logo del gioco (PO-203, 0.86.0) | JPEG 1024×500, 24 bit, senza alfa, 192 KB | JPEG o PNG 24 bit senza alfa, 1024×500 |
+| `schermata-1.jpg` … `-8.jpg` | schieramento, fumogeni, partita, sala operativa, concerto (e06), striscione, mercato (e04), città: dal gioco vero 0.86.0 a 432×768 × 2,5, scene in tools/store/scatti.mjs (PO-203) | JPEG 1080×1920, 24 bit, senza alfa, 301-481 KB | per il telefono da 2 a 8; per i giochi, consigliate almeno tre 9:16 verticali da almeno 1080×1920 |
 | `testi.json` | nome, descrizione breve, descrizione completa | 25 / 78 / 1231 caratteri | 30 / 80 / 4000 (answer 9859152 e 9866151) |
 
 Il PO incolla i testi e carica le immagini nella pagina **Main store listing** della Play Console (nome da answer 9859152, letta il 2026-10-21). Il menu esatto che porta alla pagina: Non posso confermarlo, la pagina non lo elenca.

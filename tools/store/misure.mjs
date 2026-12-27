@@ -8,6 +8,7 @@
 //   senza emoji, simboli (★ ☆) né punteggiatura ripetuta.
 // - https://support.google.com/googleplay/android-developer/answer/9859152: nome «30 character limit»,
 //   descrizione completa «4000 character limit».
+// - Riletta il 2026-12-27 (copia del 24/12): per il telefono da 2 a 8 schermate (PO-203); da tre 9:16 di almeno 1080x1920 in su per i giochi.
 // - Peso massimo delle schermate: 8 MB lo dice la pagina solo per Android Automotive OS («up to 8 MB each»): per il
 //   telefono Non posso confermarlo; la soglia qui sotto (8 MB) è una scelta prudente, dichiarata.
 import { readFileSync, existsSync } from 'node:fs';
@@ -17,7 +18,7 @@ export const CARTELLA_STORE = 'store/it-IT';
 export const LIMITI = { nome: 30, breve: 80, completa: 4000 };
 export const ICONA = { lato: 512, kb: 1024 };
 export const GRAFICA = { larghezza: 1024, altezza: 500 };
-export const SCHERMATE = { minimo: 3, larghezza: 1080, altezza: 1920, kb: 8192 };
+export const SCHERMATE = { minimo: 3, massimo: 8, larghezza: 1080, altezza: 1920, kb: 8192 };
 const SIMBOLI_VIETATI = /[\u{1F000}-\u{1FAFF}☀-➿★☆…]|!!|\?!|!\?|--|\*\*\*|~~|\n/u;
 
 /** Intestazione di un PNG o JPEG: { tipo, larghezza, altezza, alfa, bit } oppure { errore }. */
@@ -74,6 +75,7 @@ export function controllaImmagini(file) {
   }
   const sch = Object.keys(file).filter((n) => /^schermata-\d+\./.test(n));
   if (sch.length < SCHERMATE.minimo) p.push(`schermate: ${sch.length}, ne servono almeno ${SCHERMATE.minimo}`);
+  if (sch.length > SCHERMATE.massimo) p.push(`schermate: ${sch.length}, il massimo per il telefono è ${SCHERMATE.massimo}`);
   for (const n of sch) {
     const i = leggiImmagine(file[n]);
     if (i.errore || i.alfa || i.bit !== 24) p.push(`${n}: serve JPEG o PNG a 24 bit senza alfa, è ${i.errore ?? `${i.tipo} a ${i.bit} bit${i.alfa ? ' con alfa' : ''}`}`);
@@ -83,7 +85,7 @@ export function controllaImmagini(file) {
   return p;
 }
 
-const NOMI = ['icona.png', 'grafica.jpg', 'grafica.png', 'schermata-1.jpg', 'schermata-2.jpg', 'schermata-3.jpg', 'schermata-4.jpg', 'schermata-5.jpg'];
+const NOMI = ['icona.png', 'grafica.jpg', 'grafica.png', 'schermata-1.jpg', 'schermata-2.jpg', 'schermata-3.jpg', 'schermata-4.jpg', 'schermata-5.jpg', 'schermata-6.jpg', 'schermata-7.jpg', 'schermata-8.jpg', 'schermata-9.jpg'];
 
 /** Il passo della catena: immagini e testi in CARTELLA_STORE. */
 export function controllaStore(dir = CARTELLA_STORE) {
@@ -111,6 +113,8 @@ export function storeCiechi(dir = CARTELLA_STORE) {
   if (!controllaImmagini({ ...vero, 'schermata-1.jpg': bassa }).length) ciechi.push('store: schermata 1080×640 non vista');
   const { 'schermata-4.jpg': _s, 'schermata-3.jpg': _t, ...due } = vero;
   if (!controllaImmagini(due).length) ciechi.push('store: solo 2 schermate non viste');
+  const nove = { ...vero, ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => [`schermata-${k}.jpg`, vero['schermata-1.jpg']])) };
+  if (!controllaImmagini(nove).length) ciechi.push('store: 9 schermate non viste');
   const t = JSON.parse(readFileSync(join(dir, 'testi.json'), 'utf8'));
   if (!controllaTesti({ ...t, breve: 'x'.repeat(81) }).length) ciechi.push('store: descrizione breve di 81 caratteri non vista');
   if (!controllaTesti({ ...t, nome: 'x'.repeat(31) }).length) ciechi.push('store: nome di 31 caratteri non visto');
