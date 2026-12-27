@@ -66,14 +66,15 @@ Stati dei lotti: PROPOSTO / IN CORSO / CHIUSO.
 - Criterio d'uscita: controllo copyright a 0; build offline verificata; 0 errori di console nelle schermate principali; AAB caricato dal PO nel test chiuso; requisiti Play letti e datati in docs/RILASCIO.md.
 
 ---
-- Solo 3D (PO-196, D-321): 0.84.0 pronta sul ramo, aspetta il testo dell'avviso e il via del PO.
-- App Android in 3D (PO-195): fatta il 27/12/2026 su ramo, APK e AAB uguali alla build del sito. Prima del test chiuso resta la prova su un telefono vero.
+- Solo 3D (PO-196, D-321): nella 0.84.0 del 27/12/2026, una sola build per sito e app.
+- App Android in 3D (PO-195): nella 0.83.0 del 27/12/2026, APK e AAB uguali alla build del sito. Prima del test chiuso resta la prova su un telefono vero.
 
 ## Registro delle release
 La più recente in alto. Hash = commit di main dopo la promozione (catena completa 3/3 + CI «catene» verde, D-115). Dettaglio di causa/misura/guardiano nel commento di GAME_VERSION (src/versione.ts).
 
 | Versione | Data (UTC) | Hash main | Contenuto | Misura principale | Stato |
 |---|---|---|---|---|---|
+| 0.83.0 | 2026-12-27 | b6a0aa99 | L'app Android è lo stesso gioco in 3D del sito (PO-195, D-320, D-322) | APK e AAB: 35 file su 35 uguali alla build del sito (l'APK di prima è rosso); APK giocato su emulatore Android 16 senza rete a 360, 375 e 412 px fino al primo schieramento; giro completo su GitHub verde 13/13 (52116412281) | su main, APK di prova nella release «apk-debug»; il sito non cambia e resta alla 0.82.0; fluidità su un telefono vero da provare |
 | 0.82.0 | 2026-12-27 | 190e0ce6 | L'ultima mossa prima che l'ondata si chiuda (PO-194, D-317, D-318, D-319) | 36 episodi × 40 partite a caso: perse dal 52,3 al 27,7% portando un'unità al posto che cede, dal 10,6 al 4,5% per chi schiera seguendo i segni; 36 episodi giocati in 3D (una larghezza ciascuno): 0 problemi; giro completo su GitHub verde sullo stesso codice di gioco (52021940275 su 2b0a6a2a, al secondo tentativo per attese di rete scadute: strumento corretto) | pubblicata: https://vandelfalls.pages.dev (distribuzione c375cff8, 35 file su 35 uguali alla build, 0 errori di console; ritorno ddbe7f68) |
 | 0.81.0 | 2026-12-26 | a0216df | Urgenze visibili e più unità in tutti gli episodi (PO-193, D-315, D-316) | 36 episodi × 300 partite con risposte a caso: perse in media dal 39,7 al 20,1% per chi non guarda i segni, dal 17,6 al 4,4% per chi li segue; giro completo su GitHub verde (52004544187: governo, logica, grafica a 360, 375 e 412 px, bracci rossi, apk, aab). Trovati e corretti sulla mappa piatta: posti di e03, e19, e31 ed e33; a 360 px scorrevano schieramento (21 px), riepilogo (37) e rapporto (7), ora 0 (rosso C193A01) | pubblicata: https://vandelfalls.pages.dev (distribuzione ddbe7f68, 35 file su 35 uguali alla build, 0 errori di console; ritorno 98fb0a7f) |
 | 0.80.0 | 2026-12-26 | a0216df | La regola della serata: quattro regole in nove episodi (PO-192, D-313, D-314) | – | uscita dentro la 0.81.0 (D-315) |
