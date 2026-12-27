@@ -5,7 +5,6 @@ on:
     # la CI lì produceva solo mail «Run failed» (C-030, controllo «modello» sui commit della collaudatrice).
     branches-ignore:
       - 'claude/valmora-collaudo-*'
-      - 'claude/project-thread-bjf617' # PROVVISORIO
   pull_request:
 jobs:
   # PO-128: i commit che toccano SOLO docs/**, coordination/** o STABILITA.json non fanno girare logica, grafica e apk
@@ -149,7 +148,8 @@ jobs:
           "$STRUMENTI/sdkmanager" --install emulator platform-tools "$IMMAGINE" > /dev/null
           echo no | "$STRUMENTI/avdmanager" create avd -n prova -k "$IMMAGINE" -d pixel_6
       # Il disegno col processore dell'emulatore ogni tanto cade da solo: allora (uscita 3) si riavvia, al massimo due volte.
-      # Un difetto dell'app esce 1 e non si riprova.
+      # Un difetto dell'app esce 1 e non si riprova. swiftshader e non swangle o lavapipe: quelli, con lo stesso APK, disegnano pezzi della
+      # schermata iniziale fuori posto (14 foto su 14 il 27/12, con swiftshader 0 su 14).
       - name: gioca l'APK
         env:
           LARGHEZZA: ${{ matrix.larghezza }}
@@ -158,7 +158,7 @@ jobs:
           mkdir -p out/app
           for giro in 1 2 3; do
             pkill -f qemu-system || true; sleep 3; "$ADB" start-server
-            nohup "$ANDROID_HOME/emulator/emulator" -avd prova -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swangle_indirect -memory 4096 -cores 4 > out/app/emulatore.log 2>&1 &
+            nohup "$ANDROID_HOME/emulator/emulator" -avd prova -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader_indirect -memory 4096 -cores 4 > out/app/emulatore.log 2>&1 &
             esito=3
             if timeout 420 "$ADB" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'; then
               esito=0; node tools/prova-app.mjs out/app-debug.apk --foto out/app --larghezze "$LARGHEZZA" || esito=$?

@@ -83,7 +83,7 @@ async function gira(w) {
   s = await finche(p, (x) => x.n === 'schieramento' && x.pronta && x.urgenti, 60);
   atteso(`${w}: si arriva al primo schieramento`, s.n === 'schieramento');
   atteso(`${w}: schieramento in 3D, segni delle urgenze che si vedono sui posti: ${s.urgenti || 'nessuno'}`, !!(s.tre && s.pronta && s.urgenti));
-  await entrata(p); scatta(`${w}-3-schieramento`);
+  await entrata(p); await finche(p, (x) => x.urgenti, 30); await attendi(4000); scatta(`${w}-3-schieramento`);
   p.chiudi(); await attendi(1500); adb('shell', 'am', 'force-stop', APP); avvia(); p = await collega();
   await finche(p, (x) => x.n === 'titolo'); const dove = await p.js(`(() => { const e = [...document.querySelectorAll('button')].find((x) => x.textContent.includes('Riprendi')); e?.click(); return !!e; })()`); s = await finche(p, (x) => x.n && x.n !== 'titolo', 40);
   atteso(`${w}: chiusa e riaperta, «Riprendi» ritrova la partita (${s.n})`, dove === true && !!s.n && s.n !== 'titolo');
