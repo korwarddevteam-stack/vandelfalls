@@ -94,7 +94,7 @@ const seguaci = new WeakMap<InstancedMesh, InstancedMesh[]>();
 export const quanti = (m: InstancedMesh, n: number) => { m.count = n; for (const o of seguaci.get(m) ?? []) o.count = n; };
 
 /** Il ruolo si riconosce dal colore della divisa: chi mette in scena le persone non deve dirlo due volte. */
-export function ruoli(): (q: { colore: Color; h: number; uomo?: boolean }) => number {
+export function ruoli(): (q: { colore: Color; divisa?: boolean; uomo?: boolean }) => number {
   const agente = col('divisa').getHex(), steward = col('gilet').getHex(), bianco = col('--bianco').getHex();
-  return ({ colore, h, uomo }) => { const c = colore.getHex(); return uomo ? 5 : c === agente ? 1 : c === steward && h >= 3 ? 2 : c === bianco && h > 3.2 ? 4 : 0; };
+  return ({ colore, divisa, uomo }) => { const c = colore.getHex(); return uomo ? 5 : c === agente ? 1 : c === steward && divisa ? 2 : c === bianco && divisa ? 4 : 0; };
 }

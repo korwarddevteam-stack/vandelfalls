@@ -125,4 +125,12 @@
 //   misura: sottofondo di e01 da −21,5…−35,1 dBFS a −120 (silenzio); 36 episodi a 360, 375, 412 e 1575 px fino allo schieramento, 144 misure, 0 problemi.
 //   Regole invariate, SAVE_VERSION 4 invariata.
 //   guardiano: misura-3d «evidenza» (rosso C198E01), tests/sonoro, tests/carte-intro (rosso C199C01).
-export const GAME_VERSION = '0.85.0';
+// 0.86.0 – la partita è una partita di calcio (PO-200, D-329) e nessuno è più un gigante (PO-201, D-330).
+//   causa: ventidue sagome in pantaloni lunghi scivolavano attorno a una pallina bianca che girava da sola, portieri compresi; accanto a
+//   spettatori alti 2,1 c'erano agenti da 3,1, un presidente da 3,6 e il capo della curva da 4,6.
+//   Ora: divise da calcio coi numeri, pallone a pentagoni, righe e porte in proporzione, terna; si passa, si contrasta, si tira, si para,
+//   si batte da fermo. Nessun gol: il risultato lo dicono i testi. L'ondata della partita si apre sul campo, come in televisione.
+//   misura: 25 minuti di gioco simulati, svolte del pallone senza un tocco da 3403 a 1, falcate sul posto dal 16% del tempo a 0, 0 palloni in rete.
+//   Regole e testi invariati, SAVE_VERSION 4 invariata.
+//   guardiano: tests/calcio-po200 (rossi C200P01, C200D01), tests/statura-po201.
+export const GAME_VERSION = '0.86.0';

@@ -1,6 +1,6 @@
-// Scena 3D (PO-171): le persone in scena, ripetute con l'instancing (sagome3d.ts): spalti, cortei, giocatori e unità costano una
+// Scena 3D (PO-171): le persone in scena, ripetute con l'instancing (sagome3d.ts): spalti, cortei e unità costano una
 // chiamata di disegno per gruppo. Chi sta sugli spalti salta nello shader, senza lavoro del processore.
-import { Color, CylinderGeometry, InstancedMesh, PlaneGeometry, SphereGeometry, type CatmullRomCurve3, type InstancedBufferAttribute } from 'three';
+import { Color, CylinderGeometry, InstancedMesh, PlaneGeometry, type CatmullRomCurve3, type InstancedBufferAttribute } from 'three';
 import { creaCaso } from '../../logica/caso.ts';
 import { col, fumetto, posa } from './materiali.ts';
 import { STADIO } from './luoghi.ts';
@@ -48,7 +48,7 @@ export class Corteo {
   #via: CatmullRomCurve3; #fila: { u: number; x: number; h: number }[]; #passo = 0;
   constructor(via: CatmullRomCurve3, n: number, club: ClubDueColori, bandiere = 0, /** solo ai lati della via (scorta) */ bordo = 0) {
     const caso = creaCaso(n * 31 + bandiere), r = () => caso.numero();
-    this.#via = via; this.#fila = Array.from({ length: n }, (_, i) => ({ u: (i + r()) / n, x: bordo ? (i % 2 ? bordo : -bordo) : (r() - 0.5) * 6.4, h: 2.5 + r() * 0.5 }));
+    this.#via = via; this.#fila = Array.from({ length: n }, (_, i) => ({ u: (i + r()) / n, x: bordo ? (i % 2 ? bordo : -bordo) : (r() - 0.5) * 6.4, h: 1.95 + r() * 0.35 }));
     this.gente = maglia(n, true); const s = this.gente.geometry.getAttribute('salto');
     for (let i = 0; i < n; i++) { this.gente.setColorAt(i, i % 4 ? club.primario : club.secondario); s.setXYZW(i, r() * 6.28, 0.1, 1, bordo ? 1 : 0); }
     this.aste = new InstancedMesh(new CylinderGeometry(0.07, 0.07, 1, 4).translate(0, 0.5, 0), fumetto({ color: col('legno') }), Math.max(1, bandiere));
@@ -71,40 +71,13 @@ export class Corteo {
       const u = da + (a - da) * ((((g.u + this.#passo) % 1) + 1) % 1), p = this.#via.getPointAt(u), t = this.#via.getTangentAt(u), rot = Math.atan2(t.x * verso, t.z * verso);
       const x = p.x + t.z * g.x, z = p.z - t.x * g.x;
       this.gente.setMatrixAt(i, posa(x, 0.2, z, g.h, g.h, g.h, rot));
-      if (i < n) { this.aste.setMatrixAt(i, posa(x, 1.6, z, 1, 5, 1)); this.teli.setMatrixAt(i, posa(x, 5.6, z, 3.4, 3, 3.4, 0.35)); }
+      if (i < n) { this.aste.setMatrixAt(i, posa(x, 1.2, z, 1, 4.6, 1)); this.teli.setMatrixAt(i, posa(x, 4.8, z, 3, 2.6, 3, 0.35)); }
     });
     for (const m of this.lista) m.instanceMatrix.needsUpdate = true;
   }
 }
 
-/** La partita: undici contro undici e il pallone, che gira fra punti fissi (nessun risultato: lo dicono i testi). */
-export class Partita {
-  readonly gente: InstancedMesh; readonly palla: InstancedMesh;
-  #base: [number, number][] = [];
-  constructor(club: { sx: ClubDueColori; dx: ClubDueColori }) {
-    this.gente = maglia(22, true); this.palla = new InstancedMesh(new SphereGeometry(0.45, 8, 6), fumetto({ color: col('--bianco') }), 1);
-    const schema: [number, number][] = [[-18, 0], [-13, -8], [-14, -3], [-14, 3], [-13, 8], [-7, -6], [-8, 0], [-7, 6], [-2, -8], [-1, 0], [-2, 8]];
-    for (let i = 0; i < 22; i++) {
-      const [x, z] = schema[i % 11]!, casa = i < 11; this.#base.push(casa ? [x, z] : [-x, z + 0.8]);
-      this.gente.setColorAt(i, i % 11 === 0 ? col('--giallo') : casa ? club.sx.primario : club.dx.primario);
-      this.gente.geometry.getAttribute('salto').setXYZW(i, i, 0.03, 1, 3);
-    }
-    this.gente.frustumCulled = this.palla.frustumCulled = false;
-  }
-  get lista() { return [this.gente, this.palla]; }
-  muovi(t: number, siGioca: boolean) {
-    const px = siGioca ? 14 * Math.sin(t * 0.43) + 3 * Math.sin(t * 1.7) : 0, pz = siGioca ? 8 * Math.sin(t * 0.71 + 1) : 0;
-    this.palla.setMatrixAt(0, posa(px, 0.7 + (siGioca ? Math.abs(Math.sin(t * 2.3)) * 1.4 : 0), pz)); this.palla.instanceMatrix.needsUpdate = true;
-    this.#base.forEach(([x, z], i) => {
-      const forte = i % 11 === 0 ? 0.08 : 0.42, k = siGioca ? 1 : 0, w = Math.sin(t * 0.9 + i * 1.7) * 1.2 * k;
-      const gx = x + (px - x) * forte * k + w, gz = z + (pz - z) * forte * k + w * 0.6;
-      this.gente.setMatrixAt(i, posa(gx, 0.3, gz, 2.1, 2.1, 2.1, Math.atan2(px - gx, pz - gz)));
-    });
-    this.gente.instanceMatrix.needsUpdate = true;
-  }
-}
-
-export interface Persona { x: number; y?: number; z: number; h: number; colore: Color; giro?: number; salto?: number; /** un uomo preciso della storia */ uomo?: boolean; /** da che parte arriva e se ne va */ fuori?: readonly [number, number] }
+export interface Persona { x: number; y?: number; z: number; h: number; colore: Color; giro?: number; salto?: number; /** un uomo preciso della storia */ uomo?: boolean; /** in servizio: agente, steward, municipale */ divisa?: boolean; /** da che parte arriva e se ne va */ fuori?: readonly [number, number] }
 interface Mossa { p: Persona; da: Persona; a: Persona; verso: number; ritardo: number; dura: number; /** 1 arriva da fuori, −1 se ne va */ fuori: 0 | 1 | -1 }
 
 /** Gruppi fermi (piazzale, unità schierate, chi sta davanti a un furgone): posizioni decise da chi li usa. Dopo una risposta
@@ -121,7 +94,7 @@ export class Gruppo {
   metti(xs: Persona[], vivo = false) {
     const prima = this.#ora, dopo = xs.slice(0, this.massimo); this.#ora = dopo; this.#mosse = []; this.#t = 0;
     if (!vivo) { this.#scrivi(dopo.map((q) => ({ q, cammina: 0 }))); return; }
-    const con = (q: Persona) => ({ ...q, tinta: `${q.colore.getHex()}/${Math.round(q.h)}` }), { da, via } = abbina(prima.map(con), dopo.map(con));
+    const con = (q: Persona) => ({ ...q, tinta: `${q.colore.getHex()}/${q.divisa ? 'd' : q.uomo ? 'u' : 'g'}` }), { da, via } = abbina(prima.map(con), dopo.map(con));
     const fuori = (q: Persona): Persona => { const [x, z] = q.fuori ?? [q.x < 0 ? -14 : 14, 5]; return { ...q, x: q.x + x, z: q.z + z }; };
     const mossa = (p: Persona, a: Persona, i: number, f: Mossa['fuori']): Mossa => { const d = Math.hypot(a.x - p.x, a.z - p.z); return { p: f < 0 ? p : a, da: p, a, verso: Math.atan2(a.x - p.x, a.z - p.z), ritardo: d < 0.3 ? 0 : (i % 7) * 0.05, dura: d < 0.3 ? 0.01 : Math.min(1.5, Math.max(0.5, d / 10)), fuori: f }; };
     this.#mosse = [...dopo.map((q, i) => { const k = da[i]; return k === null || k === undefined ? mossa(fuori(q), q, i, 1) : mossa(prima[k]!, q, i, 0); }), ...via.map((k, i) => mossa(prima[k]!, fuori(prima[k]!), i, -1))].slice(0, this.massimo);

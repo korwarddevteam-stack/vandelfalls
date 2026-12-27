@@ -43,7 +43,7 @@ export const RIPRESE = {
   strada_cinderwick: { centro: [-42, 2, 57], raggio: 17, az: 0.55, el: 0.48 },
   strada_larkspire: { centro: [42, 2, 57], raggio: 17, az: -0.55, el: 0.48 },
   tribuna: { centro: [0, 11, -20], raggio: 15, az: 0.15, el: 0.42 },
-  campo: { centro: [0, 4, 0], raggio: 31, az: -0.35, el: 0.6 },
+  /** PO-200: come in televisione, dalla tribuna; la camera segue il pallone (mondo.ts) */ campo: { centro: [0, 0.5, 0.6], raggio: 13.5, az: -0.12, el: 0.8 },
   incrocio: { centro: [6, 1, 56], raggio: 23, az: -0.2, el: 0.62 },
   // sala operativa (sala3d.ts): di fronte, sul vice, dalla porta
   sala: { centro: [0, 32.05, 112], raggio: 1.75, az: 0.02, el: 0.1 },

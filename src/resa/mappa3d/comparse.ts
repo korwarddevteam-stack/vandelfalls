@@ -1,7 +1,7 @@
 // Scena 3D (PO-171, D-290): le cose che una chiamata porta in scena nel suo settore. La regia le nomina con parole brevi
 // («fila:osp:30», «furgone», «transenne»); qui diventano gente, mezzi e oggetti, sempre attorno al posto del settore.
 import { AdditiveBlending, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, type Color } from 'three';
-import { sullaVia, transenne } from './attori.ts';
+import { segnale, sullaVia, transenne } from './attori.ts';
 import { CONO, CUBO, TETTO, TUBO } from './citta3d.ts';
 import { Fumo } from './fumo3d.ts';
 import { Gruppo, type Persona } from './gente3d.ts';
@@ -9,15 +9,16 @@ import { mezzo } from './mezzi3d.ts';
 import { Passaggi } from './passaggi.ts';
 import { col, Costruttore, libera, posa } from './materiali.ts';
 import type { Pianta, Posto } from './pianta.ts';
+import { STATURA } from './statura.ts';
 import type { ClubDueColori } from './stadio3d.ts';
 
 export type Cose = Record<string, string[]>;
 interface Ctx { p: Posto; arg: string; n: number; colori: ClubDueColori; k: (n: string) => Color; persone: Persona[]; g: Group; fumi: Fumo[]; lampi: Mesh[]; /** dal posto (x a destra, z avanti) alla scena */ q: (x: number, z: number) => { x: number; y: number; z: number; giro: number }; posto: (tipo: 'gente' | 'mezzo' | 'cosa') => [number, number]; via: Pianta['vie'][string] | undefined; divisa: boolean }
 
 const metti = (c: Ctx, o: Group | Mesh, x: number, z: number, giro = 0) => { const a = c.q(x, z); o.position.set(a.x, a.y, a.z); o.rotation.y = a.giro + giro; c.g.add(o); };
-const uno = (c: Ctx, x: number, z: number, colore: Color, h = 2.7, giro = 0, salto = 0.04) => { const a = c.q(x, z); c.persone.push({ x: a.x, y: a.y, z: a.z, h, colore, giro: a.giro + giro, salto }); };
+const uno = (c: Ctx, x: number, z: number, colore: Color, h: number = STATURA.gente, giro = 0, salto = 0.04, divisa = false) => { const a = c.q(x, z); c.persone.push({ x: a.x, y: a.y, z: a.z, h, colore, giro: a.giro + giro, salto, divisa }); };
 const tinta = (c: Ctx, i: number) => (i % 4 ? c.colori.primario : c.colori.secondario);
-const mucchio = (c: Ctx, n: number, cx: number, cz: number, salto = 0.08, stretto = 1) => { for (let i = 0; i < n; i++) { const a = i * 2.39996, r = Math.sqrt(i + 0.4) * 0.82 * stretto; uno(c, cx + Math.cos(a) * r * 1.35, cz + Math.sin(a) * r * 0.8, tinta(c, i), 2.5 + (i % 3) * 0.12, a, salto); } };
+const mucchio = (c: Ctx, n: number, cx: number, cz: number, salto = 0.08, stretto = 1) => { for (let i = 0; i < n; i++) { const a = i * 2.39996, r = Math.sqrt(i + 0.4) * 0.82 * stretto; uno(c, cx + Math.cos(a) * r * 1.35, cz + Math.sin(a) * r * 0.8, tinta(c, i), 2 + (i % 3) * 0.12, a, salto); } };
 /** A che punto della sua strada sta il settore (0-1). */
 const vicino = (c: Ctx) => { let u = 0.7, d = Infinity; for (let i = 20; i <= 96; i += 2) { const q = c.via!.getPointAt(i / 100), k = Math.hypot(q.x - c.p.x, q.z - c.p.z); if (k < d) { d = k; u = i / 100; } } return Math.min(0.9, u); };
 const veicolo = (c: Ctx, o: Parameters<typeof mezzo>[0], lampi: [number, number] | null = null, traverso = false) => {
@@ -40,15 +41,15 @@ export const COSE: Record<string, (c: Ctx) => void> = {
   gente: (c) => { const [x, z] = c.posto('gente'); mucchio(c, c.n || 16, x, z); },
   folla: (c) => { const [x, z] = c.posto('gente'); mucchio(c, c.n || 44, x * 0.4, z, 0.1); },
   festa: (c) => { const [x, z] = c.posto('gente'); mucchio(c, c.n || 26, x * 0.6, z, 0.5); },
-  fila: (c) => { const [, z] = c.posto('gente'), n = c.n || 18; for (let i = 0; i < n; i++) uno(c, 10 - (i % 14) * 1.25, z + Math.floor(i / 14) * 1.5 + (i % 2) * 0.25, tinta(c, i), 2.5, -Math.PI / 2); },
+  fila: (c) => { const [, z] = c.posto('gente'), n = c.n || 18; for (let i = 0; i < n; i++) uno(c, 10 - (i % 14) * 1.25, z + Math.floor(i / 14) * 1.5 + (i % 2) * 0.25, tinta(c, i), STATURA.gente, -Math.PI / 2); },
   lite: (c) => { const [x, z] = c.posto('gente'); mucchio(c, 9, x - 3.6, z, 0.3); const suoi = c.colori; c.colori = { primario: c.k('--mappa-folla-1'), secondario: c.k('--mappa-folla-3') }; mucchio(c, 9, x + 3.6, z, 0.3); c.colori = suoi; },
-  sparsi: (c) => { const n = c.n || 14; for (let i = 0; i < n; i++) uno(c, Math.cos(i * 2.4) * (4 + (i % 5) * 1.9), 5 + Math.sin(i * 2.4) * (2 + (i % 4) * 1.3), tinta(c, i), 2.5, i); },
-  polizia: (c) => { const [x, z] = c.posto('gente'); for (let i = 0; i < (c.n || 6); i++) uno(c, x - 3.5 + i * 1.4, z + 2.4, c.k('divisa'), 3); },
-  steward: (c) => { const [x, z] = c.posto('gente'); for (let i = 0; i < (c.n || 6); i++) uno(c, x - 3.5 + i * 1.4, z + 1.8, c.k('gilet'), 3); },
-  tizio: (c) => { const [x, z] = c.posto('cosa'); uno(c, x, z + 2, c.arg ? c.colori.primario : c.k('--magenta'), 3.8, 0, 0.1); },
-  bimbo: (c) => { const [x, z] = c.posto('cosa'); uno(c, x, z + 2.4, c.k('--giallo'), 1.7, 0, 0.2); uno(c, x + 1.3, z + 2.2, c.k('gilet'), 3); },
-  troupe: (c) => { const [x, z] = c.posto('cosa'); uno(c, x, z + 3, c.k('--magenta'), 3, 0.6); uno(c, x + 3, z + 4, c.k('--ciano'), 3, -2.4); oggetto(c, (b) => b.aggiungi(CUBO, c.k('inchiostro'), posa(0, 2.2, 0, 1.5, 1, 0.9)).aggiungi(CONO, c.k('ferro'), posa(0, 0, 0, 1.7, 2.2, 1.7))); },
-  banda: (c) => { const [x, z] = c.posto('gente'); for (let i = 0; i < 12; i++) uno(c, x - 4 + (i % 4) * 2.4, z + Math.floor(i / 4) * 1.7, tinta(c, i + 1), 2.7, 0, 0.3); oggetto(c, (b) => b.aggiungi(TUBO, c.k('--magenta'), posa(0, 1, 0, 3, 1.5, 3)).aggiungi(TUBO, c.k('--bianco'), posa(0, 2.5, 0, 3.1, 0.2, 3.1))); },
+  sparsi: (c) => { const n = c.n || 14; for (let i = 0; i < n; i++) uno(c, Math.cos(i * 2.4) * (4 + (i % 5) * 1.9), 5 + Math.sin(i * 2.4) * (2 + (i % 4) * 1.3), tinta(c, i), STATURA.gente, i); },
+  polizia: (c) => { const [x, z] = c.posto('gente'); for (let i = 0; i < (c.n || 6); i++) uno(c, x - 3.5 + i * 1.4, z + 2.4, c.k('divisa'), STATURA.divisa, 0, 0.04, true); },
+  steward: (c) => { const [x, z] = c.posto('gente'); for (let i = 0; i < (c.n || 6); i++) uno(c, x - 3.5 + i * 1.4, z + 1.8, c.k('gilet'), STATURA.divisa, 0, 0.04, true); },
+  tizio: (c) => { const [x, z] = c.posto('cosa'); uno(c, x, z + 2, c.arg ? c.colori.primario : c.k('--magenta'), STATURA.divisa, 0, 0.1); const s = segnale(); metti(c, s, x, z + 2); s.position.y += STATURA.divisa + 1.2; },
+  bimbo: (c) => { const [x, z] = c.posto('cosa'); uno(c, x, z + 2.4, c.k('--giallo'), STATURA.bimbo, 0, 0.2); uno(c, x + 1.3, z + 2.2, c.k('gilet'), STATURA.divisa, 0, 0.04, true); },
+  troupe: (c) => { const [x, z] = c.posto('cosa'); uno(c, x, z + 3, c.k('--magenta'), STATURA.gente, 0.6); uno(c, x + 3, z + 4, c.k('--ciano'), STATURA.gente, -2.4); oggetto(c, (b) => b.aggiungi(CUBO, c.k('inchiostro'), posa(0, 1.5, 0, 1.1, 0.7, 0.7)).aggiungi(CONO, c.k('ferro'), posa(0, 0, 0, 1.3, 1.6, 1.3))); },
+  banda: (c) => { const [x, z] = c.posto('gente'); for (let i = 0; i < 12; i++) uno(c, x - 4 + (i % 4) * 2.4, z + Math.floor(i / 4) * 1.7, tinta(c, i + 1), STATURA.gente, 0, 0.3); oggetto(c, (b) => b.aggiungi(TUBO, c.k('--magenta'), posa(0, 1, 0, 3, 1.5, 3)).aggiungi(TUBO, c.k('--bianco'), posa(0, 2.5, 0, 3.1, 0.2, 3.1))); },
   // mezzi
   furgone: (c) => { for (let i = 0; i < Math.min(3, c.n || 1); i++) veicolo(c, { l: 7.5, h: 3.3, w: 3.1, corpo: c.k('mezzo'), fascia: c.k('--giallo'), muso: 1.6 }, [1, 4]); },
   grigio: (c) => { veicolo(c, { l: 7, h: 3.4, w: 3, corpo: c.k('cemento-scuro'), fascia: c.k('ferro'), muso: 1.5 }); },
@@ -77,8 +78,8 @@ export const COSE: Record<string, (c: Ctx) => void> = {
     if (c.p.alto) { const f = new Fumo([0, 1, 2].slice(0, Math.ceil((c.n || 5) / 2)).map((i) => ({ dove: [c.p.x * 0.92, 8 + i, c.p.z - 5 + i * 5], largo: 0.7, sale: 8, lato: 2.6, n: 9, colore: c.k('fumo-rosso'), vento: 0.3 })), 13); c.fumi.push(f); c.g.add(f.punti); } },
   telefoni: (c) => { for (let i = 0; i < 16; i++) { const a = c.p.alto ? { x: c.p.x + ((i * 7) % 6) * Math.sign(c.p.x || 1) - 2, y: 7 + (i % 5) * 1.3, z: c.p.z - 9 + i * 1.2 } : { ...c.q(-8 + i, 4 + (i % 4)), y: 3 }; bagliore(c, c.k('--bianco'), a.x, a.y, a.z, 0.7, 0.7); } },
   laser: (c) => { const a = c.q(0, 0), verso = c.p.x > 0 ? -1 : 1; for (const d of [-3, 1, 4]) { const m = new Mesh(new CylinderGeometry(0.09, 0.09, 40, 4).rotateZ(Math.PI / 2), new MeshBasicMaterial({ color: c.k('--tensione-0') })); m.position.set(c.p.x + verso * 20, 6, a.z + d); m.rotation.z = -0.2 * verso; c.g.add(m); } },
-  animali: (c) => { const n = c.n || 1, k = c.arg === 'scuri' && n > 5 ? 0.5 : 1; /* piccioni e storni: piccoli */ oggetto(c, (b) => { for (let i = 0; i < n; i++) { const x = (i % 3) * 1.9 - 1.5, z = Math.floor(i / 3) * 1.7, t = c.arg === 'scuri' ? c.k('legno') : c.k('--bianco'); b.aggiungi(CUBO, t, posa(x * k, 0.6 * k, z * k, 1.5 * k, 0.9 * k, 0.8 * k), 0.14).aggiungi(CUBO, t, posa((x + 0.8) * k, 1.3 * k, z * k, 0.6 * k, 0.8 * k, 0.6 * k), 0.12).aggiungi(CONO, c.k('--mappa-corteo-1'), posa((x + 1.2) * k, 1.4 * k, z * k, 0.5 * k, 0.5 * k, 0.5 * k), 0.06); for (const d of [-0.4, 0.4]) b.aggiungi(CUBO, c.k('--mappa-corteo-1'), posa((x + d) * k, 0, z * k, 0.2 * k, 0.7 * k, 0.2 * k), 0); } }); },
-  tavolo: (c) => { const [x, z] = oggetto(c, (b) => b.aggiungi(CUBO, c.k('--bianco'), posa(0, 1.2, 0, 4.4, 0.3, 2)).aggiungi(CUBO, c.k('ferro'), posa(-1.7, 0, 0, 0.3, 1.2, 1.4), 0.06).aggiungi(CUBO, c.k('ferro'), posa(1.7, 0, 0, 0.3, 1.2, 1.4), 0.06)); uno(c, x - 1.4, z - 1.6, c.k('divisa'), 2.8); uno(c, x + 1.4, z - 1.6, c.colori.primario, 2.8); },
+  animali: (c) => { const n = c.n || 1, k = c.arg === 'scuri' && n > 5 ? 0.35 : 0.65; /* piccioni e storni: piccoli */ oggetto(c, (b) => { for (let i = 0; i < n; i++) { const x = (i % 3) * 1.9 - 1.5, z = Math.floor(i / 3) * 1.7, t = c.arg === 'scuri' ? c.k('legno') : c.k('--bianco'); b.aggiungi(CUBO, t, posa(x * k, 0.6 * k, z * k, 1.5 * k, 0.9 * k, 0.8 * k), 0.14).aggiungi(CUBO, t, posa((x + 0.8) * k, 1.3 * k, z * k, 0.6 * k, 0.8 * k, 0.6 * k), 0.12).aggiungi(CONO, c.k('--mappa-corteo-1'), posa((x + 1.2) * k, 1.4 * k, z * k, 0.5 * k, 0.5 * k, 0.5 * k), 0.06); for (const d of [-0.4, 0.4]) b.aggiungi(CUBO, c.k('--mappa-corteo-1'), posa((x + d) * k, 0, z * k, 0.2 * k, 0.7 * k, 0.2 * k), 0); } }); },
+  tavolo: (c) => { const [x, z] = oggetto(c, (b) => b.aggiungi(CUBO, c.k('--bianco'), posa(0, 1.2, 0, 4.4, 0.3, 2)).aggiungi(CUBO, c.k('ferro'), posa(-1.7, 0, 0, 0.3, 1.2, 1.4), 0.06).aggiungi(CUBO, c.k('ferro'), posa(1.7, 0, 0, 0.3, 1.2, 1.4), 0.06)); uno(c, x - 1.4, z - 1.6, c.k('divisa'), STATURA.divisa, 0, 0.04, true); uno(c, x + 1.4, z - 1.6, c.colori.primario); },
   acqua: (c) => { const [x, z] = c.posto('cosa'), a = c.q(x, z), m = new Mesh(new CylinderGeometry(4.6, 4.6, 0.06, 20), new MeshBasicMaterial({ color: c.k('--ciano'), transparent: true, opacity: 0.7 })); m.position.set(a.x, 0.32, a.z); c.g.add(m); fumo(c, c.k('--bianco'), { n: 12, lato: 1.6, sale: 5, largo: 0.6 }); },
   palloncini: (c) => { const f = new Fumo([{ dove: [c.p.x * 0.6, 4, c.p.z], largo: 7, sale: 16, lato: 1.7, n: 40, colore: c.k('--magenta'), vento: 0.4 }], 21, false, true); c.fumi.push(f); c.g.add(f.punti); },
   cartello: (c) => { oggetto(c, (b) => b.aggiungi(CUBO, c.k('legno'), posa(0, 0, 0, 0.3, 3.4, 0.3), 0.08).aggiungi(CUBO, c.k('--giallo'), posa(0, 3, 0, 4, 1.9, 0.25)).aggiungi(CUBO, c.k('inchiostro'), posa(0, 3.7, 0.16, 3, 0.35, 0.1), 0)); },
