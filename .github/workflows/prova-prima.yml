@@ -4,17 +4,29 @@ on:
     branches: ['claude/project-thread-bjf617']
 jobs:
   app:
-    name: app di prima (provvisorio)
+    name: prova ${{ matrix.api }} ${{ matrix.apk }}
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 36, apk: prima }
+          - { api: 36, apk: dopo }
+          - { api: 34, apk: dopo }
     env:
-      IMMAGINE: system-images;android-36;google_apis;x86_64
+      IMMAGINE: system-images;android-${{ matrix.api }};google_apis;x86_64
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: mkdir -p out && curl -sSfL -o out/app-debug.apk https://github.com/korwarddevteam-stack/vandelfalls/releases/download/apk-debug/vandelfalls.apk
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - if: matrix.apk == 'prima'
+        run: mkdir -p out && curl -sSfL -o out/app-debug.apk https://github.com/korwarddevteam-stack/vandelfalls/releases/download/apk-debug/vandelfalls.apk
+      - if: matrix.apk == 'dopo'
+        run: npm ci && npm run android && (cd android && (./gradlew assembleDebug --no-daemon || (sleep 60; ./gradlew assembleDebug --no-daemon))) && mkdir -p out && cp android/app/build/outputs/apk/debug/app-debug.apk out/
       - name: emulatore
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -25,10 +37,10 @@ jobs:
           echo no | "$STRUMENTI/avdmanager" create avd -n prova -k "$IMMAGINE" -d pixel_6
           mkdir -p out/app
           nohup "$ANDROID_HOME/emulator/emulator" -avd prova -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > out/app/emulatore.log 2>&1 &
+          sleep 60; ls -l /dev/kvm; df -h / | tail -1; "$ANDROID_HOME/platform-tools/adb" devices; cat out/app/emulatore.log
           timeout 600 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
-      - run: ADB="$ANDROID_HOME/platform-tools/adb" node tools/prova-app.mjs out/app-debug.apk --foto out/app --piatta
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: foto-app-prima
-          path: out/app
+      - run: ADB="$ANDROID_HOME/platform-tools/adb" node tools/prova-app.mjs out/app-debug.apk --foto out/app ${{ matrix.apk == 'prima' && '--piatta' || '' }}
+      - if: always()
+        run: |
+          tail -40 out/app/emulatore.log; sudo apt-get install -y imagemagick > /dev/null 2>&1 || true
+          for f in out/app/*.png; do convert "$f" -resize 540x -quality 78 /tmp/f.jpg && echo "FOTO $(basename "$f" .png) $(base64 -w0 /tmp/f.jpg)"; done

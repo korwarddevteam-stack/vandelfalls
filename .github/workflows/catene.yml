@@ -5,6 +5,7 @@ on:
     # la CI lì produceva solo mail «Run failed» (C-030, controllo «modello» sui commit della collaudatrice).
     branches-ignore:
       - 'claude/valmora-collaudo-*'
+      - 'claude/project-thread-bjf617' # PROVVISORIO: si mette a punto l'emulatore in prova-prima.yml
   pull_request:
 jobs:
   # PO-128: i commit che toccano SOLO docs/**, coordination/** o STABILITA.json non fanno girare logica, grafica e apk
@@ -97,9 +98,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle  # PO-195: Maven Central rifiuta a tratti le richieste (429, giro 52021940275): quello che è già sceso non si richiede
       - run: npm ci
       - run: npm run android  # PO-195: lo stesso gioco in 3D del sito (tools/app-android.mjs)
-      - run: ./gradlew assembleDebug --no-daemon
+      - run: ./gradlew assembleDebug --no-daemon || (sleep 60; ./gradlew assembleDebug --no-daemon) || (sleep 120; ./gradlew assembleDebug --no-daemon)
         working-directory: android
       - run: node tools/pacchetto-android.mjs android/app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
@@ -164,9 +166,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle  # PO-195: Maven Central rifiuta a tratti le richieste (429, giro 52021940275): quello che è già sceso non si richiede
       - run: npm ci
       - run: npm run android  # PO-195: lo stesso gioco in 3D del sito (tools/app-android.mjs)
-      - run: ./gradlew bundleRelease --no-daemon
+      - run: ./gradlew bundleRelease --no-daemon || (sleep 60; ./gradlew bundleRelease --no-daemon) || (sleep 120; ./gradlew bundleRelease --no-daemon)
         working-directory: android
       - name: controllo dell'AAB (tools/aab.mjs)
         # PO-145 (D-217): su main (rilascio) il contatto della privacy policy non può essere il segnaposto
