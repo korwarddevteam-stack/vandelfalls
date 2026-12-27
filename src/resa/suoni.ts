@@ -1,14 +1,11 @@
 // I suoni del gioco (PO-175): tutti generati sul momento con Web Audio, nessun file e nessuna rete. Partono al primo tocco
 // (i browser lo chiedono), tacciono con la pagina nascosta e si spengono col tasto. Niente dati di gioco: solo resa.
+// PO-197: nessun sottofondo. Folla, cori, città e ronzio della sala sono stati tolti; di continuo c'è solo la pioggia, quando piove.
 import { creaCaso } from '../logica/caso.ts';
 
 export type Effetto = 'tocco' | 'conferma' | 'posa' | 'radio' | 'urgente' | 'fischio' | 'bene' | 'male' | 'volo';
-/** Quanto si sente ogni fondo, 0-1. */
-export interface Fondo { folla: number; cori: number; citta: number; sala: number; pioggia: number }
 
-const CHIAVE = 'vandelfalls-suoni', VOLUME = 0.7, /** il fondo sta sotto agli effetti */ SOTTO = 0.45, HZ = 22050;
-/** I cori della curva: un motivo inventato di otto battute da mezzo secondo (semitoni, null = pausa). */
-const MOTIVO: (number | null)[] = [0, 0, 3, null, 5, 3, 0, null, 0, 0, 3, null, 2, 0, -2, null];
+const CHIAVE = 'vandelfalls-suoni', VOLUME = 0.7, /** il fondo sta sotto agli effetti */ SOTTO = 0.45;
 
 function rumore(c: BaseAudioContext, secondi: number, seme: number, spento = 0): AudioBuffer {
   const caso = creaCaso(seme), b = c.createBuffer(1, Math.round(secondi * c.sampleRate), c.sampleRate), d = b.getChannelData(0);
@@ -44,52 +41,31 @@ export function componi(c: BaseAudioContext, a: AudioNode, quale: Effetto, t: nu
   else for (const [i, hz] of (quale === 'bene' ? [392, 494, 587, 784] : [392, 349, 294, 220]).entries()) { nota(c, a, t + i * 0.13, hz, i === 3 ? 0.8 : 0.3, 0.17, 'triangle'); nota(c, a, t + i * 0.13, hz / 2, i === 3 ? 0.8 : 0.3, 0.12); }
 }
 
-/** Il coro di una curva, otto secondi che si ripetono: voci un po' stonate fra loro, tamburo e un po' di eco. */
-export async function coro(): Promise<AudioBuffer> {
-  const giri = 2, L = MOTIVO.length * 0.5, c = new OfflineAudioContext(1, giri * L * HZ, HZ), eco = c.createConvolver(), dentro = volume(c, 1), caso = creaCaso(175); eco.buffer = rumore(c, 1.3, 7, 3);
-  dentro.connect(volume(c, 0.5)).connect(c.destination); dentro.connect(eco).connect(volume(c, 0.35)).connect(c.destination);
-  const forme = [[520, 5, 1], [950, 7, 0.6], [2300, 6, 0.14]].map(([hz, q, v]) => { const f = filtro(c, 'bandpass', hz!, q!); f.connect(volume(c, v!)).connect(dentro); return f; });
-  for (let g = 0; g < giri; g++) MOTIVO.forEach((semi, i) => {
-    const t = g * L + i * 0.5; if (i % 2 === 0 || i % 8 === 7) nota(c, dentro, t, 105, 0.22, 0.75, 'sine', 48);
-    if (semi === null) return;
-    for (let k = 0; k < 9; k++) {
-      const o = c.createOscillator(), v = volume(c, 0), qui = t + caso.numero() * 0.06; o.type = 'sawtooth'; o.frequency.value = 147 * 2 ** ((semi + (k % 3 === 2 ? 12 : 0)) / 12) * (0.985 + caso.numero() * 0.03);
-      v.gain.setValueAtTime(0, qui); v.gain.linearRampToValueAtTime(0.1, qui + 0.07); v.gain.setValueAtTime(0.1, qui + 0.3); v.gain.linearRampToValueAtTime(0, qui + 0.5); for (const f of forme) v.connect(f); o.connect(v); o.start(qui); o.stop(qui + 0.52);
-    }
-  });
-  const due = await c.startRendering(), uno = c.createBuffer(1, L * HZ, HZ); uno.copyToChannel(due.getChannelData(0).subarray(L * HZ), 0); return uno; // il secondo giro porta già la coda del primo
-}
-
 const leggi = () => { try { return localStorage.getItem(CHIAVE) !== 'no'; } catch { return true; } };
-let acceso = leggi(), ctx: AudioContext | null = null, uscita: GainNode | null = null, voci: Record<keyof Fondo, GainNode> | null = null, voluto: Fondo = { folla: 0, cori: 0, citta: 0, sala: 0, pioggia: 0 };
+let acceso = leggi(), ctx: AudioContext | null = null, uscita: GainNode | null = null, pioggia: GainNode | null = null, quanta = 0;
 
-function fondi(c: AudioContext, a: AudioNode): Record<keyof Fondo, GainNode> {
-  const giro = (b: AudioBuffer) => { const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.start(); return s; }, g = { folla: volume(c, 0), cori: volume(c, 0), citta: volume(c, 0), sala: volume(c, 0), pioggia: volume(c, 0) };
-  for (const x of Object.values(g)) x.connect(a);
-  const brusio = giro(rumore(c, 5.3, 3)), onda = c.createOscillator(), quanto = volume(c, 0.35), gonfia = volume(c, 1); onda.frequency.value = 0.13; onda.connect(quanto).connect(gonfia.gain); onda.start();
-  brusio.connect(filtro(c, 'bandpass', 620, 0.8)).connect(gonfia).connect(g.folla); brusio.connect(filtro(c, 'bandpass', 1300, 1.2)).connect(volume(c, 0.5)).connect(gonfia);
-  giro(rumore(c, 6.1, 5)).connect(filtro(c, 'lowpass', 170)).connect(volume(c, 1.6)).connect(g.citta);
-  const ronzio = c.createOscillator(); ronzio.frequency.value = 98; ronzio.connect(volume(c, 0.08)).connect(g.sala); ronzio.start(); giro(rumore(c, 4.7, 11)).connect(filtro(c, 'bandpass', 2600, 0.6)).connect(volume(c, 0.05)).connect(g.sala);
-  giro(rumore(c, 5.7, 17)).connect(filtro(c, 'highpass', 1500)).connect(volume(c, 1.3)).connect(g.pioggia);
-  void coro().then((b) => giro(b).connect(filtro(c, 'lowpass', 2600)).connect(g.cori)).catch(() => { /* senza coro resta il brusio */ });
+/** L'unico suono continuo del gioco: la pioggia, muta finché non piove. */
+export function avviaPioggia(c: BaseAudioContext, a: AudioNode): GainNode {
+  const g = volume(c, 0), s = c.createBufferSource(); s.buffer = rumore(c, 5.7, 17); s.loop = true; s.connect(filtro(c, 'highpass', 1500)).connect(volume(c, 1.3)).connect(g).connect(a); s.start();
   return g;
 }
 function regola() {
-  if (!ctx || !voci || !uscita) return; const t = ctx.currentTime;
+  if (!ctx || !pioggia || !uscita) return; const t = ctx.currentTime;
   uscita.gain.setTargetAtTime(acceso ? VOLUME : 0, t, 0.05);
-  for (const k of Object.keys(voci) as (keyof Fondo)[]) voci[k].gain.setTargetAtTime(voluto[k] * SOTTO, t, 0.6);
+  pioggia.gain.setTargetAtTime(quanta * SOTTO, t, 0.6);
 }
 function sveglia() {
   if (!acceso || document.hidden) return;
   try {
-    if (!ctx) { ctx = new AudioContext(); uscita = volume(ctx, 0); const freno = ctx.createDynamicsCompressor(); freno.threshold.value = -9; freno.ratio.value = 6; uscita.connect(freno).connect(ctx.destination); voci = fondi(ctx, uscita); }
+    if (!ctx) { ctx = new AudioContext(); uscita = volume(ctx, 0); const freno = ctx.createDynamicsCompressor(); freno.threshold.value = -9; freno.ratio.value = 6; uscita.connect(freno).connect(ctx.destination); pioggia = avviaPioggia(ctx, uscita); }
     if (ctx.state !== 'running') void ctx.resume();
     regola();
   } catch { ctx = null; } // senza audio il gioco resta uguale
 }
 
 export function suona(quale: Effetto) { if (acceso && ctx && uscita && !document.hidden) componi(ctx, uscita, quale, ctx.currentTime + 0.01); }
-export function sottofondo(f: Fondo) { voluto = f; regola(); }
+/** Quanto piove nella scena, 0-1. */
+export function piove(q: number) { quanta = q; regola(); }
 export const suoniAccesi = () => acceso;
 export function accendiSuoni(si: boolean) { acceso = si; try { localStorage.setItem(CHIAVE, si ? 'si' : 'no'); } catch { /* vale per questa volta */ } if (si) sveglia(); else regola(); }
 

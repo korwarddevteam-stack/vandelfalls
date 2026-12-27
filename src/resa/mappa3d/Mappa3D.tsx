@@ -19,8 +19,8 @@ import { Mondo } from './mondo.ts';
 import { piantaDi } from './pianta.ts';
 import { luceDi, scenaDi, type Vista3D } from './regia.ts';
 import { TastoSchermo } from '../TastoSchermo.tsx';
-import { suona, suoniAccesi, sottofondo } from '../suoni.ts';
-import { effettoDi, fondoDi, type Istante } from './sonoro.ts';
+import { piove, suona, suoniAccesi } from '../suoni.ts';
+import { effettoDi, pioggiaDi, type Istante } from './sonoro.ts';
 
 const PAROLE = ['calma', 'tranquilla', 'mossa', 'tesa', 'molto tesa', 'critica'];
 const fermo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -115,10 +115,10 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
     const chi = `${vista.film ? 'film' : ''}|${p.m.id}|${ondata}|${storia ? '' : 'guida'}`, n = storia?.scelte.length ?? 0, mosso = !fermo() && pronta && capitolo.current.chi === chi, racconta = mosso && !vista.film && (storia ? n === capitolo.current.n + 1 : !!vista.scena); capitolo.current = { chi, n };
     mondo.current?.imposta({ racconta, vivo: mosso, parla: !!vista.parla && !fermo(), tempo, momento, scena: JSON.parse(scena), folla, livelli, accesi: p.accesi ?? [], scelto: p.scelto, presenze: p.presenze ?? null, cortina: !!vista.cortina, film: !!vista.film, cose: JSON.parse(cose), chi: vista.chi, umore: vista.umore, umoreVice: vista.umoreVice, spento: vista.spento ?? 0, festa: !!vista.festa }); ridis.current();
   }, [stato]);
-  // Che cosa si sente (PO-175): il fondo segue la scena, gli effetti i cambi di schermata
-  const istante = useRef<Istante | null>(null), fondo = JSON.stringify(fondoDi(ripresa, folla, tempo));
-  useEffect(() => { sottofondo(JSON.parse(fondo)); }, [fondo]);
-  useEffect(() => () => sottofondo({ folla: 0, cori: 0, citta: 0, sala: 0, pioggia: 0 }), []);
+  // Che cosa si sente (PO-175): gli effetti seguono i cambi di schermata, la pioggia il tempo
+  const istante = useRef<Istante | null>(null), pioggia = pioggiaDi(ripresa, tempo);
+  useEffect(() => { piove(pioggia); }, [pioggia]);
+  useEffect(() => () => piove(0), []);
   useEffect(() => {
     const casa = palco.current?.parentElement; if (!casa) return;
     const ora = { schermata: casa.dataset.schermata ?? '', chiamata: aperta?.id ?? '', urgente: !!casa.querySelector('.scena .timbro'), ripresa, umore: vista.umore ?? '' }, quale = effettoDi(istante.current, ora);
