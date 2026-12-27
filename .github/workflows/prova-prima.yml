@@ -5,19 +5,20 @@ on:
 concurrency: { group: prova, cancel-in-progress: true }
 jobs:
   app:
-    name: prova ${{ matrix.gpu }} ${{ matrix.punti }}
+    name: prova ${{ matrix.apk }} ${{ matrix.gpu }} ${{ matrix.larghezza }} ${{ matrix.giro }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
+        gpu: [swiftshader_indirect, lavapipe]
+        larghezza: [360, 375, 412]
+        giro: [1, 2]
+        apk: [dopo]
         include:
-          - { api: 36, apk: dopo, gpu: swiftshader_indirect, punti: 2 }
-          - { api: 36, apk: dopo, gpu: swangle_indirect, punti: 2 }
-          - { api: 36, apk: dopo, gpu: lavapipe, punti: 2 }
-          - { api: 36, apk: dopo, gpu: swiftshader_indirect, punti: 1 }
+          - { apk: prima, gpu: swiftshader_indirect, larghezza: '360,375,412', giro: 1 }
     env:
-      IMMAGINE: system-images;android-${{ matrix.api }};google_apis;x86_64
+      IMMAGINE: system-images;android-36;google_apis;x86_64
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -42,7 +43,7 @@ jobs:
           nohup "$ANDROID_HOME/emulator/emulator" -avd prova -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${{ matrix.gpu }} -memory 4096 -cores 4 > out/app/emulatore.log 2>&1 &
           sleep 60; ls -l /dev/kvm; df -h / | tail -1; "$ANDROID_HOME/platform-tools/adb" devices; cat out/app/emulatore.log
           timeout 600 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
-      - run: ADB="$ANDROID_HOME/platform-tools/adb" node tools/prova-app.mjs out/app-debug.apk --foto out/app --punti ${{ matrix.punti }} ${{ matrix.apk == 'prima' && '--piatta' || '' }}
+      - run: ADB="$ANDROID_HOME/platform-tools/adb" node tools/prova-app.mjs out/app-debug.apk --foto out/app --larghezze ${{ matrix.larghezza }} ${{ matrix.apk == 'prima' && '--piatta' || '' }}
       - if: always()
         run: |
           tail -40 out/app/emulatore.log; sudo apt-get install -y imagemagick > /dev/null 2>&1 || true
