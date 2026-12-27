@@ -1,12 +1,12 @@
-// Folla della mappa aerea secondo gli eventi dell'ondata (S-11, PO-046): nessun dato nuovo, solo
+// Folla della città secondo gli eventi dell'ondata (S-11, PO-046): nessun dato nuovo, solo
 // m.ondate[n].eventi (tipo + settore).
 // - ondata di partita (eventi «curva»): spalti pieni, strade vuote;
 // - prima della partita: spalti a metà, cortei solo sulle strade con un evento di gente in strada;
 // - dopo la partita (evento «deflusso», o l'ondata dopo quella di partita): spalti che si svuotano e
 //   cortei che escono dallo stadio.
 // Rosso C11F01: come prima, corteo fisso sulla prima strada e spalti sempre pieni.
-import { spento } from '../../interruttori.ts';
-import type { Missione } from '../../logica/tipi.ts';
+import { spento } from '../interruttori.ts';
+import type { Missione } from '../logica/tipi.ts';
 
 export type Spalti = 'pieni' | 'arrivo' | 'deflusso' | 'vuoti';
 export interface Corteo { settore: string; verso: 'entra' | 'esce'; /** C-021: club dei tifosi dell'evento (dati), se c'è */ club?: string; /** D-141: il verso scritto nei dati, se c'è */ dato?: string }
@@ -42,14 +42,3 @@ export function follaDellOndata(m: Missione, n: number): Folla {
     });
   return { spalti: senzaCurve ? 'vuoti' : dopo ? 'deflusso' : 'arrivo', cortei, club };
 }
-
-/** C21-01: i token dei colori del corteo quando non si sa di chi sia: la stessa famiglia di grigi della folla. Prima era
- *  un arancio (--mappa-corteo-1) a ΔE 8 dal Cinderwick: la gente «neutra» sembrava del Cinderwick. Rosso C49C01. */
-export const neutroCorteo = (): [string, string] => (spento('C49C01') ? ['--mappa-corteo-1', '--mappa-corteo-2'] : ['--mappa-folla-2', '--mappa-folla-3']);
-
-/** C27-01: il corteo della chiamata va nello stesso verso del corteo dell'ondata sulla sua strada (D-127); senza corteo
- *  dell'ondata, come prima: via dallo stadio solo a partita finita. Rosso C74D01: solo la partita, come prima. */
-export const esceDinamica = (f: Folla, settore: string): boolean => {
-  const c = spento('C74D01') ? undefined : f.cortei.find((x) => x.settore === settore);
-  return c ? c.verso === 'esce' : f.spalti === 'deflusso';
-};

@@ -5,7 +5,7 @@ import type { InCorso } from '../../logica/missione.ts';
 import type { Missione } from '../../logica/tipi.ts';
 import type { ChiInSala } from './sala3d.ts';
 import type { Umore } from './personaggi.ts';
-import type { Folla } from '../mappa/folla.ts';
+import type { Folla } from '../folla.ts';
 import type { Cose } from './comparse.ts';
 import { battutaDi } from './copione.ts';
 

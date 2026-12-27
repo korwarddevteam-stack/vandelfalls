@@ -1,7 +1,7 @@
 // Prova 3D (PO-171): lo stadio. Catino a gradoni con le curve dei colori dei club (D-086), tribuna coperta sul lato lontano,
 // prato, porte, torri faro. I posti a sedere servono anche alla folla (gente3d.ts).
 import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, ConeGeometry, DoubleSide, Group, InstancedMesh, Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping, ShaderMaterial, SRGBColorSpace, type Matrix4 } from 'three';
-import { token } from '../mappa/sfondo.ts';
+import { token } from '../token.ts';
 import { CUBO, TUBO } from './citta3d.ts';
 import { giro, STADIO } from './luoghi.ts';
 import { col, Costruttore, fumetto, posa } from './materiali.ts';

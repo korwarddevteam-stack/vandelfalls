@@ -8,7 +8,7 @@ import type { FineStagione } from '../../logica/epilogo.ts';
 import type { EsitoMissione } from '../../logica/missione.ts';
 import { ondataDecisiva } from '../../logica/sconfitta.ts';
 import type { Missione } from '../../logica/tipi.ts';
-import { t, genereAttuale } from '../dati.ts';
+import { t } from '../dati.ts';
 import { Icona } from '../icone.tsx';
 import { spento } from '../../interruttori.ts';
 import { tono } from '../partita.ts';
@@ -16,13 +16,12 @@ import { sezioniBilancio } from './Bilancio.tsx';
 import { Passi } from './Passi.tsx';
 import { PassoFineStagione } from './Epilogo.tsx';
 import { Stelle } from '../stelle.tsx';
-import { VignettaEsito } from '../vignette-gioco.tsx';
 import { Sfida } from '../stemma.tsx';
 import { due, Testata } from './Fumetto.tsx';
 
 export function Verbale(p: { fiducia?: ReactNode; m: Missione; esito: EsitoMissione; risultato: Risultato; migliore: boolean; rigioca: () => void; citta: () => void; prossimo?: () => void; riparti?: { n: number; vai: () => void } | null; home?: () => void;
   /** D-164: riepilogo della stagione appena chiusa (ultimo episodio di e12, e24); D-161: apre l'epilogo dopo l'ultimo episodio */
-  fineStagione?: FineStagione | null; epilogo?: () => void; /** PO-178 C: gli obiettivi presi, solo nel 3D */ obiettivi?: ReactNode }) {
+  fineStagione?: FineStagione | null; epilogo?: () => void; /** PO-178 C: gli obiettivi presi */ obiettivi?: ReactNode }) {
   const [passo, setPasso] = useState(0);
   const [condivisione, setCondivisione] = useState<string | null>(null);
   // PO-074: testo + link al gioco, dal pannello del telefono o copiato negli appunti
@@ -35,13 +34,8 @@ export function Verbale(p: { fiducia?: ReactNode; m: Missione; esito: EsitoMissi
   const esito = (
     <>
       <div className={`scheda verbale${p.risultato.fallita && !spento('C41V06') ? ` fallita${spento('C185V01') ? '' : ' compatta'}` : ''}`}>
-        <div className="vignetta-cornice">
-          <VignettaEsito m={p.m} tono={p.risultato.fallita ? 'fallita' : tono(p.m, p.esito.esito)} genere={genereAttuale() === 'f' ? 'f' : 'm'} />
-          {spento('C42S01') && <Sfida m={p.m} />}
-        </div>
-        {/* C18-08: la sfida sulla riga delle stelle, a soli stemmi (il nome del club resta nell'etichetta dello stemma):
-            sopra la vignetta i nomi dei club stavano sui busti. Rosso C42S01: sopra la vignetta, come prima. */}
-        {spento('C42S01') ? <Stelle n={p.risultato.stelle} /> : <div className="riga stelle-sfida"><Stelle n={p.risultato.stelle} /><Sfida m={p.m} /></div>}
+        {/* C18-08: la sfida sulla riga delle stelle, a soli stemmi (il nome del club resta nell'etichetta dello stemma) */}
+        <div className="riga stelle-sfida"><Stelle n={p.risultato.stelle} /><Sfida m={p.m} /></div>
         <p>{t(p.esito.esito.verbale)}</p>
       </div>
       {p.risultato.fallita

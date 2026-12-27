@@ -1,8 +1,8 @@
 // Unità che «vola» dal vassoio al settore quando la schieri (D-066): solo decorazione, il conteggio
 // sulla mappa cambia subito. Con «riduci movimento» non parte (MotionConfig la salta).
 import { motion } from 'motion/react';
-import { iconaRisorsa } from '../icone.tsx';
-import { Figura } from '../ritratti.tsx';
+import { iconaRisorsa } from './icone.tsx';
+import { Figura } from './ritratti.tsx';
 
 export interface Volo { id: number; risorsa: string; da: { x: number; y: number }; a: { x: number; y: number } }
 

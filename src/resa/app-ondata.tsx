@@ -4,44 +4,33 @@ import type { ReactNode } from 'react';
 import { spento } from '../interruttori.ts';
 import { apriPausa, arrivi, senzaUnita, spostabili } from '../logica/mossa.ts';
 import { comePrima } from '../logica/ripeti.ts';
-import { chiamateAperte, chiudiOndata, disponibili, inCampo, rispondi, schiera, settoriAmmessi, type InCorso } from '../logica/missione.ts';
-import { pieno } from '../logica/regole.ts';
+import { chiamateAperte, chiudiOndata, disponibili, rispondi, schiera, settoriConPosto, type InCorso } from '../logica/missione.ts';
 import { bisogni, cheCedono, perUrgenza } from '../logica/urgenze.ts';
 import type { MossaApp } from './mossa-ui.tsx';
 import type { Disposizione, Missione, Opzione } from '../logica/tipi.ts';
 import { sospendi, valida, type InSospeso } from '../logica/sospesa.ts';
 import type { Salvataggio } from '../salvataggi/salvataggio.ts';
 import { dichiarate, t, testoSe } from './dati.ts';
-import type { MappaProps } from './mappa/Mappa.tsx';
-import { segniDi, type Segno } from './mappa/segni.ts';
+import type { MappaProps } from './mappa3d/props.ts';
+import { segniDi, type Segno } from './segni.ts';
 import { faseDi, infoOndata } from './partita.ts';
 import { Chiamata, Chiusura, type UltimaMossa } from './schermate/Ondata.tsx';
 import { MandaQui } from './schermate/MandaQui.tsx';
-import { RigaRegola } from './schermate/Regola.tsx';
 import { Schieramento, usate } from './schermate/Schieramento.tsx';
-import { valeDoppio } from './serve.ts';
 
 export type TestataApp = { etichetta: string; titolo: string; info?: string | null };
 export type ScenaApp = { nome: string; testata: TestataApp | null; mappa: Omit<MappaProps, 'm'> | null; corpo: ReactNode };
 export type ContestoOndata = {
   m: Missione; ic: InCorso; titolo: ReactNode; /** PO-194: l'ultima mossa, a chiamate finite */ mossa: MossaApp | null;
-  bozza: Disposizione; scelta: string | null; avviso: string | null; riepilogoAperto: boolean; annulla: (() => void) | null;
-  setScelta: (r: string | null) => void; setAvviso: (a: string | null) => void; setRiepilogoAperto: (aperto: boolean) => void;
-  /** PO-187: nel 3D «scelta» è il posto della mappa, non l'unità in mano */
-  perPosto: boolean;
+  bozza: Disposizione; /** PO-187: il posto della mappa dove vanno le unità */ scelta: string | null; riepilogoAperto: boolean; annulla: (() => void) | null;
+  setScelta: (r: string | null) => void; setRiepilogoAperto: (aperto: boolean) => void;
   cambiaBozza: (d: Disposizione) => void; vola: (risorsa: string, settore: string) => void; mostraSegni: (xs: Segno[]) => void;
   setEco: (o: Opzione) => void; sospesa: { current: InSospeso | null }; icOra: () => InCorso | null;
   conIc: (ic: InCorso | null, extra?: Partial<Salvataggio>) => unknown; alRapporto: () => void;
 };
 
-export const libera = (m: Missione, ic: InCorso, d: Disposizione, preferita: string | null) => {
-  const disp = disponibili(m, ic);
-  const ok = (r: string) => (disp[r] ?? 0) - usate(d, r) > 0;
-  return preferita && ok(preferita) ? preferita : Object.keys(disp).find(ok) ?? null;
-};
-
 export function scenaOndata(cx: ContestoOndata): ScenaApp {
-  const { m, ic, bozza, scelta, avviso, icOra, conIc, vola } = cx;
+  const { m, ic, bozza, scelta, icOra, conIc, vola } = cx;
   let mappa: Omit<MappaProps, 'm'> | null = null;
   let corpo: ReactNode;
   const f = faseDi(m, ic);
@@ -50,53 +39,28 @@ export function scenaOndata(cx: ContestoOndata): ScenaApp {
   const cosa = f.tipo === 'chiamata' ? f.imprevisto ? 'imprevisto' : `chiamata ${f.numero}/${f.totale}` : f.tipo === 'chiusura' ? 'in corso' : 'schieramento';
   const testata = { etichetta: `Ondata ${ic.ondata}/${m.ondate.length} · ${cosa}`, titolo: f.tipo === 'schieramento' && ondata?.titolo ? t(ondata.titolo) : t(m.titolo), info: infoOndata(m, ic.ondata, testoSe) };
   if (f.tipo === 'schieramento') {
-    // C-010 C09-04: l'unità scelta resta scelta anche quando è finita (prima si passava in silenzio alla
-    // successiva e un tocco metteva uno steward al posto di una squadra); se è finita, avviso.
-    // Interruttore rosso C10S04: torna il cambio automatico.
     // PO-193: dove arriva il pericolo si vede prima di schierare, e si parte dal posto più urgente. Rosso C193U01: niente, come prima.
     const pericoli = spento('C193U01') ? null : bisogni(m, ic, bozza, dichiarate);
-    const posto = cx.perPosto && !spento('C187P01') ? m.mappa.settori.find((s) => s.id === scelta)?.id ?? (pericoli ? perUrgenza(pericoli)[0]! : m.mappa.settori[0]!.id) : null;
-    const sel = posto ? null : spento('C10S04') || !scelta ? libera(m, ic, bozza, scelta) : scelta;
-    const metti = (r: string, settore: string) => {
-      if ((disponibili(m, ic)[r] ?? 0) - usate(bozza, r) <= 0) {
-        cx.setAvviso(`${t(`risorsa.${r}`)}: finite. Tocca un'altra unità nel vassoio.`);
-        return;
-      }
-      // Interruttore rosso C09S01: si accetta la risorsa ovunque (difetto: transenne sugli spalti).
-      if (!spento('C09S01') && !settoriAmmessi(m, r).includes(settore)) {
-        cx.setAvviso(`${t(`risorsa.${r}`)}: in «${t(`settore.${settore}`)}» non hanno effetto, qui non si montano.`);
-        return;
-      }
-      if (pieno(m, inCampo(ic, bozza), settore)) { cx.setAvviso(`${t(`settore.${settore}`)}. ${t('regola.qui.massimo')}.`); return; } // PO-192
-      cx.setAvviso(null);
-      const d = structuredClone(bozza);
-      d[r] = { ...(d[r] ?? {}), [settore]: (d[r]?.[settore] ?? 0) + 1 };
-      cx.cambiaBozza(d); if (!posto) cx.setScelta(spento('C10S04') ? libera(m, ic, d, r) : r); vola(r, settore);
+    // PO-187: si sceglie prima il posto, poi quante unità mandarci (MandaQui.tsx)
+    const posto = m.mappa.settori.find((s) => s.id === scelta)?.id ?? (pericoli ? perUrgenza(pericoli)[0]! : m.mappa.settori[0]!.id);
+    const metti = (r: string) => { // «+» si tocca solo dove l'unità serve e ce n'è ancora; qui si ricontrolla (doppio tocco)
+      if ((disponibili(m, ic)[r] ?? 0) - usate(bozza, r) <= 0 || !settoriConPosto(m, ic, bozza, r).includes(posto)) return;
+      cx.cambiaBozza({ ...bozza, [r]: { ...bozza[r], [posto]: (bozza[r]?.[posto] ?? 0) + 1 } }); vola(r, posto);
     };
+    const togli = (r: string) => cx.cambiaBozza({ ...bozza, [r]: { ...bozza[r], [posto]: Math.max(0, (bozza[r]?.[posto] ?? 0) - 1) } });
+    const chiusa = cx.riepilogoAperto;
     mappa = {
-      tensione: ic.tensione, presenze: bozza, fisse: spento('C09S02') ? null : ic.fisse,
-      bisogni: posto ? pericoli : null, doppi: cx.riepilogoAperto ? [] : valeDoppio(m, sel),
-      vietati: sel && m.mappa.risorse[sel]?.fissa ? m.mappa.settori.map((x) => x.id).filter((x) => !settoriAmmessi(m, sel).includes(x)) : [],
+      tensione: ic.tensione, presenze: bozza, fisse: spento('C09S02') ? null : ic.fisse, bisogni: pericoli, accesi: chiusa ? [] : [posto], scelto: chiusa ? null : posto,
+      // Sulla mappa si tocca un posto (o le unità che ci sono) per aprirlo: niente si toglie per sbaglio.
       // C15-06: col riepilogo aperto la mappa è solo da guardare. Rosso C34R01: resta toccabile, come prima.
-      ...(cx.riepilogoAperto && !spento('C34R01') ? {} : {
-        onSettore: (s: string) => sel && metti(sel, s),
-        // PO-054: il tocco su una pastiglia ritira UNA unità di quella risorsa da quel settore. Rosso C46R01: le ritira tutte.
-        onTogli: (r: string, s: string) => cx.cambiaBozza({ ...bozza, [r]: { ...bozza[r], [s]: spento('C46R01') ? 0 : Math.max(0, (bozza[r]?.[s] ?? 0) - 1) } }),
-      }),
+      ...(chiusa && !spento('C34R01') ? {} : { onSettore: cx.setScelta, onTogli: (_r: string, s: string) => cx.setScelta(s) }),
     };
-    const togli = (r: string, s: string) => cx.cambiaBozza({ ...bozza, [r]: { ...bozza[r], [s]: Math.max(0, (bozza[r]?.[s] ?? 0) - 1) } });
-    const vai = (s: string) => { cx.setScelta(s); cx.setAvviso(null); };
-    // Sulla mappa si tocca un posto (o le unità che ci sono) per aprirlo: niente si toglie per sbaglio
-    if (posto) mappa = { ...mappa, accesi: cx.riepilogoAperto ? [] : [posto], scelto: cx.riepilogoAperto ? null : posto, ...(mappa.onSettore ? { onSettore: vai, onTogli: (_r: string, s: string) => vai(s) } : {}) };
     // PO-181: solo a schieramento vuoto e senza mosse da annullare. Rosso C180R01: niente.
     const prima = spento('C180R01') || cx.annulla || Object.keys(bozza).some((r) => usate(bozza, r) > 0) ? null : comePrima(m, ic);
-    corpo = <Schieramento pericoli={pericoli ? perUrgenza(pericoli).filter((k) => !pericoli[k]!.regge && pericoli[k]!.pericolo !== 'calmo') : []} regola={!posto && <RigaRegola m={m} ic={ic} d={bozza} posto={null} />} posto={posto && <MandaQui bisogno={pericoli?.[posto] ?? null} m={m} ic={ic} d={bozza} posto={posto} vai={vai} metti={(r) => metti(r, posto)} togli={(r) => togli(r, posto)} />} ripeti={prima ? () => { cx.setAvviso(null); cx.cambiaBozza(prima); } : null} riepilogoAperto={cx.setRiepilogoAperto} m={m} ic={ic} d={bozza} scelta={sel} avviso={avviso} scegli={(r) => { cx.setScelta(r); cx.setAvviso(null); }} metti={metti} azzera={() => cx.cambiaBozza({})} annulla={cx.annulla}
-      conferma={() => { cx.setAvviso(null); const ora = icOra(); if (ora && !ora.disposizione && ora.ondata === ic.ondata) conIc(schiera(m, ora, bozza)); }} />;
+    corpo = <Schieramento pericoli={pericoli ? perUrgenza(pericoli).filter((k) => !pericoli[k]!.regge && pericoli[k]!.pericolo !== 'calmo') : []} posto={<MandaQui bisogno={pericoli?.[posto] ?? null} m={m} ic={ic} d={bozza} posto={posto} vai={cx.setScelta} metti={metti} togli={togli} />} ripeti={prima ? () => cx.cambiaBozza(prima) : null} riepilogoAperto={cx.setRiepilogoAperto} m={m} ic={ic} d={bozza} azzera={() => cx.cambiaBozza({})} annulla={cx.annulla}
+      conferma={() => { const ora = icOra(); if (ora && !ora.disposizione && ora.ondata === ic.ondata) conIc(schiera(m, ora, bozza)); }} />;
   } else if (f.tipo === 'chiamata') {
-    mappa = { tensione: ic.tensione, presenze: ic.disposizione, fisse: spento('C09S02') ? null : ic.fisse, accesi: f.chiamata.settore ? [f.chiamata.settore] : [], citato: f.chiamata.settore,
-      // PO-152 (D-241, idea A): in chiamata la mappa è la fonte: un settore toccato apre la sua scheda di stato. Rosso C241M01:
-      // mappa disattivata, come prima.
-      ...(spento('C241M01') ? {} : { schede: true }) };
+    mappa = { tensione: ic.tensione, presenze: ic.disposizione, fisse: spento('C09S02') ? null : ic.fisse, accesi: f.chiamata.settore ? [f.chiamata.settore] : [], citato: f.chiamata.settore };
     const conferma = (o: string) => {
         const ora = icOra();
         if (!spento('C05R01') && (!ora || !chiamateAperte(m, ora).some((c) => c.id === f.chiamata.id))) return; // già risposta

@@ -60,8 +60,6 @@
   "fonte.centrale_radio": "Centrale radio",
   "fonte.voci_in_rete": "Voci in rete",
   "gioco.titolo": "Vandel Falls – Cortina di fumo",
-  "home.didascalia": "Sala operativa · stasera si gioca",
-  "citta.striscia": "La città · stasera si gioca",
   "home.obiettivo": "Tieni la città calma nei giorni di partita.",
   "home.premessa": "Sei il responsabile ad interim dell'ordine pubblico di Vandel Falls. Malvasi, il tuo vice, scommette su quanto duri.",
   "home.premessa@f": "Sei la responsabile ad interim dell'ordine pubblico di Vandel Falls. Malvasi, il tuo vice, scommette su quanto duri.",
@@ -162,10 +160,6 @@
   "guida.2@f": "La nuova responsabile dell'ordine pubblico, «ad interim». Il tuo predecessore è stato rimosso in fretta e nessuno voleva il posto. Il vice ha visto passare tre come te e scommette su quanto durerai.",
   "guida.3.t": "Cosa gestisci",
   "guida.3": "Derby, tifoserie ospiti, notti di coppa. E ogni tanto la città: concerti, cortei, scioperi, emergenze. 36 episodi in tre stagioni, e una storia che lega tutto.",
-  "guida.4.t": "Prima della partita",
-  "guida.4": "Leggi il briefing: le fonti non dicono tutte il vero. Poi schieri squadre, steward e mediatore sui settori della mappa.",
-  "guida.5.t": "Durante",
-  "guida.5": "L'episodio va a ondate. Arrivano chiamate: scegli una risposta e sotto ogni opzione vedi cosa costa. Un settore scoperto si scalda. La fiducia è il sostegno di comando, club e comune: sale e scende con le tue scelte. «Urgente!»: le unità in quel settore non bastano, scegli come intervenire. «Regge»: il settore tiene comunque, qualunque cosa rispondi.",
   "guida.6.t": "Il verdetto",
   "guida.6": "Tensione bassa: due stelle. Tensione bassa e fiducia alta: tre. Se perdi, riparti dall'ultima ondata da cui puoi ancora vincere, o da capo. Il verbale ti dice cosa ti ha aiutato e cosa ti ha penalizzato.",
   "risposta.decidi": "Confermi la risposta?",
@@ -239,5 +233,7 @@
   "dimezza_di.sosta": "delle auto in sosta",
   "dimezza_di.traffico": "del traffico",
   "dimezza.furgone": "un furgone sospetto",
-  "dimezza.arrivo": "un arrivo di tifosi"
+  "dimezza.arrivo": "un arrivo di tifosi",
+  "senza3d.titolo": "Il 3D non parte",
+  "senza3d.testo": "Vandel Falls si gioca in 3D, ma questo telefono o questo browser non riesce a mostrarlo. Prova ad aggiornare il browser, oppure apri il gioco su un altro dispositivo. La partita salvata resta qui."
 }

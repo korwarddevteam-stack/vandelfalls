@@ -1,9 +1,9 @@
 // Conseguenza visibile subito (PO-085, D-112 punto 3): dopo una risposta, sul settore toccato compare per un attimo
 // il segno dell'effetto. ▲/▼ per pressione e tensione (su = peggio, giù = meglio), la squadra che parte o torna.
 // Niente numeri (D-055): solo verso e tipo. Rosso C39E01: nessun segno.
-import { spento } from '../../interruttori.ts';
-import type { InCorso } from '../../logica/missione.ts';
-import type { Chiamata, Opzione } from '../../logica/tipi.ts';
+import { spento } from '../interruttori.ts';
+import type { InCorso } from '../logica/missione.ts';
+import type { Chiamata, Opzione } from '../logica/tipi.ts';
 
 export interface Segno { settore: string; tipo: 'pressione' | 'tensione' | 'squadra'; verso: 'su' | 'giu' }
 

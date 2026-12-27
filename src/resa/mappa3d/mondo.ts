@@ -6,7 +6,7 @@ import {
   RingGeometry, Scene, ShaderMaterial, SphereGeometry, Vector3, WebGLRenderer, type Material,
 } from 'three';
 import type { Disposizione } from '../../logica/tipi.ts';
-import type { Folla } from '../mappa/folla.ts';
+import type { Folla } from '../folla.ts';
 import { Attori } from './attori.ts';
 import { costruisciCitta, type Citta } from './citta3d.ts';
 import { Fumo } from './fumo3d.ts';

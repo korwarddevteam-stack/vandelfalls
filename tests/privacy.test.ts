@@ -20,7 +20,7 @@ const g = globalThis as Record<string, unknown>;
 afterEach(() => { for (const x of ['C145H01', 'C145T01', 'C145W01', 'C268P01']) delete g[`__NO_${x}`]; });
 const niente = () => {};
 const ICONA = /<link rel="icon" type="image\/png" href="data:image\/png;base64,[A-Za-z0-9+/=]+">/; // C54-03: l'icona dentro la pagina
-const home = () => renderToStaticMarkup(createElement(Titolo, { puoRiprendere: false, nuova: niente, riprendi: niente, crediti: niente, privacy: niente, sal: null, importata: niente }));
+const home = () => renderToStaticMarkup(createElement(Titolo, { puoRiprendere: false, nuova: niente, riprendi: niente, crediti: niente, guida: niente, privacy: niente, sal: null, importata: niente }));
 const decodifica = (s: string) => s.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&#x27;', "'").replaceAll('&#39;', "'").replaceAll('&amp;', '&');
 /** Paragrafi dentro [data-privacy-testo], come testo. */
 const paragrafi = (html: string) => {

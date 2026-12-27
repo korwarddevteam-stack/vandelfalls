@@ -5,7 +5,7 @@ import {
   BackSide, BufferAttribute, BufferGeometry, Color, DataTexture, Group, Matrix3, Matrix4, Mesh, MeshBasicMaterial, MeshToonMaterial, NearestFilter,
   RedFormat, type Material,
 } from 'three';
-import { token } from '../mappa/sfondo.ts';
+import { token } from '../token.ts';
 
 export const col = (nome: string) => new Color(token(nome.startsWith('--') ? nome : `--tre-${nome}`));
 
