@@ -66,6 +66,7 @@ Stati dei lotti: PROPOSTO / IN CORSO / CHIUSO.
 - Criterio d'uscita: controllo copyright a 0; build offline verificata; 0 errori di console nelle schermate principali; AAB caricato dal PO nel test chiuso; requisiti Play letti e datati in docs/RILASCIO.md.
 
 ---
+- Partita di calcio vera, persone e oggetti a misura (PO-200, PO-201, PO-202): nella 0.86.0 del 27/12/2026.
 - Schieramento in evidenza, testi brevi, sottofondo tolto (PO-197, PO-198, PO-199): nella 0.85.0 del 27/12/2026.
 - Solo 3D (PO-196, D-321): nella 0.84.0 del 27/12/2026, una sola build per sito e app.
 - App Android in 3D (PO-195): nella 0.83.0 del 27/12/2026, APK e AAB uguali alla build del sito. Prima del test chiuso resta la prova su un telefono vero.
@@ -75,6 +76,7 @@ La più recente in alto. Hash = commit di main dopo la promozione (catena comple
 
 | Versione | Data (UTC) | Hash main | Contenuto | Misura principale | Stato |
 |---|---|---|---|---|---|
+| 0.86.0 | 2026-12-27 | b4ac831 | La partita è una partita di calcio: divise coi numeri, portieri, pallone vero, gioco con passaggi, tiri e parate; nessuno più grande degli spettatori; oggetti e striscioni che sono quello che dice il testo (PO-200, PO-201, PO-202, D-329…D-333) | 36 episodi interi a 375 px (2459 schermate) e tutti a 360, 412 e 1575 px fino allo schieramento: 0 problemi; e01, e16, e21, e23 interi anche a 360 e 412; 656 test; catene governo, logica e grafica verdi in locale | pubblicata: Cloudflare fc10be7c, ritorno e4b09b68 (0.85.0); da provare su un telefono vero |
 | 0.85.0 | 2026-12-27 | c4ea82a5 | Schieramento in evidenza: città in ombra, ogni posto acceso col colore di come sta, unità in carte; testi brevi e intro da 11 a 8 schermate; via il sottofondo (PO-197, PO-198, PO-199, D-323…D-328) | 36 episodi a 360, 375, 412 e 1575 px fino allo schieramento: 144 misure, 0 problemi; e01 intero alle quattro larghezze ed e02 a 360 e 1575; sottofondo di e01 da −21,5…−35,1 dBFS a silenzio; catene governo, logica e grafica verdi in locale; giro su GitHub in coda alla pubblicazione | pubblicata: Cloudflare e4b09b68, 23 file su 23 uguali alla build, ritorno e0ac3ac9 (0.84.0) |
 | 0.84.0 | 2026-12-27 | 5b091c22 | Il gioco è solo in 3D: via mappa piatta, «Mappa di prima», vignette e seconda build; avviso dove il 3D non parte; il secondo episodio di fila si riapre col suo film (PO-196, D-321) | build da 4,1 a 3,2 MB; 8 episodi misurati, 0 problemi (e01 a 360, 375, 412 e 1575 px); catene governo, logica e grafica verdi in locale; giro su GitHub in coda alla pubblicazione | pubblicata: Cloudflare e0ac3ac9, ritorno c375cff8 (0.82.0) |
 | 0.83.0 | 2026-12-27 | b6a0aa99 | L'app Android è lo stesso gioco in 3D del sito (PO-195, D-320, D-322) | APK e AAB: 35 file su 35 uguali alla build del sito (l'APK di prima è rosso); APK giocato su emulatore Android 16 senza rete a 360, 375 e 412 px fino al primo schieramento; giro completo su GitHub verde 13/13 (52116412281) | su main, APK di prova nella release «apk-debug»; il sito non cambia e resta alla 0.82.0; fluidità su un telefono vero da provare |

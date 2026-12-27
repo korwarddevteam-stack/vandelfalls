@@ -5,7 +5,7 @@ import type { InCorso } from '../../logica/missione.ts';
 import type { Missione } from '../../logica/tipi.ts';
 import type { ChiInSala } from './sala3d.ts';
 import type { Umore } from './personaggi.ts';
-import type { Folla } from '../folla.ts';
+import { follaDellOndata, type Folla } from '../folla.ts';
 import type { Cose } from './comparse.ts';
 import { battutaDi } from './copione.ts';
 
@@ -129,7 +129,7 @@ const STACCHI: Record<string, string> = {
  *  del primo fatto dell'ondata; a partita in corso, lo stadio. */
 export function staccoDi(m: Missione, n: number): Quadro[] {
   const primo = m.ondate[n - 1]?.eventi[0], settore = primo && primo.tipo !== 'curva' ? primo.settore : 'stadio';
-  const ripresa = m.id === 'e01' ? (n === 1 ? 'citta' : n === 2 ? 'stadio' : 'incrocio') : settore;
+  const ripresa = m.id === 'e01' ? (n === 1 ? 'citta' : n === 2 ? 'campo' : 'incrocio') : settore === 'stadio' && follaDellOndata(m, n).spalti === 'pieni' ? 'campo' : settore; // PO-200: si gioca, e si vede
   // Il posto non resta vuoto (PO-174): la gente e i mezzi del primo fatto dell'ondata in quel posto, senza il fatto stesso
   const fatto = m.id === 'e01' ? undefined : m.ondate[n - 1]?.chiamate?.find((c) => c.settore === ripresa && ATTESA.test(battutaDi(m.id, c.id)?.prima ?? ''));
   const cose = STACCHI[`${m.id}.${n}`]?.split(' ') ?? (fatto ? battutaDi(m.id, fatto.id)!.prima.split(/\s+/).filter((x) => ATTESA.test(x) && !x.includes('@')) : []);

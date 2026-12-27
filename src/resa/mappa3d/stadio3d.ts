@@ -2,6 +2,7 @@
 // prato, porte, torri faro. I posti a sedere servono anche alla folla (gente3d.ts).
 import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, ConeGeometry, DoubleSide, Group, InstancedMesh, Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping, ShaderMaterial, SRGBColorSpace, type Matrix4 } from 'three';
 import { token } from '../token.ts';
+import { CAMPO } from './calcio.ts';
 import { CUBO, TUBO } from './citta3d.ts';
 import { giro, STADIO } from './luoghi.ts';
 import { col, Costruttore, fumetto, posa } from './materiali.ts';
@@ -48,15 +49,18 @@ function catino(club: { sx: ClubDueColori; dx: ClubDueColori }): Mesh {
   return m;
 }
 
+/** Il prato con le righe di un campo vero, in proporzione: aree, dischetti, lunette, cerchio, angoli (calcio.ts gioca sulle stesse misure). */
 function prato(): Mesh {
-  const c = document.createElement('canvas'); c.width = 768; c.height = 480; const f = c.getContext('2d')!;
-  for (let i = 0; i < 12; i++) { f.fillStyle = token(i % 2 ? '--mappa-prato-1' : '--mappa-prato-2'); f.fillRect(i * 64, 0, 64, 480); }
-  f.strokeStyle = f.fillStyle = token('--bianco'); f.lineWidth = 5; f.strokeRect(24, 20, 720, 440);
-  f.beginPath(); f.moveTo(384, 20); f.lineTo(384, 460); f.moveTo(454, 240); f.arc(384, 240, 70, 0, 7); f.stroke();
-  for (const x of [24, 644]) f.strokeRect(x, 130, 100, 220);
-  for (const x of [24, 704]) f.strokeRect(x, 190, 40, 100);
-  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 4;
-  const m = new Mesh(new PlaneGeometry(41, 25.6).rotateX(-Math.PI / 2).translate(0, 0.28, 0), fumetto({ map: t })); m.receiveShadow = true;
+  const k = 36, c = document.createElement('canvas'), X = 41, Z = 25.6; c.width = X * k; c.height = Math.round(Z * k); const f = c.getContext('2d')!, px = (x: number) => (x + X / 2) * k, pz = (z: number) => (z + Z / 2) * k, { lungo: L, largo: W, area, areaLarga, piccola, piccolaLarga } = CAMPO;
+  for (let i = 0; i < 16; i++) { f.fillStyle = token(i % 2 ? '--mappa-prato-1' : '--mappa-prato-2'); f.fillRect((i * c.width) / 16, 0, c.width / 16 + 1, c.height); }
+  f.strokeStyle = f.fillStyle = token('--bianco'); f.lineWidth = 5; const riga = (x: number, z: number, w: number, h: number) => f.strokeRect(px(x), pz(z), w * k, h * k), arco = (x: number, z: number, r: number, da: number, a: number) => { f.beginPath(); f.arc(px(x), pz(z), r * k, da, a); f.stroke(); }, punto = (x: number, z: number) => { f.beginPath(); f.arc(px(x), pz(z), 6, 0, 7); f.fill(); };
+  riga(-L, -W, 2 * L, 2 * W); riga(0, -W, 0, 2 * W); arco(0, 0, 1.68 * 1.6, 0, 7); punto(0, 0);
+  for (const s of [-1, 1]) {
+    const A = area * 1.9, B = piccola * 1.9, dischetto = A * 0.667, r = 2.69, apre = Math.acos((A - dischetto) / r); riga(s < 0 ? -L : L - A, -areaLarga, A, 2 * areaLarga); riga(s < 0 ? -L : L - B, -piccolaLarga, B, 2 * piccolaLarga); punto(s * (L - dischetto), 0);
+    arco(s * (L - dischetto), 0, r, (s < 0 ? 0 : Math.PI) - apre, (s < 0 ? 0 : Math.PI) + apre); for (const z of [-1, 1]) arco(s * L, z * W, 0.6, s < 0 ? (z < 0 ? 0 : -Math.PI / 2) : z < 0 ? Math.PI / 2 : Math.PI, s < 0 ? (z < 0 ? Math.PI / 2 : 0) : z < 0 ? Math.PI : Math.PI * 1.5);
+  }
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8;
+  const m = new Mesh(new PlaneGeometry(X, Z).rotateX(-Math.PI / 2).translate(0, 0.28, 0), fumetto({ map: t })); m.receiveShadow = true;
   return m;
 }
 
@@ -114,11 +118,11 @@ export function costruisciStadio(club: { sx: ClubDueColori; dx: ClubDueColori })
   // porte
   const maglie = new MeshBasicMaterial({ map: rete(), transparent: true, opacity: 0.55, side: DoubleSide, depthWrite: false, alphaTest: 0.05 });
   for (const s of [-1, 1]) {
-    const dietro = new Mesh(new PlaneGeometry(4.5, 2.7), maglie); dietro.position.set(s * 20.3, 1.35, 0); dietro.rotation.set(0, Math.PI / 2, 0); const sopra = new Mesh(new PlaneGeometry(1.2, 4.5), maglie); sopra.position.set(s * 19.75, 2.55, 0); sopra.rotation.x = -Math.PI / 2; gruppo.add(dietro, sopra);
-    for (const z of [-12.6, 12.6]) c.aggiungi(CUBO, col('--giallo'), posa(s * 19.7, 0.3, z, 0.1, 1.5, 0.1), 0.05).aggiungi(CUBO, col('--magenta'), posa(s * 19.4, 1.4, z, 0.6, 0.4, 0.06), 0.03); // bandierine
+    const dietro = new Mesh(new PlaneGeometry(CAMPO.porta * 2 + 0.1, 2.7), maglie); dietro.position.set(s * 20.3, 1.35, 0); dietro.rotation.set(0, Math.PI / 2, 0); const sopra = new Mesh(new PlaneGeometry(1.2, CAMPO.porta * 2 + 0.1), maglie); sopra.position.set(s * 19.75, 2.75, 0); sopra.rotation.x = -Math.PI / 2; gruppo.add(dietro, sopra); for (const z of [-CAMPO.porta, CAMPO.porta]) { const fianco = new Mesh(new PlaneGeometry(1.1, 2.6), maglie); fianco.position.set(s * 19.75, 1.3, z); gruppo.add(fianco); }
+    for (const z of [-11.73, 11.73]) c.aggiungi(CUBO, col('--giallo'), posa(s * 19.2, 0.3, z, 0.1, 1.5, 0.1), 0.05).aggiungi(CUBO, col('--magenta'), posa(s * 18.9, 1.4, z, 0.6, 0.4, 0.06), 0.03); // bandierine
     c.aggiungi(CUBO, chiaro, posa(s * 7, 0.3, -14.1, 6, 1.5, 1.2), 0.1).aggiungi(CUBO, s < 0 ? club.sx.primario : club.dx.primario, posa(s * 7, 1.8, -13.9, 6.4, 0.2, 1.8), 0.08); // panchine
-    for (const z of [-2.2, 2.2]) c.aggiungi(CUBO, col('--bianco'), posa(s * 19.2, 0.2, z, 0.3, 2.3, 0.3), 0.08);
-    c.aggiungi(CUBO, col('--bianco'), posa(s * 19.2, 2.4, 0, 0.3, 0.3, 4.7), 0.08);
+    for (const z of [-CAMPO.porta, CAMPO.porta]) c.aggiungi(CUBO, col('--bianco'), posa(s * 19.2, 0.2, z, 0.24, 2.6, 0.24), 0.07);
+    c.aggiungi(CUBO, col('--bianco'), posa(s * 19.2, 2.75, 0, 0.24, 0.24, CAMPO.porta * 2 + 0.24), 0.07);
   }
   // ingressi sul piazzale: tornelli e pensilina
   for (let i = -3; i <= 3; i++) c.aggiungi(CUBO, col('--giallo'), posa(i * 2.6, 0, STADIO.B + 4.6, 0.7, 1.7, 2), 0.14);

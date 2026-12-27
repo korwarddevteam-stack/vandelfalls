@@ -33,17 +33,17 @@ export function terreno(x: number, z: number): number {
   return Math.max(colle(104, 24, 50, 25), colle(100, -62, 42, 21));
 }
 
-export interface Ripresa { centro: [number, number, number]; raggio: number; az: number; el: number }
+export interface Ripresa { centro: [number, number, number]; raggio: number; az: number; el: number; /** teleobiettivo: apertura in gradi, più stretta della solita. Si guarda da più lontano e chi sta davanti non sembra più grande di chi sta dietro (PO-201) */ tele?: number }
 /** Le inquadrature: centro, quanto spazio attorno (raggio), da che parte e da che altezza. */
 export const RIPRESE = {
   tutto: { centro: [0, 0, 25], raggio: 49, az: 0, el: 0.86 },
-  curva_cinderwick: { centro: [-26, 8, 1], raggio: 17, az: 0.75, el: 0.5 },
-  curva_larkspire: { centro: [26, 8, 1], raggio: 17, az: -0.75, el: 0.5 },
+  curva_cinderwick: { centro: [-26, 8, 1], raggio: 17, az: 0.75, el: 0.5, tele: 26 },
+  curva_larkspire: { centro: [26, 8, 1], raggio: 17, az: -0.75, el: 0.5, tele: 26 },
   piazzale: { centro: [0, 2, 38], raggio: 17, az: 0.3, el: 0.55 },
   strada_cinderwick: { centro: [-42, 2, 57], raggio: 17, az: 0.55, el: 0.48 },
   strada_larkspire: { centro: [42, 2, 57], raggio: 17, az: -0.55, el: 0.48 },
-  tribuna: { centro: [0, 11, -20], raggio: 15, az: 0.15, el: 0.42 },
-  campo: { centro: [0, 4, 0], raggio: 31, az: -0.35, el: 0.6 },
+  tribuna: { centro: [0, 9.4, -19.5], raggio: 15.5, az: 0.15, el: 0.42, tele: 26 },
+  /** PO-200: come in televisione, dalla tribuna; la camera segue il pallone (mondo.ts) */ campo: { centro: [0, 0.5, 0.6], raggio: 13.5, az: -0.12, el: 0.8, tele: 26 },
   incrocio: { centro: [6, 1, 56], raggio: 23, az: -0.2, el: 0.62 },
   // sala operativa (sala3d.ts): di fronte, sul vice, dalla porta
   sala: { centro: [0, 32.05, 112], raggio: 1.75, az: 0.02, el: 0.1 },

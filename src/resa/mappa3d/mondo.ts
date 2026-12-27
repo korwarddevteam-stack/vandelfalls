@@ -10,7 +10,8 @@ import type { Folla } from '../folla.ts';
 import { Attori } from './attori.ts';
 import { costruisciCitta, type Citta } from './citta3d.ts';
 import { Fumo } from './fumo3d.ts';
-import { Corteo, Partita, Spalti } from './gente3d.ts';
+import { Partita } from './calciatori3d.ts';
+import { Corteo, Spalti } from './gente3d.ts';
 import { Comparse, type Cose } from './comparse.ts';
 import { RIPRESE, VIE, type Ripresa } from './luoghi.ts';
 import { Sala, type ChiInSala } from './sala3d.ts';
@@ -45,7 +46,7 @@ export class Mondo {
   readonly #volta: ShaderMaterial; #citta: Citta; #stadio: Stadio3D; #spalti: Spalti; #partita: Partita; #cortei: Record<string, Corteo>; #scorta: Corteo; #attori: Attori; #comparse: Comparse; readonly #pianta: Pianta;
   #camini: Fumo; #fumogeni: Fumo; #cortina: Fumo; #api: Fumo; #segni: Record<string, Segno> = {}; #tribuna: Mesh; readonly #sala = new Sala(); #vita: Vita;
   #stato: StatoMondo | null = null; #firma = ''; #firme: Record<string, string> = {}; #fumoA = 0; #foschia = 0; readonly #precipita = new Precipita(); readonly #traffico = new Traffico(); #vive = false; #eraFilm = true; #W = 1; #H = 1; #libero: Riquadro = { x: 0, y: 0, w: 1, h: 1 };
-  #ora: Ripresa = RIPRESE.tutto; #da: Ripresa = RIPRESE.tutto; #a: Ripresa = RIPRESE.tutto; #k = 1; #giro = 0; #alza = 0; #zoom = 1; #deriva = 0;
+  #ora: Ripresa = RIPRESE.tutto; #da: Ripresa = RIPRESE.tutto; #a: Ripresa = RIPRESE.tutto; #k = 1; #coni = 0; #giro = 0; #alza = 0; #zoom = 1; #deriva = 0; #segue = 0; // PO-200: quanto la camera è andata dietro al pallone
   readonly #fermo: boolean; #luce = { sole: 1, cielo: 1 }; #scuro = 0; #acceso = 0; // PO-198: quanto è scura la città (0-1) e da quanti secondi si accendono i posti
   #versoSala = false; #nebbia = new Fog(0, 1, 2); #cupola: Mesh; #t = 0; #lenti = 0; #qualita: number;
 
@@ -81,7 +82,7 @@ export class Mondo {
     this.#fari.position.set(0, 34, 0);
     this.#tribuna = this.#fascio(4, 26); this.#tribuna.position.set(0, 9, -21); (this.#tribuna.material as ShaderMaterial).uniforms.uTinta!.value = col('--giallo');
     this.#cupola = new Mesh(new SphereGeometry(400, 24, 16), this.#volta); this.#cupola.frustumCulled = false; this.#cupola.renderOrder = -1; this.#scena.fog = this.#nebbia;
-    this.#scena.add(this.#cupola, this.#sole, this.#cielo, this.#fari, this.#tribuna, this.#citta.gruppo, this.#stadio.gruppo, ...this.#spalti.lista, ...this.#partita.lista,
+    this.#scena.add(this.#cupola, this.#sole, this.#cielo, this.#fari, this.#tribuna, this.#citta.gruppo, this.#stadio.gruppo, ...this.#spalti.lista, this.#partita.gruppo,
       ...Object.values(this.#cortei).flatMap((x) => x.lista), ...this.#scorta.lista, this.#attori.gruppo, this.#comparse.gruppo, costruisciLuoghi(pianta), this.#sala.gruppo, this.#precipita.maglia, this.#traffico.gruppo, this.#camini.punti, this.#fumogeni.punti, this.#cortina.punti, this.#api.punti, ...this.#vita.lista);
     for (const [id, p] of Object.entries(pianta.posti)) {
       const curva = p.alto, anello = new Mesh(new RingGeometry(curva ? 5 : 6.4, curva ? 6.4 : 8, 40).rotateX(-Math.PI / 2), new MeshBasicMaterial({ transparent: true, opacity: 0.85, depthWrite: false, side: DoubleSide, depthTest: !curva }));
@@ -126,14 +127,14 @@ export class Mondo {
     this.#foschia = aria.foschia; comuni.uBagnato.value = aria.bagnato; comuni.uBianco.value = aria.bianco; this.#precipita.tempo(s.tempo ?? 'sereno', notte, GENTE[leggero]!);
     this.#traffico.apri(s.scena.corteo === 'cammina' && !s.scena.incrocio && !s.scena.pullman && stradaLibera(this.#pianta, { cortei: s.folla.cortei.map((x) => x.settore), accesi: s.accesi, cose: s.cose, presenze: s.film ? null : s.presenze }), notte); this.#traffico.muovi(this.#t);
     this.#volta.uniforms.uAstro!.value = c('sole'); this.#volta.uniforms.uNotte!.value = notte ? 1 : 0; (this.#volta.uniforms.uDa!.value as Vector3).set(...(notte ? [0.55, 0.3, -1] : [-0.75, 0.16, -1]) as [number, number, number]);
-    this.#fari.color = col('--mappa-faro'); this.#fari.intensity = 95 * l.fari; this.#stadio.coni.opacity = 0.05 * l.fari; this.#stadio.notte(l.fari > 0); this.#stadio.lampade.color = l.fari ? col('--mappa-faro') : col('cemento-scuro');
+    this.#fari.color = col('--mappa-faro'); this.#fari.intensity = 95 * l.fari; this.#coni = 0.05 * l.fari; this.#sfumaConi(); this.#stadio.notte(l.fari > 0); this.#stadio.lampade.color = l.fari ? col('--mappa-faro') : col('cemento-scuro');
     this.#citta.finestre.color = col('finestra').lerp(col('inchiostro'), 1 - l.vetri); comuni.uSole.value = notte ? 0.4 : 1; comuni.uOrlo.value.copy(c('cielo-basso')).multiplyScalar(notte ? 0.5 : 0.35);
     const lume = s.momento === 1 ? 0 : via; this.#citta.arredo.pozze.opacity = 0.6 * lume; this.#citta.arredo.aloni.opacity = 0.55 * lume; this.#citta.arredo.bulbi.color = col(lume > 0.2 ? 'lampione' : 'cemento');
     const velo = notte ? new Color(0.62, 0.62, 0.86) : new Color(1, 0.94, 0.88); this.#camini.luce(velo); this.#cortina.luce(velo); this.#fumogeni.luce(new Color(1, 1, 1));
     const sc = s.scena, f = s.folla.spalti, quota = f === 'pieni' ? 1 : f === 'arrivo' ? 0.5 : f === 'deflusso' ? 0.24 : 0, vivo = f === 'pieni' ? 0.34 : 0.1;
     this.#spalti.imposta(quota * GENTE[leggero]!, { sx: vivo * (1 + sc.fumo * 0.4 + (sc.capo ? 0.6 : 0)), dx: vivo * (sc.striscione ? 1.7 : 1) });
     (this.#spalti.maglie.dx.material as Material & { color: Color }).color = sc.buio ? new Color(0.16, 0.16, 0.26) : new Color(1, 1, 1);
-    this.#partita.gente.visible = this.#partita.palla.visible = f === 'pieni'; this.#vita.scena({ pieni: f === 'pieni' && !sc.buio, festa: !!s.festa, notte });
+    this.#partita.gruppo.visible = f === 'pieni' || (f === 'deflusso' && !sc.gioco); /* al fischio finale le squadre sono ancora lì */ this.#vita.scena({ pieni: f === 'pieni' && !sc.buio, festa: !!s.festa, notte });
     for (const [id, k] of Object.entries(this.#cortei)) k.visibile(s.film && s.momento === 1 && this.#pianta.id === 'e01' ? true : s.folla.cortei.some((x) => x.settore === id));
     this.#scorta.visibile(sc.corteo === 'scortato' && !!this.#cortei.strada_cinderwick?.gente.visible);
     this.#fumoA = [0, 0.35, 0.62, 1][sc.fumo] ?? 0; if (!racconta) this.#fumogeni.quanto.value = this.#fumoA; this.#fumogeni.punti.visible = this.#fumogeni.quanto.value + this.#fumoA > 0; this.#tribuna.visible = sc.tribuna; this.#api.punti.visible = sc.api === 'sciame' || sc.api === 'ammainato';
@@ -162,7 +163,7 @@ export class Mondo {
   /** Inquadratura nuova: ci si arriva volando, o di scatto. */
   inquadra(nome: string, scatto: boolean): boolean {
     const dentro = nome.startsWith('sala') || nome === 'bar', stacco = dentro !== this.#versoSala; scatto ||= stacco; // fra città e sala mai in volo: la camera attraverserebbe la stanza
-    const r = this.#pianta.riprese[nome] ?? this.#pianta.riprese.tutto!; this.#giro = this.#alza = 0; this.#zoom = 1; this.#deriva = 0;
+    const r = this.#pianta.riprese[nome] ?? this.#pianta.riprese.tutto!; this.#giro = this.#alza = this.#segue = 0; this.#zoom = 1; this.#deriva = 0;
     this.#camini.punti.visible = !this.#pianta.posti[nome]?.buca?.startsWith('dietro'); // dietro lo stadio le ciminiere sono addosso alla camera
     this.#versoSala = dentro; if (this.#versoSala) this.#sala.posto(nome === 'bar'); this.#sala.gruppo.visible ||= this.#versoSala;
     if (scatto) { this.#ora = this.#da = this.#a = r; this.#k = 1; this.#sala.gruppo.visible = this.#versoSala; } else { this.#da = this.#ora; this.#a = r; this.#k = 0; }
@@ -173,19 +174,21 @@ export class Mondo {
   ruota(dx: number, dy: number) { this.#giro = Math.max(-0.75, Math.min(0.75, this.#giro - dx * 0.006)); this.#alza = Math.max(-0.35, Math.min(0.4, this.#alza + dy * 0.004)); this.#camera(); }
   ingrandisci(k: number) { this.#zoom = Math.max(0.55, Math.min(1.35, this.#zoom / k)); this.#camera(); }
 
+  /** Col teleobiettivo la camera sta fuori dai coni dei fari: guardarci attraverso schiarirebbe tutto. */
+  #sfumaConi() { this.#stadio.coni.opacity = this.#coni * Math.max(0, Math.min(1, ((this.#ora.tele ?? CAMPO) - 26) / (CAMPO - 26))); }
   #camera() {
     const e = this.#k < 0.5 ? 4 * this.#k ** 3 : 1 - (-2 * this.#k + 2) ** 3 / 2, m = (a: number, b: number) => a + (b - a) * e, { x, y, w, h } = this.#libero;
     const d = this.#da, a = this.#a;
-    this.#ora = { centro: [m(d.centro[0], a.centro[0]), m(d.centro[1], a.centro[1]), m(d.centro[2], a.centro[2])], raggio: m(d.raggio, a.raggio), az: m(d.az, a.az), el: m(d.el, a.el) };
-    const o = this.#ora, tan = Math.tan((CAMPO * Math.PI) / 360), mezzo = Math.atan(tan * (Math.min(w, h * 1.12) / this.#H)), dist = (o.raggio * this.#zoom) / Math.sin(mezzo);
-    const az = o.az + this.#giro + this.#deriva, el = Math.max(0.06, Math.min(1.35, o.el + this.#alza)), c = new Vector3(...o.centro);
-    this.#cam.aspect = this.#W / this.#H; this.#cam.setViewOffset(this.#W, this.#H, this.#W / 2 - (x + w / 2), this.#H / 2 - (y + h / 2), this.#W, this.#H);
+    this.#ora = { centro: [m(d.centro[0], a.centro[0]), m(d.centro[1], a.centro[1]), m(d.centro[2], a.centro[2])], raggio: m(d.raggio, a.raggio), az: m(d.az, a.az), el: m(d.el, a.el), tele: m(d.tele ?? CAMPO, a.tele ?? CAMPO) };
+    const o = this.#ora, tan = Math.tan(((o.tele ?? CAMPO) * Math.PI) / 360), mezzo = Math.atan(tan * (Math.min(w, h * 1.12) / this.#H)), dist = (o.raggio * this.#zoom) / Math.sin(mezzo);
+    const az = o.az + this.#giro + this.#deriva, el = Math.max(0.06, Math.min(1.35, o.el + this.#alza)), c = new Vector3(o.centro[0] + this.#segue, o.centro[1], o.centro[2]);
+    this.#cam.fov = o.tele ?? CAMPO; this.#cam.aspect = this.#W / this.#H; this.#cam.setViewOffset(this.#W, this.#H, this.#W / 2 - (x + w / 2), this.#H / 2 - (y + h / 2), this.#W, this.#H);
     this.#cam.position.set(c.x + dist * Math.sin(az) * Math.cos(el), c.y + dist * Math.sin(el), c.z + dist * Math.cos(az) * Math.cos(el)); this.#cam.lookAt(c); this.#cam.updateProjectionMatrix(); this.#cam.updateMatrixWorld();
     // La foschia parte dietro a quello che si guarda: da vicino e da lontano il soggetto resta nitido
     const largo = o.raggio < 6 ? 130 : 0, q = this.#foschia; this.#nebbia.near = dist + largo + 45 - 60 * q; this.#nebbia.far = dist + largo + 260 - 165 * q; this.#precipita.centro(o.centro[0], o.centro[2]); this.#cupola.position.copy(this.#cam.position);
     // Da vicino la colonna di luce si abbassa a un bordo che segna il posto senza coprire la scena
     const vicino = Math.max(0.12, Math.min(1, (o.raggio - 18) / 26)); for (const { fascio } of Object.values(this.#segni)) fascio.scale.y = vicino;
-    const punto = (this.#H * this.#r.getPixelRatio()) / (2 * tan); this.#camini.misura.value = this.#fumogeni.misura.value = this.#cortina.misura.value = this.#api.misura.value = this.#vita.misura.value = punto; for (const x of this.#comparse.fumi) x.misura.value = punto; comuni.uPunto.value = 3 * this.#r.getPixelRatio();
+    this.#sfumaConi(); const punto = (this.#H * this.#r.getPixelRatio()) / (2 * tan); this.#camini.misura.value = this.#fumogeni.misura.value = this.#cortina.misura.value = this.#api.misura.value = this.#vita.misura.value = punto; for (const x of this.#comparse.fumi) x.misura.value = punto; comuni.uPunto.value = 3 * this.#r.getPixelRatio();
   }
   /** Dove cade un settore sullo schermo, in pixel della tela, con l'inquadratura «tutto» o con quella di adesso. */
   dove(id: string): { x: number; y: number } {
@@ -205,12 +208,13 @@ export class Mondo {
     const s = this.#stato; if (!s) return;
     this.#t += dt; comuni.uTempo.value = this.#t;
     if (this.#k < 1) { this.#k = Math.min(1, this.#k + dt / 1.15); this.#camera(); if (this.#k === 1) this.#sala.gruppo.visible = this.#versoSala; }
+    else if (vivo && this.#a === this.#pianta.riprese.campo) { const verso = s.scena.gioco ? this.#partita.calcio.palla.x * 0.6 : 0; this.#segue += (verso - this.#segue) * Math.min(1, dt * 1.1); this.#camera(); }
     else if (vivo && this.#a !== this.#pianta.riprese.tutto && this.#a !== this.#pianta.riprese.panorama) { this.#deriva = Math.sin(this.#t * 0.22) * (this.#versoSala ? 0.05 : 0.09); this.#camera(); }
     const esce = s.momento === 3, fermo = s.scena.corteo === 'fermo'; this.#scorta.muovi(dt, 0.2, 0.84, esce ? -1 : 1, 1); this.#comparse.muovi(this.#t, dt);
     for (const [id, k] of Object.entries(this.#cortei)) { const via = s.folla.cortei.find((x) => x.settore === id)?.verso === 'esce' || (this.#pianta.id === 'e01' && esce), sta = fermo && id === 'strada_cinderwick'; k.muovi(dt, 0.04, sta ? 0.71 : 0.9, via ? -1 : 1, sta ? 0 : 1); }
     { const f = this.#fumogeni, d = this.#fumoA - f.quanto.value; if (d) { f.quanto.value += Math.sign(d) * Math.min(Math.abs(d), dt / 2.4); f.punti.visible = f.quanto.value > 0; } }
     const vive = this.#attori.vivi || this.#comparse.vive; if (vive || this.#vive) this.#r.shadowMap.needsUpdate = !vive || leggero === 0; this.#vive = vive;
-    this.#traffico.muovi(this.#t); this.#partita.muovi(this.#t, s.scena.gioco); this.#stadio.muovi(this.#t); this.#attori.muovi(this.#t, dt); this.#sala.muovi(this.#t);
+    this.#traffico.muovi(this.#t); this.#partita.muovi(this.#t, dt, s.scena.gioco); this.#stadio.muovi(this.#t); this.#attori.muovi(this.#t, dt); this.#sala.muovi(this.#t);
     for (const [id, { anello }] of Object.entries(this.#segni)) anello.scale.setScalar(s.accesi.includes(id) && vivo ? (s.scelto === id ? 1.15 : 1) + 0.16 * (0.5 + 0.5 * Math.sin(this.#t * 4)) : s.scelto === id ? 1.2 : 1);
     this.#tattica(s, dt, vivo && !this.#fermo);
   }
