@@ -1,9 +1,9 @@
-// Guardiano della prova 3D (PO-171, D-287): gioca un episodio in Chromium sulla build di prova (VALMORA_3D=1 → dist-3d) e in
+// Guardiano della scena 3D (PO-171, D-287): gioca un episodio in Chromium sulla build del gioco (dist) e in
 // ogni schermata misura quello che serve per giocare col dito: niente scorrimento laterale, pulsanti da almeno 44 px, cartelli
 // staccati e dentro lo spazio libero, ogni settore con un quadrato di 44 px tutto suo, pulsante principale in vista, scena
 // disegnata, nessun errore in console. Non misura i fotogrammi al secondo: qui non c'è una scheda grafica vera.
-// L'episodio 1 si gioca da partita nuova, gli altri dalla città con un salvataggio di prova (come tools/foto-bozze.mjs).
-// Uso: node tools/misura-3d.mjs [--episodio e01] [--build dist-3d] [--larghezze 360,375,412] [--fino verbale] [--foto cartella] [--serata si] [--rosso tocco|cartelli|leggibile|vuota|scorre|largo|urgenze|ultima-mossa]
+// L'episodio 1 si gioca da partita nuova, gli altri dalla città con un salvataggio di prova (tools/partite.mjs).
+// Uso: node tools/misura-3d.mjs [--episodio e01] [--build dist] [--larghezze 360,375,412] [--fino verbale] [--foto cartella] [--serata si] [--rosso tocco|cartelli|leggibile|vuota|scorre|largo|urgenze|ultima-mossa|evidenza]
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
@@ -11,21 +11,21 @@ import { chromium } from 'playwright-core';
 import { bisogni, cheCedono, perUrgenza, statoChiamata } from '../src/logica/urgenze.ts';
 import { arrivi, spostabili } from '../src/logica/mossa.ts';
 import { leggiDati } from './dati-disco.mjs';
-import { missioniDai, salvataggioTutti } from './foto-bozze.mjs';
+import { missioniDai, salvataggioTutti } from './partite.mjs';
 
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : process.argv[i + 1]; };
-const build = resolve(arg('build', 'dist-3d')), foto = arg('foto', ''), rosso = arg('rosso', ''), fino = arg('fino', 'verbale'), ep = arg('episodio', 'e01');
+const build = resolve(arg('build', 'dist')), foto = arg('foto', ''), rosso = arg('rosso', ''), fino = arg('fino', 'verbale'), ep = arg('episodio', 'e01');
 const { missioni, v0 } = missioniDai('data'), missione = missioni.find((m) => m.id === ep);
 if (!missione) { console.error(`episodio sconosciuto: ${ep}`); process.exit(2); }
 const dich = new Map(leggiDati('data')['stato.json'].variabili.map((x) => [x.id, x]));
 const ALTEZZE = { 360: 760, 375: 667, 412: 915, 1575: 945 }, TIPI = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
-if (!existsSync(join(build, 'index.html'))) { console.error(`Manca ${build}: VALMORA_3D=1 npx vite build`); process.exit(2); }
+if (!existsSync(join(build, 'index.html'))) { console.error(`Manca ${build}: npx vite build`); process.exit(2); }
 if (foto) mkdirSync(foto, { recursive: true });
 const server = createServer((q, s) => { const u = decodeURIComponent(q.url.split('?')[0]), p = join(build, u === '/' ? 'index.html' : u); if (!existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TIPI[extname(p)] ?? 'application/octet-stream' }); return s.end(readFileSync(p)); });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const ROSSI = { tocco: '.palco-tasto, .opzione { min-height: 20px !important; height: 20px !important; padding: 0 !important }', cartelli: '.palco .cartello { left: 0 !important; top: 200px !important }',
   vuota: '.stasera > :not(.etichetta) { display: none !important }', leggibile: 'main.tre :is(.scheda, .messaggio) p { color: #fff !important }',
-  urgenze: '', /* PO-193: __NO_C193U01 */ 'ultima-mossa': '', /* PO-194: __NO_C194M01 */ scorre: 'main.tre > .scena :is(.passi-nav, .decidi-risposta)::before { inset: 50% -16px -24px !important }', largo: 'main.tre { max-width: 480px !important }' }; // com'era prima di PO-176 e di PO-175
+  urgenze: '', /* PO-193: __NO_C193U01 */ 'ultima-mossa': '', evidenza: '', /* PO-198: __NO_C198E01 */ /* PO-194: __NO_C194M01 */ scorre: 'main.tre > .scena :is(.passi-nav, .decidi-risposta)::before { inset: 50% -16px -24px !important }', largo: 'main.tre { max-width: 480px !important }' }; // com'era prima di PO-176 e di PO-175
 
 /** Nella pagina: aspetta che la schermata sia ferma (pulsanti e cartelli allo stesso posto per 5 letture di fila), al massimo 8 secondi:
  *  a macchina carica 350 ms non bastavano e si misurava l'entrata a metà (PO-174). Un difetto vero resta lì anche da fermo. */
@@ -72,6 +72,7 @@ function guarda() {
     if (b.left < -1 || b.right > W + 1) guai.push(`pulsante fuori dallo schermo: ${(e.getAttribute('aria-label') || e.textContent).slice(0, 40)}`);
   }
   for (const e of document.querySelectorAll('.riga-regola')) if (visto(e) && e.parentElement.scrollWidth > e.parentElement.clientWidth + 0.5) guai.push(`regola della serata tagliata: «${e.textContent}»`); // PO-192
+  for (const c of document.querySelectorAll('.manda-carta')) for (const e of c.querySelectorAll('small, strong, button')) if (visto(e) && (r(e).right > r(c).right + 0.5 || r(e).left < r(c).left - 0.5 || e.scrollWidth > e.clientWidth + 1 && e.clientWidth)) guai.push(`carta dell'unità tagliata: «${e.textContent || e.getAttribute('aria-label')}»`); // PO-198
   // PO-188: il tasto dei suoni c'è sempre, uno solo, sempre in alto a destra, e non copre niente
   const audio = [...document.querySelectorAll('[data-azione="suoni"]')].filter(visto); if (audio.length !== 1) guai.push(`tasti dei suoni: ${audio.length}`);
   else { const a = r(audio[0]); if (W - a.right > 20 || a.top > 20) guai.push('tasto dei suoni fuori dal suo angolo'); for (const e of document.querySelectorAll('main.tre :is(button, .testata, .fiducia, h1, h2, h3, p)')) if (e !== audio[0] && visto(e) && !e.closest('.solo-lettore')) { const b = r(e); if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) guai.push(`il tasto dei suoni copre: ${(e.getAttribute('aria-label') || e.textContent || e.className).slice(0, 30)}`); } }
@@ -88,7 +89,7 @@ function guarda() {
   for (const { l, id } of xs) {
     const p = l.querySelector('.settore-punto'); if (p.disabled) continue;
     const mio = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && l.contains(e) && (!!document.querySelector('[data-posto]') || !e.closest('.tocco-pastiglia')); /* PO-187: qui anche le unità aprono il posto, non si tolgono */ }, n = r(l.querySelector('.cartello-nome')), z = r(p);
-    const x0 = Math.min(n.left, z.left), x1 = Math.max(n.right, z.right), y0 = Math.min(n.top - 20, z.top), y1 = Math.max(n.bottom, z.bottom); let ok = false;
+    const x0 = Math.min(n.left, z.left), x1 = Math.max(n.right, z.right), y0 = Math.min(n.top - 20, z.top), y1 = Math.max(n.bottom + 20, z.bottom); /* PO-198: i 44 px possono scendere anche sotto il nome */ let ok = false;
     for (let y = y0; y <= y1 - 43 && !ok; y += 1) for (let x = x0; x <= x1 - 43 && !ok; x += 4) ok = [1, 22, 43].every((dy) => [1, 22, 43].every((dx) => mio(x + dx, y + dy)));
     if (!ok) guai.push(`settore senza 44 px liberi: ${id}`);
   }
@@ -113,7 +114,7 @@ await Promise.all([0, 1].map(async () => { for (let w = coda.shift(); w; w = cod
 async function gira(w) {
   const guai = [], viste = new Set(), p = await browser.newPage({ viewport: { width: w, height: ALTEZZE[w] ?? 800 }, deviceScaleFactor: Number(arg('dsf', '1')), reducedMotion: 'reduce', hasTouch: true });
   p.on('console', (m) => m.type() === 'error' && guai.push(`console: ${m.text().slice(0, 160)}`)); p.on('pageerror', (e) => guai.push(`errore: ${e.message}`));
-  await p.addInitScript(() => { globalThis.__VALMORA_SECONDO_MS = 1; globalThis.__VALMORA_SEME_PARTITA = 1; }); if (rosso === 'urgenze') await p.addInitScript(() => { globalThis.__NO_C193U01 = true; }); if (rosso === 'ultima-mossa') await p.addInitScript(() => { globalThis.__NO_C194M01 = true; });
+  await p.addInitScript(() => { globalThis.__VALMORA_SECONDO_MS = 1; globalThis.__VALMORA_SEME_PARTITA = 1; }); if (rosso === 'urgenze') await p.addInitScript(() => { globalThis.__NO_C193U01 = true; }); if (rosso === 'evidenza') await p.addInitScript(() => { globalThis.__NO_C198E01 = true; }); if (rosso === 'ultima-mossa') await p.addInitScript(() => { globalThis.__NO_C194M01 = true; });
   await p.goto(`http://127.0.0.1:${server.address().port}/`); if (ROSSI[rosso]) await p.addStyleTag({ content: ROSSI[rosso] });
   const clic = (sel) => p.evaluate((s) => { const e = [...document.querySelectorAll(s)].find((x) => !x.disabled && x.getClientRects().length); e?.click(); return !!e; }, sel);
   if (ep !== 'e01') {
@@ -152,7 +153,10 @@ async function gira(w) {
     }
     if (s.n === 'schieramento' && !inSerata && !(await p.$('[data-azione="conferma-davvero"]'))) { // PO-193: i posti in pericolo si vedono prima di schierare, e si parte dal primo
       const b = bisogni(missione, await inCorso(), {}, dich), vuole = missione.mappa.settori.map((x) => `${x.id} ${b[x.id].pericolo === 'calmo' ? null : b[x.id].regge ? 'regge' : b[x.id].pericolo}`).join(), [vede, posto, testata] = await p.evaluate(() => [[...document.querySelectorAll('.palco [data-settore]')].map((e) => `${e.dataset.settore} ${e.querySelector('[data-bisogno]')?.dataset.bisogno ?? null}`).join(), document.querySelector('[data-posto]')?.dataset.posto, document.querySelector('[data-pericolo]')?.dataset.pericolo]);
-      if (vede !== vuole) guai.push(`ondata ${s.o}: segni «${vede}», la logica dice «${vuole}»`); if (s.o === '1' && (posto !== perUrgenza(b)[0] || testata !== b[posto].pericolo)) guai.push(`si parte da ${posto} (${testata}), il più urgente è ${perUrgenza(b)[0]}`);
+      if (vede !== vuole) guai.push(`ondata ${s.o}: segni «${vede}», la logica dice «${vuole}»`); // PO-198: ogni posto è in evidenza: un cartello alto almeno 30 px, col nome intero e un colore per ogni situazione
+      const smorti = await p.evaluate(() => { const dentro = (n) => { const q = document.createRange(), a = n.getBoundingClientRect(); return [...n.childNodes].filter((x) => x.nodeType === 3).every((x) => { q.selectNodeContents(x); const b = q.getBoundingClientRect(); return b.top >= a.top && b.bottom <= a.bottom && b.left >= a.left && b.right <= a.right; }); }, xs = [...document.querySelectorAll('.palco .luogo')].map((e) => { const n = e.querySelector('.cartello-nome'), c = n && getComputedStyle(n), chi = e.classList.contains('scelto') ? 'scelto' : e.dataset.come; return { id: e.dataset.settore, chi, tinta: c?.backgroundColor, ok: !!n?.offsetHeight && !!chi && n.offsetHeight >= 30 && dentro(n) }; }), tinte = {}; for (const x of xs) (tinte[x.tinta] ??= new Set()).add(x.chi); return [...xs.filter((x) => !x.ok).map((x) => x.id), ...Object.values(tinte).filter((x) => x.size > 1).map((x) => `stesso colore per ${[...x].join(' e ')}`)]; });
+      if (smorti.length) guai.push(`ondata ${s.o}: posti poco in evidenza: ${smorti.join(', ')}`);
+      if (s.o === '1' && (posto !== perUrgenza(b)[0] || testata !== b[posto].pericolo)) guai.push(`si parte da ${posto} (${testata}), il più urgente è ${perUrgenza(b)[0]}`);
     }
     if (s.n === 'schieramento') {
       if (await clic('[data-azione="conferma-davvero"]')) continue;

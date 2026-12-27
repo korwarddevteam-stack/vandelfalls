@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lo stesso di «theme-color» in index.html -->
+    <color name="fondo_gioco">#111111</color>
+</resources>

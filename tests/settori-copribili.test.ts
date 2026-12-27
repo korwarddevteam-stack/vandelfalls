@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { leggiDati } from '../tools/dati-disco.mjs';
 import type { Missione } from '../src/logica/tipi.ts';
-import { follaDellOndata } from '../src/resa/mappa/folla.ts';
+import { follaDellOndata } from '../src/resa/folla.ts';
 
 const d = leggiDati() as Record<string, unknown>;
 const missioni = Object.entries(d).filter(([k]) => /^missioni\/e\d+\.json$/.test(k)).map(([, m]) => m as Missione);

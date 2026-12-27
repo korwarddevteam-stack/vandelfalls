@@ -52,13 +52,12 @@ Fonti: https://support.google.com/googleplay/android-developer/answer/9842756 e 
 ```
 git pull
 npm ci
-npx vite build
-npx cap sync android
+npm run android
 ```
 
-Li ho verificati il 2026-10-20 in una cartella pulita, appena clonata da `claude/valmora-aab` (c4d2243), con Node 22.22.0 e npm 10.9.4: esito 0 in 7,9 s.
-- `vite build` → «✓ built in 1.39s», con l'avviso sui blocchi oltre 500 kB, che non blocca la build.
-- `cap sync android` → «Copying web assets from dist to android/app/src/main/assets/public … Sync finished».
+`npm run android` (tools/app-android.mjs) costruisce il gioco in 3D, lo stesso del sito, e lo copia nel progetto Android (PO-195). Verificato il 2026-12-27 su Linux:
+- `vite build` → «✓ built», con l'avviso sui blocchi oltre 500 kB, che non blocca la build.
+- `cap sync android` → «Copying web assets from dist-3d to android/app/src/main/assets/public … Sync finished».
 - Dopo i comandi `git status` è vuoto: la cartella resta pulita per il prossimo `git pull`.
 
 `npm ci` installa esattamente le versioni di package-lock.json. In questa prova girava su Linux. Su Windows e macOS: IPOTESI, stessa sequenza, **non verificato**.
@@ -80,7 +79,9 @@ Li ho verificati il 2026-10-20 in una cartella pulita, appena clonata da `claude
 - Fai sempre `git pull` e i comandi sopra prima di costruire.
 - Non caricare due volte la stessa GAME_VERSION. Google la rifiuta: «You can't upload … with a versionCode you have already used» (https://developer.android.com/studio/publish/versioning).
 
-Il job CI «aab» (.github/workflows/catene.yml) costruisce lo stesso AAB **non firmato**. Serve solo a controllare che la build riesca e che il manifest abbia versione e permessi giusti (tools/aab.mjs). Non è da caricare.
+Il job CI «aab» (.github/workflows/catene.yml) costruisce lo stesso AAB **non firmato**. Serve solo a controllare che la build riesca, che il manifest abbia versione e permessi giusti (tools/aab.mjs) e che dentro ci sia, file per file, il gioco in 3D del sito (tools/pacchetto-android.mjs, PO-195). Non è da caricare.
+
+Il job «app» installa l'APK di debug su un emulatore Android 16 senza rete e lo gioca a 360, 375 e 412 px (tools/prova-app.mjs). La fluidità e il calore si vedono solo su un telefono vero: lì l'emulatore non dice niente.
 
 ### 2.3 Alternative (non scelte, per riferimento)
 

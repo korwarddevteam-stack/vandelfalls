@@ -1,4 +1,4 @@
-// Prova 3D (PO-171): il film. Un quadro alla volta sulla scena 3D, con la didascalia da fumetto; avanza col tocco (mai da solo:
+// Scena 3D (PO-171): il film. Un quadro alla volta sulla scena 3D, con la didascalia da fumetto; avanza col tocco (mai da solo:
 // ognuno legge col suo tempo), «Salta» sempre in vista. Tasto indietro del telefono: il quadro prima.
 import { ChevronRight, SkipForward } from 'lucide-react';
 import type { ReactNode } from 'react';

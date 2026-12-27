@@ -1,11 +1,11 @@
-// Prova 3D (PO-171, D-287): materiali da fumetto (D-066). Luce a gradini, retino nelle ombre, contorno d'inchiostro.
+// Scena 3D (PO-171, D-287): materiali da fumetto (D-066). Luce a gradini, retino nelle ombre, contorno d'inchiostro.
 // Il contorno è una copia nera di ogni solido, un po' più grande e girata verso l'interno: costa solo triangoli, niente
 // passaggi in più sullo schermo (telefoni economici, D-006).
 import {
   BackSide, BufferAttribute, BufferGeometry, Color, DataTexture, Group, Matrix3, Matrix4, Mesh, MeshBasicMaterial, MeshToonMaterial, NearestFilter,
   RedFormat, type Material,
 } from 'three';
-import { token } from '../mappa/sfondo.ts';
+import { token } from '../token.ts';
 
 export const col = (nome: string) => new Color(token(nome.startsWith('--') ? nome : `--tre-${nome}`));
 

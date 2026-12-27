@@ -9,7 +9,7 @@ import { Icona, iconaRisorsa } from '../icone.tsx';
 import { Figura } from '../ritratti.tsx';
 import { CartaUnita } from '../schermate/MandaQui.tsx';
 import { useIndietro } from '../indietro.ts';
-import type { MappaProps } from '../mappa/Mappa.tsx';
+import type { MappaProps } from './props.ts';
 import type { Vista3D } from './regia.ts';
 import { DURATA_SCENA, inizioScena, SCENE_UNITA, statoScena } from './unita-guida.ts';
 

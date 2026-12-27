@@ -7,7 +7,7 @@ import { aperturaDi, staccoDi } from '../src/resa/mappa3d/regia.ts';
 import { RIPRESE } from '../src/resa/mappa3d/luoghi.ts';
 import { NOMI_FIGURE } from '../src/resa/mappa3d/figure3d.ts';
 import { figuraFonte } from '../src/resa/ritratti.tsx';
-import { chiDi } from '../src/resa/vignette-chiamata.tsx';
+import { chiDi } from '../src/resa/chi-chiama.ts';
 import { quadriFinale, SFONDI, sfondoDi, GIRO_HOME, type Sfondo } from '../src/resa/mappa3d/sfondi.ts';
 import { SCENE_UNITA } from '../src/resa/mappa3d/unita-guida.ts';
 import { avantiGuida, contiGuida, GUIDA_INIZIO, indietroGuida, PASSI_GUIDA } from '../src/resa/mappa3d/Wizard.tsx';

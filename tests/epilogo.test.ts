@@ -8,7 +8,7 @@ import type { Dichiarazione } from '../src/logica/tipi.ts';
 import { adattaAiDati } from '../src/resa/archivio.ts';
 import { dichiarate, missioni } from '../src/resa/dati.ts';
 import { migra } from '../src/salvataggi/salvataggio.ts';
-import { TAVOLE } from '../src/resa/tavole-finale.tsx';
+import { TAVOLE } from '../src/resa/finale.ts';
 
 const reale = (n: string) => adattaAiDati(migra(JSON.parse(readFileSync(`tests/salvataggi-reali/${n}`, 'utf8')))).salvataggio;
 const d = leggiDati() as Record<string, unknown>;

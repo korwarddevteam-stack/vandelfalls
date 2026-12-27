@@ -8,7 +8,7 @@ import { variabiliIniziali } from '../src/logica/condizioni.ts';
 import { chiamateAperte, chiudiOndata, iniziaMissione, missioneFinita, rispondi, schiera, type InCorso } from '../src/logica/missione.ts';
 import type { Chiamata, Opzione } from '../src/logica/tipi.ts';
 import { dichiarate, missioni } from '../src/resa/dati.ts';
-import { segniDi, simboloSegno } from '../src/resa/mappa/segni.ts';
+import { segniDi, simboloSegno } from '../src/resa/segni.ts';
 
 const g = globalThis as Record<string, unknown>;
 afterEach(() => { delete g.__NO_C44E01; delete g.__NO_C44E02; delete g.__NO_C44E03; });

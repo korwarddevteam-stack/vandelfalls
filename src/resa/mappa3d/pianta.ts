@@ -1,4 +1,4 @@
-// Prova 3D (PO-171, D-290): dalla mappa di una missione ai posti nella scena. La città è sempre la stessa (Kiln a sinistra,
+// Scena 3D (PO-171, D-290): dalla mappa di una missione ai posti nella scena. La città è sempre la stessa (Kiln a sinistra,
 // Skyfield a destra, stadio al centro): curve, tribuna, tornelli e piazzale hanno il loro posto, gli altri luoghi vanno al posto
 // libero più vicino a dove stavano sulla mappa piatta. Funzione pura.
 import { CatmullRomCurve3 } from 'three';

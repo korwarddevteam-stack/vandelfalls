@@ -16,7 +16,7 @@ const SIMBOLO: Record<string, ReactNode> = {
   ciminiera: <><path d="M13 36V16H19V36ZM21 36V22H27V36Z" /><circle cx="17" cy="11" r="2.5" /><circle cx="21" cy="8" r="2" /></>,
   calderone: <><path d="M9 21H31C31 31 27 36 20 36C13 36 9 31 9 21Z" /><path d="M7 19H33V22H7Z" /><path d="M14 13Q16 10 14 7M20 14Q22 11 20 8M26 13Q28 10 26 7" fill="none" strokeWidth="2" /></>,
   collina: <path d="M6 35Q14 17 21 27Q27 19 34 35Z" />,
-  // D-125: la penna usciva dal rombo in alto e in basso (guardiano di tools/foto-stemmi.mjs); ora è al 78% attorno al
+  // D-125: la penna usciva dal rombo in alto e in basso (guardiano di tools/stemmi.mjs); ora è al 78% attorno al
   // centro. Rosso C62P02: com'era.
   penna: <g transform={spento('C62P02') ? undefined : 'translate(20 25) scale(0.78) translate(-20 -25)'}><path d="M29 9C19 14 14 24 13 37L15 37C17 28 21 19 29 9ZM13 37L11 41L14 39Z" /></g>,
 };

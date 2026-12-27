@@ -1,4 +1,4 @@
-// Prova 3D (PO-171): dove stanno i cartelli dei settori sopra la scena. Ogni cartello parte sopra il suo luogo e si sposta il
+// Scena 3D (PO-171): dove stanno i cartelli dei settori sopra la scena. Ogni cartello parte sopra il suo luogo e si sposta il
 // meno possibile finché non ne tocca un altro. La misura è sempre quella piena (tre pastiglie), così mettere o togliere
 // un'unità non sposta niente. Funzione pura.
 export interface Cartello { id: string; x: number; y: number }

@@ -11,10 +11,10 @@
 .manda-stato.attento { background: var(--tensione-2); }
 .manda-stato.regge { background: var(--tensione-0); }
 .manda-unita { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spazio-1); margin: var(--spazio-4) 0 0; padding: 0; list-style: none; }
-.manda-carta { display: grid; grid-template: "figura restano" auto "chi chi" 1fr "conti conti" auto / 1fr auto; border: var(--tre-tratto) solid var(--nero); border-radius: var(--raggio-2); background: var(--tre-carta) var(--bianco); box-shadow: var(--tre-scheda); transition: background-color 0.2s; }
+.manda-carta { display: grid; grid-template: "figura restano" auto "chi chi" 1fr "conti conti" auto / minmax(0, 1fr) auto; border: var(--tre-tratto) solid var(--nero); border-radius: var(--raggio-2); background: var(--tre-carta) var(--bianco); box-shadow: var(--tre-scheda); transition: background-color 0.2s; }
 .manda-carta.messa { outline: var(--bordo) solid var(--ciano); }
 .manda-carta .figura-serve { grid-area: figura; display: grid; place-items: end center; }
-main.tre .manda-carta .figura3d { width: var(--manda-figura); height: var(--manda-figura); margin: calc(-1 * var(--spazio-4)) 0 0; }
+main.tre .manda-carta .figura3d { width: min(100%, var(--manda-figura)); height: var(--manda-figura); object-position: bottom; margin: calc(-1 * var(--spazio-4)) 0 0; }
 .manda-carta.finita .figura3d { filter: grayscale(1); opacity: var(--opaco); }
 .manda-restano { grid-area: restano; display: grid; justify-items: center; align-content: end; padding-right: var(--spazio-1); font-family: var(--font-titoli); }
 .manda-restano small { font: 700 var(--testo-mini) / 1.1 var(--font-titoli); }
@@ -34,7 +34,7 @@ main.tre .manda-carta .figura3d { width: var(--manda-figura); height: var(--mand
 /* una carta sola (guida) o quattro: figura di lato, due per riga */
 .manda-unita:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: var(--spazio-1); }
 .manda-unita:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
-.manda-carta:is(:only-child, :has(~ :nth-child(4)), :nth-child(4)) { grid-template: "figura chi" 1fr "restano conti" auto / auto minmax(0, 1fr); }
+.manda-carta:is(:only-child, :has(~ :nth-child(4)), :nth-child(4)) { grid-template: "figura chi chi" 1fr "restano restano conti" auto / var(--tre-figura) var(--spazio-4) minmax(0, 1fr); }
 main.tre .manda-carta:is(:only-child, :has(~ :nth-child(4)), :nth-child(4)) .figura3d { margin: 0; width: var(--tre-figura); height: var(--tre-figura); }
 .manda-carta:is(:only-child, :has(~ :nth-child(4)), :nth-child(4)) .manda-chi { border-top: 0; text-align: left; }
 .manda-carta:is(:only-child, :has(~ :nth-child(4)), :nth-child(4)) .manda-restano { align-content: center; padding: 0 0 var(--spazio-px) var(--spazio-1); }
@@ -43,7 +43,8 @@ main.tre .manda-carta:is(:only-child, :has(~ :nth-child(4)), :nth-child(4)) .fig
   .manda { margin-bottom: 0; }
   .manda:has(.manda-carta:nth-child(4)) .manda-nome { font-size: var(--testo-base); }
   .manda:has(.manda-carta:nth-child(4)) .manda-chi { display: block; }
-  .manda:has(.manda-carta:nth-child(4)) .manda-chi strong { margin-right: var(--spazio-1); }
+  .manda:has(.manda-carta:nth-child(4)) .manda-chi { padding-right: 0; }
+  .manda:has(.manda-carta:nth-child(4)) .manda-chi strong::after { content: ' '; }
 }
 @keyframes manda-salta { from { scale: 1.9; color: var(--magenta); } }
 @keyframes manda-timbro { from { scale: 1.7; rotate: -5deg; opacity: 0; } 60% { scale: 0.95; } }
@@ -52,12 +53,13 @@ main.tre .manda-carta:is(:only-child, :has(~ :nth-child(4)), :nth-child(4)) .fig
 /* PO-198: mentre si schiera ogni posto è un cartello grande col colore di come sta: magenta urgente, giallo da coprire, verde regge, bianco
    tranquillo. Entrano uno dopo l'altro; quello scelto è azzurro, più grande e con la freccia. Rosso C198E01: cartelli piccoli e neri */
 .palco.tattica { --cartello-nome: var(--cartello-nome-grande); --cartello-aria: var(--cartello-aria-stretta); }
-@media (max-aspect-ratio: 5 / 4) { .palco.tattica:not([data-larghi]) { --cartello-largo: var(--cartello-largo-grande); } }
+@media (max-aspect-ratio: 5 / 4) { .palco.tattica { --comandi-largo: var(--tocco-min); } .palco.tattica .palco-comandi .testo { display: none; } .palco.tattica:not([data-larghi]) { --cartello-largo: var(--cartello-largo-grande); } } /* «Scena» a sola icona: due cartelli stanno ai lati a 360 px */
 .palco.tattica[data-stretto] { --cartello-nome: var(--cartello-nome-stretto); --cartello-aria: var(--spazio-1); }
 @media (min-aspect-ratio: 5 / 9) and (max-aspect-ratio: 5 / 4) { .palco.tattica:not(#_):not([data-larghi]) { --cartello-largo: var(--cartello-largo-corto); } .palco.tattica:not([data-larghi]) .cartello-luogo { display: none; } .palco.tattica:not([data-larghi]) .cartello-nome { padding-left: var(--spazio-1); } } /* telefoni corti: due cartelli per riga, senza l'icona */
 .palco.tattica .cartello-nome::before { top: calc(-1 * (var(--cartello-aria) + var(--tre-tratto))); bottom: calc(var(--cartello-nome) + var(--cartello-aria) - var(--tocco-min) - 2 * var(--tre-tratto)); } /* 44 px da toccare: quel che manca sta sotto il nome */
-.palco.tattica .cartello { animation: cartello-cade 0.42s cubic-bezier(0.3, 1.5, 0.5, 1) backwards; animation-delay: calc(var(--turno) * 0.13s + 0.25s); }
-.palco.tattica .cartello-nome { --fondo: var(--bianco); --scritta: var(--nero); gap: var(--spazio-1); padding: 0 var(--spazio-1) 0 0; border: var(--tre-tratto) solid var(--nero); background: var(--fondo); color: var(--scritta); outline: var(--bordo-fine) solid var(--bianco); box-shadow: 0 var(--bordo) 0 var(--nero); font-size: var(--testo-mini); overflow-wrap: anywhere; }
+.palco.tattica .cartello { animation: cartello-cade 0.42s cubic-bezier(0.3, 1.5, 0.5, 1) backwards; animation-delay: 0.25s; }
+.palco.tattica .luogo:nth-of-type(2) .cartello { animation-delay: 0.38s; } .palco.tattica .luogo:nth-of-type(3) .cartello { animation-delay: 0.51s; } .palco.tattica .luogo:nth-of-type(4) .cartello { animation-delay: 0.64s; } .palco.tattica .luogo:nth-of-type(5) .cartello { animation-delay: 0.77s; } .palco.tattica .luogo:nth-of-type(6) .cartello { animation-delay: 0.90s; }
+.palco.tattica .cartello-nome { --fondo: var(--bianco); --scritta: var(--nero); gap: var(--spazio-1); padding: 0 var(--spazio-px) 0 0; border: var(--tre-tratto) solid var(--nero); background: var(--fondo); color: var(--scritta); outline: var(--bordo-fine) solid var(--bianco); box-shadow: 0 var(--bordo) 0 var(--nero); font-size: var(--testo-mini); overflow-wrap: anywhere; }
 .palco.tattica [data-come="urgente"] .cartello-nome { --fondo: var(--magenta); --scritta: var(--bianco); }
 .palco.tattica [data-come="attento"] .cartello-nome { --fondo: var(--tensione-2); }
 .palco.tattica [data-come="regge"] .cartello-nome { --fondo: var(--tensione-0); }
@@ -102,8 +104,6 @@ main.tre > .testata .testata-n { padding-inline: var(--spazio-2); }
 .manda-posto .riga-regola.nel-posto { display: block; width: fit-content; margin: 0 auto; padding: 0 var(--spazio-1); border: 0; font-weight: 600; white-space: nowrap; }
 .manda-posto .riga-regola.nel-posto.attento { background: var(--giallo); }
 .riga-regola .icona, .regola-intera .icona { flex: none; }
-/* mappa piatta, telefoni corti (9:16, non 9:19): la riga prende il posto della nota sulle risposte, che passa nell'aiuto (e35 scorreva di 56 px a 360×640 e di 32 a 375×667). Rosso C192S01 */
-@media (min-aspect-ratio: 5 / 9) { main:not(.rosso-c192s01) .riga-regola ~ .nota-unita { display: none; } }
 .regola-intera p { margin: 0; }
 .regola-intera p + p { margin-top: var(--spazio-1); }
 .regola-intera strong { display: flex; align-items: center; gap: var(--spazio-1); }

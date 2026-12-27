@@ -1,17 +1,17 @@
-// Prova 3D (PO-171, D-287): la mappa di un episodio in tre dimensioni, a tutto schermo dietro i comandi. Stessi dati e stessi
-// tocchi della mappa di prima (MappaProps): qui cambia solo come si vede. Sotto la tela, che i lettori di schermo saltano,
+// PO-171 (D-287): la mappa di un episodio in tre dimensioni, a tutto schermo dietro i comandi. Sotto la tela, che i lettori di schermo saltano,
 // ogni settore resta un pulsante vero col suo nome e la sua situazione.
 import { ArrowBigDown, Check, Eye, Hand, Lock, Map as IconaMappa, ZoomIn } from 'lucide-react';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { quante, t } from '../dati.ts';
 import { spento } from '../../interruttori.ts';
 import { Icona, iconaLuogo, iconaRisorsa } from '../icone.tsx';
 import { Figura } from '../ritratti.tsx';
 import { preparaRitratti } from './figure3d.ts';
-import type { MappaProps } from '../mappa/Mappa.tsx';
-import { follaDellOndata } from '../mappa/folla.ts';
-import { parolaSegno, simboloSegno } from '../mappa/segni.ts';
+import type { MappaProps } from './props.ts';
+import { follaDellOndata } from '../folla.ts';
+import { parolaSegno, simboloSegno } from '../segni.ts';
 import { livello } from '../partita.ts';
+import { Senza3D } from '../errore.tsx';
 import { disponiCartelli } from './cartelli.ts';
 import { coloriDi } from './colori.ts';
 import { coseDi, doveGuardare } from './copione.ts';
@@ -27,9 +27,10 @@ const PAROLE = ['calma', 'tranquilla', 'mossa', 'tesa', 'molto tesa', 'critica']
 const fermo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const px = (n: number) => [n, 'px'].join('');
 
-export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: (si: boolean) => void; /** la scena è stata girata col dito (guida) */ girata?: (() => void) | undefined; /** il motore non parte: si torna alla mappa di prima */ guasto: () => void }) {
+export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: (si: boolean) => void; /** la scena è stata girata col dito (guida) */ girata?: (() => void) | undefined }) {
   const palco = useRef<HTMLDivElement>(null), tela = useRef<HTMLCanvasElement>(null), mondo = useRef<Mondo | null>(null);
-  const [tutto, setTutto] = useState(false), [pronta, setPronta] = useState(false), [rotto, setRotto] = useState(false);
+  const [tutto, setTutto] = useState(false), [pronta, setPronta] = useState(false), [rotto, setRotto] = useState<string | null>(null);
+  if (rotto !== null) throw new Senza3D(rotto); // il motore non parte: lo dice errore.tsx
   const dovuto = useRef(0);
   const { vista, giu } = p, settori = p.m.mappa.settori;
   const generale = !vista.film && (tutto || vista.ripresa === 'tutto'), detta = vista.aperta ? undefined : vista.storia?.scelte.at(-1);
@@ -93,7 +94,7 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
     const cartelli = { current: () => agg.current() };
     // Prima si vedono titolo e pulsanti, poi nasce la città: costruirla ferma la pagina per qualche decimo di secondo (0.75.0)
     const nasci = () => {
-      try { w = new Mondo(tela.current!, pianta, colori, fermo()); } catch (e) { console.warn(`3D non disponibile: ${(e as Error).message}`); setRotto(true); p.guasto(); return; }
+      try { w = new Mondo(tela.current!, pianta, colori, fermo()); } catch (e) { setRotto((e as Error).message); return; }
       mondo.current = w; setPronta(true); preparaRitratti();
       if (!fermo()) { tela.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease-out' }); id = requestAnimationFrame((ora) => { prima = ultimo = ora; giro(ora); }); }
     };
@@ -151,22 +152,22 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
   const suDito = (e: PointerEvent) => { dita.current.delete(e.pointerId); };
 
   return (
-    <div className={`palco${vista.film ? ' film' : ''}${generale ? ' generale' : ''}${p.mossa ? ' mossa' : ''}${tattica ? ' tattica' : ''}`} ref={palco} role="group" aria-label="Mappa tattica" data-mappa="3d" data-larghi={Object.keys(p.m.mappa.risorse).length > 3 || undefined} data-pronta={pronta || rotto ? 'si' : 'no'} data-ripresa={ripresa} data-momento={momento} data-scena3d={scena} data-cose={cose} data-tempo={tempo}
+    <div className={`palco${vista.film ? ' film' : ''}${generale ? ' generale' : ''}${p.mossa ? ' mossa' : ''}${tattica ? ' tattica' : ''}`} ref={palco} role="group" aria-label="Mappa tattica" data-mappa="3d" data-larghi={Object.keys(p.m.mappa.risorse).length > 3 || undefined} data-pronta={pronta ? 'si' : 'no'} data-ripresa={ripresa} data-momento={momento} data-scena3d={scena} data-cose={cose} data-tempo={tempo}
       onPointerDown={giuDito} onPointerMove={muoviDito} onPointerUp={suDito} onPointerCancel={suDito} onPointerLeave={suDito} onClickCapture={(e) => { if (mosso.current) { e.stopPropagation(); e.preventDefault(); mosso.current = false; } }}>
       <canvas className="palco-tela" ref={tela} aria-hidden="true" />
-      {!vista.film && settori.map((s, i) => {
-        const liv = livelli[s.id] ?? null, bisogno = p.bisogni?.[s.id], pericolo = bisogno && bisogno.pericolo !== 'calmo' ? bisogno : null, nome = t(`settore.${s.id}`), vietato = !!p.vietati?.includes(s.id), ammesso = !!p.mossa?.ammessi.includes(s.id);
+      {!vista.film && settori.map((s) => {
+        const liv = livelli[s.id] ?? null, bisogno = p.bisogni?.[s.id], pericolo = bisogno && bisogno.pericolo !== 'calmo' ? bisogno : null, nome = t(`settore.${s.id}`), ammesso = !!p.mossa?.ammessi.includes(s.id);
         const conta = (d: typeof p.presenze) => Object.entries(d ?? {}).map(([r, ps]) => [r, ps[s.id] ?? 0] as const).filter(([, n]) => n > 0), qui = conta(p.presenze), fisse = conta(p.fisse);
-        const muto = !p.onSettore || vietato || (!!p.mossa && !ammesso), tocca = () => { if (!muto) p.onSettore?.(s.id); };
+        const muto = !p.onSettore || (!!p.mossa && !ammesso), tocca = () => { if (!muto) p.onSettore?.(s.id); };
         return (
-          <div key={s.id} hidden data-settore={s.id} className={`luogo${liv !== null ? ` liv-${liv}` : ''}${p.accesi?.includes(s.id) ? ' acceso' : ''}${ammesso ? ' ammesso' : ''}${vietato ? ' vietato' : ''}${p.scelto === s.id ? ' scelto' : ''}`} data-come={tattica?.[s.id]} style={tattica ? { '--turno': i } as CSSProperties : undefined}>
+          <div key={s.id} hidden data-settore={s.id} className={`luogo${liv !== null ? ` liv-${liv}` : ''}${p.accesi?.includes(s.id) ? ' acceso' : ''}${ammesso ? ' ammesso' : ''}${p.scelto === s.id ? ' scelto' : ''}`} data-come={tattica?.[s.id]}>
             <button type="button" className="settore-punto" disabled={muto} onClick={tocca}
               aria-current={p.scelto === s.id || undefined}
-              aria-label={`${ammesso ? `${t('mossa.porta_qui')}: ` : ''}${nome}${liv !== null ? `, situazione ${PAROLE[liv]}` : ''}${qui.length ? `, ${qui.map(([r, n]) => quante(n, r)).join(', ')}` : ''}${pericolo ? `, ${t(`manda.${pericolo.pericolo}`)}, ${t(pericolo.regge ? 'manda.regge' : 'manda.scoperto')}` : ''}${p.doppi?.includes(s.id) ? ', qui l\'unità scelta vale il doppio' : ''}`} />
+              aria-label={`${ammesso ? `${t('mossa.porta_qui')}: ` : ''}${nome}${liv !== null ? `, situazione ${PAROLE[liv]}` : ''}${qui.length ? `, ${qui.map(([r, n]) => quante(n, r)).join(', ')}` : ''}${pericolo ? `, ${t(`manda.${pericolo.pericolo}`)}, ${t(pericolo.regge ? 'manda.regge' : 'manda.scoperto')}` : ''}`} />
             <span className="luogo-filo" aria-hidden="true" />
             {p.scelto === s.id && <span className="luogo-freccia" aria-hidden="true"><Icona di={ArrowBigDown} /></span>}
             <div className="cartello">
-              <span className="cartello-nome settore-nome" aria-hidden="true" onClick={tocca}>{tattica && <span className="cartello-luogo"><Icona di={iconaLuogo(s.tipo)} /></span>}<span className={`spia${liv !== null ? ` liv-${liv}` : ''}`} data-livello={liv ?? ''}>{pericolo && <span className={`segno-bisogno ${pericolo.regge ? 'regge' : pericolo.pericolo}`} data-bisogno={pericolo.regge ? 'regge' : pericolo.pericolo}>{pericolo.regge ? <Icona di={Check} /> : '!'}</span>}</span><span className="cartello-testo">{nome}</span>{p.doppi?.includes(s.id) && <span className="vale-doppio" data-doppio={s.id}>×2</span>}</span>
+              <span className="cartello-nome settore-nome" aria-hidden="true" onClick={tocca}>{tattica && <span className="cartello-luogo"><Icona di={iconaLuogo(s.tipo)} /></span>}<span className={`spia${liv !== null ? ` liv-${liv}` : ''}`} data-livello={liv ?? ''}>{pericolo && <span className={`segno-bisogno ${pericolo.regge ? 'regge' : pericolo.pericolo}`} data-bisogno={pericolo.regge ? 'regge' : pericolo.pericolo}>{pericolo.regge ? <Icona di={Check} /> : '!'}</span>}</span>{nome}</span>
               {(qui.length > 0 || fisse.length > 0) && <span className="cartello-unita">
                 {fisse.map(([r, n]) => <span key={`f-${r}`} className="tocco-pastiglia" data-fissa={`${r}@${s.id}`}><span className="pastiglia fissa"><Icona di={Lock} /><Figura nome={r} di={iconaRisorsa(r)} />{n}</span></span>)}
                 {qui.map(([r, n]) => { const k = `${r}@${s.id}`; return (

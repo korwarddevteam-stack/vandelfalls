@@ -1,4 +1,4 @@
-// Prova 3D (PO-171, D-290): i luoghi della città che cambiano da un episodio all'altro. Ognuno sta in un cerchio di una dozzina
+// Scena 3D (PO-171, D-290): i luoghi della città che cambiano da un episodio all'altro. Ognuno sta in un cerchio di una dozzina
 // di metri, col fronte verso chi guarda (z in avanti): dietro il fondale, davanti lo spazio per la gente e per le unità. Edifici
 // di fantasia, nessun luogo reale (REGOLE_PLAY §3).
 import { CylinderGeometry, Group, Mesh, MeshBasicMaterial, PlaneGeometry, type Color } from 'three';

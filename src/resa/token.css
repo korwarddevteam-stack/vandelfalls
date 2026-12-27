@@ -1,7 +1,7 @@
 /* Design system: l'UNICO file della resa dove si scrivono colori, raggi, spaziature e misure.
    Il passo «token» della catena grafica segnala ogni valore scritto a mano altrove.
    Stile C «graphic novel» (D-066): giallo con retino, nero, magenta, ciano; bordi neri spessi e
-   ombre piatte. Mappa aerea al tramonto (D-067): i suoi colori stanno qui sotto, «--mappa-*». */
+   ombre piatte. I colori della scena 3D sono «--tre-*» e «--mappa-*» (questi nati con la mappa aerea al tramonto, D-067). */
 /* Misura vera (px) anche quando il pannello segue la finestra: la legge Mappa3D.tsx */
 @property --colonna { syntax: '<length>'; inherits: true; initial-value: 0px; }
 @property --cartello-largo { syntax: '<length>'; inherits: true; initial-value: 132px; }
@@ -22,10 +22,8 @@
   --colore-testo: var(--nero);
   --colore-testo-tenue: var(--grigio-testo);
   --colore-superficie: var(--bianco);
-  --colore-accento: var(--ciano);
   --colore-bene: #0b7d3e; /* C19-04: 5,23:1 sul bianco (prima #0f9d4f, 3,53:1); rosso C40C01 lo rimette */
   --colore-male: var(--magenta);
-  --colore-medio: #c26a00;
 
   /* Tensione per settore (D-055): solo colore, dal verde al rosso, mai il numero */
   --tensione-0: #2fe07a;
@@ -35,77 +33,20 @@
   --tensione-4: #ff4b3a;
   --tensione-5: #ff1f6b;
 
-  /* Mappa aerea al tramonto (D-067) */
-  --mappa-asfalto: #2a2d33;
-  --mappa-isolato: #4a4b4f;
-  --mappa-tetto-1: #8f5a44;
-  --mappa-tetto-2: #a0664b;
-  --mappa-tetto-3: #7a4f3e;
-  --mappa-tetto-4: #9b9a95;
-  --mappa-tetto-5: #86847f;
-  --mappa-tetto-6: #6e6c69;
-  --mappa-tetto-7: #b07252;
-  --mappa-albero-1: #2f5a26;
-  --mappa-albero-2: #3d6b2c;
-  --mappa-albero-3: #4a7a33;
-  --mappa-auto-1: #d8d4cc;
-  --mappa-auto-2: #2b4d8c;
-  --mappa-auto-3: #a02c2c;
-  --mappa-auto-4: #e2b33c;
-  --mappa-auto-5: #1c1c1c;
-  --mappa-marciapiede: #b9b4a8;
-  --mappa-viale: #33363c;
-  --mappa-piazzale: #5b5a56;
-  --mappa-siepe: #355b2e;
-  --mappa-gradinata-1: #3b3f48;
-  --mappa-gradinata-2: #444955;
+  /* Colori della scena nati con la mappa aerea al tramonto (D-067) */
   --mappa-prato-1: #2f8f3c;
   --mappa-prato-2: #38a046;
-  --mappa-tetto-stadio: #ebf0f5;
   --mappa-faro: #fff8dc;
-  --mappa-velo-alto: #140a3c;
-  --mappa-velo-basso: #ff5a28;
-  --mappa-curva-a: #ff7a1a;
-  --mappa-curva-b: #2fa7ff;
-  --mappa-folla-a: #ff8a2a;
-  --mappa-folla-b: #45b4ff;
   --mappa-folla-1: #e9e4da;
   --mappa-folla-2: #c9c2b4;
   --mappa-folla-3: #9a958c;
   --mappa-corteo-1: #ff7a1a;
-  --mappa-corteo-2: #f3eee4;
-  /* e03 «Notte di coppa» */
-  --mappa-notte: #070b24;
-  --mappa-finestra: #ffd77a;
-  --mappa-lampione: #ffe9b0;
-  --mappa-parcheggio: #3d4047;
   --mappa-cartellone: #f4f1e8;
-  /* Dettagli delle mappe (D-095) */
-  --mappa-pietra: #cfc6b4;
-  --mappa-furgone: #3f5a4a;
   --mappa-transenna: #e8412c;
-  --mappa-presidio: #5d6470;
-  --mappa-palco: #1f1f24;
   --mappa-lastricato: #a69b88;
   --mappa-acqua: #2c6e9e;
-  --mappa-capannone: #8a8f96;
-  --mappa-striscione-1: #e0115f;
-  --mappa-striscione-2: #ffd400;
-  --mappa-striscione-3: #00c2ff;
-  --mappa-nastro: #ffd400;
-  --mappa-soccorso: #f2f2f2;
-  --mappa-lampeggiante-1: #2f7bff;
-  --mappa-lampeggiante-2: #ff2f2f;
-  --mappa-terra: #8b6a47;
-  --mappa-gru: #f2b705;
-  --mappa-container-1: #b8462e;
-  --mappa-container-2: #2e6eb8;
-  --mappa-container-3: #3b8a4a;
-  --mappa-tenda-1: #d9483b;
-  --mappa-tenda-2: #2f8f6b;
-  --mappa-tenda-3: #e2a72e;
 
-  /* Prova 3D (PO-171, D-287): scena in tre dimensioni dell'episodio 1. Tre momenti di luce: tramonto, partita, notte */
+  /* Scena 3D (PO-171, D-287). Tre momenti di luce: tramonto, partita, notte */
   --tre-inchiostro: #15121c;
   --tre-cielo-alto-1: #3b2a66;  --tre-cielo-basso-1: #ff9a4d;  --tre-sole-1: #ffc48a;  --tre-ombra-1: #6a5a96;
   --tre-cielo-alto-2: #0d1238;  --tre-cielo-basso-2: #5a3f86;  --tre-sole-2: #9fb0ff;  --tre-ombra-2: #3a4280;
@@ -163,7 +104,7 @@
   --cartello-nome-grande: 34px; /* PO-198: cartelli dello schieramento, il nome sta su due righe */
   --cartello-nome-stretto: 30px;
   --cartello-largo-corto: 132px;
-  --cartello-largo-grande: 156px; /* «Piazzale dello / stadio» con icona e segno */
+  --cartello-largo-grande: 152px; /* «Piazzale dello / stadio» con icona e segno */
   --manda-figura: 60px;
   --manda-insegna: 44px;
   --cartello-nome: 24px;
@@ -173,49 +114,10 @@
   --luogo-tocco: 92px;
   --scheda-max: 68dvh;
   --scheda-max-lettura: 92dvh; /* PO-176 */
-  --scheda-max-chiamata: 60dvh;
   --film-fascia: 9dvh;
   --film-testo: 18px;
   --spia: 14px;
   --punta-spia-1: 20%; --punta-spia-2: 40%; --punta-spia-3: 60%; --punta-spia-4: 80%;
-
-  /* Vignette a fumetto (S-23, PO-078) */
-  --vignetta-pelle: #f2c9a0;
-  --vignetta-capelli: #3a2a20;
-  /* PO-092 (D-114): stile C «pop retinato» per tutte le vignette: ombre a retino, contorno spesso */
-  --vignetta-tratto: 2.4px;
-  --vignetta-tratto-fine: 1.1px; /* PO-119 / D-171: dettagli del volto (occhi, naso, labbra) */
-  --vignetta-contorno: 4px; /* C22-02: contorno dei pallini delle persone (unità del disegno) */
-  --vignetta-margine: 4px; /* PO-092: spazio lasciato libero sotto la pagina quando la vignetta la riempie (arrotondamenti) */
-  --vignetta-cemento: #b9bcc4;
-  --vignetta-cemento-ombra: #7d818c;
-  --vignetta-pelle-ombra: #d9a27a;
-  --vignetta-giacca-scura: #2b2b33;
-  --vignetta-luce: #fff6c2;
-  /* D-167: tavole del finale (sughero della bacheca, legno del bancone, cielo al tramonto, vetro del parlatorio) */
-  --vignetta-sughero: #b07a4a;
-  --vignetta-legno: #6b3f26;
-  --vignetta-tramonto: #f08a4b;
-  --vignetta-vetro: #9fc6d8;
-  --vignetta-prato-chiaro: #59bd63;
-  --vignetta-fumo: rgba(60, 60, 60, 0.55);
-  --vignetta-riserva: 420px; /* spazio della pagina fuori dalla vignetta: sotto questa soglia la vignetta si stringe */
-  --vignetta-min: 90px;
-  --vignetta-max: 200px;
-  /* riserve misurate a 360×760: tutto il resto della schermata (S-23) */
-  --vignetta-riserva-sala: 702px; /* C15-07: +10 per la barra della fiducia in sala; +12 di margine: nel Chromium della CI la sala misurava 762-764 px (CI rossa da cbee54b) */
-  --vignetta-min-sala: 56px;
-  --vignetta-riserva-esito: 706px; /* C15-07: +26 per la barra della fiducia nel verbale */
-  --vignetta-min-esito: 54px;
-  --vignetta-min-fallita: 110px; /* C41-06: 2/3 dei 290 px di larghezza a 360 (disegno 320×180: 193 × 109 px) */
-  --vignetta-finestra-min: 700px; /* C26-03 (D-126 d): sotto questa altezza della finestra (375×667) le vignette di sala e verbale non compaiono */
-  --vignetta-chiamata: 34%; /* PO-089: larghezza della vignetta nel fumetto della chiamata (circa un terzo) */
-
-  /* Città degli episodi (D-061) */
-  --citta-fiume: #1f6fa8;
-  --citta-parco: #3d7a35;
-  --citta-bolla-bloccata: var(--mappa-capannone); /* D-265 (PO-158): bolla di un episodio bloccato, piena (prima era trasparente, --opaco) */
-  --citta-bolla-bloccata-testo: var(--nero); /* contrasto 5,85:1 sul fondo della bolla (WCAG 2.2 AA: 4,5:1) */
 
   --raggio-1: 4px;
   --raggio-2: 8px;
@@ -258,14 +160,6 @@
   --spazio-px: 1px;
   --opaco: 0.4;
   --righe-esaurita: repeating-linear-gradient(135deg, transparent 0 var(--spazio-1), var(--retino-punto) var(--spazio-1) var(--spazio-2)) var(--bianco); /* D-283 (D-09): unità finita a righe, testo nero a pieno contrasto */
-  /* D-271 (PO-159): segno di «toccabile» nella mossa, a tinta piena (niente tratteggio). L'anello magenta sta fra il bordo nero
-     della pastiglia (o del punto del settore) e una fascia bianca: confina solo con nero (3,97:1) e bianco (4,76:1, misure sui pixel, anelli-mossa.mjs), su qualunque
-     mappa (WCAG 1.4.11). L'alone che pulsa è solo un richiamo in più, fermo con la riduzione del movimento. */
-  --anello: calc(var(--bordo) + var(--bordo-fine)); /* anello magenta più fascia bianca */
-  --anello-in-mano: calc(2 * var(--bordo) + var(--bordo-fine)); /* l'unità in mano: anello doppio, «sollevata» */
-  --magenta-alone: rgba(224, 17, 95, 0.5);
-  --magenta-alone-via: rgba(224, 17, 95, 0);
-  --anello-pulsa: 1.8s;
   /* D-271: la versione si vede all'avvio del gioco e poi svanisce (Titolo e Crediti la tengono) */
   --versione-attesa: 4s;
   --versione-svanire: 0.8s;
@@ -290,29 +184,13 @@
   --stella: 26px;
   --avatar: 42px;
   --icona-piccola: 16px; /* C22-05: glifo minimo delle icone nelle pastiglie e negli effetti (metro C-022: sotto 16 px = media) */
-  --icona-chi: 27px; /* C22-01, C25-04: riquadro dell'icona di chi chiama; il glifo disegnato (tratto compreso) è 22/24 del riquadro, così il suo lato maggiore arriva a 24 px */
   --tasto-lettera: 34px;
   --nome-max: 7.5em;
-  --margine-nomi: 34px; /* spazio in basso per i nomi dei settori (C-005 R06) */
-  --mappa-proporzione: 1 / 1;
-  --mappa-altezza-min: 200px; /* D-187: sotto, a 360 i nomi in alto non stanno; in più la mappa non scende dove «Home» copre un settore (adatta.ts, S-21) */
-  --mappa-altezza-min-lettura: 160px; /* D-191: risposta, sala e briefing (mappa che non si tocca) */
   --stemma-compatto: 32px; /* D-191: stemmi nella scheda compatta della città */
-  --mappa-proporzione-passi: 4 / 3; /* sala e briefing a passi (S-10): mappa più bassa, niente scorrimento */
-  --citta-proporzione: 4 / 5;
   --citta-scheda-altezza: 177px; /* D-243: altezza della scheda della città con la striscia, uguale in ogni stato: quella di «Da giocare» (181 a 360, 375 e 412) meno 4 px tolti sopra i pulsanti, così a 412×915 restano più di 100 px sopra le teste */
-  --citta-riserva-striscia: 484px; /* PO-149: con la striscia (finestra ≥ 700 px) la mappa prende 16 px in più; il caso più pieno (36 episodi, stagione 3, 360×760) resta con 8 px liberi. D-243: la scheda sotto la mappa ha altezza fissa (--citta-scheda-altezza), così la mappa non si sposta fra gli stati */
-  --citta-sopra-teste-min: var(--spazio-4); /* D-265 (PO-158): nella striscia della città, dal bordo alto alle teste; il resto dello spazio ai personaggi, fino al petto e oltre */
-  --citta-sopra-teste-max: var(--spazio-6);
-  --citta-riserva: 500px;   /* PO-052: spazio per testata, pulsanti e scheda sotto la mappa della città (misurato: 486 px + margine) */
-  --citta-larghezza-min: 208px;
-  --citta-altezza-min: 260px; /* C17-12: altezza minima della mappa della città (quella di oggi a 760 px); D-187 l'aveva portata a 244: dischi sovrapposti per 587 px² a 360×760 (CI), tornata a 260 */
-  --citta-altezza-max: 460px; /* C17-12: oltre, la mappa diventerebbe più alta che larga */
-  --citta-nome-da: 400px; /* D-123: sotto questa larghezza della finestra il nome dell'episodio scelto non sta sulla mappa */
   --logo-icona: 72px;      /* PO-065 */
-  --home-logo-icona: 48px; /* PO-140: logo più compatto per far posto alla vignetta */
-  --home-vignetta-max: 210px; /* PO-140: oltre, a 360 il ritaglio taglierebbe Malvasi (vignetta 320×180 in slice) */
-  --home-vignetta-min: 96px;
+  --home-logo-icona: 48px; /* PO-140: logo più compatto per far posto alla finestra sulla città */
+  --home-finestra-min: 96px;
   --punto3d: 54px; /* PO-173: bandierina dell'episodio sulla città 3D (tocco ≥ 44) */
   --punto3d-asta: 10px;
   --tacca-guida: 14px;
@@ -337,12 +215,11 @@
 }
 
 /* Interruttori rossi della resa (globalThis.__NO_C05R06 / __NO_C05R07): rimettono i difetti del collaudo
-   C-005 per misurare il braccio rosso di tools/foto.mjs. Mai attivi nel gioco. */
-.rosso-c05r06 { --testo-mini: 10px; --margine-nomi: 0px; }
+   C-005 per misurare il braccio rosso di tools/misura-3d.mjs. Mai attivi nel gioco. */
+.rosso-c05r06 { --testo-mini: 10px; }
 .rosso-c60i01 { --icona: 18px; } /* C22-10: icone dei pulsanti come prima */
 .rosso-c05r07 .testata-t small { --spaziatura-maiuscolo: 0.3em; }
 .rosso-c05n01 .elenco-settori li { flex-wrap: wrap; }
 .rosso-c05n01 .elenco-settori .riga-sx { flex: none; }
 main.rosso-c10s03 .scena .pulsante[data-azione], main.rosso-c10s03 .scena .azioni { position: static; }
-.rosso-c10s03 .indicatore { display: none; }
 .rosso-c40c01 { --colore-bene: #0f9d4f; } /* C19-04: rosso, il verde di prima */

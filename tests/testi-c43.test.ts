@@ -21,8 +21,9 @@ import { giocaMissione } from '../src/logica/missione.ts';
 import { casuale } from '../src/logica/bot.ts';
 import { creaCaso } from '../src/logica/caso.ts';
 import type { Condizione, Dichiarazione, Missione, Valore, Variabili } from '../src/logica/tipi.ts';
-import { RIGHE, TAVOLE } from '../src/resa/tavole-finale.tsx';
-import { Epilogo } from '../src/resa/schermate/Epilogo.tsx';
+import { RIGHE, TAVOLE } from '../src/resa/finale.ts';
+import { datiFinale } from '../src/resa/schermate/Epilogo.tsx';
+import { quadriFinale } from '../src/resa/mappa3d/sfondi.ts';
 import { sezioniBilancio } from '../src/resa/schermate/Bilancio.tsx';
 
 const g = globalThis as Record<string, unknown>;
@@ -42,27 +43,26 @@ const testo = (k: string, rosso?: string) => {
 const opzioni = (m: Missione) => m.ondate.flatMap((o) => (o.chiamate ?? []).flatMap((c) => c.opzioni.map((x) => ({ o: o.n, c, x }))));
 
 describe('C43-01 epilogo a tavole: i fili di EPILOGO nella resa', () => {
-  const html = (carte: Valore, pista: Valore = 'nessuna') => {
+  const finale = (carte: Valore, pista: Valore = 'nessuna') => {
     const scelte = EPILOGO.map((id) => ({ id, valore: id === 'carte' ? carte : id === 'pista_cattura' ? pista : id === 'sospetti_talpa' ? 2 : id === 'rapporto_dessi' ? 'rispetto' : id === 'testimone' ? 'protetto' : id === 'busta' ? 'consegnata' : id === 'fascicolo' ? 'procura' : 'nessuna', aperto: false, pesa_su: null }));
-    return renderToStaticMarkup(createElement(Epilogo, { e: { carriera: 'confermato', esito: 'confermato', scelte, stagioni: [], stelle: 0, massimo: 0 }, citta: () => {} }));
+    return datiFinale({ carriera: 'confermato', esito: 'confermato', scelte, stagioni: [], stelle: 0, massimo: 0 }, 5, 10).fili;
   };
-  const tavole = (carte: Valore) => [...html(carte).matchAll(/data-tavola="([a-z_]+)" data-valore="([^"]*)"/g)].map((x) => `${x[1]}=${x[2]}`);
+  const tavole = (carte: Valore) => finale(carte).map((x) => `${x.tavola}=${x.valore}`);
   it('ogni filo di EPILOGO ha una tavola o una riga sotto una tavola (D-165, D-197)', () => {
     const fili = new Set<string>([...TAVOLE.map(([, id]) => id), ...Object.keys(RIGHE)]);
     expect(EPILOGO.filter((id) => !fili.has(id))).toEqual([]);
     expect(RIGHE).toEqual({ pista_cattura: 'fabbro' });
   });
-  it('D-197: «pista_cattura» come riga sotto la tavola del Fabbro, col testo di epilogo.json; rosso C4301P: manca', () => {
+  it('D-197: «pista_cattura» come riga sotto il quadro del Fabbro, col testo di epilogo.json; rosso C4301P: manca', () => {
     for (const v of dich.get('pista_cattura')!.valori!) {
-      const h = html('nessuna', v);
-      const fabbro = h.slice(h.indexOf('data-tavola="fabbro"'), h.indexOf('data-tavola="testimone"'));
-      expect(fabbro).toContain(`data-riga="pista_cattura" data-valore="${v}"`);
-      expect(fabbro).toContain(testo(`epilogo.pista_cattura.${v}`).replace(/'/g, '&#x27;'));
+      const fabbro = quadriFinale(finale('nessuna', v), 'confermato').find((q) => q.titolo === 'finale.fabbro')!;
+      expect(fabbro.sotto).toBe(`epilogo.pista_cattura.${v}`);
+      expect(testo(fabbro.sotto!)).toBeTruthy();
     }
     g.__NO_C4301P = true;
-    expect(html('nessuna', 'porto')).not.toContain('data-riga'); // misurato prima: nessuna riga
+    expect(quadriFinale(finale('nessuna', 'porto'), 'confermato').some((q) => q.sotto)).toBe(false); // misurato prima: nessuna riga
   });
-  it('la resa disegna la tavola «carte» con la didascalia del valore della partita; rosso C4301: manca', () => {
+  it('il finale mostra il quadro «carte» con la didascalia del valore della partita; rosso C4301: manca', () => {
     for (const v of dich.get('carte')!.valori!) {
       expect(tavole(v)).toContain(`carte=${v}`);
       expect(testo(`finale.carte.${v}`)).toBeTruthy();

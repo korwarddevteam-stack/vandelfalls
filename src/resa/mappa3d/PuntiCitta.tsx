@@ -2,9 +2,16 @@
 // con la scena (Mappa3D la sposta, --px/--py). A camera ferma sta sulla griglia dei luoghi (missione.luogo): mai una sull'altra.
 import { Check, Lock, Play } from 'lucide-react';
 import { t } from '../dati.ts';
+import type { Missione } from '../../logica/tipi.ts';
+import type { StatoEpisodio } from '../episodi.ts';
 import { Icona } from '../icone.tsx';
-import type { VoceCitta } from '../mappa/MappaCitta.tsx';
 import { Stelle } from '../stelle.tsx';
+
+import { spento } from '../../interruttori.ts';
+
+export interface VoceCitta { m: Missione; stato: StatoEpisodio; stelle: number | null }
+/** Episodio abbozzato (D-087): lo dice la scheda. Rosso C14B01: nessun segno. */
+export const bozza = (m: Missione) => !!m.bozza && !spento('C14B01');
 
 export function PuntiCitta(p: { voci: VoceCitta[]; scelto: string | null; scegli: (id: string) => void }) {
   return (
