@@ -1,22 +1,76 @@
 /* PO-187: chi mandi nel posto scelto (MandaQui.tsx). PO-188: il tasto dei suoni, sempre nello stesso angolo. Solo 3D */
-.manda { --manda-colonne: calc(var(--spazio-6) + var(--spazio-2)) minmax(0, 1fr) var(--spazio-6) var(--tocco-min) var(--icona) var(--tocco-min); margin: 0 0 var(--spazio-2); border: var(--tre-tratto) solid var(--nero); border-radius: var(--raggio-2); background: var(--bianco); color: var(--nero); overflow: hidden; }
-.manda-posto { display: grid; grid-template-columns: var(--tocco-min) 1fr var(--tocco-min); align-items: center; background: var(--ciano); }
-.manda-posto p { margin: 0; text-align: center; line-height: 1.1; font: 700 var(--testo-piccolo) var(--font-titoli); text-transform: uppercase; }
-.manda-posto small { display: block; font-size: var(--testo-mini); text-transform: none; }
-.manda-unita { margin: 0; padding: 0; list-style: none; }
-.manda-riga { display: grid; grid-template-columns: var(--manda-colonne); align-items: center; gap: var(--spazio-1); padding: var(--spazio-px) var(--spazio-1) var(--spazio-px) var(--spazio-2); border-top: var(--bordo-fine) solid var(--nero); }
-.manda-capo { display: grid; grid-template-columns: var(--manda-colonne); gap: var(--spazio-1); margin: 0; padding: var(--spazio-px) var(--spazio-1) 0 var(--spazio-2); text-align: center; font: 700 var(--testo-mini) / 1.2 var(--font-titoli); white-space: nowrap; }
-.manda-capo + .manda-unita > :first-child { border-top: 0; }
-.manda-libere { display: grid; place-items: center; height: var(--spazio-6); border-radius: var(--raggio-1); background: var(--nero); color: var(--giallo); font: 700 var(--testo-grande) / 1 var(--font-titoli); }
-.manda-libere.finite { background: var(--bianco); color: var(--nero); outline: var(--bordo-fine) solid var(--nero); }
-.manda-chi { display: grid; line-height: 1.15; font: 700 var(--testo-piccolo) var(--font-titoli); }
+/* PO-198: il posto scelto è un'insegna, sotto una fascia dice se regge, le unità sono carte con la figura che esce dal bordo */
+.manda { margin: 0 0 var(--spazio-2); color: var(--nero); }
+.manda-posto { display: grid; grid-template-columns: var(--tocco-min) minmax(0, 1fr) var(--tocco-min); align-items: center; min-height: var(--manda-insegna); border: var(--tre-tratto) solid var(--nero); border-radius: var(--raggio-2) var(--raggio-2) 0 0; background: var(--tre-luce) var(--ciano); }
+.manda-posto p { margin: 0; text-align: center; line-height: 1.1; animation: manda-cambia 0.32s ease-out; }
+.manda-posto small { display: block; font: 700 var(--testo-mini) / 1.15 var(--font-titoli); }
+.manda-nome { display: block; font: 700 var(--testo-grande) / 1.05 var(--font-titoli); text-transform: uppercase; }
+.manda-stato { display: flex; flex-wrap: wrap; justify-content: center; column-gap: var(--spazio-3); margin: 0; padding: var(--spazio-px) var(--spazio-2); border: var(--tre-tratto) solid var(--nero); border-top: 0; border-radius: 0 0 var(--raggio-2) var(--raggio-2); background: var(--bianco); text-align: center; font: 700 var(--testo-piccolo) / 1.3 var(--font-titoli); overflow: hidden; transition: background-color 0.25s; }
+.manda-stato > strong { display: inline-block; text-transform: uppercase; animation: manda-timbro 0.38s ease-out; }
+.manda-stato.urgente { background: var(--magenta); color: var(--bianco); }
+.manda-stato.attento { background: var(--tensione-2); }
+.manda-stato.regge { background: var(--tensione-0); }
+.manda-unita { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spazio-1); margin: var(--spazio-4) 0 0; padding: 0; list-style: none; }
+.manda-carta { display: grid; grid-template: "figura restano" auto "chi chi" 1fr "conti conti" auto / 1fr auto; border: var(--tre-tratto) solid var(--nero); border-radius: var(--raggio-2); background: var(--tre-carta) var(--bianco); box-shadow: var(--tre-scheda); transition: background-color 0.2s; }
+.manda-carta.messa { outline: var(--bordo) solid var(--ciano); }
+.manda-carta .figura-serve { grid-area: figura; display: grid; place-items: end center; }
+main.tre .manda-carta .figura3d { width: var(--manda-figura); height: var(--manda-figura); margin: calc(-1 * var(--spazio-4)) 0 0; }
+.manda-carta.finita .figura3d { filter: grayscale(1); opacity: var(--opaco); }
+.manda-restano { grid-area: restano; display: grid; justify-items: center; align-content: end; padding-right: var(--spazio-1); font-family: var(--font-titoli); }
+.manda-restano small { font: 700 var(--testo-mini) / 1.1 var(--font-titoli); }
+.manda-libere { display: grid; place-items: center; min-width: var(--spazio-6); padding: 0 var(--spazio-1); border-radius: var(--raggio-1); background: var(--nero); color: var(--giallo); font: 700 var(--testo-titolo) / 1.1 var(--font-titoli); }
+.manda-carta.finita .manda-libere { background: var(--bianco); color: var(--nero); outline: var(--bordo-fine) solid var(--nero); }
+.manda-chi { grid-area: chi; display: grid; align-content: start; padding: var(--spazio-px) var(--spazio-1); text-align: center; line-height: 1.1; font: 700 var(--testo-piccolo) / 1.15 var(--font-titoli); border-top: var(--bordo-fine) solid var(--nero); }
 .manda-chi small { font: 500 var(--testo-mini) / 1.15 var(--font); }
-.manda-n { text-align: center; font: 700 var(--testo-grande) var(--font-titoli); }
+.manda-conti { grid-area: conti; display: grid; grid-template-columns: var(--tocco-min) minmax(0, 1fr) var(--tocco-min); align-items: center; }
+.manda-n { text-align: center; font: 700 var(--testo-grande) / 1 var(--font-titoli); }
+.manda-n > span, .manda-libere > span { display: inline-block; animation: manda-salta 0.3s ease-out; }
 .manda-tasto { display: grid; place-items: center; width: var(--tocco-min); height: var(--tocco-min); padding: 0; border: 0; background: transparent; color: var(--nero); }
-.manda-riga .manda-tasto .icona { box-sizing: content-box; padding: var(--spazio-1); border: var(--bordo-fine) solid var(--nero); border-radius: var(--raggio-1); background: var(--bianco); }
-.manda-riga .manda-tasto.piu .icona { background: var(--ciano); }
-.manda-tasto:disabled .icona { background: transparent; opacity: var(--opaco); }
+.manda-conti .manda-tasto .icona { box-sizing: content-box; padding: var(--spazio-1); border: var(--tre-tratto) solid var(--nero); border-radius: var(--raggio-1); background: var(--bianco); box-shadow: 0 var(--bordo-fine) 0 var(--nero); }
+.manda-conti .manda-tasto.piu .icona { background: var(--ciano); }
+.manda-conti .manda-tasto:active:not(:disabled) .icona { transform: translateY(var(--bordo-fine)); box-shadow: none; }
+.manda-tasto:disabled .icona { background: transparent; box-shadow: none; opacity: var(--opaco); }
 .manda-tasto:focus-visible { outline: var(--bordo) solid var(--magenta); outline-offset: calc(-1 * var(--bordo)); }
+/* una carta sola (guida) o quattro: figura di lato, due per riga */
+.manda-unita:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: var(--spazio-1); }
+.manda-unita:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+.manda-carta:is(:only-child, :has(~ :nth-child(4)), :nth-child(4)) { grid-template: "figura chi" 1fr "restano conti" auto / auto minmax(0, 1fr); }
+main.tre .manda-carta:is(:only-child, :has(~ :nth-child(4)), :nth-child(4)) .figura3d { margin: 0; width: var(--tre-figura); height: var(--tre-figura); }
+.manda-carta:is(:only-child, :has(~ :nth-child(4)), :nth-child(4)) .manda-chi { border-top: 0; text-align: left; }
+.manda-carta:is(:only-child, :has(~ :nth-child(4)), :nth-child(4)) .manda-restano { align-content: center; padding: 0 0 var(--spazio-px) var(--spazio-1); }
+.manda-carta:is(:only-child, :has(~ :nth-child(4)), :nth-child(4)) .manda-libere { font-size: var(--testo-grande); }
+@media (min-aspect-ratio: 5 / 9) and (max-aspect-ratio: 1 / 1) { /* telefoni corti: lo spazio serve alla mappa */
+  .manda { margin-bottom: 0; }
+  .manda:has(.manda-carta:nth-child(4)) .manda-nome { font-size: var(--testo-base); }
+  .manda:has(.manda-carta:nth-child(4)) .manda-chi { display: block; }
+  .manda:has(.manda-carta:nth-child(4)) .manda-chi strong { margin-right: var(--spazio-1); }
+}
+@keyframes manda-salta { from { scale: 1.9; color: var(--magenta); } }
+@keyframes manda-timbro { from { scale: 1.7; rotate: -5deg; opacity: 0; } 60% { scale: 0.95; } }
+@keyframes manda-cambia { from { translate: var(--spazio-5) 0; opacity: 0; } }
+
+/* PO-198: mentre si schiera ogni posto è un cartello grande col colore di come sta: magenta urgente, giallo da coprire, verde regge, bianco
+   tranquillo. Entrano uno dopo l'altro; quello scelto è azzurro, più grande e con la freccia. Rosso C198E01: cartelli piccoli e neri */
+.palco.tattica { --cartello-nome: var(--cartello-nome-grande); --cartello-aria: var(--cartello-aria-stretta); }
+@media (max-aspect-ratio: 5 / 4) { .palco.tattica:not([data-larghi]) { --cartello-largo: var(--cartello-largo-grande); } }
+.palco.tattica[data-stretto] { --cartello-nome: var(--cartello-nome-stretto); --cartello-aria: var(--spazio-1); }
+@media (min-aspect-ratio: 5 / 9) and (max-aspect-ratio: 5 / 4) { .palco.tattica:not(#_):not([data-larghi]) { --cartello-largo: var(--cartello-largo-corto); } .palco.tattica:not([data-larghi]) .cartello-luogo { display: none; } .palco.tattica:not([data-larghi]) .cartello-nome { padding-left: var(--spazio-1); } } /* telefoni corti: due cartelli per riga, senza l'icona */
+.palco.tattica .cartello-nome::before { top: calc(-1 * (var(--cartello-aria) + var(--tre-tratto))); bottom: calc(var(--cartello-nome) + var(--cartello-aria) - var(--tocco-min) - 2 * var(--tre-tratto)); } /* 44 px da toccare: quel che manca sta sotto il nome */
+.palco.tattica .cartello { animation: cartello-cade 0.42s cubic-bezier(0.3, 1.5, 0.5, 1) backwards; animation-delay: calc(var(--turno) * 0.13s + 0.25s); }
+.palco.tattica .cartello-nome { --fondo: var(--bianco); --scritta: var(--nero); gap: var(--spazio-1); padding: 0 var(--spazio-1) 0 0; border: var(--tre-tratto) solid var(--nero); background: var(--fondo); color: var(--scritta); outline: var(--bordo-fine) solid var(--bianco); box-shadow: 0 var(--bordo) 0 var(--nero); font-size: var(--testo-mini); overflow-wrap: anywhere; }
+.palco.tattica [data-come="urgente"] .cartello-nome { --fondo: var(--magenta); --scritta: var(--bianco); }
+.palco.tattica [data-come="attento"] .cartello-nome { --fondo: var(--tensione-2); }
+.palco.tattica [data-come="regge"] .cartello-nome { --fondo: var(--tensione-0); }
+.palco.tattica .cartello-luogo { flex: none; align-self: stretch; display: grid; place-items: center; width: var(--icona); background: var(--nero); color: var(--bianco); }
+.palco.tattica .cartello-luogo .icona { width: var(--icona-piccola); height: var(--icona-piccola); }
+.palco.tattica .luogo .spia { order: 1; width: auto; height: auto; border: 0; outline: 0; background: none; }
+.palco.tattica .segno-bisogno { position: static; translate: none; width: var(--icona); height: var(--icona); }
+.palco.tattica .luogo-filo { background: var(--bianco); }
+.palco.tattica .luogo.scelto .cartello { z-index: 2; }
+.palco.tattica .luogo.scelto .cartello-nome { --fondo: var(--ciano); --scritta: var(--nero); outline: var(--bordo) solid var(--bianco); animation: cartello-scelto 0.36s ease-out; }
+@keyframes cartello-cade { from { translate: 0 calc(-2 * var(--tocco-min)); opacity: 0; } }
+@keyframes cartello-scelto { from { scale: 0.8; } 55% { scale: 1.14; } }
+@media (prefers-reduced-motion: reduce) { .palco.tattica .cartello, .palco.tattica .luogo.scelto .cartello-nome, .manda-posto p, .manda-stato > strong, .manda-n > span, .manda-libere > span { animation: none; } }
 main.tre .compatto:has(> [data-aiuto]) > .manda { display: none; }
 
 /* Il posto scelto: azzurro come la testata qui sotto, con la freccia; giallo e verde sono già i colori della tensione */
@@ -61,26 +115,9 @@ main.tre > .testata .testata-n { padding-inline: var(--spazio-2); }
 .palco .segno-bisogno.urgente { background: var(--magenta); color: var(--bianco); }
 .palco .segno-bisogno.regge { background: var(--tensione-0); }
 .palco .segno-bisogno .icona { width: var(--spazio-3); height: var(--spazio-3); }
-.manda-posto:has(.manda-pericolo) { padding-block: var(--spazio-px); }
-.manda-posto .manda-pericolo { width: fit-content; margin: 0 auto var(--spazio-px); padding: 0 var(--spazio-1); border-radius: var(--raggio-1); }
-.manda-posto .manda-pericolo.urgente { background: var(--magenta); color: var(--bianco); }
-.manda-posto .manda-pericolo.attento { background: var(--tensione-2); }
-.manda-capo .manda-stato { grid-column: 1 / 3; justify-self: start; color: var(--magenta); }
-.manda-capo .manda-stato.regge { padding: 0 var(--spazio-1); border-radius: var(--raggio-1); background: var(--tensione-0); color: var(--nero); }
-.manda-capo > span:nth-last-child(2) { grid-column: 3; justify-self: center; }
-.manda-capo > span:last-child { grid-column: 5; justify-self: center; }
 .stato-posto { margin-left: var(--spazio-1); }
 .stato-posto.regge { background: var(--tensione-0); color: var(--nero); }
 .stato-posto.attento { background: var(--tensione-2); color: var(--nero); }
-/* PO-193: con quattro tipi di unità sui telefoni corti (375×667) la mappa restava così bassa che i cartelli si toccavano: figure più
-   strette e righe attaccate, i pulsanti restano di 44 px */
-@media (min-aspect-ratio: 5 / 9) and (max-aspect-ratio: 1 / 1) {
-  .manda:has(.manda-riga:nth-child(4)) { --manda-colonne: var(--spazio-5) minmax(0, 1fr) var(--spazio-6) var(--tocco-min) var(--icona) var(--tocco-min); margin-bottom: 0; }
-  .manda:has(.manda-riga:nth-child(4)) .manda-riga { padding: 0 var(--spazio-1); }
-  .manda:has(.manda-riga:nth-child(4)) .manda-chi { line-height: 1; }
-  .manda:has(.manda-riga:nth-child(4)) .manda-chi small { line-height: 1; }
-  .manda:has(.manda-riga:nth-child(4)) .figura-serve > * { width: 100%; height: auto; }
-}
 /* PO-194: chiusura dell'ondata, chi sta per cedere si legge per primo */
 .ultima-chi { display: block; width: fit-content; margin-bottom: var(--spazio-1); padding: 0 var(--spazio-1); border-radius: var(--raggio-1); background: var(--magenta); color: var(--bianco); }
 .ultima-chi.regge { background: var(--tensione-0); color: var(--nero); }

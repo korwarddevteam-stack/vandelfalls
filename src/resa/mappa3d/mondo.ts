@@ -2,7 +2,7 @@
 // Prestazioni (D-006): un'ombra sola ridisegnata quando cambia qualcosa, risoluzione che scende da sola se il telefono non tiene
 // il passo, 30 fotogrammi al secondo a camera ferma, niente disegno con la pagina nascosta.
 import {
-  AdditiveBlending, BackSide, Color, CylinderGeometry, DirectionalLight, DoubleSide, Fog, HemisphereLight, Mesh, MeshBasicMaterial, PerspectiveCamera, PointLight,
+  AdditiveBlending, BackSide, CircleGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide, Fog, HemisphereLight, Mesh, MeshBasicMaterial, PerspectiveCamera, PointLight,
   RingGeometry, Scene, ShaderMaterial, SphereGeometry, Vector3, WebGLRenderer, type Material,
 } from 'three';
 import type { Disposizione } from '../../logica/tipi.ts';
@@ -15,6 +15,7 @@ import { Comparse, type Cose } from './comparse.ts';
 import { RIPRESE, VIE, type Ripresa } from './luoghi.ts';
 import { Sala, type ChiInSala } from './sala3d.ts';
 import type { Umore } from './personaggi.ts';
+import { molla } from './passaggi.ts';
 import type { Pianta } from './pianta.ts';
 import { costruisciLuoghi } from './scenografie.ts';
 import { col, comuni, libera } from './materiali.ts';
@@ -25,8 +26,12 @@ import { stradaLibera, Traffico } from './traffico.ts';
 import { Vita } from './vita3d.ts';
 
 export interface Riquadro { x: number; y: number; w: number; h: number }
-export interface StatoMondo { /** la scena cambia per una risposta appena data */ racconta?: boolean; /** chi si schiera arriva a piedi, le espressioni cambiano piano */ vivo?: boolean; /** in sala si parla */ parla?: boolean; /** che tempo fa */ tempo?: Tempo; momento: Momento; scena: Scena3D; folla: Folla; livelli: Record<string, number | null>; accesi: string[]; /** il posto scelto dello schieramento */ scelto?: string | null; presenze: Disposizione | null; cortina: boolean; film: boolean; cose: Cose; /** chi c'è in sala operativa e come sta */ chi?: ChiInSala | undefined; umore?: Umore | undefined; umoreVice?: Umore | undefined; /** luci che si spengono, 0-1 */ spento?: number; /** piovono coriandoli sullo stadio */ festa?: boolean }
+/** PO-198: come sta ogni posto mentre si schiera. */
+export type Tattica = Record<string, 'urgente' | 'attento' | 'regge' | 'calmo'>;
+export interface StatoMondo { /** mentre si schiera: la città si abbassa e ogni posto si accende */ tattica?: Tattica | null; /** la scena cambia per una risposta appena data */ racconta?: boolean; /** chi si schiera arriva a piedi, le espressioni cambiano piano */ vivo?: boolean; /** in sala si parla */ parla?: boolean; /** che tempo fa */ tempo?: Tempo; momento: Momento; scena: Scena3D; folla: Folla; livelli: Record<string, number | null>; accesi: string[]; /** il posto scelto dello schieramento */ scelto?: string | null; presenze: Disposizione | null; cortina: boolean; film: boolean; cose: Cose; /** chi c'è in sala operativa e come sta */ chi?: ChiInSala | undefined; umore?: Umore | undefined; umoreVice?: Umore | undefined; /** luci che si spengono, 0-1 */ spento?: number; /** piovono coriandoli sullo stadio */ festa?: boolean }
 
+interface Segno { anello: Mesh; fascio: Mesh; disco: Mesh; /** l'onda di quando arriva un'unità, 0-1 (1 = ferma) */ onda: Mesh; colpo: number; raggio: number; /** in che ordine si accende */ turno: number }
+const COME = { urgente: '--magenta', attento: '--tensione-2', regge: '--tensione-0', calmo: '--bianco' } as const;
 const CAMPO = 46; // apertura verticale della camera, in gradi
 const LUCI = { 1: { sole: 2.5, cielo: 1.25, da: [-70, 46, 60], fari: 0, vetri: 0.55 }, 2: { sole: 0.9, cielo: 1.15, da: [50, 80, 40], fari: 1, vetri: 1 }, 3: { sole: 0.8, cielo: 1.0, da: [60, 70, -20], fari: 0.6, vetri: 0.9 } } as const;
 
@@ -38,13 +43,14 @@ export class Mondo {
   readonly #r: WebGLRenderer; readonly #scena = new Scene(); readonly #cam = new PerspectiveCamera(CAMPO, 1, 1, 900);
   readonly #sole = new DirectionalLight(); readonly #cielo = new HemisphereLight(); readonly #fari = new PointLight(0xffffff, 0, 95, 1.1);
   readonly #volta: ShaderMaterial; #citta: Citta; #stadio: Stadio3D; #spalti: Spalti; #partita: Partita; #cortei: Record<string, Corteo>; #scorta: Corteo; #attori: Attori; #comparse: Comparse; readonly #pianta: Pianta;
-  #camini: Fumo; #fumogeni: Fumo; #cortina: Fumo; #api: Fumo; #segni: Record<string, { anello: Mesh; fascio: Mesh }> = {}; #tribuna: Mesh; readonly #sala = new Sala(); #vita: Vita;
+  #camini: Fumo; #fumogeni: Fumo; #cortina: Fumo; #api: Fumo; #segni: Record<string, Segno> = {}; #tribuna: Mesh; readonly #sala = new Sala(); #vita: Vita;
   #stato: StatoMondo | null = null; #firma = ''; #firme: Record<string, string> = {}; #fumoA = 0; #foschia = 0; readonly #precipita = new Precipita(); readonly #traffico = new Traffico(); #vive = false; #eraFilm = true; #W = 1; #H = 1; #libero: Riquadro = { x: 0, y: 0, w: 1, h: 1 };
   #ora: Ripresa = RIPRESE.tutto; #da: Ripresa = RIPRESE.tutto; #a: Ripresa = RIPRESE.tutto; #k = 1; #giro = 0; #alza = 0; #zoom = 1; #deriva = 0;
+  readonly #fermo: boolean; #luce = { sole: 1, cielo: 1 }; #scuro = 0; #acceso = 0; // PO-198: quanto è scura la città (0-1) e da quanti secondi si accendono i posti
   #versoSala = false; #nebbia = new Fog(0, 1, 2); #cupola: Mesh; #t = 0; #lenti = 0; #qualita: number;
 
   constructor(tela: HTMLCanvasElement, pianta: Pianta, club: Record<string, ClubDueColori> & { sx: ClubDueColori; dx: ClubDueColori }, fermo = false) {
-    this.#pianta = pianta;
+    this.#pianta = pianta; this.#fermo = fermo;
     this.#r = new WebGLRenderer({ canvas: tela, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: fermo }); // immagine ferma (riduci movimento): il disegno resta finché non cambia
     this.#r.debug.checkShaderErrors = navigator.webdriver; // il controllo ferma tutto a ogni effetto: serve solo alle prove automatiche
     this.#r.shadowMap.enabled = true; this.#r.shadowMap.autoUpdate = false;
@@ -80,7 +86,9 @@ export class Mondo {
     for (const [id, p] of Object.entries(pianta.posti)) {
       const curva = p.alto, anello = new Mesh(new RingGeometry(curva ? 5 : 6.4, curva ? 6.4 : 8, 40).rotateX(-Math.PI / 2), new MeshBasicMaterial({ transparent: true, opacity: 0.85, depthWrite: false, side: DoubleSide, depthTest: !curva }));
       anello.position.set(p.x, curva ? 15 : 0.35, p.z); const fascio = this.#fascio(curva ? 5.6 : 7, 30); fascio.position.set(p.x, curva ? 8 : 0.3, p.z);
-      this.#segni[id] = { anello, fascio }; this.#scena.add(anello, fascio);
+      const piano = (g: CircleGeometry | RingGeometry, opacity: number) => { const x = new Mesh(g.rotateX(-Math.PI / 2), new MeshBasicMaterial({ transparent: true, opacity, depthWrite: false, side: DoubleSide, depthTest: !curva })); x.position.copy(anello.position); x.visible = false; return x; };
+      const disco = piano(new CircleGeometry(curva ? 5 : 6.4, 40), 0.42), onda = piano(new RingGeometry(0.86, 1, 48), 0);
+      this.#segni[id] = { anello, fascio, disco, onda, colpo: 1, raggio: curva ? 6.4 : 8, turno: 0 }; this.#scena.add(anello, fascio, disco, onda);
     }
   }
 
@@ -92,14 +100,19 @@ export class Mondo {
     return new Mesh(new CylinderGeometry(r, r, h, 28, 1, true).translate(0, h / 2, 0), m);
   }
   imposta(s: StatoMondo) {
+    const prima = this.#stato, quanti = (d: Disposizione | null | undefined, id: string) => Object.values(d ?? {}).reduce((a, x) => a + (x[id] ?? 0), 0);
+    if (s.tattica && !prima?.tattica) { this.#acceso = 0; Object.values(this.#segni).forEach((x, i) => { x.turno = i; }); }
+    if (s.tattica && prima?.tattica && s.vivo) for (const [id, x] of Object.entries(this.#segni)) if (quanti(s.presenze, id) > quanti(prima.presenze, id)) x.colpo = -0.3; // l'unità arriva: un'onda a terra quando la figura tocca il posto
     this.#stato = s;
     this.#sala.chi(s.chi ?? 'm'); this.#sala.umore(s.umore ?? 'calmo', s.umoreVice, !s.vivo || !this.#sala.gruppo.visible); this.#sala.chiacchiera(!!s.parla);
     const firma = JSON.stringify([s.momento, s.scena, s.folla, s.presenze, s.film, s.cose, s.spento, s.festa, s.tempo, s.accesi]);
     if (firma !== this.#firma) { this.#firma = firma; this.#allestisci(s, !!s.racconta); }
-    for (const [id, { anello, fascio }] of Object.entries(this.#segni)) {
+    for (const [id, { anello, fascio, disco, onda }] of Object.entries(this.#segni)) {
       const liv = s.livelli[id] ?? null, acceso = s.accesi.includes(id), scelto = s.scelto === id, c = scelto ? col('--ciano') : liv === null ? col('--giallo') : col(`--tensione-${liv}`);
       anello.visible = fascio.visible = !s.film && (liv !== null || acceso);
       (anello.material as MeshBasicMaterial).color = c; const u = (fascio.material as ShaderMaterial).uniforms; u.uTinta!.value = c; u.uForza!.value = scelto ? 1.1 : acceso ? 0.6 : 0.16 + 0.07 * (liv ?? 0);
+      const come = s.tattica?.[id]; disco.visible = !!come && !s.film; if (!disco.visible) onda.visible = false; if (!come) continue;
+      const tinta = col(COME[come]); (disco.material as MeshBasicMaterial).color = tinta; (onda.material as MeshBasicMaterial).color = scelto ? col('--bianco') : tinta; if (!scelto) (anello.material as MeshBasicMaterial).color = tinta; u.uTinta!.value = scelto ? c : tinta; u.uForza!.value = scelto ? 1.7 : come === 'calmo' ? 0.4 : 1.15;
     }
     this.#cortina.quanto.value = s.cortina ? 1 : 0; this.#cortina.punti.visible = s.cortina;
   }
@@ -107,7 +120,7 @@ export class Mondo {
   #allestisci(s: StatoMondo, racconta = false) {
     const nuova = (k: string, ...x: unknown[]) => { const f = JSON.stringify(x), si = this.#firme[k] !== f; this.#firme[k] = f; return si; };
     const aria = ARIA[s.tempo ?? 'sereno'], luci = { ...LUCI[s.momento], sole: LUCI[s.momento].sole * aria.sole }, via = 1 - (s.spento ?? 0), l = { ...luci, fari: luci.fari * via, vetri: luci.vetri * via, sole: luci.sole * (0.55 + 0.45 * via) }, c = (x: string) => col(`${x}-${s.momento}`), notte = s.momento > 1;
-    this.#sole.color = c('sole'); this.#sole.intensity = l.sole; this.#sole.position.set(l.da[0], l.da[1], l.da[2]); this.#cielo.color = c('sole').lerp(new Color(1, 1, 1), 0.55); this.#cielo.groundColor = c('ombra'); this.#cielo.intensity = l.cielo;
+    this.#sole.color = c('sole'); this.#sole.intensity = l.sole; this.#sole.position.set(l.da[0], l.da[1], l.da[2]); this.#cielo.color = c('sole').lerp(new Color(1, 1, 1), 0.55); this.#cielo.groundColor = c('ombra'); this.#cielo.intensity = l.cielo; this.#luce = { sole: l.sole, cielo: l.cielo }; this.#abbassa();
     this.#volta.uniforms.uAlto!.value = c('cielo-alto'); this.#volta.uniforms.uBasso!.value = c('cielo-basso'); this.#nebbia.color = c('cielo-basso');
     if (aria.foschia) { const grigio = col('fumo-chiaro').multiplyScalar(notte ? 0.42 : 0.9), q = 0.3 + 0.5 * aria.foschia; this.#nebbia.color.lerp(grigio, q); (this.#volta.uniforms.uBasso!.value as Color).lerp(grigio, q); (this.#volta.uniforms.uAlto!.value as Color).lerp(grigio, q * 0.6); }
     this.#foschia = aria.foschia; comuni.uBagnato.value = aria.bagnato; comuni.uBianco.value = aria.bianco; this.#precipita.tempo(s.tempo ?? 'sereno', notte, GENTE[leggero]!);
@@ -127,6 +140,19 @@ export class Mondo {
     const muta = s.film !== this.#eraFilm; this.#eraFilm = s.film;
     if (nuova('regia', sc, s.momento)) this.#attori.scena(sc, s.momento, racconta); if (nuova('cose', s.cose)) this.#comparse.scena(s.cose, racconta); for (const x of this.#comparse.fumi) { x.misura.value = this.#camini.misura.value; x.luce(velo); } if (nuova('unita', s.film, s.presenze)) this.#attori.schiera(s.film ? null : s.presenze, !!s.vivo && !muta);
     this.#r.shadowMap.needsUpdate = true;
+  }
+
+  /** PO-198: mentre si schiera la città resta in ombra, così si leggono i posti accesi. */
+  #abbassa() { const k = 1 - 0.5 * this.#scuro; this.#sole.intensity = this.#luce.sole * k; this.#cielo.intensity = this.#luce.cielo * k; }
+  #tattica(s: StatoMondo, dt: number, vivo: boolean) {
+    const verso = s.tattica && !s.film ? 1 : 0; if (this.#scuro !== verso) { const d = verso - this.#scuro; this.#scuro = vivo ? this.#scuro + Math.sign(d) * Math.min(Math.abs(d), dt / 0.7) : verso; this.#abbassa(); }
+    this.#acceso += dt;
+    for (const [id, x] of Object.entries(this.#segni)) {
+      if (!s.tattica || s.film) { x.fascio.scale.x = x.fascio.scale.z = 1; continue; }
+      const su = vivo ? Math.max(0.001, molla((this.#acceso - 0.25 - x.turno * 0.13) / 0.6)) : 1, urge = vivo && s.tattica[id] === 'urgente' ? 0.5 + 0.5 * Math.sin(this.#t * 5) : 0.5;
+      x.fascio.scale.set(su, su * (s.scelto === id ? 1.25 : 0.85), su); x.anello.scale.multiplyScalar(su); x.disco.scale.setScalar(su); (x.disco.material as MeshBasicMaterial).opacity = 0.26 + 0.34 * urge;
+      if (x.colpo < 1) { x.colpo = Math.min(1, x.colpo + dt / 0.7); const k = Math.max(0, x.colpo); x.onda.visible = x.colpo > 0 && x.colpo < 1; x.onda.scale.setScalar(x.raggio * (0.6 + 1.7 * k)); (x.onda.material as MeshBasicMaterial).opacity = 0.95 * (1 - k); }
+    }
   }
 
   misura(W: number, H: number, libero: Riquadro) {
@@ -186,6 +212,7 @@ export class Mondo {
     const vive = this.#attori.vivi || this.#comparse.vive; if (vive || this.#vive) this.#r.shadowMap.needsUpdate = !vive || leggero === 0; this.#vive = vive;
     this.#traffico.muovi(this.#t); this.#partita.muovi(this.#t, s.scena.gioco); this.#stadio.muovi(this.#t); this.#attori.muovi(this.#t, dt); this.#sala.muovi(this.#t);
     for (const [id, { anello }] of Object.entries(this.#segni)) anello.scale.setScalar(s.accesi.includes(id) && vivo ? (s.scelto === id ? 1.15 : 1) + 0.16 * (0.5 + 0.5 * Math.sin(this.#t * 4)) : s.scelto === id ? 1.2 : 1);
+    this.#tattica(s, dt, vivo && !this.#fermo);
   }
   disegna() { this.#r.render(this.#scena, this.#cam); }
   /** Il telefono non tiene il passo: un quarto di risoluzione in meno, fino a 1. Restituisce la qualità in uso. */

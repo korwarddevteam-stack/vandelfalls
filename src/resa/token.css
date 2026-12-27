@@ -160,6 +160,12 @@
   --cartello-largo-4: 172px; /* quattro pastiglie: due cartelli stanno affiancati a 360 */
   --cartello-alto: 88px; /* aria 20 + nome 24 + pastiglie 44 */
   --comandi-largo: 84px;
+  --cartello-nome-grande: 34px; /* PO-198: cartelli dello schieramento, il nome sta su due righe */
+  --cartello-nome-stretto: 30px;
+  --cartello-largo-corto: 132px;
+  --cartello-largo-grande: 156px; /* «Piazzale dello / stadio» con icona e segno */
+  --manda-figura: 60px;
+  --manda-insegna: 44px;
   --cartello-nome: 24px;
   --cartello-aria: 20px; /* sopra il nome: col nome fa 44 px da toccare */
   --cartello-aria-stretta: 10px; /* schermi corti con 5 o 6 settori: tre righe di cartelli */
