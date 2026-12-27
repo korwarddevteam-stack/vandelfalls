@@ -9,7 +9,7 @@
 // - D-15 Crediti: la versione non sta sopra le schede ed è in fondo alla pagina (rosso C283C01).
 // D-07 (scheda «fallito» della città) lo guarda tools/foto-po149.mjs. D-16 (radio) è uscito dal lotto: docs/foto/d283/d16/APPUNTI.md.
 // Uso a mano: node tools/foto-d283.mjs <build> <cartella-foto> [larghezze] (stampa le misure in JSON). Rossi: VALMORA_ROSSI.
-import { join } from 'node:path';
+import { join } from 'node:path'; import { pazienza } from './attese.mjs';
 import { existsSync, mkdirSync } from 'node:fs';
 import { missioniDai, salvataggioTutti } from './foto-bozze.mjs';
 import { partenzeAttente } from './foto-schieramenti.mjs';
@@ -275,7 +275,7 @@ export const BRACCI_D283 = {
 export async function giraD283(build = 'dist', larghezze = [360, 375, 412], rossi = [], cartella = '') {
   const { servi } = await import('./foto.mjs'), { chromium } = await import('playwright-core');
   const srv = await servi(build), url = `http://127.0.0.1:${srv.address().port}/`;
-  const browser = await chromium.launch({ executablePath: process.env.VALMORA_CHROME ?? (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined) });
+  const browser = pazienza(await chromium.launch({ executablePath: process.env.VALMORA_CHROME ?? (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined) }));
   const giri = [];
   try { for (const w of larghezze) giri.push(await controllaD283(browser, url, w, rossi, cartella)); } finally { await browser.close(); srv.close(); }
   return giri;

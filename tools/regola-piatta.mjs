@@ -2,7 +2,7 @@
 // aperto da salvataggio (bot attento fino all'episodio prima). La riga si vede e non è tagliata (rosso C192V01), «Conferma» sta nello
 // schermo e la pagina non scorre (rosso C192S01: la nota sulle risposte resta sotto la riga, e35 +32 px), la nota tolta è nell'aiuto.
 // Uso a mano: node tools/regola-piatta.mjs <build> [cartella-foto]. Rossi: VALMORA_ROSSI.
-import { existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs'; import { pazienza } from './attese.mjs';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 import { leggiDati } from './dati-disco.mjs';
@@ -45,7 +45,7 @@ export async function giraRegolaPiatta({ build = 'dist', vps = VP_REGOLA, rossi 
   if (salvi.length < 9) male.push(`regola: ${salvi.length} episodi con una regola, attesi almeno 9 (PO-192)`);
   if (cartella) mkdirSync(cartella, { recursive: true });
   const srv = await servi(build), url = `http://127.0.0.1:${srv.address().port}/`;
-  const b = await chromium.launch({ executablePath: process.env.VALMORA_CHROME ?? (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined) });
+  const b = pazienza(await chromium.launch({ executablePath: process.env.VALMORA_CHROME ?? (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined) }));
   try {
     await Promise.all(vps.map(async (vp) => {
       const [width, height] = vp.split('x').map(Number);

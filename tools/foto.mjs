@@ -2,7 +2,7 @@
 // ripresa dopo una ricarica, esito = quello del motore (giocatore di src/logica/bot.ts).
 // Uso: node tools/foto.mjs [cartella-foto] [cartella-build] [cartella-dati]
 //   predefinite: out/foto, dist, data. Con dati di prova serve una build con VALMORA_DATI=<cartella-dati>.
-import { createServer } from 'node:http';
+import { createServer } from 'node:http'; import { pazienza } from './attese.mjs';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { chromium } from 'playwright-core';
@@ -84,7 +84,7 @@ export async function giraFoto(cartella = 'out/foto', build = 'dist', dirDati = 
   const srv = await servi(build);
   const url = `http://127.0.0.1:${srv.address().port}/`;
   const percorso = process.env.VALMORA_CHROME ?? (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
-  const browser = await chromium.launch({ executablePath: percorso });
+  const browser = pazienza(await chromium.launch({ executablePath: percorso }));
   const piano = pianoAttento(dirDati), dich = new Map(leggiDati(dirDati)['stato.json'].variabili.map((d) => [d.id, d]));
   const piano2 = pianoAttento(dirDati, 1, piano.variabili); // null se c'è una sola missione
   const piano3 = piano2 && pianoAttento(dirDati, 2, piano2.variabili); const club = clubDai(dirDati);

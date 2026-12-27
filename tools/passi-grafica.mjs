@@ -1,5 +1,5 @@
 // Passi della catena «grafica». Ognuno restituisce l'elenco dei problemi.
-import { execFile, execSync } from 'node:child_process';
+import { execFile, execSync } from 'node:child_process'; import { pazienza } from './attese.mjs';
 import { promisify } from 'node:util';
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { controllaToken, controllaGiro, controllaEmail } from './controlli-grafica.mjs';
@@ -39,7 +39,7 @@ export const PASSI_GRAFICA = {
   schieramenti: async () => {
     const { servi } = await import('./foto.mjs'), { controllaSchieramenti } = await import('./foto-schieramenti.mjs'), { chromium } = await import('playwright-core');
     const srv = await servi('dist'), url = `http://127.0.0.1:${srv.address().port}/`, rossi = (process.env.VALMORA_ROSSI ?? '').split(',').filter(Boolean);
-    const browser = await chromium.launch({ executablePath: process.env.VALMORA_CHROME ?? (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined) });
+    const browser = pazienza(await chromium.launch({ executablePath: process.env.VALMORA_CHROME ?? (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined) }));
     const giri = larghezzeGiro().map((larghezza) => ({ larghezza, errori: [], scorrimento: [], attesi: [] }));
     try { await Promise.all(giri.map((g) => controllaSchieramenti(browser, url, 'data', 'out/foto', (cosa, ok) => g.attesi.push({ cosa, ok }), rossi, g.larghezza))); }
     finally { await browser.close(); srv.close(); }

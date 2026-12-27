@@ -7,7 +7,7 @@
 //  (d) larghezza campione: Inter 400 a 15 px senza hinting, avanzamenti frazionari (telefono); con l'hinting di serie di
 //      una macchina Linux le larghezze si arrotondano al pixel e gli a capo cambiano (causa degli a capo diversi in CI).
 // Rosso C254F01: i file di Inter non arrivano (richieste bloccate), come senza il file.
-import { readFileSync, readdirSync, existsSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, writeFileSync, mkdtempSync } from 'node:fs'; import { pazienza } from './attese.mjs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { chromium } from 'playwright-core';
@@ -50,7 +50,7 @@ export async function giraCaratteri(dir = 'dist', rossi = []) {
   const hinting = rossi.includes('C257H01') ? join(mkdtempSync(join(tmpdir(), 'c257h01-')), 'fonts.conf') : null;
   if (hinting) writeFileSync(hinting, readFileSync(FONTCONFIG, 'utf8').replace('<bool>false</bool></edit>\n    <edit name="hintstyle"', '<bool>true</bool></edit>\n    <edit name="hintstyle"').replace('hintnone', 'hintfull'));
   // Senza argomenti propri: misura con lo stesso lancio di tutte le altre sonde (resaFissa), così ne guarda anche quello.
-  const browser = await chromium.launch({ executablePath: percorso, ...(hinting ? { args: ['--font-render-hinting=full'], env: { ...process.env, FONTCONFIG_FILE: hinting } } : { env: { ...process.env, FONTCONFIG_FILE: FONTCONFIG } }) });
+  const browser = pazienza(await chromium.launch({ executablePath: percorso, ...(hinting ? { args: ['--font-render-hinting=full'], env: { ...process.env, FONTCONFIG_FILE: hinting } } : { env: { ...process.env, FONTCONFIG_FILE: FONTCONFIG } }) }));
   try {
     const p = await browser.newPage({ viewport: { width: 360, height: 640 } });
     if (rossi.includes('C254F01')) await p.route(/inter-latin-[0-9]+-normal[^/]*\.woff2$/, (r) => r.abort());

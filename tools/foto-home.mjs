@@ -7,7 +7,7 @@
 //   Esc lo chiude e ridà il fuoco al tasto «Altro».
 // Rosso VALMORA_ROSSI=C140H01: la home di prima (niente vignetta, frase, menu). Foto in cartella: home-<w>x<h>.png,
 // home-altro-<w>x<h>[-nuova].png. Da solo: node tools/foto-home.mjs (server di sviluppo, 360/375/412).
-import { join } from 'node:path';
+import { join } from 'node:path'; import { pazienza } from './attese.mjs';
 import { GAME_VERSION } from '../src/versione.ts';
 
 // Misurato il 18/10 (PO-140, vignetta che riempie lo spazio libero, PO-092): il fondo di «La città e il gioco» resta
@@ -103,7 +103,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const { createServer } = await import('vite');
   const { chromium } = await import('playwright-core');
   const server = await createServer({ server: { port: 5198, strictPort: true }, logLevel: 'error' }); await server.listen();
-  const browser = await chromium.launch(process.env.CHROME_PATH || !process.env.CI ? { executablePath: process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium' } : {});
+  const browser = pazienza(await chromium.launch(process.env.CHROME_PATH || !process.env.CI ? { executablePath: process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium' } : {}));
   const rossi = (process.env.VALMORA_ROSSI ?? '').split(',').filter(Boolean), male = [], cartella = process.env.CARTELLA ?? '';
   for (const w of [360, 375, 412]) {
     const mis = await controllaHomeA(browser, 'http://localhost:5198/', cartella, (cosa, ok) => { if (!ok) male.push(cosa); }, rossi, w);
