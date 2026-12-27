@@ -3,11 +3,10 @@
 // Guardiano: per ogni club col simbolo nei dati (o nel piano, finché la principale non crea il file) il simbolo c'è
 // (niente iniziali), sta dentro la forma (punti del simbolo campionati con isPointInFill/isPointInStroke), col lato
 // maggiore almeno il 40% di quello dello stemma e ha il contrasto di C22-06. Rosso VALMORA_ROSSI=C62S01: i 12 simboli nuovi mancano.
-// Uso: node tools/foto-stemmi.mjs [cartella foto]   (senza cartella: solo il controllo)
+// Uso: node tools/stemmi.mjs [cartella foto]   (senza cartella: solo il controllo)
 import { readFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { createServer } from 'vite';
-import { chromium } from 'playwright-core';
-import { controllaStemmi } from './foto-c22.mjs';
+import { apriBrowser } from './partite.mjs';
 
 /** Il piano (13-club.md §2.2-2.4, §3): forma, simbolo e colori. I file in data/club/ vincono, quando ci sono. */
 export const PIANO = {
@@ -29,6 +28,26 @@ export function clubDaProvare() {
     const d = dati[id];
     return { id, nome: `club.${id}`, colori: d?.colori ?? { primario, secondario }, stemma: d?.stemma ?? { forma, simbolo } };
   });
+}
+
+/** C22-06: in ogni stemma visibile il simbolo (o le iniziali) sta a ≥3:1 sulla forma; se no ha un contorno che sta a
+ *  ≥3:1 sia sulla forma sia sul simbolo (WCAG 1.4.11, https://www.w3.org/TR/WCAG21/#non-text-contrast).
+ *  Rosso VALMORA_ROSSI=C57S01: nessun contorno. */
+export async function controllaStemmi(pagina, atteso, dove) {
+  const deboli = await pagina.evaluate(() => {
+    const rgb = (s) => (s.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+    const lum = (v) => v.map((u) => { u /= 255; return u <= 0.03928 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4; }).reduce((s, u, i) => s + u * [0.2126, 0.7152, 0.0722][i], 0);
+    const rap = (a, b) => { const [l1, l2] = [lum(rgb(a)), lum(rgb(b))].sort((p, q) => q - p); return (l1 + 0.05) / (l2 + 0.05); };
+    return [...document.querySelectorAll('svg.stemma')].filter((s) => s.getClientRects().length).flatMap((s) => {
+      const forma = s.querySelector('.stemma-forma > *'), segno = s.querySelector('[data-simbolo] > *');
+      if (!forma || !segno || !/^rgb/.test(getComputedStyle(forma).fill)) return [];
+      const f = getComputedStyle(forma).fill, g = getComputedStyle(segno).fill;
+      if (rap(f, g) >= 3) return [];
+      const a = s.querySelector('[data-alone-stemma] > *'), c = a && getComputedStyle(a).fill;
+      return c && rap(c, f) >= 3 && rap(c, g) >= 3 ? [] : [`${s.dataset.stemma} simbolo ${rap(f, g).toFixed(2)}:1${c ? `, contorno ${rap(c, f).toFixed(2)}:1` : ', senza contorno'}`];
+    });
+  });
+  atteso(`${dove}: stemmi col simbolo poco visibile: ${[...new Set(deboli)].join('; ')} (C22-06)`, !deboli.length);
 }
 
 /** Pagina coi 16 stemmi alla misura vera; il CSS è quello del gioco (token, stile, stile-schermate, stile-c18). */
@@ -88,17 +107,21 @@ export async function controllaStemmiTutti(pagina, atteso, dove) {
   await controllaStemmi(pagina, atteso, dove);
 }
 
+export async function giraStemmi(larghezze, rossi = '', dir = '') {
+  const errori = [], b = await apriBrowser(); if (dir) mkdirSync(dir, { recursive: true });
+  try {
+    for (const w of larghezze) {
+      const p = await paginaStemmi(b, w, rossi);
+      await controllaStemmiTutti(p, (m, ok) => { if (!ok) errori.push(m); }, `${w}px`);
+      if (dir) await p.screenshot({ path: `${dir}/stemmi-${w}.png`, fullPage: true });
+      await p.close();
+    }
+  } finally { await b.close(); }
+  return errori;
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const dir = process.argv[2]; if (dir) mkdirSync(dir, { recursive: true });
-  const b = await chromium.launch({ executablePath: process.env.CHROMIUM ?? '/opt/pw-browsers/chromium' });
-  const errori = [];
-  for (const w of [360, 375, 412]) {
-    const p = await paginaStemmi(b, w, process.env.VALMORA_ROSSI ?? '');
-    await controllaStemmiTutti(p, (m, ok) => { if (!ok) errori.push(m); }, `${w}px`);
-    if (dir) await p.screenshot({ path: `${dir}/stemmi-${w}.png`, fullPage: true });
-    await p.close();
-  }
-  await b.close();
+  const errori = await giraStemmi([360, 375, 412], process.env.VALMORA_ROSSI ?? '', process.argv[2]);
   console.log(errori.length ? errori.join('\n') : 'stemmi: nessun errore');
   process.exitCode = errori.length ? 1 : 0;
 }

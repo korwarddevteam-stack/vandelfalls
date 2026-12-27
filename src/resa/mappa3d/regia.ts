@@ -1,4 +1,4 @@
-// Prova 3D (PO-171, D-287): la regia dell'episodio 1. Dice, dallo stato salvato della partita, che cosa si vede nella scena:
+// Scena 3D (PO-171, D-287): la regia dell'episodio 1. Dice, dallo stato salvato della partita, che cosa si vede nella scena:
 // ogni chiamata mette in scena il suo fatto e ogni risposta lascia una traccia. Funzioni pure: si legge lo stato, non lo si
 // calcola; dopo una ricarica la scena è la stessa. I fatti sono quelli dei testi già approvati (data/testi/it/e01.json).
 import type { InCorso } from '../../logica/missione.ts';

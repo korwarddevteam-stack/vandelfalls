@@ -1,4 +1,4 @@
-// Prova 3D (PO-171, D-290): di che colore è la gente. I due lati dello stadio, padroni di casa e ospiti, i due club della città e
+// Scena 3D (PO-171, D-290): di che colore è la gente. I due lati dello stadio, padroni di casa e ospiti, i due club della città e
 // chi tifa in ogni settore («@settore»); dove i dati non lo dicono, i grigi della folla.
 import type { Missione } from '../../logica/tipi.ts';
 import { club as datiClub } from '../dati.ts';

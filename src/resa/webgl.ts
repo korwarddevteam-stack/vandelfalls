@@ -1,4 +1,4 @@
-/** WebGL 2 c'è? Il motore 3D disegna solo con quello. Se manca, il gioco non parte e lo dice (Solo3D.tsx). */
+/** WebGL 2 c'è? Il motore 3D disegna solo con quello. Se manca, il gioco non parte e lo dice (errore.tsx). */
 export function webglDisponibile(): boolean {
   try {
     const gl = document.createElement('canvas').getContext('webgl2');

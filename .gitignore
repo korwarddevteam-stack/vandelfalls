@@ -13,7 +13,6 @@ play-service-account*.json
 # Build e dipendenze
 node_modules/
 dist/
-dist-3d/
 build/
 .gradle/
 local.properties

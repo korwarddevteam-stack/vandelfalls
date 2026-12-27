@@ -1,6 +1,7 @@
 // La scena 3D (PO-171, PO-173; unica dal PO-196): per ogni schermata decide che cosa inquadra la camera, i quadri del film e che cosa
 // sta sopra. Il motore 3D si carica a parte, dopo i primi pulsanti; se non parte, Mappa3D si ferma e lo dice errore.tsx.
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { spento } from '../interruttori.ts';
 import { genereAttuale, missione, t } from './dati.ts';
 import { faseDi, scelteDecisive, sceltaLeggibile } from './partita.ts';
 import type { InCorso } from '../logica/missione.ts';
@@ -62,7 +63,10 @@ export function useScena3D(schermata: string) {
 
   const monta = (c: Contesto): Montata => {
     const { m, ic } = c, dentro = DENTRO.includes(c.schermata);
-    if (!dentro && visti.length) setVisti([]);
+    // Un film si rivede quando ricomincia quello che racconta: in città e a partita nuova tutti, all'episodio dopo quelli di prima, ripartendo
+    // da un'ondata il finale. Rosso C321F01 (dalla 0.74.0 alla 0.83.0): nella stessa seduta il secondo episodio si apriva senza film.
+    const ancora = spento('C321F01') ? visti : ['citta', 'genere'].includes(c.schermata) ? [] : c.schermata === 'sala' ? visti.filter((v) => v === `apertura-${m?.id}`) : c.nome === 'schieramento' ? visti.filter((v) => v !== 'finale') : visti;
+    if (ancora.length !== visti.length) setVisti(ancora);
     if (c.eco !== eco) setEcoVisto(c.eco);
     if (!dentro || !m) return fuori(c);
     const chiama = ic && c.nome === 'chiamata' ? faseDi(m, ic) : null, chiamata = chiama?.tipo === 'chiamata' ? chiama.chiamata : null;
@@ -71,13 +75,13 @@ export function useScena3D(schermata: string) {
     const passo = c.schermata === 'sala' ? 'apertura' : c.nome === 'schieramento' ? `ondata-${ondata}` : c.schermata === 'verbale' && c.finale ? 'finale' : '';
     const peso = passo === 'finale' && c.finale ? scelteDecisive(m, c.finale.scelte) : [];
     const quadri: Quadro[] = passo === 'apertura' ? aperturaDi(m) : passo === 'finale' ? peso.map((x) => { const { chiamata: k, opzione: o } = sceltaLeggibile(m, x); return { ripresa: ripresaDi(m.id, x.chiamata, k?.settore), titolo: o?.testo, testo: o?.risposta, scelta: c.finale!.scelte.indexOf(x) }; }) : passo ? staccoDi(m, ondata) : [];
-    const film = !!passo && quadri.length > 0 && !visti.includes(passo), id = `${passo}|${c.nome}|${ic?.ondata ?? 0}|${chiamata?.id ?? ''}`;
+    const segno = passo === 'apertura' && !spento('C321F01') ? `apertura-${m.id}` : passo, film = !!passo && quadri.length > 0 && !visti.includes(segno), id = `${passo}|${c.nome}|${ic?.ondata ?? 0}|${chiamata?.id ?? ''}`;
     if (id !== chiave) setChiave(id);
     let pezzi: Pezzi = c, vista: Vista3D;
     if (film) {
       const i = Math.min(quadro, quadri.length - 1), q = quadri[i]!, scelte = q.scelta === undefined ? null : c.finale!.scelte.slice(0, q.scelta + 1), quale = scelte?.at(-1)?.ondata ?? ondata;
       vista = { ondata: quale, storia: scelte ? { ondata: quale, scelte } : ic, ripresa: q.ripresa, cortina: q.cortina, film: true, cose: q.cose, ...(q.ripresa === 'sala' ? { chi, taglio: true, umore: 'calmo' as const } : {}) };
-      pezzi = { nome: 'film', testata: null, mappa: {}, corpo: <Film quadri={quadri} i={i} vai={setQuadro} sopra={passo === 'finale' ? t('regia.finale') : undefined} ultimo={passo === 'finale' ? 'regia.verbale' : passo === 'apertura' ? 'regia.gioca' : 'regia.avanti'} fine={() => setVisti((v) => [...v, passo])} /> };
+      pezzi = { nome: 'film', testata: null, mappa: {}, corpo: <Film quadri={quadri} i={i} vai={setQuadro} sopra={passo === 'finale' ? t('regia.finale') : undefined} ultimo={passo === 'finale' ? 'regia.verbale' : passo === 'apertura' ? 'regia.gioca' : 'regia.avanti'} fine={() => setVisti((v) => [...v, segno])} /> };
     } else {
       const acceso = c.mappa?.accesi?.[0], ferma = c.eco && tornata !== c.eco, ultima = ic?.scelte.at(-1), detta = ultima ? sceltaLeggibile(m, ultima).chiamata : undefined;
       const ripresa = chiamata ? ripresaDi(m.id, chiamata.id, chiamata.settore) : ferma && ultima ? ripresaDi(m.id, ultima.chiamata, detta?.settore) : c.schermata === 'briefing' && acceso ? ripresaDi(m.id, '', acceso) : c.schermata === 'sala' || c.schermata === 'verbale' || c.nome === 'tono' ? 'sala' : c.schermata === 'fischio' ? 'stadio' : 'tutto';

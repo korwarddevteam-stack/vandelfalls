@@ -1,4 +1,4 @@
-// Prova 3D (PO-171, D-287): il motore della scena. Costruisce tutto una volta, poi muove solo gente, bandiere, fumo e camera.
+// Scena 3D (PO-171, D-287): il motore della scena. Costruisce tutto una volta, poi muove solo gente, bandiere, fumo e camera.
 // Prestazioni (D-006): un'ombra sola ridisegnata quando cambia qualcosa, risoluzione che scende da sola se il telefono non tiene
 // il passo, 30 fotogrammi al secondo a camera ferma, niente disegno con la pagina nascosta.
 import {

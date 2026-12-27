@@ -45,11 +45,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node tools/catena.mjs logica
-  # PO-128: una larghezza per job, in parallelo. Stessa copertura (le larghezze sono giri indipendenti di tools/foto.mjs),
-  # tempo del job circa un terzo: misura del 17/10, foto 3 larghezze = ~28 min per tentativo su un solo job.
-  # D-202: la 360 ha in più apriTutte, ripartenze e i bracci rossi (41 min su un job): si divide in tre job con
-  # VALMORA_PASSI (stessi passi, stessi controlli, ognuno su un runner). Il runner è limitato dalla CPU (Chrome disegna
-  # le mappe WebGL in software): più pagine sullo stesso job rendono poco, più job sì.
+  # PO-128: una larghezza per job, in parallelo (le larghezze sono giri indipendenti). D-202: la 360 si divide con VALMORA_PASSI (stessi
+  # passi, ognuno su un runner): il runner è limitato dal processore, che qui disegna il 3D, quindi più pagine sullo stesso job non rendono.
   grafica:
     name: grafica (${{ matrix.larghezza }}${{ matrix.parte && format(' {0}', matrix.parte) || '' }})
     needs: cambi
@@ -59,8 +56,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { larghezza: 360, parte: foto, passi: 'token,build,email,foto' }
-          - { larghezza: 360, parte: schieramenti, passi: 'build,schieramenti,offline,caratteri,altezze,tre-d' }
+          - { larghezza: 360, parte: gioco, passi: 'token,build,solo-3d,email,stemmi,offline,caratteri,partita' }
+          - { larghezza: 360, parte: schermate, passi: 'build,tre-d' }
           - { larghezza: 360, parte: bracci, passi: 'build,bracci-rossi-grafica' }
           - { larghezza: 375 }
           - { larghezza: 412 }
@@ -76,11 +73,6 @@ jobs:
       - run: npm ci
       - run: npx playwright-core install --with-deps chromium
       - run: node tools/catena.mjs grafica
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: foto-${{ matrix.larghezza }}${{ matrix.parte && format('-{0}', matrix.parte) || '' }}
-          path: out/foto
   apk:
     needs: cambi
     if: needs.cambi.outputs.gioco != 'false'

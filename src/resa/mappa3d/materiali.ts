@@ -1,4 +1,4 @@
-// Prova 3D (PO-171, D-287): materiali da fumetto (D-066). Luce a gradini, retino nelle ombre, contorno d'inchiostro.
+// Scena 3D (PO-171, D-287): materiali da fumetto (D-066). Luce a gradini, retino nelle ombre, contorno d'inchiostro.
 // Il contorno è una copia nera di ogni solido, un po' più grande e girata verso l'interno: costa solo triangoli, niente
 // passaggi in più sullo schermo (telefoni economici, D-006).
 import {

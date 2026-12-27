@@ -31,8 +31,8 @@ export function Chiamata(p: { m: Missione; ic: InCorso; c: TChiamata; numero: nu
   // compaiono «Annulla» (toglie la scelta) e «Conferma» (applica la risposta); niente vale prima di «Conferma». Il fuoco non
   // va da solo sui due pulsanti (un Invio involontario non decide): resta sull'opzione scelta, che non si può ripremere.
   // Senza sospendi (rosso C107A01) la risposta vale subito, come prima. Rosso C236C01: la risposta vale già al tocco,
-  // anche se i pulsanti compaiono; C236A01: «Annulla» conferma; C236T01 (CSS): pulsanti più bassi di 44 px. Il guardiano
-  // tools/foto-po121.mjs deve vederli tutti.
+  // anche se i pulsanti compaiono; C236A01: «Annulla» conferma; C236T01 (CSS): pulsanti più bassi di 44 px. Guardiani:
+  // tools/partita-3d.mjs e tools/misura-3d.mjs.
   const [inAttesa, setInAttesa] = useState(false);
   const { decidi } = p;
   const annulla = () => { setInAttesa(false); setScelta(null); decidi?.(spento('C236A01') ? 'confermata' : 'annullata'); }; // rosso C236A01: «Annulla» conferma
@@ -145,8 +145,7 @@ export const costoMorso = (e: EffettoMissione): string => ('tensione' in e ? `Te
   : 'aggiungi' in e && e.aggiungi === 'credito' ? `Fiducia ${conSegno(e.valore)}` : '');
 
 /** PO-152 (D-241): dopo «Conferma» il costo della risposta arriva per radio (D-078 rivisto: sempre nei dati, mostrato dopo),
- *  sulla mappa insieme ai segni ▲/▼ (Mappa, prop radio: sopra la mappa, la risposta non si allunga; a 360×640 restavano
- *  6 px prima della soglia di sonda-altezze). Rosso C241A01: niente, il costo era già sotto l'opzione. */
+ *  sulla mappa insieme ai segni ▲/▼ (Mappa, prop radio: sopra la mappa, così la risposta non si allunga). Rosso C241A01: niente, il costo era già sotto l'opzione. */
 // D-258 (opzione B del PO): «sotto» è la copia nella risposta, sotto la mappa; si vede solo quando il riquadro della mossa
 // non ha posto per il rapporto (stretto, compatto, muto: radio-mappa.tsx), così il costo si vede sempre. Rosso C258S01: niente copia.
 export function RapportoCosto(p: { m: Missione; ic: InCorso; o: Opzione; sotto?: boolean }) {

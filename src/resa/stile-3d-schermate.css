@@ -2,8 +2,7 @@
    si vede dietro; [data-finestra] è lo spazio libero dove la camera inquadra. */
 main.tre.tre-piena > .scena { flex: 1; min-height: 0; max-height: none; margin: 0; display: flex; flex-direction: column; background: none; border: 0; pointer-events: none; padding: var(--spazio-3) var(--spazio-4); }
 main.tre.tre-piena > .scena > * { pointer-events: auto; flex: none; }
-main.tre.tre-piena [data-finestra] { flex: 1 1 var(--home-vignetta-min); min-height: var(--home-vignetta-min); margin: 0; border: 0; box-shadow: none; background: none; }
-main.tre.tre-piena [data-finestra] > .vignetta { display: none; }
+main.tre.tre-piena [data-finestra] { flex: 1 1 var(--home-finestra-min); min-height: var(--home-finestra-min); margin: 0; border: 0; box-shadow: none; background: none; }
 main.tre.tre-piena .scheda { box-shadow: var(--ombra-1); }
 main.tre-piena .tenue:not(.scheda *):not(.home-altro *) { width: fit-content; padding: var(--spazio-1) var(--spazio-2); background: var(--nero); color: var(--bianco); }
 
@@ -12,8 +11,7 @@ main.tre.tre-piena .vetro { display: block; pointer-events: none; }
 
 /* Schermata iniziale */
 main.tre[data-schermata="titolo"] .home-logo { margin: 0; }
-main.tre[data-schermata="titolo"] .home-vignetta { pointer-events: none; }
-main.tre[data-schermata="titolo"] .home-didascalia { display: none; }
+main.tre[data-schermata="titolo"] .home-finestra { pointer-events: none; }
 main.tre[data-schermata="titolo"] .home-obiettivo { margin: 0; }
 main.tre[data-schermata="titolo"] .home-premessa { margin: 0 0 var(--spazio-1); padding: var(--spazio-2) var(--spazio-3); background: var(--bianco); border: var(--bordo) solid var(--nero); }
 main.tre[data-schermata="titolo"] > .scena > .pulsante { margin: var(--spazio-1) 0 !important; }
@@ -64,13 +62,12 @@ main.tre[data-schermata="tono"] .tono-ondata { display: block; }
 .wizard.prova[data-passo="unita"] .unita { justify-content: center; }
 .wizard.prova[data-passo="unita"] .scheda p { min-height: 3lh; } /* la scheda non cambia altezza fra una scena e l'altra */
 /* PO-185: «×2» sul nome del settore dove l'unità in mano vale il doppio; sta sull'angolo, così il cartello non si allarga */
-.palco .vale-doppio { position: absolute; right: var(--spazio-1); top: calc(-1 * var(--spazio-3)); padding: var(--spazio-px) var(--spazio-1); border: var(--bordo-fine) solid var(--nero); border-radius: var(--raggio-1); background: var(--ciano); color: var(--nero); font-size: var(--testo-mini); font-weight: 700; line-height: 1; }
 .a-cosa-servono { display: grid; gap: var(--spazio-1); margin: 0 0 var(--spazio-1); padding: 0; list-style: none; }
 .a-cosa-servono li { display: grid; grid-template-columns: var(--tocco-min) 1fr; align-items: center; gap: var(--spazio-2); }
 .figura-serve { display: grid; place-items: center; }
 .figura-serve .figura3d { width: 100%; height: auto; }
 main.tre .figura-serve .figura3d ~ .icona { display: none; }
 /* con l'aiuto aperto si legge solo quello: le unità sono già dentro, i cartelli della città tornano quando si chiude */
-main.tre .compatto:has(> [data-aiuto]) > :is(.vassoio, .nota-unita, .riga-in-mano) { display: none; }
+main.tre .compatto:has(> [data-aiuto]) > :is(.vassoio) { display: none; }
 main.tre:has(.compatto > [data-aiuto]) .palco :is(.cartello, .luogo-filo, .settore-punto, .palco-comandi) { visibility: hidden; }
 main.tre .aiuto-schieramento { line-height: var(--linea-stretta); }

@@ -25,7 +25,7 @@ export class Contenitore extends Component<{ children: ReactNode }, { errore: Er
   componentDidCatch(e: Error) { console.warn(`pezzo del gioco non caricato: ${e.message}`); }
   render() {
     if (this.state.errore === null || spento('C14O03')) return this.props.children;
-    return this.state.errore instanceof Senza3D ? <AvvisoSenza3D />
+    return this.state.errore instanceof Senza3D && !spento('C321A01') ? <AvvisoSenza3D />
       : <Avviso tipo="pezzo" titolo="Qualcosa non si è caricato" testo="Forse manca la rete. La partita è salvata: riprova, oppure riapri il gioco quando sei online." />;
   }
 }

@@ -1,4 +1,4 @@
-// Prova 3D (PO-171): chi entra in scena per una chiamata o per una scelta (regia.ts): mezzi, transenne, striscione, capo della
+// Scena 3D (PO-171): chi entra in scena per una chiamata o per una scelta (regia.ts): mezzi, transenne, striscione, capo della
 // curva, e le unità schierate dal giocatore. Mezzi e divise sono inventati: nessuna livrea reale (REGOLE_PLAY §3).
 import { CanvasTexture, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, type Color, type CatmullRomCurve3 } from 'three';
 import type { Disposizione } from '../../logica/tipi.ts';

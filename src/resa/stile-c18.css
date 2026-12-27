@@ -1,15 +1,10 @@
 /* Correzioni dei collaudi C-017/C-018 e voci PO-085, PO-101: stesse regole di stile.css (solo token), in un modulo
    a parte perché stile.css resti sotto le 400 righe. Importato subito dopo stile.css (avvio.tsx): l'ordine non cambia. */
-/* C18-05: «Rispondi» nel fumetto della chiamata, sotto il mittente, allineato a destra: non è più fisso sopra il testo */
-.messaggio .indicatore { position: static; margin: var(--spazio-2) 0 0 auto; }
 /* C17-05: settore coperto ma ancora a tensione da degenerato: testo nero, striscia del colore della tensione alta */
 .elenco-settori .caldo { padding-left: var(--spazio-1); border-left: var(--spazio-1) solid var(--tensione-4); color: var(--nero); text-align: right; }
 .elenco-settori .caldo small { display: block; font-weight: 400; font-size: var(--testo-mini); }
 /* C17-22: all'ultimo passo del verbale i pulsanti stanno sotto il testo, non fissi: a 375×667 coprivano «Voci in rete». Rosso C42V01: fissi. */
 main:not(.rosso-c42v01)[data-schermata="verbale"] .passi-nav[data-ultimo] { position: static; }
-/* C17-12: spostamento del nome dell'episodio scelto verso l'interno della mappa, misurato da etichette.ts; C128-02: anche
-   i nomi dei settori (schieramento, sala), di pochi pixel quando entrano nel margine dal bordo */
-.mappa .settore-nome { translate: var(--nome-dx, 0) var(--nome-dy, 0); }
 /* C18-07: l'aiuto aperto si porta in vista sopra la barra fissa «Conferma», non sotto */
 .compatto .aiuto-schieramento { scroll-margin-bottom: calc(var(--tocco-min) + var(--spazio-5)); }
 /* C18-08: nel verbale la sfida sta sulla riga delle stelle, a soli stemmi, non sopra i busti (si leggevano come i due club) */
@@ -41,16 +36,6 @@ main:not(.rosso-c44i02) .info-ondata .info::after { inset: calc(var(--spazio-3) 
 .effetti-opzione { display: flex; flex-wrap: wrap; gap: var(--spazio-1); margin-top: var(--spazio-1); }
 .effetto-chip { display: inline-flex; align-items: center; gap: var(--spazio-px); padding: 0 var(--spazio-1); border: var(--bordo-fine) solid var(--nero); background: var(--rosa-tenue); font: 700 var(--testo-mini) / var(--linea-stretta) var(--font); text-transform: none; letter-spacing: 0; }
 .effetto-chip .icona { width: var(--testo-mini); height: var(--testo-mini); }
-/* C20-07: segno delle squadre per una chiamata senza settore: al centro in basso della mappa, dove parte il volo */
-.mappa > .segni-effetto.centrale { left: 50%; bottom: var(--spazio-2); transform: translateX(-50%); }
-/* D-112 punto 5: tratti coi colori del club (gradinate della curva, sciarpa del tifo) nella vignetta della chiamata.
-   «.v-linea» imponeva tratto nero e sottile, e i colori del club non si vedevano. Rosso C45E02: «.v-linea», come prima. */
-.vignetta .v-club { fill: none; stroke-linecap: round; }
-/* D-119: riquadro stretto del nome in città (stesso carattere, minimo leggibile): interlinea 1 e margini interni di 1 px */
-.mappa.citta .settore-nome.stretto { padding: 0 var(--spazio-px); line-height: 1; }
-/* D-118 (PO-078 A): nel briefing la vignetta della fonte al posto dell'avatar: alta come l'avatar, larga in proporzione (16:9) */
-.figura-fonte { flex: none; display: block; height: var(--avatar); width: var(--avatar); /* misura: più larga dell'avatar il nome va a capo (+19 px in 12 passi su 108 già a 56 px) */ }
-.figura-fonte > .vignetta { width: 100%; height: 100%; min-height: 0; margin: 0; border: var(--bordo-fine) solid var(--nero); }
 /* D-120 (PO-085, provino B): spicchio d'orologio magenta che si svuota in 8 s accanto al timbro «Urgente!»; fermo a metà
    con il movimento ridotto. Solo grafica: nessun tempo limite. Rosso C51O01: niente orologio. */
 @property --spicchio { syntax: '<angle>'; inherits: false; initial-value: 360deg; }
@@ -60,14 +45,6 @@ main:not(.rosso-c44i02) .info-ondata .info::after { inset: calc(var(--spazio-3) 
 .chi .orologio { position: absolute; top: calc(var(--spazio-3) * -1); left: calc(var(--spazio-3) * -1); z-index: 1; width: calc(var(--tocco-min) - var(--spazio-3)); height: calc(var(--tocco-min) - var(--spazio-3)); border: var(--bordo) solid var(--nero); border-radius: var(--raggio-tondo); box-shadow: var(--ombra-1); background: conic-gradient(var(--magenta) var(--spicchio), var(--bianco) 0); animation: spicchio 8s linear infinite; }
 @keyframes spicchio { from { --spicchio: 360deg; } to { --spicchio: 0deg; } }
 @media (prefers-reduced-motion: reduce) { .chi .orologio { animation: none; --spicchio: 180deg; } }
-/* C22-01: chi chiama fuori dalla vignetta, elemento HTML sull'angolo in alto a destra: glifo nero da 24 px su bianco,
-   contorno nero; sporge di --spazio-2 verso l'alto e verso il testo per coprire meno scena */
-.chiamata-corpo > .vignetta-chi { flex: none; position: relative; width: var(--vignetta-chiamata); }
-.vignetta-chi > .vignetta { display: block; width: 100%; height: auto; min-height: 0; margin: 0; border: var(--bordo-fine) solid var(--nero); }
-.vignetta-chi > .chi-icona { position: absolute; top: calc(var(--spazio-2) * -1); right: calc(var(--spazio-2) * -1); display: grid; place-items: center; padding: var(--spazio-px); background: var(--bianco); color: var(--nero); border: var(--bordo-fine) solid var(--nero); }
-.chi-icona .icona { width: var(--icona-chi); height: var(--icona-chi); }
-/* C22-02: contorno dei pallini delle persone nelle vignette (unità del disegno: circa 1,3 px a 360) */
-.vignetta .v-contorno { stroke: var(--nero); stroke-width: var(--vignetta-contorno); }
 /* C22-06: contorno del simbolo dello stemma dove sta sotto 3:1 sulla forma (stemma.tsx): copia del simbolo sotto, ingrossata */
 .stemma-alone, .stemma-alone * { stroke-width: var(--bordo); stroke-linejoin: round; }
 .stemma-alone.nero, .stemma-alone.nero * { fill: var(--nero); stroke: var(--nero); }
@@ -87,58 +64,17 @@ main:not(.rosso-c58i01) .effetto-chip { padding-inline: calc(var(--spazio-1) / 2
 /* C47-02 (D-218): con 5 settori e l'avviso «ti restano» il riepilogo scorreva a 760 di altezza (e36 ondata 1: 19 px a 360
    e 375, 11 a 412); i pulsanti perdono i margini sopra e sotto (24 px), lo stacco dall'avviso resta il suo. Rosso C218R01 */
 main:not(.rosso-c218r01) .riepilogo-azioni .pulsante { margin-block: 0; }
-/* D-165 (prova PO-130): tavole grandi del finale, vignetta a tutta larghezza (16:9) con didascalia sotto */
-.tavola { margin: 0 0 var(--spazio-4); }
-.tavola > .vignetta { height: auto; min-height: 0; max-height: none; margin: 0; }
-.didascalia { margin: 0; padding: var(--spazio-2) var(--spazio-3); background: var(--bianco); border: var(--bordo-fine) solid var(--nero); border-top: 0; }
 .numeri-carriera { justify-content: center; gap: var(--spazio-2); margin: var(--spazio-2) 0 0; }
-.vignetta .v-scritta-fine { font-size: var(--testo-grande); letter-spacing: var(--spazio-px); }
-/* D-165 parte 1: fischio dell'ultimo derby, i settori si spengono uno alla volta e la sala va al buio */
-.settore.spento .settore-punto, .settore.spento .settore-nome { opacity: var(--opaco); filter: grayscale(1); transition: opacity 0.5s, filter 0.5s; }
-.mappa.buio::after { content: ''; position: absolute; inset: 0; background: var(--nero); opacity: var(--opaco); pointer-events: none; transition: opacity 1s; }
-@media (prefers-reduced-motion: reduce) { .settore.spento .settore-punto, .settore.spento .settore-nome, .mappa.buio::after { transition: none; } }
-/* D-167: seconda prova delle tavole del finale (tavole-figure.tsx): tavole 4:3, volti a toni pieni, luce a gradiente */
-.tavola > .tavola-svg { aspect-ratio: 4 / 3; }
-.vignetta .v-stop-luce { stop-color: var(--vignetta-luce); stop-opacity: var(--opaco-tenue); }
-.vignetta .v-stop-vuoto { stop-color: var(--vignetta-luce); stop-opacity: 0; }
-.vignetta .v-ciglia { fill: none; stroke: var(--vignetta-capelli); stroke-width: var(--vignetta-tratto); stroke-linecap: round; }
-.vignetta .v-linea-chiara { fill: none; stroke: var(--bianco); stroke-width: var(--bordo-fine); stroke-linecap: round; opacity: var(--opaco-tenue); }
-.vignetta .v-linea-fine { fill: none; stroke: var(--nero); stroke-width: var(--spazio-px); opacity: var(--opaco); }
-.vignetta .v-vetro { fill: var(--vignetta-vetro); opacity: var(--opaco); }
-.vignetta .v-riflesso { fill: var(--bianco); opacity: var(--opaco-tenue); }
-.vignetta .v-telaio { fill: none; stroke: var(--nero); stroke-width: var(--bordo); }
-.vignetta .v-tramonto { fill: var(--vignetta-tramonto); }
-.vignetta .v-ombra-colonna { fill: var(--vignetta-cemento-ombra); }
-.vignetta .v-sughero { fill: var(--vignetta-sughero); }
-.vignetta .v-legno { fill: var(--vignetta-legno); }
-.vignetta .v-filo { fill: none; stroke: var(--magenta); stroke-width: var(--bordo-fine); }
-.vignetta .v-folla-1 { fill: var(--mappa-folla-1); }
-.vignetta .v-folla-2 { fill: var(--mappa-folla-2); }
-.vignetta .v-folla-3 { fill: var(--mappa-folla-3); }
-.vignetta .v-scritta-timbro { fill: var(--magenta); }
-/* C33-06: la scena del tono a fine ondata, vignetta a tutta larghezza (misura dal rapporto 320×180, mai nascosta) */
 .tono-ondata { display: grid; gap: var(--spazio-2); cursor: pointer; }
-.tono-ondata > .vignetta { display: block; width: 100%; height: auto; min-height: 0; max-height: none; margin: 0; }
-/* PO-119 / D-171: tratto sottile dei dettagli del volto della seconda bozza (col tratto normale gli occhi a 3× erano macchie) */
-.vignetta .v-linea.v-fine { stroke-width: var(--vignetta-tratto-fine); }
-/* C41-03 (D-183): nota sotto le unità dello schieramento: le risposte che costano unità le tolgono dalla prossima ondata */
-.nota-unita { margin: var(--spazio-1) 0 0; font-size: var(--testo-mini); line-height: var(--linea-stretta); }
-/* D-187: mappa abbassata perché la pagina non scorra (src/resa/mappa/adatta.ts) */
-main .mappa[data-adatta] { aspect-ratio: auto; height: var(--mappa-alta); }
 /* D-187 (S-12): uscendo, la scena si sposta di 40 px a sinistra (Scena.tsx) e le lettere delle opzioni passavano sotto la
    versione (fino a 576 px²): la versione resta sotto la scena che si muove (z-index auto, ordine del documento). Rosso C187V01. */
 main:not(.rosso-c187v01):not(.rosso-c40c01) .versione-angolo { z-index: auto; }
-/* C41-06: nel verbale fallito la vignetta non scende sotto i due terzi della larghezza a 360 px */
-.verbale.fallita .vignetta-cornice .vignetta { --vignetta-min: var(--vignetta-min-fallita); }
-/* D-185 (C41-06, opzione C): nel verbale fallito si recuperano ~44 px di spaziature, così la vignetta a 110 px ci sta a
-   360×760 senza far scorrere (e10: 75 px liberi). Rosso C185V01: senza la classe .compatta, spaziature di prima. */
+/* D-185 (C41-06, opzione C): nel verbale fallito si recuperano ~44 px di spaziature, così a 360×760 non si scorre. Rosso C185V01: senza la classe .compatta, spaziature di prima. */
 .verbale.compatta { padding-block: var(--spazio-3); margin-bottom: var(--spazio-2); }
 .verbale.compatta > p:last-child { margin-bottom: 0; }
 .verbale.compatta ~ .avviso { margin-block: var(--spazio-2) var(--spazio-1); }
 .verbale.compatta ~ .condividi { margin-bottom: var(--spazio-2); }
 .verbale.compatta ~ .ripartenza .pulsante { margin-block: 0; }
-/* D-191: nel rapporto la mappa che non ci sta senza scorrere non si mostra (adatta.ts) */
-main .mappa[data-nascosta] { display: none; }
 /* D-191 (PO-052): scheda dell'episodio nella città più compatta, perché a 360×640 e 375×667 la pagina non scorra.
    Rosso C191C01: la scheda di prima. */
 main:not(.rosso-c191c01)[data-schermata="citta"] .scheda[data-scheda-episodio] { padding: var(--spazio-2) var(--spazio-3); margin: var(--spazio-2) 0; }
@@ -149,12 +85,7 @@ main:not(.rosso-c191c01)[data-schermata="citta"] .scheda[data-scheda-episodio] .
 main:not(.rosso-c191c01)[data-schermata="citta"] .scheda[data-scheda-episodio] > p { margin: var(--spazio-1) 0; }
 main:not(.rosso-c191c01)[data-schermata="citta"] .scheda[data-scheda-episodio] > .pulsante { margin: var(--spazio-2) 0 0; }
 main:not(.rosso-c191c01)[data-schermata="citta"] .scheda[data-scheda-episodio] :is(h2, .sfida, > p) { margin-block: 0; }
-/* D-191: senza mappa il rapporto mostra la sola scheda dei settori: la vignetta di fine ondata (già vista nella scena del
-   tono, D-143) non prende il posto della mappa (a 375×812 sforava di 12 px) */
-main:has(> .mappa[data-nascosta]) .scena[data-scena="rapporto"] .vignetta-cornice { display: none; }
 main:not(.rosso-c191c01)[data-schermata="citta"] .scheda[data-scheda-episodio] { padding-block: var(--spazio-1); }
-/* D-191: senza mappa le righe della scheda dei settori si stringono, perché a 360×640 e 375×667 il rapporto non scorra */
-main:has(> .mappa[data-nascosta]) .scena[data-scena="rapporto"] .elenco-settori li { padding-block: var(--spazio-1); }
 /* D-193: nella risposta esito e conseguenza in un solo blocco: la scelta in testa, come striscia ciano */
 .messaggio.risposta-unica .scelta-riga { margin: 0 0 var(--spazio-1); padding: var(--spazio-1) var(--spazio-3); background: var(--ciano); border: var(--bordo-fine) solid var(--nero); border-radius: var(--raggio-1); font-weight: 700; }
 .scena[data-scena="risposta"] .messaggio.risposta-unica { margin: var(--spazio-4) 0 var(--spazio-2); padding: var(--spazio-3); }
@@ -167,7 +98,6 @@ main:not(.rosso-c193s01):is([data-schermata="sala"], [data-schermata="briefing"]
 main:not(.rosso-c193s01):is([data-schermata="sala"], [data-schermata="briefing"]) .passi-nav .pulsante { margin: var(--spazio-2) 0; }
 
 /* PO-022 (D-190): l'imprevisto interrompe le chiamate. Nessun conto alla rovescia. */
-.avviso-imprevisto { margin: 0 0 var(--spazio-2); padding: var(--spazio-2) var(--spazio-3); border: var(--bordo) solid var(--nero); background: var(--magenta); color: var(--bianco); box-shadow: var(--ombra-1); font: 700 var(--testo-base) var(--font-titoli); text-transform: uppercase; letter-spacing: var(--spaziatura-maiuscolo); }
 .messaggio.imprevisto { background: var(--rosa-tenue); }
 /* C43-06 (D-196): il passo «Fine stagione» del verbale (e24: stagione, 6 fili aperti, 1 chiuso) scorreva di 250 px a 360×760 e
    «Prossimo episodio» stava sotto la piega; i pulsanti restano sotto il testo (C17-22). Più compatto: ogni filo «nome — esito»
@@ -186,20 +116,11 @@ main:not(.rosso-c191c01)[data-schermata="citta"] .stagioni .pulsante { margin-bo
 /* C44-08 (D-201): con la mappa piena (D-197) la risposta scorreva a 760 di altezza (11 px a 375, 24 a 412, imprevisti fino a
    30): testata e mappa strette come nella chiamata, «Avanti» più vicino al blocco e meno margine sotto la pagina. Rosso C201R01. */
 main:not(.rosso-c201r01):has(.scena[data-scena="risposta"]) .testata { margin: var(--spazio-1) 0 var(--spazio-2); }
-main:not(.rosso-c201r01):has(.scena[data-scena="risposta"]) .mappa { margin-bottom: var(--spazio-2); }
 main:not(.rosso-c201r01) .scena[data-scena="risposta"] > .pulsante[data-azione="continua"] { margin: var(--spazio-2) 0; }
 #app:has(main:not(.rosso-c201r01) .scena[data-scena="risposta"]) { padding-bottom: var(--spazio-3); }
 /* C44-09 (D-201): a 36 episodi conclusi «Rileggi l'epilogo» si aggiunge sotto la scheda: 3 px oltre a 360×760. Più vicino. Rosso C201C01. */
 main:not(.rosso-c201c01)[data-schermata="citta"] [data-azione="epilogo"] { margin: var(--spazio-2) 0 0; }
-/* C45-06 (D-203): senza mappa, col banner, quattro settori scoperti e le righe «A riposo» e «Disponibili» il rapporto
-   scorreva ancora a 360×760 (34 px il peggiore di 742 rapporti costruiti): scheda, righe finali e «Prossima ondata» più
-   vicini e meno margine sotto la pagina. Rosso C203R01. */
-main:not(.rosso-c203r01):has(> .mappa[data-nascosta]) .scena[data-scena="rapporto"] > .scheda { margin-block: var(--spazio-2); padding-block: var(--spazio-2); }
-main:not(.rosso-c203r01):has(> .mappa[data-nascosta]) .scena[data-scena="rapporto"] > :is(.riposo, .tenue) { margin-block: var(--spazio-1); }
-main:not(.rosso-c203r01):has(> .mappa[data-nascosta]) .scena[data-scena="rapporto"] > .pulsante { margin-block: var(--spazio-2); }
-#app:has(main:not(.rosso-c203r01) > .mappa[data-nascosta]):has(.scena[data-scena="rapporto"]) { padding-bottom: var(--spazio-3); }
-/* D-206 (C45-05, scelta del PO): nella chiamata d'imprevisto opzioni più strette (con vignetta e riga «Imprevisto» tolte in
-   Ondata.tsx: mediana 466 → 308 px a 360×760 su 142 imprevisti). Rosso C206I01. */
+/* D-206 (C45-05, scelta del PO): nella chiamata d'imprevisto opzioni più strette (senza riga «Imprevisto», Ondata.tsx). Rosso C206I01. */
 main:not(.rosso-c206i01) .scena[data-scena="chiamata"]:has(.messaggio.imprevisto) .opzioni { gap: var(--spazio-1); }
 main:not(.rosso-c206i01) .scena[data-scena="chiamata"]:has(.messaggio.imprevisto) .opzione { padding-block: var(--spazio-1); }
 /* D-207 (C45-05): in più, solo spaziature: effetti, testo delle opzioni e fumetto dell'imprevisto più stretti. Rosso C206I01. */
@@ -207,19 +128,9 @@ main:not(.rosso-c206i01) .scena[data-scena="chiamata"]:has(.messaggio.imprevisto
 main:not(.rosso-c206i01) .scena[data-scena="chiamata"]:has(.messaggio.imprevisto) .opzione { gap: var(--spazio-2); }
 main:not(.rosso-c206i01) .scena[data-scena="chiamata"]:has(.messaggio.imprevisto) .opzione-testo :is(small, .tenue) { line-height: var(--linea-stretta); }
 main:not(.rosso-c206i01) .scena[data-scena="chiamata"] .messaggio.imprevisto { padding-block: var(--spazio-2); margin-block: var(--spazio-2); }
-/* D-210: con la striscia della home a 360×760 e 36 episodi «Rileggi l'epilogo» un po' più vicino (3 px oltre). Rosso C210C01. */
-main:not(.rosso-c210c01)[data-schermata="citta"]:has([data-citta-striscia]) [data-azione="epilogo"] { margin-top: var(--spazio-1); }
-main:not(.rosso-c210c01)[data-schermata="citta"]:has([data-citta-striscia]) .scheda[data-scheda-episodio]:has(+ [data-azione="epilogo"]) { margin-bottom: var(--spazio-1); }
 /* D-215: con le etichette neutre (C-045, D-209) alcuni titoli delle opzioni d'imprevisto vanno su due righe a 360 px e la
    mediana a 360×760 saliva a 286 (soglia D-207: 285). Fumetto dell'imprevisto con meno spazio dentro (sopra e sotto). Rosso C215L01. */
 main:not(.rosso-c215l01) .scena[data-scena="chiamata"] .messaggio.imprevisto { padding-block: var(--spazio-1); }
-/* C47-03 (D-218): sulla città le stelle stavano sopra il disco, larghe 55 px, e coprivano i dischi vicini (stagione 3: fino
-   a 288 px² a 360×760, 33 sul 29). Ora strette a 41 px e dentro il riquadro del proprio disco, in basso; il numero sale
-   quanto serve e il nome dell'episodio scelto resta sopra le stelle. Rosso C218S01: come prima. */
-main:not(.rosso-c218s01) .episodio .stelle.piccole { gap: 0; padding: var(--spazio-px); }
-main:not(.rosso-c218s01) .episodio .settore-unita { bottom: calc(var(--settore) / -2); }
-main:not(.rosso-c218s01) .episodio:has(.stelle) .settore-punto { padding-bottom: var(--spazio-3); }
-main:not(.rosso-c218s01) .episodio .settore-nome { z-index: 1; }
 /* D-221: il riepilogo dello schieramento non scorre neanche a 640 di altezza (D-191; con 5 settori e l'avviso scorreva fino a
    115 px a 360×640): scheda, elenco, avviso e pulsanti più stretti; sotto la pagina il margine piccolo (quello grande è per
    la barra fissa dello schieramento, che qui non c'è). Rosso C221R01 */
@@ -231,23 +142,9 @@ main:not(.rosso-c221r01) .riepilogo ~ .avviso { margin-block: var(--spazio-2); p
 main:not(.rosso-c221r01) .riepilogo-azioni .pulsante { padding-block: var(--spazio-1); font-size: var(--testo-piccolo); }
 #app:has(main:not(.rosso-c221r01) [data-riepilogo]) { padding-bottom: var(--spazio-3); }
 /* D-234 (C50): il verbale di un episodio fallito non scorre neanche a 640 (D-191). A 360×640 scorreva fino a 27 px col pulsante
-   «Riparti dall'ondata N» (va su due righe, la riga sale da 50 a 64 px) e fino a 13 px senza (testi lunghi, vignetta già
-   nascosta): avviso più piccolo, «Riparti» su una riga, margini di ripartenza, «Condividi» e «Avanti» più stretti (questi
+   «Riparti dall'ondata N» (va su due righe, la riga sale da 50 a 64 px) e fino a 13 px senza (testi lunghi): avviso più piccolo, «Riparti» su una riga, margini di ripartenza, «Condividi» e «Avanti» più stretti (questi
    ultimi come sala e briefing, D-193). Rosso C234V01 */
 main:not(.rosso-c234v01)[data-schermata="verbale"] [data-fallita] { padding-block: var(--spazio-1); font-size: var(--testo-piccolo); line-height: var(--linea-stretta); }
 main:not(.rosso-c234v01)[data-schermata="verbale"] .ripartenza .pulsante { margin-block: var(--spazio-1); padding-inline: var(--spazio-1); }
 main:not(.rosso-c234v01)[data-schermata="verbale"] .condividi { margin-bottom: var(--spazio-1); }
-/* 0.78.0 (PO-181): l'avviso dice ondata e settore e va su tre righe: a 360×640 il verbale di e18 ed e21 scorreva di 15 px */
-main:not(.tre, .rosso-c234v01)[data-schermata="verbale"] .ripartenza .pulsante { padding-block: var(--spazio-1); }
-main:not(.tre, .rosso-c234v01)[data-schermata="verbale"] .verbale.compatta { padding-block: var(--spazio-2); }
 main:not(.rosso-c234v01)[data-schermata="verbale"] .passi-nav .pulsante { margin: var(--spazio-2) 0; }
-/* PO-193: con più unità, sulla mappa piatta, tre schermate scorrevano: a 360×640 lo schieramento con l'avviso (21 px) e il
-   riepilogo coi due avvisi (29-37 px), a 360×760 il rapporto con le righe «A riposo» e «Disponibili» su due righe (2-7 px).
-   Con l'avviso la nota sui costi lascia il posto; i due avvisi del riepilogo si toccano e il titolo resta per chi ascolta;
-   le due righe del rapporto si stringono. Il 3D non cambia. Rosso C193A01 */
-main:not(.tre, .rosso-c193a01):has(> .mappa[data-nascosta]) .scena[data-scena="rapporto"] > :is(.riposo, .tenue) { line-height: var(--linea-stretta); }
-main:not(.tre, .rosso-c193a01) .riepilogo ~ [data-pericoli] + [data-restano] { margin-top: calc(var(--spazio-2) * -1); border-top: 0; }
-@media (min-aspect-ratio: 5 / 9) {
-  main:not(.tre, .rosso-c193a01) .schieramento:has(> .avviso) .nota-unita { display: none; }
-  main:not(.tre, .rosso-c193a01):has([data-pericoli]) .riepilogo h3 { position: absolute; width: var(--spazio-px); height: var(--spazio-px); margin: 0; overflow: hidden; clip-path: inset(50%); }
-}

@@ -3,13 +3,12 @@
 // - icona.png 512×512, PNG RGBA (32 bit), dalla sorgente di tools/icona (stessa «piena» del lanciatore);
 // - grafica.jpg 1024×500, JPEG (niente alfa), fatta dentro la build vera: token, caratteri e logo del gioco;
 // - schermata-1..4.jpg 1080×1920 (9:16): home, città, una chiamata, il verbale di e01, dal gioco vero a 360×640 × 3.
-//   Gli stati arrivano dal motore (giocatore attento di tools/foto.mjs) come salvataggi; poi «Riprendi».
+//   Gli stati arrivano dal motore (giocatore attento di tools/partite.mjs) come salvataggi; poi «Riprendi».
 // Rossi (VALMORA_ROSSI=…, solo per provare il guardiano): C268S01 bollo della versione nelle schermate (C54-02), S23I01 icona a 1024 px, S23F01 grafica in PNG con alfa,
 // S23S01 schermate a densità 1 (360×640).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { chromium } from 'playwright-core';
-import { servi, pianoAttento } from '../foto.mjs';
+import { apriBrowser, servi, pianoAttento } from '../partite.mjs';
 import { iconaSvg } from '../icona/icona.svg.mjs';
 import { rgba } from './png.mjs';
 import { leggiDati } from '../dati-disco.mjs';
@@ -41,7 +40,7 @@ function allaChiamata() { // la prima chiamata aperta della partita attenta
 }
 
 const srv = await servi(build), url = `http://127.0.0.1:${srv.address().port}/`;
-const browser = await chromium.launch({ executablePath: process.env.VALMORA_CHROME ?? '/opt/pw-browsers/chromium' });
+const browser = await apriBrowser();
 const fatti = [];
 try {
   // Icona
@@ -75,7 +74,7 @@ try {
     await q.goto(url);
     await q.evaluate((v) => { localStorage.clear(); localStorage.setItem('vandelfalls-guida-vista', 'si'); if (v) localStorage.setItem('vandelfalls-salvataggio', v); }, salvataggio && JSON.stringify(salvataggio));
     await q.reload(); await q.waitForSelector('main[data-schermata="titolo"]');
-    const scena = await arriva(q);
+    const scena = await arriva(q); await q.waitForSelector('.palco[data-pronta="si"]', { timeout: 60_000 });
     await q.evaluate(() => document.fonts.ready); await q.mouse.move(0, 0);
     // il verbale entra con una transizione: si scatta a animazioni finite (prima: 2 schermate diverse su 5 giri)
     await q.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'), null, { timeout: 10000 }); await q.waitForTimeout(400);

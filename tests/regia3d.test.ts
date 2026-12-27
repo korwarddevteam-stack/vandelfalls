@@ -1,4 +1,4 @@
-// PO-171 (D-287): regia e cartelli della prova 3D dell'episodio 1.
+// PO-171 (D-287): regia e cartelli della scena 3D dell'episodio 1.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Missione } from '../src/logica/tipi.ts';

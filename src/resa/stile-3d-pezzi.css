@@ -22,7 +22,7 @@ main.tre .testata-n { border-radius: var(--raggio-2); box-shadow: 0 var(--bordo)
 main.tre > .fiducia { border-radius: var(--raggio-2); background: var(--tre-luce) var(--giallo); color: var(--nero); box-shadow: var(--tre-scheda); }
 
 /* Il testo che sta fuori dalle schede è chiaro sul velo */
-main.tre > .scena > :is(.tenue, .riposo), main.tre .passo > .tenue, main.tre [data-fine-stagione] > .tenue, main.tre > .scena :is(.nota-unita, .in-mano) { color: var(--bianco); }
+main.tre > .scena > :is(.tenue, .riposo), main.tre .passo > .tenue, main.tre [data-fine-stagione] > .tenue { color: var(--bianco); }
 main.tre .barra-schieramento { background: none; }
 
 /* Le unità: figure in rilievo su una pedana */
