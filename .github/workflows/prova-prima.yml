@@ -2,18 +2,20 @@ name: prova-prima
 on:
   push:
     branches: ['claude/project-thread-bjf617']
+concurrency: { group: prova, cancel-in-progress: true }
 jobs:
   app:
-    name: prova ${{ matrix.api }} ${{ matrix.apk }}
+    name: prova ${{ matrix.gpu }} ${{ matrix.punti }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { api: 36, apk: prima }
-          - { api: 36, apk: dopo }
-          - { api: 34, apk: dopo }
+          - { api: 36, apk: dopo, gpu: swiftshader_indirect, punti: 2 }
+          - { api: 36, apk: dopo, gpu: swangle_indirect, punti: 2 }
+          - { api: 36, apk: dopo, gpu: lavapipe, punti: 2 }
+          - { api: 36, apk: dopo, gpu: swiftshader_indirect, punti: 1 }
     env:
       IMMAGINE: system-images;android-${{ matrix.api }};google_apis;x86_64
     steps:
@@ -37,11 +39,11 @@ jobs:
           "$STRUMENTI/sdkmanager" --install emulator platform-tools "$IMMAGINE" > /dev/null
           echo no | "$STRUMENTI/avdmanager" create avd -n prova -k "$IMMAGINE" -d pixel_6
           mkdir -p out/app
-          nohup "$ANDROID_HOME/emulator/emulator" -avd prova -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > out/app/emulatore.log 2>&1 &
+          nohup "$ANDROID_HOME/emulator/emulator" -avd prova -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${{ matrix.gpu }} -memory 4096 -cores 4 > out/app/emulatore.log 2>&1 &
           sleep 60; ls -l /dev/kvm; df -h / | tail -1; "$ANDROID_HOME/platform-tools/adb" devices; cat out/app/emulatore.log
           timeout 600 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
-      - run: ADB="$ANDROID_HOME/platform-tools/adb" node tools/prova-app.mjs out/app-debug.apk --foto out/app ${{ matrix.apk == 'prima' && '--piatta' || '' }}
+      - run: ADB="$ANDROID_HOME/platform-tools/adb" node tools/prova-app.mjs out/app-debug.apk --foto out/app --punti ${{ matrix.punti }} ${{ matrix.apk == 'prima' && '--piatta' || '' }}
       - if: always()
         run: |
           tail -40 out/app/emulatore.log; sudo apt-get install -y imagemagick > /dev/null 2>&1 || true
-          for f in out/app/*.png; do convert "$f" -resize 540x -quality 78 /tmp/f.jpg && echo "FOTO $(basename "$f" .png) $(base64 -w0 /tmp/f.jpg)"; done
+          for f in out/app/*.png; do convert "$f" -resize '540x>' -quality 78 /tmp/f.jpg && echo "FOTO $(basename "$f" .png) $(base64 -w0 /tmp/f.jpg)"; done
