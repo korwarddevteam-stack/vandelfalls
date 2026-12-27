@@ -1,10 +1,12 @@
-// Briefing sulla mappa: le fonti arrivano una alla volta, una per passo (S-10); ognuna accende il suo settore
-// (campo «settore» del briefing).
+// Briefing sulla mappa: le fonti arrivano a due per carta (PO-199, carte.ts); si accendono i settori della carta
+// aperta (campo «settore» del briefing).
 // Vero o falso si scopre solo nel verbale (D-024).
 import { ChevronRight, Play } from 'lucide-react';
+import { Fragment } from 'react';
 import type { Missione } from '../../logica/tipi.ts';
 import { t } from '../dati.ts';
 import { Icona, iconaFonte } from '../icone.tsx';
+import { cartaDi, carteFonti, regolaAParte, sentiteAlla } from './carte.ts';
 import { Mittente } from './Fumetto.tsx';
 import { aCascata, Passi } from './Passi.tsx';
 import { RegolaIntera } from './Regola.tsx';
@@ -31,5 +33,13 @@ export function Briefing(p: { m: Missione; visti: number; vai: (visti: number) =
       </>
     );
   }
-  return <Passi nome="Briefing" passo={Math.max(0, p.visti - 1)} vai={(i) => p.vai(i + 1)} passi={p.m.briefing.map((b, i) => (i === p.m.briefing.length - 1 && p.m.regola ? <>{fonte(b, i, true)}<RegolaIntera m={p.m} /></> : fonte(b, i, true)))} fine={inizia} />;
+  const tutte = p.m.briefing, carte = carteFonti(tutte), aParte = regolaAParte(p.m);
+  const passi = carte.map((carta, i) => (
+    <Fragment key={i}>
+      {carta.map((b) => fonte(b, tutte.indexOf(b), true))}
+      {!aParte && i === carte.length - 1 && <RegolaIntera m={p.m} />}
+    </Fragment>
+  ));
+  if (aParte) passi.push(<RegolaIntera key="regola" m={p.m} />);
+  return <Passi nome="Briefing" passo={cartaDi(p.visti)} vai={(i) => p.vai(sentiteAlla(i, tutte.length + (aParte ? 1 : 0)))} passi={passi} fine={inizia} />;
 }

@@ -86,7 +86,7 @@ export function luceDi(m: Missione, ondata: number, folla: Folla): Momento {
 }
 export interface Quadro { ripresa: string; titolo?: string; testo?: string; /** seconda riga, più piccola */ sotto?: string; /** cortina di fumo davanti */ cortina?: boolean; /** scena com'era a quella scelta */ scelta?: number; /** che cosa si vede in quel posto */ cose?: Cose }
 export interface Vista3D {
-  ondata: number; ripresa: string; cortina?: boolean; /** gente e mezzi messi dal quadro */ cose?: Cose | undefined;
+  ondata: number; ripresa: string; /** PO-199: la città intera, ma coi soli cartelli dei posti accesi */ soloAccesi?: boolean; cortina?: boolean; /** gente e mezzi messi dal quadro */ cose?: Cose | undefined;
   /** le scelte che la scena racconta */ storia: Pick<InCorso, 'ondata' | 'scelte'> | null; /** la chiamata a cui si sta rispondendo */ aperta?: { id: string; settore?: string | undefined } | undefined;
   /** chi c'è in sala operativa e come sta */ chi?: ChiInSala; umore?: Umore; umoreVice?: Umore; /** in sala si chiacchiera */ parla?: boolean;
   /** luci che si spengono, 0-1 */ spento?: number; /** la scena si gira col dito anche senza cartelli */ gira?: boolean; /** ci si arriva di taglio, senza volo */ taglio?: boolean; /** ritocchi alla scena (guida) */ scena?: Partial<Scena3D>;

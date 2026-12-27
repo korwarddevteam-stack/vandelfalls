@@ -110,9 +110,9 @@ describe('D20905/D20906 e02 senza presidente e senza fumogeni; il vice e il pare
 describe('D20907/D20908 le due righe nuove delle intro', () => {
   it('verde: e03 dice dove rendono le transenne, e01 dice cosa conta; rosso: le intro di prima', () => {
     expect(testo('e03.intro2', 'D20907')).toMatch(/Fra le case rendono il doppio\./);
-    expect(testo('e01.intro2', 'D20908')).toMatch(/E ricorda: stasera conta che le strade restino fredde e che il comando si fidi di te\./);
+    expect(testo('e01.intro2', 'D20908')).toMatch(/[Ss]tasera conta che le strade restino fredde e che il comando si fidi di te\./);
     g.__NO_D20907 = true; g.__NO_D20908 = true;
     expect(testo('e03.intro2', 'D20907')).not.toMatch(/rendono il doppio/);
-    expect(testo('e01.intro2', 'D20908')).not.toMatch(/E ricorda/);
+    expect(testo('e01.intro2', 'D20908')).not.toMatch(/[Ss]tasera conta/);
   });
 });

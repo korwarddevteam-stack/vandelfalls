@@ -20,6 +20,7 @@ import type { MappaProps } from './mappa3d/props.ts';
 import { centro, Voli, type Volo } from './Volo.tsx';
 import { infoOndata, livello, tono } from './partita.ts';
 import { Briefing } from './schermate/Briefing.tsx';
+import { postiDi, sentiteAlla } from './schermate/carte.ts';
 import { Citta } from './schermate/Citta.tsx';
 import { Crediti } from './schermate/Crediti.tsx';
 import { Privacy } from './schermate/Privacy.tsx';
@@ -223,10 +224,9 @@ export function App() {
     // C17-17: in sala non pulsa niente (non c'è ancora una chiamata). Rosso C35S01: tutti accesi, come prima.
     mappa = { accesi: spento('C35S01') ? m.mappa.settori.map((s) => s.id) : [] };
     testata = { etichetta: 'Sala operativa', titolo: t(m.titolo) };
-    corpo = <Sala m={m} breve={!spento('C181I01') && m.id === missioni[0]!.id && !sal.episodi[m.id]?.tentativi} obiettivi={obiettiviDi(m)} avanti={() => { setVisti(Math.min(1, m.briefing.length)); setSchermata('briefing'); }} />;
+    corpo = <Sala m={m} breve={!spento('C181I01') && m.id === missioni[0]!.id && !sal.episodi[m.id]?.tentativi} obiettivi={obiettiviDi(m)} avanti={() => { setVisti(sentiteAlla(0, m.briefing.length)); setSchermata('briefing'); }} />;
   } else if (schermata === 'briefing') {
-    const ultimo = m.briefing[visti - 1];
-    mappa = { accesi: ultimo?.settore ? [ultimo.settore] : [] };
+    mappa = { accesi: postiDi(m.briefing, visti) };
     testata = { etichetta: `Briefing · ${Math.min(visti, m.briefing.length)} di ${m.briefing.length} fonti`, titolo: t(m.titolo) };
     corpo = <Briefing m={m} visti={visti} vai={setVisti} inizia={() => {
       if (icOra()) return; // già iniziata (doppio tocco)

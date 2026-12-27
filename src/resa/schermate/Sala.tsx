@@ -1,5 +1,5 @@
-// Sala operativa: il vice (D-054) presenta la giornata (campo «introduzione» della missione), una battuta per
-// passo (S-10); sulla mappa
+// Sala operativa: il vice (D-054) presenta la giornata (campo «introduzione» della missione), tutte le battute
+// in una carta (PO-199; rosso C199C01: una per passo, come in S-10); sulla mappa
 // si accendono i settori. Se l'introduzione manca nei dati si vede la chiave, senza crash.
 import { ChevronRight, Coffee } from 'lucide-react';
 import { Fragment, useState, type ReactNode } from 'react';
@@ -7,6 +7,7 @@ import type { Missione } from '../../logica/tipi.ts';
 import { t } from '../dati.ts';
 import { Icona } from '../icone.tsx';
 import { Sfida } from '../stemma.tsx';
+import { insieme } from './carte.ts';
 import { Mittente } from './Fumetto.tsx';
 import { Passi } from './Passi.tsx';
 import { Messaggio } from './Scena.tsx';
@@ -22,9 +23,10 @@ export function Sala(p: { m: Missione; avanti: () => void; /** PO-178 C: gli obi
       <p className={i === 0 ? 'testo-vice' : undefined}>{t(x)}</p>
     </Messaggio>
   ));
+  const parla = p.breve || insieme() ? [<Fragment key="vice">{vice}</Fragment>] : vice;
   return (
     <Passi nome="Sala operativa" passo={passo} vai={setPasso}
-      passi={p.breve ? [<Fragment key="vice">{vice}</Fragment>] : [<div key="sfida" className="scheda stasera" data-stasera><p className="etichetta">Stasera</p>{sfida ?? <p className="stasera-fatto">{t(`testi:${p.m.id}.ondata1.i`)}</p>}</div>, ...vice, ...(p.obiettivi ? [<Fragment key="obiettivi">{p.obiettivi}</Fragment>] : [])]}
+      passi={p.breve ? parla : [<div key="sfida" className="scheda stasera" data-stasera><p className="etichetta">Stasera</p>{sfida ?? <p className="stasera-fatto">{t(`testi:${p.m.id}.ondata1.i`)}</p>}</div>, ...parla, ...(p.obiettivi ? [<Fragment key="obiettivi">{p.obiettivi}</Fragment>] : [])]}
       fine={<button className="pulsante" data-azione="avanti" onClick={p.avanti}>Ascolta le fonti<Icona di={ChevronRight} /></button>} />
   );
 }
