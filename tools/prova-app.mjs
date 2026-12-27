@@ -1,14 +1,14 @@
 // PO-195: gioca l'APK vero su un emulatore Android, senza rete: installa, apre, guida, film e primo schieramento in 3D coi segni delle
 // urgenze, poi chiude l'app e la riapre per ritrovare la partita. Si parla con la WebView dell'app via adb (la build di debug lo permette).
 // Non misura la fluidità: l'emulatore disegna col processore. Quella si vede solo su un telefono vero.
-// Uso: node tools/prova-app.mjs <file.apk> [--foto cartella] [--larghezze 360,375,412] [--piatta]   (--piatta: solo foto, per l'APK di prima)
+// Uso: node tools/prova-app.mjs <file.apk> [--foto cartella] [--larghezze 360,375,412]
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const APP = 'io.github.antoniovairo.vandelfalls', PORTA = 9333, ADB = process.env.ADB ?? 'adb';
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : process.argv[i + 1]; };
-const apk = process.argv[2], foto = arg('foto', 'out/app'), piatta = process.argv.includes('--piatta');
+const apk = process.argv[2], foto = arg('foto', 'out/app');
 const ALTEZZE = { 360: 760, 375: 667, 412: 915 }, PUNTI = Number(arg('punti', '2')); // pixel dello schermo per ogni px della pagina (densità = 160 × punti)
 const COLORI = 100;
 const adb = (...a) => execFileSync(ADB, a, { encoding: 'utf8', timeout: 180_000, maxBuffer: 1e8 });
@@ -48,8 +48,8 @@ async function apri(url) {
   return { js, chiudi: () => ws.close() };
 }
 
-/** Aspetta che la scena sia entrata del tutto: qui il 3D è lento, e la foto verrebbe a metà dell'entrata. */
-const entrata = async (p) => { await attendi(4000); for (let k = 0; k < 40 && !await p.js(`(() => { const s = document.querySelectorAll('.scena'); return s.length === 1 && getComputedStyle(s[0]).opacity === '1'; })()`); k++) await attendi(500); };
+/** Aspetta che la scena sia entrata del tutto e l'inquadratura sia arrivata (finché vola i cartelli sono nascosti): qui il 3D è lento, e la foto verrebbe a metà dell'entrata. */
+const entrata = async (p) => { await attendi(4000); for (let k = 0; k < 80 && !await p.js(`(() => { const s = document.querySelectorAll('.scena'); return s.length === 1 && getComputedStyle(s[0]).opacity === '1' && !document.querySelector('.palco[data-vola]'); })()`); k++) await attendi(500); };
 const scatta = (nome) => writeFileSync(join(foto, `${nome}.png`), execFileSync(ADB, ['exec-out', 'screencap', '-p'], { maxBuffer: 1e8 }));
 /** Quanti colori diversi ci sono nella fascia della scena (dal 20 al 40% dello schermo): col 3D disegnato sono centinaia, col solo fondo pochi. */
 function coloriScena() {
@@ -58,7 +58,7 @@ function coloriScena() {
   return visti.size;
 }
 async function disegnata(secondi = 60) { let n = 0; for (let k = 0; k < secondi / 2; k++) { n = coloriScena(); if (n > COLORI) return n; await attendi(2000); } return n; }
-const STATO = `(() => { const m = document.querySelector('main'), p = document.querySelector('.palco'); return { n: m?.dataset.schermata, tre: p?.dataset.mappa === '3d', pronta: p?.dataset.pronta === 'si', quadro: document.querySelector('.film-quadro')?.dataset.quadro, passo: document.querySelector('[data-passo]')?.dataset.passo, largo: innerWidth, alto: innerHeight, scorre: document.documentElement.scrollWidth - innerWidth, urgenti: [...document.querySelectorAll('.palco [data-bisogno]')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').map((e) => e.dataset.bisogno).join() }; })()`;
+const STATO = `(() => { const m = document.querySelector('main'), p = document.querySelector('.palco'); return { n: m?.dataset.schermata, tre: p?.dataset.mappa === '3d', pronta: p?.dataset.pronta === 'si', quadro: document.querySelector('.film-quadro')?.dataset.quadro, passo: document.querySelector('[data-passo]')?.dataset.passo, largo: innerWidth, alto: innerHeight, scorre: document.documentElement.scrollWidth - innerWidth, urgenti: [...document.querySelectorAll('.palco [data-bisogno]')].filter((e) => e.getClientRects().length && e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map((e) => e.dataset.bisogno).join() }; })()`;
 const clic = (p, ...scelte) => p.js(`(() => { for (const s of ${JSON.stringify(scelte)}) { const e = [...document.querySelectorAll(s)].find((x) => !x.disabled && x.getClientRects().length); if (e) { e.click(); return s; } } return ''; })()`);
 async function finche(p, prova, secondi = 60) { let s; for (let k = 0; k < secondi * 2; k++) { s = await p.js(STATO); if (s && prova(s)) return s; await attendi(500); } return s ?? {}; }
 const avvia = () => adb('shell', 'am', 'start', '-W', '-n', `${APP}/.MainActivity`);
@@ -67,24 +67,23 @@ async function gira(w) {
   adb('shell', 'am', 'force-stop', APP); adb('shell', 'pm', 'clear', APP);
   adb('shell', 'wm', 'size', `${w * PUNTI}x${ALTEZZE[w] * PUNTI}`); adb('shell', 'wm', 'density', String(160 * PUNTI)); await attendi(3000);
   avvia();
-  let p = await collega(), s = await finche(p, (x) => x.n === 'titolo' && (piatta || x.pronta));
+  let p = await collega(), s = await finche(p, (x) => x.n === 'titolo' && x.pronta);
   atteso(`${w}: l'app si apre senza rete, larga ${s.largo} px (alta ${s.alto})`, s.n === 'titolo' && s.largo === w);
-  if (!piatta) { const n = await disegnata(); atteso(`${w}: schermata iniziale in 3D, disegnata (${n} colori)`, !!(s.tre && s.pronta) && n > COLORI); }
+  const colori = await disegnata(); atteso(`${w}: schermata iniziale in 3D, disegnata (${colori} colori)`, !!(s.tre && s.pronta) && colori > COLORI);
   await entrata(p); scatta(`${w}-1-home`);
   let visti = '';
   for (let i = 0; i < 80; i++) {
     s = await p.js(STATO) ?? {}; if (s.scorre > 0) atteso(`${w}: «${s.n}» scorre di lato di ${s.scorre} px`, false);
     if (s.n === 'schieramento') break;
-    if (s.n && s.n !== visti) { visti = s.n; if (!piatta && ['guida', 'film', 'briefing'].includes(s.n)) { await finche(p, (x) => x.pronta, 30); await entrata(p); scatta(`${w}-2-${s.n}`); } }
+    if (s.n && s.n !== visti) { visti = s.n; if (['guida', 'film', 'briefing'].includes(s.n)) { await finche(p, (x) => x.pronta, 30); await entrata(p); scatta(`${w}-2-${s.n}`); } }
     if (s.n === 'titolo') await p.js(`[...document.querySelectorAll('button')].find((e) => e.textContent.includes('Nuova partita'))?.click()`);
     else await clic(p, '[data-genere="m"]', '[data-azione="guida-salta"]', '[data-azione="film-avanti"]', '[data-conferma]', '[data-episodio="e01"] .settore-punto', 'button[data-episodio="e01"]', '.scena [data-azione="avvia-episodio"]', '.scena [data-azione="passo"]', '.scena [data-azione="inizia"]', '.scena [data-azione="avanti"]', '.scena [data-azione="continua"]', '.scena button.pulsante');
     await attendi(700);
   }
-  s = await finche(p, (x) => x.n === 'schieramento' && (piatta || x.pronta && x.urgenti), 60);
+  s = await finche(p, (x) => x.n === 'schieramento' && x.pronta && x.urgenti, 60);
   atteso(`${w}: si arriva al primo schieramento`, s.n === 'schieramento');
-  if (!piatta) atteso(`${w}: schieramento in 3D, segni delle urgenze che si vedono sui posti: ${s.urgenti || 'nessuno'}`, !!(s.tre && s.pronta && s.urgenti));
+  atteso(`${w}: schieramento in 3D, segni delle urgenze che si vedono sui posti: ${s.urgenti || 'nessuno'}`, !!(s.tre && s.pronta && s.urgenti));
   await entrata(p); scatta(`${w}-3-schieramento`);
-  if (piatta) { p.chiudi(); return; }
   p.chiudi(); await attendi(1500); adb('shell', 'am', 'force-stop', APP); avvia(); p = await collega();
   await finche(p, (x) => x.n === 'titolo'); const dove = await p.js(`(() => { const e = [...document.querySelectorAll('button')].find((x) => x.textContent.includes('Riprendi')); e?.click(); return !!e; })()`); s = await finche(p, (x) => x.n && x.n !== 'titolo', 40);
   atteso(`${w}: chiusa e riaperta, «Riprendi» ritrova la partita (${s.n})`, dove === true && !!s.n && s.n !== 'titolo');
@@ -94,11 +93,17 @@ async function gira(w) {
 try {
   try { adb('uninstall', APP); } catch { /* non c'era */ }
   adb('install', '-r', apk);
+  adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1'); // gli avvisi delle altre app dell'emulatore coprivano il gioco
   adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'enable'); // il gioco è offline
   console.log(`Android ${adb('shell', 'getprop', 'ro.build.version.release').trim()}, WebView ${/versionName=(\S+)/.exec(adb('shell', 'dumpsys', 'package', 'com.google.android.webview'))?.[1] ?? 'sconosciuta'}`);
   for (const w of arg('larghezze', '360,375,412').split(',').map(Number)) await gira(w);
-} catch (e) { atteso(`giro interrotto: ${e.message.split('\n')[0]}`, false); 
-  try { console.log(adb('logcat', '-d', '-v', 'brief', '*:W').split('\n').filter((r) => /vandelfalls|chromium|DEBUG|AndroidRuntime|lowmemory|cr_|Capacitor/i.test(r)).slice(-60).join('\n')); scatta('interrotto'); } catch { /* niente registro */ } }
+} catch (e) {
+  // Se è caduto l'emulatore (il suo disegno col processore ogni tanto si ferma: visto in 4 giri di messa a punto il 27/12) l'app non c'entra: esce 3 e la CI lo riavvia.
+  let vivo = false; try { vivo = adb('devices').includes('\tdevice') && adb('shell', 'echo', 'vivo').includes('vivo'); } catch { /* caduto */ }
+  if (!vivo) { console.log(`emulatore caduto: ${e.message.split('\n')[0]}`); process.exit(3); }
+  atteso(`giro interrotto: ${e.message.split('\n')[0]}`, false);
+  try { console.log(adb('logcat', '-d', '-v', 'brief', '*:W').split('\n').filter((r) => /vandelfalls|chromium|DEBUG|AndroidRuntime|lowmemory|cr_|Capacitor/i.test(r)).slice(-60).join('\n')); scatta('interrotto'); } catch { /* niente registro */ }
+}
 for (const p of new Set(problemi)) console.log(`✘ ${p}`);
 console.log(problemi.length ? `${new Set(problemi).size} problemi` : '✔ prova dell\'app verde');
 process.exit(problemi.length ? 1 : 0);

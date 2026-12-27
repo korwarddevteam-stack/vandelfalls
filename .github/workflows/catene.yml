@@ -5,7 +5,6 @@ on:
     # la CI lì produceva solo mail «Run failed» (C-030, controllo «modello» sui commit della collaudatrice).
     branches-ignore:
       - 'claude/valmora-collaudo-*'
-      - 'claude/project-thread-bjf617' # PROVVISORIO: si mette a punto l'emulatore in prova-prima.yml
   pull_request:
 jobs:
   # PO-128: i commit che toccano SOLO docs/**, coordination/** o STABILITA.json non fanno girare logica, grafica e apk
@@ -120,10 +119,14 @@ jobs:
   # PO-195: l'APK appena costruito si gioca su un emulatore Android senza rete, a 360, 375 e 412 px: si apre in 3D, si arriva allo
   # schieramento coi segni delle urgenze, chiuso e riaperto ritrova la partita (tools/prova-app.mjs). La fluidità non si misura qui.
   app:
-    name: app (emulatore)
+    name: app (${{ matrix.larghezza }})
     needs: apk
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        larghezza: [360, 375, 412]
     env:
       IMMAGINE: system-images;android-36;google_apis;x86_64
     steps:
@@ -135,7 +138,7 @@ jobs:
         with:
           name: valmora-debug-apk
           path: out
-      - name: emulatore
+      - name: emulatore Android 16
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
@@ -144,15 +147,35 @@ jobs:
           yes | "$STRUMENTI/sdkmanager" --licenses > /dev/null || true
           "$STRUMENTI/sdkmanager" --install emulator platform-tools "$IMMAGINE" > /dev/null
           echo no | "$STRUMENTI/avdmanager" create avd -n prova -k "$IMMAGINE" -d pixel_6
+      # Il disegno col processore dell'emulatore ogni tanto cade da solo: allora (uscita 3) si riavvia, al massimo due volte.
+      # Un difetto dell'app esce 1 e non si riprova.
+      - name: gioca l'APK
+        env:
+          LARGHEZZA: ${{ matrix.larghezza }}
+        run: |
+          export ANDROID_AVD_HOME="$HOME/.android/avd" ADB="$ANDROID_HOME/platform-tools/adb"
           mkdir -p out/app
-          nohup "$ANDROID_HOME/emulator/emulator" -avd prova -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > out/app/emulatore.log 2>&1 &
-          timeout 600 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
-      - run: ADB="$ANDROID_HOME/platform-tools/adb" node tools/prova-app.mjs out/app-debug.apk --foto out/app
+          for giro in 1 2 3; do
+            pkill -f qemu-system || true; sleep 3; "$ADB" start-server
+            nohup "$ANDROID_HOME/emulator/emulator" -avd prova -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swangle_indirect -memory 4096 -cores 4 > out/app/emulatore.log 2>&1 &
+            esito=3
+            if timeout 420 "$ADB" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'; then
+              esito=0; node tools/prova-app.mjs out/app-debug.apk --foto out/app --larghezze "$LARGHEZZA" || esito=$?
+            fi
+            if [ "$esito" != 3 ]; then exit "$esito"; fi
+            echo "::warning::emulatore caduto al giro $giro"
+          done
+          tail -40 out/app/emulatore.log; exit 3
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: foto-app
+          name: foto-app-${{ matrix.larghezza }}
           path: out/app
+      # Le sessioni in cloud non raggiungono il deposito degli artifact: sui rami le foto stanno anche nel registro, piccole
+      - if: always() && github.ref != 'refs/heads/main'
+        run: |
+          sudo apt-get install -y imagemagick > /dev/null 2>&1 || true
+          for f in out/app/*.png; do convert "$f" -resize '540x>' -quality 78 /tmp/f.jpg && echo "FOTO $(basename "$f" .png) $(base64 -w0 /tmp/f.jpg)"; done
   # D-212/D-214 (PO-144): AAB di rilascio. Job separato: non tocca gli altri 9 e gira sempre. Nessun segreto e nessuna
   # firma: l'AAB esce NON firmato e serve solo a controllare che la build riesca (il PO firma in locale con Android Studio).
   aab:
