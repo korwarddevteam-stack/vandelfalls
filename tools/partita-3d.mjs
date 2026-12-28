@@ -235,10 +235,14 @@ const PROVE = {
    *  Alla home esce (falso); altrove chiude quello che sta sopra, rilegge il passo prima o torna alla schermata prima, e il salvataggio non cambia. */
   async indietro({ atteso, apri }) {
     const g = await apri(), { p } = g; await g.su('titolo');
+    /** com'è la scena, senza gli stili in linea che cambiano da soli durante l'entrata */
+    const FIRMA = `(() => { const s = document.querySelectorAll('.scena'); return s.length === 1 ? s[0].dataset.scena + s[0].innerHTML.replace(/ style="[^"]*"/g, '') : ''; })()`;
+    /** aspetta che la scena sia cambiata: su una macchina lenta quella di prima resta a schermo oltre mezzo secondo (giro 52306492117) */
+    const cambiata = (firma) => p.waitForFunction(([js, f]) => { const x = eval(js); return x && x !== f; }, [FIRMA, firma], { timeout: ATTESA, polling: 50 }).catch(() => {});
     const premi = async (quando, ...scene) => {
-      const prima = await g.leggi(), preso = await p.evaluate(() => window.__indietro());
+      const firma = await p.evaluate(FIRMA), prima = await g.leggi(), preso = await p.evaluate(() => window.__indietro());
       if (!atteso(`${quando}: il tasto indietro esce dal gioco`, preso)) return '';
-      await p.waitForTimeout(400); const ora = await g.su('titolo', 'genere', 'guida', 'citta', 'film', 'sala', 'briefing', 'schieramento', 'chiamata', 'verbale', 'crediti');
+      await cambiata(firma); const ora = await g.su('titolo', 'genere', 'guida', 'citta', 'film', 'sala', 'briefing', 'schieramento', 'chiamata', 'verbale', 'crediti');
       atteso(`${quando}: il tasto indietro porta a «${ora}», non a «${scene.join(' o ')}»`, scene.includes(ora)); atteso(`${quando}: il tasto indietro ha cambiato la partita salvata`, (await g.leggi()) === prima);
       return ora;
     };
@@ -252,7 +256,7 @@ const PROVE = {
     await p.getByRole('button', { name: 'Nuova partita' }).click(); await g.su('genere'); await premi('scelta di chi gioca', 'titolo');
     await p.getByRole('button', { name: 'Nuova partita' }).click(); await g.su('genere'); await g.tocca('[data-genere="m"]'); await g.finoA('film');
     const quadro = () => p.getAttribute('.film-quadro', 'data-quadro'), primo = await quadro();
-    if (!primo.endsWith('/1')) { await g.tocca('[data-azione="film-avanti"]'); await p.waitForTimeout(400); await premi('secondo quadro del film', 'film'); atteso(`film: dal secondo quadro si torna a ${await quadro()}, non a ${primo}`, (await quadro()) === primo); }
+    if (!primo.endsWith('/1')) { const f = await p.evaluate(FIRMA); await g.tocca('[data-azione="film-avanti"]'); await cambiata(f); await premi('secondo quadro del film', 'film'); atteso(`film: dal secondo quadro si torna a ${await quadro()}, non a ${primo}`, (await quadro()) === primo); }
     await g.finoA('sala'); await finche('sala', 'citta');
     if (await p.locator('.scena[data-scena="citta"]').count()) await g.tocca('.scena [data-azione="avvia-episodio"]'); else { await p.getByRole('button', { name: 'Riprendi' }).click(); await g.su('citta'); await g.tocca('.scena [data-azione="avvia-episodio"]'); }
     await g.finoA('briefing'); await finche('briefing', 'sala');
@@ -272,7 +276,7 @@ const PROVE = {
     // dal verbale alla città, dove si sceglie l'episodio dopo
     const piano = pianoAttento(), ic = piano.ic;
     await g.scrivi(CHIAVE, JSON.stringify(migra({ save_version: 2, game_version: GAME_VERSION, seme: 1, caso: 1, variabili: variabiliIniziali(piano.dich.values()), missioni_concluse: [], episodi: {}, genere: 'f', rapporto_aperto: ic.rapporti.length, in_corso: ic })));
-    await g.ricarica(); await p.getByRole('button', { name: 'Riprendi' }).click(); await g.finoA('verbale'); await g.tocca('.scena [data-azione="passo"]'); await p.waitForTimeout(400); await finche('verbale', 'citta');
+    await g.ricarica(); await p.getByRole('button', { name: 'Riprendi' }).click(); await g.finoA('verbale'); const f = await p.evaluate(FIRMA); await g.tocca('.scena [data-azione="passo"]'); await cambiata(f); await finche('verbale', 'citta');
     await p.close();
   },
 
