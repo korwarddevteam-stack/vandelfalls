@@ -95,11 +95,21 @@ async function gira(w) {
   p.chiudi(); avvia(); p = await collega(); await finche(p, (x) => x.n === 'titolo'); await riprendi(p); await finche(p, (x) => x.n === 'schieramento', 40); await entrata(p);
   await p.js('globalThis.__NO_C207I01 = true'); tasto(); atteso(`${w}: rosso C207I01, come prima: dallo schieramento il tasto indietro usciva dal gioco`, await diventa(() => !davanti()));
   // il gesto dal bordo: la navigazione a gesti si accende ad app chiusa, perché cambia i margini dello schermo
-  p.chiudi(); await attendi(1500); adb('shell', 'am', 'force-stop', APP); adb('shell', 'cmd', 'overlay', 'enable-exclusive', '--category', 'com.android.internal.systemui.navbar.gestural'); await attendi(4000); avvia(); p = await collega();
+  p.chiudi(); await attendi(1500); adb('shell', 'am', 'force-stop', APP); adb('shell', 'cmd', 'overlay', 'enable-exclusive', '--category', 'com.android.internal.systemui.navbar.gestural'); 
+  const aGesti = await diventa(() => adb('shell', 'settings', 'get', 'secure', 'navigation_mode').trim() === '2', 30); atteso(`${w}: navigazione a gesti accesa`, aGesti);
+  await attendi(4000); avvia(); p = await collega();
   await finche(p, (x) => x.n === 'titolo'); const dove = await riprendi(p); s = await finche(p, (x) => x.n && x.n !== 'titolo', 40);
   atteso(`${w}: chiusa e riaperta, «Riprendi» ritrova la partita (${s.n})`, dove === true && !!s.n && s.n !== 'titolo');
-  await entrata(p); const alto = Math.round(ALTEZZE[w] * PUNTI * 0.45); adb('shell', 'input', 'swipe', '1', String(alto), String(Math.round(w * PUNTI * 0.6)), String(alto), '250');
-  s = await finche(p, (x) => x.n === 'titolo', 40); atteso(`${w}: gesto dal bordo: si resta nel gioco, alla home (${s.n})`, s.n === 'titolo' && davanti());
+  // L'emulatore lento a volte non riconosce il gesto e lo passa alla pagina come un tocco (giro 52319574889, 2 volte su 3): si ripete solo se
+  // Android non ha chiamato il gioco. Se l'ha chiamato e non si è alla home, o se l'app è uscita, è un difetto e non si ripete.
+  await p.js('(() => { const f = window.__indietro; window.__chiamate = 0; window.__indietro = () => { window.__chiamate++; return f(); }; })()');
+  const alto = Math.round(ALTEZZE[w] * PUNTI * 0.45); let chiamate = 0;
+  for (let k = 1; k <= 4 && !chiamate && davanti(); k++) {
+    await entrata(p); adb('shell', 'input', 'swipe', '0', String(alto), String(Math.round(w * PUNTI * 0.6)), String(alto), '200');
+    for (let q = 0; q < 20 && !chiamate; q++) { await attendi(500); chiamate = await p.js('window.__chiamate') ?? 0; }
+    console.log(`  ${w}: gesto dal bordo, prova ${k}: Android ha chiamato il gioco ${chiamate} volte, app ${davanti() ? 'davanti' : 'uscita'}`);
+  }
+  s = await finche(p, (x) => x.n === 'titolo', 40); atteso(`${w}: gesto dal bordo: si resta nel gioco, alla home (${s.n})`, chiamate === 1 && s.n === 'titolo' && davanti());
   p.chiudi();
 }
 
