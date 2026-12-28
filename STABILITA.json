@@ -166374,249 +166374,6 @@
       "esito": "verde"
     },
     {
-      "catena": "logica",
-      "data": "2026-12-27T16:23:53.172Z",
-      "commit": "969860d",
-      "modifiche_non_committate": false,
-      "passi": [
-        {
-          "passo": "tipi",
-          "esito": "verde",
-          "tentativi": 1,
-          "secondi": [
-            1.6
-          ],
-          "problemi": []
-        },
-        {
-          "passo": "confini",
-          "esito": "verde",
-          "tentativi": 1,
-          "secondi": [
-            11
-          ],
-          "problemi": []
-        },
-        {
-          "passo": "schema",
-          "esito": "verde",
-          "tentativi": 1,
-          "secondi": [
-            0.2
-          ],
-          "problemi": []
-        },
-        {
-          "passo": "test",
-          "esito": "verde",
-          "tentativi": 1,
-          "secondi": [
-            288.7
-          ],
-          "problemi": []
-        },
-        {
-          "passo": "bot",
-          "esito": "verde",
-          "tentativi": 1,
-          "secondi": [
-            190.9
-          ],
-          "problemi": []
-        },
-        {
-          "passo": "storia",
-          "esito": "verde",
-          "tentativi": 1,
-          "secondi": [
-            0
-          ],
-          "problemi": []
-        },
-        {
-          "passo": "salvataggi-reali",
-          "esito": "verde",
-          "tentativi": 1,
-          "secondi": [
-            0
-          ],
-          "problemi": []
-        },
-        {
-          "passo": "bracci-rossi-logica",
-          "esito": "verde",
-          "tentativi": 1,
-          "secondi": [
-            2029.5
-          ],
-          "problemi": []
-        }
-      ],
-      "esito": "verde"
-    },
-    {
-      "catena": "governo",
-      "data": "2026-12-27T16:47:43.045Z",
-      "commit": "b6a0aa9",
-      "modifiche_non_committate": true,
-      "passi": [
-        {
-          "passo": "documenti",
-          "esito": "verde",
-          "tentativi": 1,
-          "secondi": [
-            0.1
-          ],
-          "problemi": []
-        },
-        {
-          "passo": "backlog",
-          "esito": "verde",
-          "tentativi": 1,
-          "secondi": [
-            0
-          ],
-          "problemi": []
-        },
-        {
-          "passo": "segreti",
-          "esito": "verde",
-          "tentativi": 1,
-          "secondi": [
-            0.1
-          ],
-          "problemi": []
-        },
-        {
-          "passo": "versione",
-          "esito": "verde",
-          "tentativi": 1,
-          "secondi": [
-            0
-          ],
-          "problemi": []
-        },
-        {
-          "passo": "store",
-          "esito": "verde",
-          "tentativi": 1,
-          "secondi": [
-            0.1
-          ],
-          "problemi": []
-        },
-        {
-          "passo": "modello",
-          "esito": "verde",
-          "tentativi": 1,
-          "secondi": [
-            5.1
-          ],
-          "problemi": []
-        },
-        {
-          "passo": "bracci-rossi",
-          "esito": "verde",
-          "tentativi": 1,
-          "secondi": [
-            0
-          ],
-          "problemi": []
-        },
-        {
-          "passo": "governo.html",
-          "esito": "verde",
-          "tentativi": 1,
-          "secondi": [
-            0
-          ],
-          "problemi": []
-        }
-      ],
-      "esito": "verde"
-    },
-    {
-      "catena": "governo",
-      "data": "2026-12-27T17:06:18.982Z",
-      "commit": "187b577",
-      "modifiche_non_committate": false,
-      "passi": [
-        {
-          "passo": "documenti",
-          "esito": "verde",
-          "tentativi": 1,
-          "secondi": [
-            0
-          ],
-          "problemi": []
-        },
-        {
-          "passo": "backlog",
-          "esito": "verde",
-          "tentativi": 1,
-          "secondi": [
-            0
-          ],
-          "problemi": []
-        },
-        {
-          "passo": "segreti",
-          "esito": "verde",
-          "tentativi": 1,
-          "secondi": [
-            0.1
-          ],
-          "problemi": []
-        },
-        {
-          "passo": "versione",
-          "esito": "verde",
-          "tentativi": 1,
-          "secondi": [
-            0
-          ],
-          "problemi": []
-        },
-        {
-          "passo": "store",
-          "esito": "verde",
-          "tentativi": 1,
-          "secondi": [
-            0
-          ],
-          "problemi": []
-        },
-        {
-          "passo": "modello",
-          "esito": "verde",
-          "tentativi": 1,
-          "secondi": [
-            0.3
-          ],
-          "problemi": []
-        },
-        {
-          "passo": "bracci-rossi",
-          "esito": "verde",
-          "tentativi": 1,
-          "secondi": [
-            0
-          ],
-          "problemi": []
-        },
-        {
-          "passo": "governo.html",
-          "esito": "verde",
-          "tentativi": 1,
-          "secondi": [
-            0
-          ],
-          "problemi": []
-        }
-      ],
-      "esito": "verde"
-    },
-    {
       "catena": "governo",
       "data": "2026-12-27T16:06:37.115Z",
       "commit": "cc805013",
@@ -166691,6 +166448,87 @@
           "tentativi": 1,
           "secondi": [
             0
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
+    },
+    {
+      "catena": "logica",
+      "data": "2026-12-27T16:23:53.172Z",
+      "commit": "969860d",
+      "modifiche_non_committate": false,
+      "passi": [
+        {
+          "passo": "tipi",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            1.6
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "confini",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            11
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "schema",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.2
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "test",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            288.7
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "bot",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            190.9
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "storia",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "salvataggi-reali",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "bracci-rossi-logica",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            2029.5
           ],
           "problemi": []
         }
@@ -166871,6 +166709,168 @@
           "tentativi": 1,
           "secondi": [
             1618.4
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
+    },
+    {
+      "catena": "governo",
+      "data": "2026-12-27T16:47:43.045Z",
+      "commit": "b6a0aa9",
+      "modifiche_non_committate": true,
+      "passi": [
+        {
+          "passo": "documenti",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.1
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "backlog",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "segreti",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.1
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "versione",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "store",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.1
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "modello",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            5.1
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "bracci-rossi",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "governo.html",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
+    },
+    {
+      "catena": "governo",
+      "data": "2026-12-27T17:06:18.982Z",
+      "commit": "187b577",
+      "modifiche_non_committate": false,
+      "passi": [
+        {
+          "passo": "documenti",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "backlog",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "segreti",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.1
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "versione",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "store",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "modello",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.3
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "bracci-rossi",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "governo.html",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
           ],
           "problemi": []
         }
@@ -167681,6 +167681,359 @@
           "tentativi": 1,
           "secondi": [
             6
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "bracci-rossi",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "governo.html",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
+    },
+    {
+      "catena": "logica",
+      "data": "2026-12-28T00:41:39.899Z",
+      "commit": "5f1904a",
+      "modifiche_non_committate": false,
+      "passi": [
+        {
+          "passo": "tipi",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            2
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "confini",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            11.2
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "schema",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.3
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "test",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            460.7
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "bot",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            138.6
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "storia",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "salvataggi-reali",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "bracci-rossi-logica",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            1423
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
+    },
+    {
+      "catena": "grafica",
+      "data": "2026-12-28T00:41:40.475Z",
+      "commit": "5f1904a",
+      "modifiche_non_committate": false,
+      "passi_scelti": "token,build,solo-3d,email,stemmi,offline,caratteri,partita,bracci-rossi-grafica",
+      "passi": [
+        {
+          "passo": "token",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.1
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "build",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            1.6
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "solo-3d",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.2
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "email",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.4
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "stemmi",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            11
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "offline",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            34
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "caratteri",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            23
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "partita",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            1089.8
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "bracci-rossi-grafica",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            783.8
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
+    },
+    {
+      "catena": "grafica",
+      "data": "2026-12-28T00:41:42.409Z",
+      "commit": "5f1904a",
+      "modifiche_non_committate": false,
+      "passi_scelti": "tre-d",
+      "passi": [
+        {
+          "passo": "tre-d",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            1311.2
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
+    },
+    {
+      "catena": "governo",
+      "data": "2026-12-28T01:15:59.281Z",
+      "commit": "959201f",
+      "modifiche_non_committate": false,
+      "passi": [
+        {
+          "passo": "documenti",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "backlog",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "segreti",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "versione",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "store",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "modello",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.2
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "bracci-rossi",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "governo.html",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        }
+      ],
+      "esito": "verde"
+    },
+    {
+      "catena": "governo",
+      "data": "2026-12-28T01:17:07.756Z",
+      "commit": "50fd3e4",
+      "modifiche_non_committate": false,
+      "passi": [
+        {
+          "passo": "documenti",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "backlog",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "segreti",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.1
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "versione",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "store",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0
+          ],
+          "problemi": []
+        },
+        {
+          "passo": "modello",
+          "esito": "verde",
+          "tentativi": 1,
+          "secondi": [
+            0.2
           ],
           "problemi": []
         },
