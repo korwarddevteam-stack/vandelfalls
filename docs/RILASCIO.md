@@ -63,17 +63,17 @@ npm run android
 `npm ci` installa esattamente le versioni di package-lock.json. In questa prova girava su Linux. Su Windows e macOS: IPOTESI, stessa sequenza, **non verificato**.
 
 **Passi in Android Studio** (https://developer.android.com/studio/publish/app-signing)
-1. **Open** → cartella `valmora/android`. Al primo avvio Studio scarica l'SDK che manca. Per Capacitor, i componenti si installano da **Tools → SDK Manager**.
+1. **Open** → cartella `vandelfalls/android`. Al primo avvio Studio scarica l'SDK che manca. Per Capacitor, i componenti si installano da **Tools → SDK Manager**.
 2. **Build → Generate Signed Bundle/APK** → **Android App Bundle** → **Next** → modulo `app`.
 3. Solo la prima volta crei la chiave: sotto «Key store path» premi **Create new** e compila:
-   - **Key store path**: un percorso **fuori** dalla cartella `valmora`, per esempio Documenti, con il file `valmora-upload.jks`. Il repository esclude comunque `*.jks` (.gitignore:5).
-   - **Password** e **Key alias** (es. `valmora-upload`), poi la password della chiave. Google: «This should be the same as your keystore password».
+   - **Key store path**: un percorso **fuori** dalla cartella `vandelfalls`, per esempio Documenti, con il file `vandelfalls-upload.jks`. Il repository esclude comunque `*.jks` (.gitignore:5).
+   - **Password** e **Key alias** (es. `vandelfalls-upload`), poi la password della chiave. Google: «This should be the same as your keystore password».
    - **Validity (years)**: almeno 25 («Your key should be valid for at least 25 years»).
    - **Certificate**: nome e paese. Google: «This information is not displayed in your app».
    - **Da annotare** in un gestore di password: percorso del file, alias e password. Fai una copia di riserva del `.jks` fuori dal computer. Non mandarla in chat e non metterla in git.
 4. Dalla seconda volta selezioni il keystore esistente e inserisci alias e password → **Next** → cartella di destinazione, tipo di build **release** → **Create**.
 5. A fine build Studio mostra un avviso con il link per trovare l'AAB. La cartella predefinita: **Non posso confermarlo**, la pagina dice solo «select a destination folder». Il file si chiama di norma `app-release.aab`.
-6. Caricalo nel test chiuso (§2.4).
+6. Caricalo nel test interno (§2.4 bis) o nel test chiuso (§2.4).
 
 **Allineamento di versionCode e versionName.** Studio esegue la stessa build Gradle della CI. I due valori arrivano da `src/versione.ts` della tua cartella: regola in android/app/build.gradle:3-13, applicata solo alla build release in :41-48. Quindi l'AAB porta la GAME_VERSION del commit su cui sei: 0.46.0 → versionCode 46000. Due regole:
 - Fai sempre `git pull` e i comandi sopra prima di costruire.
@@ -99,6 +99,16 @@ Fonte: https://support.google.com/googleplay/android-developer/answer/9845334 (l
 5. I 12 tester devono restare iscritti **14 giorni consecutivi**. Poi chiedi l'accesso alla produzione dalla Dashboard (answer 14151465).
 
 Attenzione (answer 9845334): chi è iscritto al test interno non riceve il test chiuso.
+
+### 2.4 bis Test interno con 1 o 2 tester (PO-204, D-336)
+
+Fonti: answer 9845334, 9859152, 9859348, 10787469 (lette il 2026-12-28 da copie del 4-27 dicembre). Si parte da qui; il test chiuso si apre con almeno 12 tester pronti.
+1. **Create app**: nome, **nome del pacchetto** `io.github.antoniovairo.vandelfalls` (Google lo chiede qui ed è permanente), italiano, gioco, gratuito, email di contatto, dichiarazioni.
+2. **Test and release → Testing → Internal testing → Testers**: lista di indirizzi, fino a 100.
+3. **Create new release**: chiave di firma generata da Google, `app-release.aab`, note, **Next**, **Start rollout**.
+4. Si copia il link di adesione: la prima volta può metterci alcune ore.
+
+Il test interno si può avviare prima di finire la configurazione dell'app e non chiede il modulo «Data safety». Non conta per i 14 giorni. Chi vi aderisce non riceve il test chiuso finché non ne esce. Chi ha l'APK di debug del sito lo disinstalla prima: stesso pacchetto, firma diversa.
 
 ### 2.5 Compilare IARC, sicurezza dei dati, pubblico e scheda
 
