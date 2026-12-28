@@ -10,7 +10,7 @@ import { controllaNome } from '../tools/nome-d244.mjs';
 import { carica, guidaVista } from '../src/resa/archivio.ts';
 
 const g = globalThis as Record<string, unknown>;
-afterEach(() => { for (const k of ['C244N01', 'C244S01', 'C249N01', 'C249S01']) delete g[`__NO_${k}`]; });
+afterEach(() => { for (const k of ['C244N01', 'C244S01', 'C249N01', 'C249S01', 'C206N01']) delete g[`__NO_${k}`]; });
 const tutti = (dir: string): string[] => readdirSync(dir).flatMap((n) => { const p = join(dir, n); return statSync(p).isDirectory() ? tutti(p) : [p]; });
 const leggi = (ps: string[]) => Object.fromEntries(ps.map((p) => [p, readFileSync(p, 'utf8')]));
 // nel codice contano le stringhe, non i commenti (la storia nei commenti non si riscrive)
@@ -32,8 +32,8 @@ describe('D-249 nome Vandel Falls', () => {
     expect(readFileSync('index.html', 'utf8')).toContain('<title>Vandel Falls – Cortina di fumo</title>');
     expect(JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8'))).toMatchObject({ name: 'Vandel Falls – Cortina di fumo', short_name: 'Vandel Falls' });
     expect(JSON.parse(readFileSync('store/it-IT/testi.json', 'utf8')).nome).toBe('Vandel Falls – Cortina di fumo');
-    expect(JSON.parse(readFileSync('capacitor.config.json', 'utf8'))).toMatchObject({ appId: 'io.github.antoniovairo.vandelfalls', appName: 'Vandel Falls' });
-    expect(readFileSync('android/app/build.gradle', 'utf8')).toContain('applicationId "io.github.antoniovairo.vandelfalls"');
+    expect(JSON.parse(readFileSync('capacitor.config.json', 'utf8'))).toMatchObject({ appId: 'com.korward.vandelfalls', appName: 'Vandel Falls' });
+    expect(readFileSync('android/app/build.gradle', 'utf8')).toContain('applicationId "com.korward.vandelfalls"');
   });
   it('rossi __NO_C244N01 e __NO_C249N01: i titoli di prima vengono visti', () => {
     g.__NO_C244N01 = true;
@@ -41,6 +41,13 @@ describe('D-249 nome Vandel Falls', () => {
     delete g.__NO_C244N01; g.__NO_C249N01 = true;
     expect(controllaNome(pubblicati())).toEqual(['index.html: nome di prima «<title>Varcalda – Cortina di fumo</title>» (D-244, D-249)']);
   });
+});
+
+// PO-206 (D-339): il nome del pacchetto è pubblico e definitivo, quindi non contiene nome e cognome del PO.
+describe('D-339 nome del pacchetto', () => {
+  const NOME_PO = /antonio[._-]?vairo/i, conNome = () => Object.entries(pubblicati()).filter(([p, s]) => NOME_PO.test(g.__NO_C206N01 && p === 'capacitor.config.json' ? s.replace('com.korward', 'io.github.antoniovairo') : s)).map(([p]) => p);
+  it('verde: nome e cognome del PO non compaiono in ciò che si pubblica', () => { expect(conNome()).toEqual([]); });
+  it('rosso __NO_C206N01: il nome di prima viene visto', () => { g.__NO_C206N01 = true; expect(conNome()).toEqual(['capacitor.config.json']); });
 });
 
 describe('D-244, D-249 chiavi dei salvataggi: «varcalda-…» e «valmora-…» → «vandelfalls-…»', () => {

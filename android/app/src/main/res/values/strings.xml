@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">Vandel Falls</string>
     <string name="title_activity_main">Vandel Falls</string>
-    <string name="package_name">io.github.antoniovairo.vandelfalls</string>
-    <string name="custom_url_scheme">io.github.antoniovairo.vandelfalls</string>
+    <string name="package_name">com.korward.vandelfalls</string>
+    <string name="custom_url_scheme">com.korward.vandelfalls</string>
 </resources>

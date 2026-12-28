@@ -103,7 +103,7 @@ Attenzione (answer 9845334): chi è iscritto al test interno non riceve il test 
 ### 2.4 bis Test interno con 1 o 2 tester (PO-204, D-336)
 
 Fonti: answer 9845334, 9859152, 9859348, 10787469 (lette il 2026-12-28 da copie del 4-27 dicembre). Si parte da qui; il test chiuso si apre con almeno 12 tester pronti.
-1. **Create app**: nome, **nome del pacchetto** `io.github.antoniovairo.vandelfalls` (Google lo chiede qui ed è permanente), italiano, gioco, gratuito, email di contatto, dichiarazioni.
+1. **Create app**: nome, **nome del pacchetto** `com.korward.vandelfalls` (D-339; Google lo chiede qui ed è permanente), italiano, gioco, gratuito, email di contatto, dichiarazioni.
 2. **Test and release → Testing → Internal testing → Testers**: lista di indirizzi, fino a 100.
 3. **Create new release**: chiave di firma generata da Google, `app-release.aab`, note, **Next**, **Start rollout**.
 4. Si copia il link di adesione: la prima volta può metterci alcune ore.

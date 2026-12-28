@@ -140,4 +140,8 @@
 //   finiva sulla scena della home, coi pulsanti a metà schermo, la città sotto e senza il film finale. Non dipendeva dall'altezza dello schermo.
 //   misura: e01 ripreso dall'ultimo rapporto, 6 passi: sotto i pulsanti da 135 a 485 px a 360×640 e 360×760, ora 8. Regole e testi invariati, SAVE_VERSION 4 invariata.
 //   guardiano: tools/partita-3d.mjs «riaperta» (rosso C205V01).
-export const GAME_VERSION = '0.86.1';
+// 0.86.2 – l'app Android si chiama com.korward.vandelfalls: il nome del pacchetto non contiene più nome e cognome del PO (PO-206, D-339).
+//   causa: richiesta del PO prima della creazione dell'app sul Play Store, dopo la quale il nome non si cambia più.
+//   misura: «antoniovairo» da 3 file dell'app pubblicata a 0. Gioco, regole, testi e salvataggi invariati (SAVE_VERSION 4); l'APK di prova di prima resta un'app a parte.
+//   guardiano: tests/nome-d244.test.ts (rosso C206N01), tools/prova-app.mjs.
+export const GAME_VERSION = '0.86.2';

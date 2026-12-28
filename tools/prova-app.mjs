@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const APP = 'io.github.antoniovairo.vandelfalls', PORTA = 9333, ADB = process.env.ADB ?? 'adb';
+const APP = 'com.korward.vandelfalls', PORTA = 9333, ADB = process.env.ADB ?? 'adb';
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : process.argv[i + 1]; };
 const apk = process.argv[2], foto = arg('foto', 'out/app');
 const ALTEZZE = { 360: 760, 375: 667, 412: 915 }, PUNTI = Number(arg('punti', '2')); // pixel dello schermo per ogni px della pagina (densità = 160 × punti)

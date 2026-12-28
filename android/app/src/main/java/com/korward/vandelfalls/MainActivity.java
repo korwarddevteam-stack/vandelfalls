@@ -1,4 +1,4 @@
-package io.github.antoniovairo.vandelfalls;
+package com.korward.vandelfalls;
 
 import com.getcapacitor.BridgeActivity;
 
