@@ -150,4 +150,10 @@
 //   Ora chiude quello che sta sopra, rilegge il passo prima, torna alla schermata prima; dall'ondata alla home, e solo dalla home esce.
 //   Niente di confermato si annulla, il salvataggio non cambia (SAVE_VERSION 4 invariata).
 //   guardiano: tools/partita-3d.mjs «indietro» (rossi C207I01, C207I02, C207I03), tools/prova-app.mjs (tasto e gesto veri), tests/indietro-po207.
-export const GAME_VERSION = '0.86.3';
+// 0.87.0 – le bandiere stanno in mano, la gente gira attorno alle cose e la scena regge anche vista da vicino (PO-209, PO-210, D-345).
+//   causa: l'asta era piantata al centro di chi la portava e usciva dalla testa; tutte in testa al corteo. Nessuno sapeva dove stavano mezzi,
+//   lampioni, bancarelle e capannelli: ci si passava dentro. Troupe senza attrezzi, spettatori senza piedi e con le braccia staccate.
+//   misura (tutte le 834 chiamate dei 36 episodi, scena ferma dopo 2 secondi): persone dentro un mezzo o un oggetto da 842 a 6, coppie a meno
+//   di mezzo metro da 809 a 175. Regole e testi invariati, SAVE_VERSION 4 invariata.
+//   guardiano: tests/bandiere-po209 (rossi C209B01, C209B02, C210I01, C210D01, C210C01).
+export const GAME_VERSION = '0.87.0';

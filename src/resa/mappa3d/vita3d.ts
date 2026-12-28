@@ -55,6 +55,9 @@ export class Vita {
   get lista() { return [this.#lampi, this.#coriandoli, this.#stormo]; }
   /** pieni: gente sugli spalti; festa: piovono coriandoli; notte: niente uccelli, lampi più forti */
   scena(q: { pieni: boolean; festa: boolean; notte: boolean }) {
-    this.#lampi.visible = q.pieni; this.#forza.value = q.notte ? 1 : 0.55; this.#coriandoli.visible = q.festa; this.#stormo.visible = !q.notte;
+    this.#lampi.visible = q.pieni; this.#forza.value = q.notte ? 1 : 0.55; this.#coriandoli.visible = q.festa; this.#giorno = !q.notte; this.stormo(this.#fuori);
   }
+  /** PO-210: dalla sala operativa gli uccelli sono troppo vicini, sagome nere fuori dalla finestra */
+  stormo(fuori: boolean) { this.#fuori = fuori; this.#stormo.visible = fuori && this.#giorno; }
+  #giorno = false; #fuori = true;
 }

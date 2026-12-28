@@ -101,7 +101,7 @@ radio_bar: festa:kiln:20 banco > volume_si: = ; volume_no: gente:kiln:14 banco
 ci_vediamo_dopo: tizio:kiln gente:kiln:20 > pattuglia_dessi: gente:kiln:20 polizia furgone; ignora17: =
 gol_fuori: festa:kiln:44 fumo:arancio:26 > steward_fumo17: folla:kiln:36 steward:6; festa17: =
 dalla_collina: folla:sky:44 bandiera:sky > ferma_collina: folla:sky:34 transenne furgone; mediatore17: folla:sky:34 tizio; lascia_collina: folla:sky:50
-bandiera: bandiera:kiln gente:kiln:3 troupe > prendili: polizia:4 gente:kiln:3; lasciali_curva: =
+bandiera: bandiera:kiln:1 gente:kiln:3 troupe > prendili: polizia:4 gente:kiln:3; lasciali_curva: =
 me_lo_dovete: tizio:kiln folla:kiln:44 > corteo_dessi: folla:kiln:44 bandiera:kiln; no_dessi: folla:kiln:36 polizia furgone
 undici: gente:n:22 cartello > circolare: gente:n:10 polizia:3; aspetta17: =
 fine_corteo: gente:n:30 mucchio > sciogli_piazza: sparsi:n:10 mucchio; lascia_impianto: festa:n:30 mucchio
@@ -132,7 +132,7 @@ imp_gregge: animali:chiari:9 folla:sky:30 > ferma_corteo: animali:chiari:9 folla
 imp_tabellone: animali:scuri:1 festa:osp:22 > spegni_tabellone: gente:osp:12; telo_tabellone: striscione; tabellone_sbagliato: =
 imp_fontanella: acqua folla:n:30 > chiudi_centrale: gente:n:20; gradini_turni: acqua fila:n:22; idraulico: =
 imp_pullman_panne: pullman:osp:1 folla:sky:36 > sgombera_sirene: furgone:2 polizia:4; passo_singolo: pullman:osp:1 fila:sky:24; carro_attrezzi: pullman:osp:1 carro
-imp_asta: bandiera fila:osp:20 > smonta_asta: fila:osp:12 steward:3; orizzontale: striscione fila:osp:14; idea_loro: =
+imp_asta: bandierone fila:osp:20 > smonta_asta: fila:osp:12 steward:3; orizzontale: striscione fila:osp:14; idea_loro: =
 imp_mascotte: mascotte fila:sky:18 telefoni > bordo_campo: steward:3; foto_a_gruppi: mascotte gente:sky:10; si_fotografi: =
 imp_cappellini: mucchio festa:osp:14 > raccogli_cappellini: steward:4; scopa: mucchio tizio; funghi: =
 imp_schiuma: nebbia festa:n:20 > scope_strada: steward:5; bordo_asciutto: nebbia fila:n:24; sgonfi: =`,

@@ -4,8 +4,12 @@ import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color
 import { token } from '../token.ts';
 import { CAMPO } from './calcio.ts';
 import { CUBO, TUBO } from './citta3d.ts';
+import type { Ingombro } from './ingombri.ts';
 import { giro, STADIO } from './luoghi.ts';
 import { col, Costruttore, fumetto, posa } from './materiali.ts';
+
+/** Quanto sale il parapetto sopra l'ultima fila: da sotto non si vedono teste a metà (PO-210). */
+const PARAPETTO = 2.1;
 
 export interface ClubDueColori { primario: Color; secondario: Color }
 export type Lato = 'sx' | 'dx' | 'centro';
@@ -37,10 +41,10 @@ function catino(club: { sx: ClubDueColori; dx: ClubDueColori }): Mesh {
       quad([pt(r0, alta(f + 1), a0), pt(r0, alta(f + 1), a1), pt(r1, alta(f + 1), a0), pt(r1, alta(f + 1), a1)], t);
     }
     const f0 = [A, B] as const, f1 = [A + 1.4, B + 1.4] as const;
-    quad([pt(f0, alto, a0), pt(f0, alto, a1), pt(f0, alto + 1.3, a0), pt(f0, alto + 1.3, a1)], grigio[1]!);
-    quad([pt(f0, alto + 1.3, a0), pt(f0, alto + 1.3, a1), pt(f1, alto + 1.3, a0), pt(f1, alto + 1.3, a1)], grigio[0]!);
+    const su = alto + PARAPETTO; quad([pt(f0, alto, a0), pt(f0, alto, a1), pt(f0, su, a0), pt(f0, su, a1)], grigio[1]!);
+    quad([pt(f0, su, a0), pt(f0, su, a1), pt(f1, su, a0), pt(f1, su, a1)], grigio[0]!);
     const l = latoDi(am), fascia = l === 'sx' ? club.sx.primario : l === 'dx' ? club.dx.primario : grigio[1]!;
-    quad([pt(f1, alto + 1.3, a0), pt(f1, alto + 1.3, a1), pt(f1, alto - 2.4, a0), pt(f1, alto - 2.4, a1)], fascia);
+    quad([pt(f1, su, a0), pt(f1, su, a1), pt(f1, alto - 2.4, a0), pt(f1, alto - 2.4, a1)], fascia);
     quad([pt(f1, alto - 2.4, a0), pt(f1, alto - 2.4, a1), pt(f1, 0, a0), pt(f1, 0, a1)], i % 4 < 2 ? grigio[0]! : grigio[1]!.clone().multiplyScalar(0.62));
   }
   const g = new BufferGeometry();
@@ -91,6 +95,8 @@ function luminosi(club: { sx: ClubDueColori; dx: ClubDueColori }): { maglia: Mes
   return { maglia: new Mesh(g, m), tempo };
 }
 
+/** PO-210: porte (dietro la riga: chi ci capita esce verso la curva), panchine, tornelli e pilastri della pensilina: la gente non ci sta dentro. */
+export const FERMI_STADIO: Ingombro[] = [...[-1, 1].flatMap((s) => [{ x: s * 18.4, z: 0, giro: 0, l: 4.2, w: CAMPO.porta * 2 + 0.3 }, { x: s * 7, z: -14.1, giro: 0, l: 6.4, w: 1.8 }, { x: s * 9.4, z: STADIO.B + 5.6, giro: 0, l: 0.7, w: 0.7 }]), ...[-3, -2, -1, 0, 1, 2, 3].map((i) => ({ x: i * 2.6, z: STADIO.B + 4.6, giro: 0, l: 0.8, w: 2.1 }))];
 export interface Stadio3D { gruppo: Group; coni: MeshBasicMaterial; lampade: MeshBasicMaterial; notte: (si: boolean) => void; muovi: (t: number) => void }
 
 export function costruisciStadio(club: { sx: ClubDueColori; dx: ClubDueColori }): Stadio3D {
@@ -99,7 +105,7 @@ export function costruisciStadio(club: { sx: ClubDueColori; dx: ClubDueColori })
   // pilastri del muro esterno, coi colori della curva
   for (let i = 0; i < 40; i++) {
     const a = ((i + 0.5) / 40) * Math.PI * 2, [x, z] = giro(STADIO.A + 2, STADIO.B + 2, a);
-    c.aggiungi(CUBO, chiaro, posa(x, 0, z, 1, STADIO.alto + 0.6, 1, -a), 0.14);
+    c.aggiungi(CUBO, chiaro, posa(x, 0, z, 1, STADIO.alto + PARAPETTO - 0.7, 1, -a), 0.14);
   }
   // fra un pilastro e l'altro: arcata a terra, vetrata a metà, fascia chiara; sulle curve i drappi dei club
   const arcate = new MeshBasicMaterial({ color: col('inchiostro') }), vetrate = new MeshBasicMaterial({ color: col('vetro-spento') }), pA: Matrix4[] = [], pV: Matrix4[] = [];
@@ -123,6 +129,9 @@ export function costruisciStadio(club: { sx: ClubDueColori; dx: ClubDueColori })
     c.aggiungi(CUBO, chiaro, posa(s * 7, 0.3, -14.1, 6, 1.5, 1.2), 0.1).aggiungi(CUBO, s < 0 ? club.sx.primario : club.dx.primario, posa(s * 7, 1.8, -13.9, 6.4, 0.2, 1.8), 0.08); // panchine
     for (const z of [-CAMPO.porta, CAMPO.porta]) c.aggiungi(CUBO, col('--bianco'), posa(s * 19.2, 0.2, z, 0.24, 2.6, 0.24), 0.07);
     c.aggiungi(CUBO, col('--bianco'), posa(s * 19.2, 2.75, 0, 0.24, 0.24, CAMPO.porta * 2 + 0.24), 0.07);
+    // PO-210: il telaio dietro, così la rete sta appesa a qualcosa e non sembra sporgere dal palo
+    for (const z of [-CAMPO.porta, CAMPO.porta]) c.aggiungi(CUBO, chiaro, posa(s * 20.3, 0.2, z, 0.1, 2.6, 0.1), 0.03).aggiungi(CUBO, chiaro, posa(s * 19.75, 2.72, z, 1.1, 0.1, 0.1), 0.03).aggiungi(CUBO, chiaro, posa(s * 19.75, 0.2, z, 1.1, 0.1, 0.1), 0.03);
+    for (const y of [0.2, 2.72]) c.aggiungi(CUBO, chiaro, posa(s * 20.3, y, 0, 0.1, 0.1, CAMPO.porta * 2), 0.03);
   }
   // ingressi sul piazzale: tornelli e pensilina
   for (let i = -3; i <= 3; i++) c.aggiungi(CUBO, col('--giallo'), posa(i * 2.6, 0, STADIO.B + 4.6, 0.7, 1.7, 2), 0.14);

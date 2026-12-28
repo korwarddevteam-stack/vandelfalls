@@ -5,7 +5,7 @@ import { creaCaso } from '../../logica/caso.ts';
 import { costruisciArredo, selciato, type Arredo } from './arredo3d.ts';
 import { CHIOMA, CIMA, CONO, CUBO, DENTE, TETTO, TUBO } from './forme.ts';
 import { col, Costruttore, fumetto, posa } from './materiali.ts';
-import { INCROCIO, terreno, VIE } from './luoghi.ts';
+import { INCROCIO, STRISCE, terreno, VIE } from './luoghi.ts';
 import type { Pianta } from './pianta.ts';
 
 export { CONO, CUBO, TETTO, TUBO };
@@ -22,6 +22,9 @@ export function nastro(c: CatmullRomCurve3, largo: number, y: number, colore: Co
   const m = new Mesh(g, fumetto({ color: colore, side: DoubleSide })); m.receiveShadow = true;
   return m;
 }
+
+/** PO-210: la riga di mezzeria si ferma prima delle strisce pedonali. */
+export const sulleStrisce = (via: CatmullRomCurve3, da: number, a: number) => STRISCE.some(([v, u]) => { const p = v.getPointAt(u); return [da, (da + a) / 2, a].some((k) => { const q = via.getPointAt(k); return Math.hypot(q.x - p.x, q.z - p.z) < 2.6; }); });
 
 export interface Citta { gruppo: Group; ciminiere: [number, number, number][]; finestre: MeshBasicMaterial; arredo: Arredo }
 
@@ -49,7 +52,7 @@ export function costruisciCitta(pianta: Pianta): Citta {
   for (const via of [...Object.values(VIE), INCROCIO]) {
     const vera = via !== INCROCIO;
     gruppo.add(nastro(via, vera ? 13 : 9, 0.1, col('marciapiede')), nastro(via, vera ? 9.4 : 6.6, 0.16, col('asfalto')));
-    for (let u = 0.02; u < 0.97; u += vera ? 0.05 : 0.09) gruppo.add(nastro(via, 0.35, 0.2, col('linea'), u, u + (vera ? 0.024 : 0.045)));
+    for (let u = 0.02; u < 0.97; u += vera ? 0.05 : 0.09) { const fine = u + (vera ? 0.024 : 0.045); if (!sulleStrisce(via, u, fine)) gruppo.add(nastro(via, 0.35, 0.2, col('linea'), u, fine)); }
   }
 
   const imposta = col('inchiostro'), tende = [col('--magenta'), col('--ciano'), col('--giallo'), col('mattone-3')];

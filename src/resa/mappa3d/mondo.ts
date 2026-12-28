@@ -3,7 +3,7 @@
 // il passo, 30 fotogrammi al secondo a camera ferma, niente disegno con la pagina nascosta.
 import {
   AdditiveBlending, BackSide, CircleGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide, Fog, HemisphereLight, Mesh, MeshBasicMaterial, PerspectiveCamera, PointLight,
-  RingGeometry, Scene, ShaderMaterial, SphereGeometry, Vector3, WebGLRenderer, type Material,
+  RingGeometry, Scene, ShaderMaterial, SphereGeometry, Vector3, WebGLRenderer,
 } from 'three';
 import type { Disposizione } from '../../logica/tipi.ts';
 import type { Folla } from '../folla.ts';
@@ -19,9 +19,10 @@ import type { Umore } from './personaggi.ts';
 import { molla } from './passaggi.ts';
 import type { Pianta } from './pianta.ts';
 import { costruisciLuoghi } from './scenografie.ts';
+import type { Ingombro } from './ingombri.ts';
 import { col, comuni, libera } from './materiali.ts';
 import type { Momento, Scena3D } from './regia.ts';
-import { costruisciStadio, type ClubDueColori, type Stadio3D } from './stadio3d.ts';
+import { costruisciStadio, FERMI_STADIO, type ClubDueColori, type Stadio3D } from './stadio3d.ts';
 import { ARIA, Precipita, type Tempo } from './meteo.ts';
 import { stradaLibera, Traffico } from './traffico.ts';
 import { Vita } from './vita3d.ts';
@@ -43,7 +44,7 @@ let leggero = (() => { try { return Math.min(2, Math.max(0, Number(localStorage.
 export class Mondo {
   readonly #r: WebGLRenderer; readonly #scena = new Scene(); readonly #cam = new PerspectiveCamera(CAMPO, 1, 1, 900);
   readonly #sole = new DirectionalLight(); readonly #cielo = new HemisphereLight(); readonly #fari = new PointLight(0xffffff, 0, 95, 1.1);
-  readonly #volta: ShaderMaterial; #citta: Citta; #stadio: Stadio3D; #spalti: Spalti; #partita: Partita; #cortei: Record<string, Corteo>; #scorta: Corteo; #attori: Attori; #comparse: Comparse; readonly #pianta: Pianta;
+  readonly #volta: ShaderMaterial; #citta: Citta; #stadio: Stadio3D; #spalti: Spalti; #partita: Partita; #cortei: Record<string, Corteo>; #scorta: Corteo; #attori: Attori; #comparse: Comparse; readonly #pianta: Pianta; readonly #fermi: Ingombro[];
   #camini: Fumo; #fumogeni: Fumo; #cortina: Fumo; #api: Fumo; #segni: Record<string, Segno> = {}; #tribuna: Mesh; readonly #sala = new Sala(); #vita: Vita;
   #stato: StatoMondo | null = null; #firma = ''; #firme: Record<string, string> = {}; #fumoA = 0; #foschia = 0; readonly #precipita = new Precipita(); readonly #traffico = new Traffico(); #vive = false; #eraFilm = true; #W = 1; #H = 1; #libero: Riquadro = { x: 0, y: 0, w: 1, h: 1 };
   #ora: Ripresa = RIPRESE.tutto; #da: Ripresa = RIPRESE.tutto; #a: Ripresa = RIPRESE.tutto; #k = 1; #coni = 0; #giro = 0; #alza = 0; #zoom = 1; #deriva = 0; #segue = 0; // PO-200: quanto la camera è andata dietro al pallone
@@ -76,14 +77,15 @@ export class Mondo {
     this.#camini = new Fumo(this.#citta.ciminiere.map((dove) => ({ dove, largo: 0.8, sale: 24, lato: 7.5, n: 13, colore: col('fumo-chiaro'), vento: 0.55 })));
     this.#fumogeni = new Fumo([-9, -4, 1, 6].map((z) => ({ dove: [-27, 6, z], largo: 2.4, sale: 15, lato: 7, n: 18, colore: col('fumo-rosso'), vento: 0.3 })), 6); this.#fumogeni.quanto.value = 0;
     this.#cortina = new Fumo([-34, -12, 12, 34].map((x) => ({ dove: [x, 2, 34], largo: 13, sale: 30, lato: 26, n: 22, colore: col('fumo-chiaro'), vento: 0.1 })), 7, true);
-    this.#api = new Fumo([{ dove: [-25.8, 10, 0.8], largo: 1.8, sale: 2.6, lato: 0.75, n: 60, colore: col('--giallo'), vento: 0.3 }], 8); this.#api.punti.visible = false;
+    this.#api = new Fumo([{ dove: [-24.3, 9.6, -4.2], largo: 1.8, sale: 2.6, lato: 0.75, n: 60, colore: col('--giallo'), vento: 0.3 }], 8); this.#api.punti.visible = false;
     this.#sole.castShadow = leggero < 2; this.#sole.shadow.mapSize.set(2048, 2048); this.#sole.shadow.bias = -0.0008; this.#sole.shadow.normalBias = 0.5;
     Object.assign(this.#sole.shadow.camera, { left: -115, right: 115, top: 100, bottom: -100, near: 1, far: 320 });
     this.#fari.position.set(0, 34, 0);
     this.#tribuna = this.#fascio(4, 26); this.#tribuna.position.set(0, 9, -21); (this.#tribuna.material as ShaderMaterial).uniforms.uTinta!.value = col('--giallo');
     this.#cupola = new Mesh(new SphereGeometry(400, 24, 16), this.#volta); this.#cupola.frustumCulled = false; this.#cupola.renderOrder = -1; this.#scena.fog = this.#nebbia;
+    const luoghi = costruisciLuoghi(pianta); this.#fermi = [...FERMI_STADIO, ...this.#citta.arredo.ingombri, ...luoghi.ingombri];
     this.#scena.add(this.#cupola, this.#sole, this.#cielo, this.#fari, this.#tribuna, this.#citta.gruppo, this.#stadio.gruppo, ...this.#spalti.lista, this.#partita.gruppo,
-      ...Object.values(this.#cortei).flatMap((x) => x.lista), ...this.#scorta.lista, this.#attori.gruppo, this.#comparse.gruppo, costruisciLuoghi(pianta), this.#sala.gruppo, this.#precipita.maglia, this.#traffico.gruppo, this.#camini.punti, this.#fumogeni.punti, this.#cortina.punti, this.#api.punti, ...this.#vita.lista);
+      ...Object.values(this.#cortei).flatMap((x) => x.lista), ...this.#scorta.lista, this.#attori.gruppo, this.#comparse.gruppo, luoghi.gruppo, this.#sala.gruppo, this.#precipita.maglia, this.#traffico.gruppo, this.#camini.punti, this.#fumogeni.punti, this.#cortina.punti, this.#api.punti, ...this.#vita.lista);
     for (const [id, p] of Object.entries(pianta.posti)) {
       const curva = p.alto, anello = new Mesh(new RingGeometry(curva ? 5 : 6.4, curva ? 6.4 : 8, 40).rotateX(-Math.PI / 2), new MeshBasicMaterial({ transparent: true, opacity: 0.85, depthWrite: false, side: DoubleSide, depthTest: !curva }));
       anello.position.set(p.x, curva ? 15 : 0.35, p.z); const fascio = this.#fascio(curva ? 5.6 : 7, 30); fascio.position.set(p.x, curva ? 8 : 0.3, p.z);
@@ -133,13 +135,16 @@ export class Mondo {
     const velo = notte ? new Color(0.62, 0.62, 0.86) : new Color(1, 0.94, 0.88); this.#camini.luce(velo); this.#cortina.luce(velo); this.#fumogeni.luce(new Color(1, 1, 1));
     const sc = s.scena, f = s.folla.spalti, quota = f === 'pieni' ? 1 : f === 'arrivo' ? 0.5 : f === 'deflusso' ? 0.24 : 0, vivo = f === 'pieni' ? 0.34 : 0.1;
     this.#spalti.imposta(quota * GENTE[leggero]!, { sx: vivo * (1 + sc.fumo * 0.4 + (sc.capo ? 0.6 : 0)), dx: vivo * (sc.striscione ? 1.7 : 1) });
-    (this.#spalti.maglie.dx.material as Material & { color: Color }).color = sc.buio ? new Color(0.16, 0.16, 0.26) : new Color(1, 1, 1);
+    this.#spalti.ombra(sc.buio ? new Color(0.16, 0.16, 0.26) : new Color(1, 1, 1));
     this.#partita.gruppo.visible = f === 'pieni' || (f === 'deflusso' && !sc.gioco); /* al fischio finale le squadre sono ancora lì */ this.#vita.scena({ pieni: f === 'pieni' && !sc.buio, festa: !!s.festa, notte });
     for (const [id, k] of Object.entries(this.#cortei)) k.visibile(s.film && s.momento === 1 && this.#pianta.id === 'e01' ? true : s.folla.cortei.some((x) => x.settore === id));
     this.#scorta.visibile(sc.corteo === 'scortato' && !!this.#cortei.strada_cinderwick?.gente.visible);
     this.#fumoA = [0, 0.35, 0.62, 1][sc.fumo] ?? 0; if (!racconta) this.#fumogeni.quanto.value = this.#fumoA; this.#fumogeni.punti.visible = this.#fumogeni.quanto.value + this.#fumoA > 0; this.#tribuna.visible = sc.tribuna; this.#api.punti.visible = sc.api === 'sciame' || sc.api === 'ammainato';
     const muta = s.film !== this.#eraFilm; this.#eraFilm = s.film;
-    if (nuova('regia', sc, s.momento)) this.#attori.scena(sc, s.momento, racconta); if (nuova('cose', s.cose)) this.#comparse.scena(s.cose, racconta); for (const x of this.#comparse.fumi) { x.misura.value = this.#camini.misura.value; x.luce(velo); } if (nuova('unita', s.film, s.presenze)) this.#attori.schiera(s.film ? null : s.presenze, !!s.vivo && !muta);
+    const cose = nuova('cose', s.cose); if (cose) this.#comparse.scena(s.cose, racconta, this.#fermi);
+    const regia = nuova('regia', sc, s.momento, s.cose); if (regia) this.#attori.scena(sc, s.momento, racconta, [...this.#fermi, ...this.#comparse.ingombri]);
+    for (const x of this.#comparse.fumi) { x.misura.value = this.#camini.misura.value; x.luce(velo); } const unita = nuova('unita', s.film, s.presenze); if (unita) this.#attori.schiera(s.film ? null : s.presenze, !!s.vivo && !muta);
+    if (cose || regia || unita) for (const k of [...Object.values(this.#cortei), this.#scorta]) k.strada([...this.#fermi, ...this.#comparse.ingombri, ...this.#attori.ingombri], [...this.#comparse.gente.chi, ...this.#attori.comparse.chi, ...this.#attori.unita.chi], racconta || !!s.vivo);
     this.#r.shadowMap.needsUpdate = true;
   }
 
@@ -165,7 +170,7 @@ export class Mondo {
     const dentro = nome.startsWith('sala') || nome === 'bar', stacco = dentro !== this.#versoSala; scatto ||= stacco; // fra città e sala mai in volo: la camera attraverserebbe la stanza
     const r = this.#pianta.riprese[nome] ?? this.#pianta.riprese.tutto!; this.#giro = this.#alza = this.#segue = 0; this.#zoom = 1; this.#deriva = 0;
     this.#camini.punti.visible = !this.#pianta.posti[nome]?.buca?.startsWith('dietro'); // dietro lo stadio le ciminiere sono addosso alla camera
-    this.#versoSala = dentro; if (this.#versoSala) this.#sala.posto(nome === 'bar'); this.#sala.gruppo.visible ||= this.#versoSala;
+    this.#versoSala = dentro; this.#vita.stormo(!dentro); if (this.#versoSala) this.#sala.posto(nome === 'bar'); this.#sala.gruppo.visible ||= this.#versoSala;
     if (scatto) { this.#ora = this.#da = this.#a = r; this.#k = 1; this.#sala.gruppo.visible = this.#versoSala; } else { this.#da = this.#ora; this.#a = r; this.#k = 0; }
     this.#camera(); return stacco;
   }

@@ -67,7 +67,7 @@ furgone_mercato: grigio casse tizio > annota_furgone: ; ignora_furgone: grigio
 angolo: gente:kiln:22 > chiudi_angolo: transenne furgone; parla_angolo: gente:kiln:14 tizio
 imp_ghiaccio: camion acqua casse > steward_ghiaccio: camion steward:4 transenne:3; chiudi_corsia: camion polvere; pattinino: =
 imp_bambino: bimbo folla:n:30 > squadra_bambino: bimbo polizia:2; altoparlanti: bimbo gente:n:12; varchi: =
-imp_tendone: bandiera:kiln folla:kiln:36 > riprendi_tendone: folla:kiln:30 steward; devia_mercato: folla:kiln:36; bandiera: =
+imp_tendone: bandierone:kiln folla:kiln:36 > riprendi_tendone: folla:kiln:30 steward; devia_mercato: folla:kiln:36; bandiera: =
 imp_materassi: mucchio banco gente:osp:14 > riporta_materassi: gente:osp:10; impila_materassi: casse; li_provino: =
 imp_televisore: gente:kiln:30 casse > tecnico_antenna: camion gente:kiln:20; lavagna: cartello gente:kiln:20; barista_canale: =
 imp_oche: animali:chiari:6 sparsi:n:14 > allevatore: tizio; raduna_oche: animali:chiari:6 banco; trovino_strada: =`,

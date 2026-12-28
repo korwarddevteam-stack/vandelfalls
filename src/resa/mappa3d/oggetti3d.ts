@@ -18,7 +18,8 @@ const ricette = {
   mucchio: (b, k) => { for (let i = 0; i < 11; i++) b.aggiungi(CUBO, k(['cemento', 'legno', '--ciano', 'gelati'][i % 4]!), posa(((i * 7) % 5) * 0.55 - 1.1, (i % 3) * 0.28, ((i * 3) % 4) * 0.45 - 0.6, 0.75, 0.3, 0.5, i * 0.9), 0.06); },
   tavolo: (b, k) => { b.aggiungi(CUBO, k('--bianco'), posa(0, 0.9, 0, 3.4, 0.14, 1.3), 0.07); for (const x of [-1.45, 1.45]) for (const z of [-0.45, 0.45]) b.aggiungi(CUBO, k('ferro'), posa(x, 0, z, 0.12, 0.9, 0.12), 0.04); for (const x of [-0.9, 0.2]) b.aggiungi(CUBO, k('--giallo'), posa(x, 1.04, 0.1, 0.5, 0.05, 0.38), 0.03); },
   telecamera: (b, k) => { b.aggiungi(CUBO, k('inchiostro'), posa(0, 1.35, 0, 0.4, 0.38, 0.75), 0.04).aggiungi(CUBO, k('ferro'), posa(0, 1.42, 0.45, 0.24, 0.24, 0.22), 0.03).aggiungi(CONO, k('ferro'), posa(0, 0, 0, 0.75, 1.4, 0.75), 0.03); },
-  bandiera: (b, k, club) => { b.aggiungi(CUBO, k('legno'), posa(0, 0, 0, 0.16, 6.2, 0.16), 0.05); for (let i = 0; i < 4; i++) b.aggiungi(CUBO, i % 2 ? club.secondario : club.primario, posa(2, 3.6 + i * 0.62, 0, 3.8, 0.62, 0.1), i ? 0 : 0.07); },
+  /** Il microfono, attorno alla mano che lo tiene. */
+  microfono: (b, k) => { b.aggiungi(CUBO, k('inchiostro'), posa(0, -0.16, 0, 0.09, 0.34, 0.09), 0.02).aggiungi(CUBO, k('--giallo'), posa(0, 0.12, 0, 0.2, 0.16, 0.2), 0.025).aggiungi(CHIOMA, k('ferro'), posa(0, 0.26, 0, 0.2, 0.24, 0.2), 0.025); },
   ombrellone: (b, k, club) => { b.aggiungi(TUBO, k('mezzo-bianco'), posa(0, 0, 0, 0.14, 3, 0.14), 0.04); for (let i = 0; i < 4; i++) b.aggiungi(CONO, i % 2 ? club.secondario : club.primario, posa(0, 2.6 + i * 0.26, 0, 4 - i, 1.1 - i * 0.24, 4 - i), i ? 0 : 0.08); },
   /** Il pupazzo gonfiabile del centravanti: è grande nella storia, ma si vede che è un pupazzo. */
   pupazzo: (b, k, club) => {
@@ -36,7 +37,7 @@ const ricette = {
 } satisfies Record<string, Ricetta>;
 export const RICETTE: Record<keyof typeof ricette, Ricetta> = ricette;
 /** Quanto possono essere alte e larghe, in persone da 2: chi le mette più grandi se ne accorge dal guardiano. */
-export const MASSIMI: Record<keyof typeof ricette, readonly [number, number]> = { tamburo: [0.8, 1], casse: [1, 1.8], cartello: [1.6, 1.3], mucchio: [0.6, 1.9], tavolo: [0.6, 1.9], telecamera: [1, 0.6], bandiera: [3.3, 2.2], ombrellone: [2, 2.2], pupazzo: [2.9, 2.2], mascotte: [1.25, 0.9] };
+export const MASSIMI: Record<keyof typeof ricette, readonly [number, number]> = { tamburo: [0.8, 1], casse: [1, 1.8], cartello: [1.6, 1.3], mucchio: [0.6, 1.9], tavolo: [0.6, 1.9], telecamera: [1, 0.6], microfono: [0.35, 0.2], ombrellone: [2, 2.2], pupazzo: [2.9, 2.2], mascotte: [1.25, 0.9] };
 
 /** Quello che c'è scritto sugli striscioni: solo parole già dette nei testi approvati. «striscione:kiln:3» prende la terza; senza numero resta bianco. */
 export const SCRITTE = ['Fratelli', 'MAGAZZINO VUOTO', 'RIDATECI IL FABBRO', 'IL FABBRO SCAPPA, LA CITTÀ PAGA', 'IL FABBRO TORNERÀ', 'SALUTI DAL MARE', 'RAILHEAD NON DIMENTICA', 'Lo stadio è nostro', 'LO STADIO NON È ZONA ROSSA', 'CHI TOCCA IL CAPO TOCCA TUTTI', 'Fonderie', 'Collina', 'ultima partita nello stadio vecchio', 'Varrone & Figli', 'IL GIORNO DOPO'] as const;

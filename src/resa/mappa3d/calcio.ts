@@ -1,6 +1,7 @@
 // 3D (PO-200): la partita che si vede allo stadio, giocata davvero. Undici contro undici con terna arbitrale: linee che salgono e
 // scendono col pallone, fuorigioco, passaggi, contrasti, tiri, parate, rimesse, angoli e rinvii. Nessun disegno qui (calciatori3d.ts)
 // e nessun gol: il risultato lo dicono i testi, quindi in porta il pallone non entra mai. Non tocca la partita del giocatore: solo resa.
+import { spento } from '../../interruttori.ts';
 import { creaCaso } from '../../logica/caso.ts';
 
 /** Mezza lunghezza e mezza larghezza fra le righe, mezza porta, altezza della traversa (in misure della scena). */
@@ -22,6 +23,10 @@ const MODULI: [number, number][][] = [
 ];
 const NUMERI = [[1, 3, 5, 6, 2, 11, 4, 8, 7, 9, 10], [1, 3, 5, 6, 2, 8, 4, 10, 11, 9, 7]];
 const { lungo: L, largo: W, porta: P, traversa: H, raggio: R } = CAMPO, G = 14, ATTRITO = 2.6, SCATTO = 4.6;
+const TETTO = 5.7; // nessuno va più svelto di così, scostandosi compreso (un tuffo arriva a 5,6)
+const PASSETTO = 0.02; // un passo di lato per volta: 1,2 metri al secondo
+/** Quanto stanno larghi due uomini in campo, da centro a centro. */
+export const VICINI = 0.72;
 const stringi = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v)), verso = (s: number) => (s === 0 ? 1 : -1);
 
 export class Calcio {
@@ -58,7 +63,8 @@ export class Calcio {
   #un(dt: number) {
     this.#t += dt; this.#leggi(); for (const u of this.uomini) { u.g += dt; if (u.gesto !== 'niente' && u.g > u.dura) u.gesto = 'niente'; u.perso = Math.max(0, u.perso - dt); }
     if (this.fase === 'gioco') { if (this.possesso >= 0) this.#gioca(dt); else this.#libera(); } else if (this.fase === 'raccolta') this.#raccogli(dt);
-    this.uomini.forEach((_, i) => this.#cammina(i, dt)); this.#muoviPalla(dt); if (this.fase === 'gioco' && this.possesso < 0) this.#esce();
+    const erano = this.uomini.map((u) => [u.x, u.z] as const); this.uomini.forEach((_, i) => this.#cammina(i, dt)); this.#spazio();
+    this.uomini.forEach((u, i) => { const [x, z] = erano[i]!, l = Math.hypot(u.x - x, u.z - z), k = l > TETTO * dt ? (TETTO * dt) / l : 1; u.x = x + (u.x - x) * k; u.z = z + (u.z - z) * k; }); this.#muoviPalla(dt); if (this.fase === 'gioco' && this.possesso < 0) this.#esce();
   }
 
   // ---- il pallone
@@ -242,6 +248,14 @@ export class Calcio {
     const s = i < 11 ? 0 : 1, k = i % 11, a = (k * 2.4 + s) % 6.28, r = 0.9 + Math.sqrt(k) * 0.72; return [-verso(s) * 5.2 + Math.cos(a) * r, 0.6 + Math.sin(a) * r * 1.15, 1.7];
   }
 
+  /** PO-210: due uomini non stanno nello stesso posto. Si scosta la terna; fra giocatori un po' per uno, ma non chi ha il pallone o è a terra. */
+  #spazio() {
+    if (spento('C210C01')) return; const peso = (i: number) => (i > 21 ? 1 : i === this.possesso || this.uomini[i]!.gesto === 'tuffo' || this.uomini[i]!.gesto === 'rimessa' ? 0 : 0.02);
+    for (let i = 0; i < this.uomini.length; i++) for (let k = i + 1; k < this.uomini.length; k++) {
+      const a = this.uomini[i]!, b = this.uomini[k]!, x = b.x - a.x, z = b.z - a.z, l = Math.hypot(x, z), pa = peso(i), pb = peso(k); if (l >= VICINI || pa + pb === 0) continue;
+      const ux = l > 0.01 ? x / l : 1, uz = l > 0.01 ? z / l : 0, d = VICINI - l, passo = (p: number) => Math.min(p === 1 ? 2 * PASSETTO : PASSETTO, (d * p) / (pa + pb)), da = passo(pa), db = passo(pb); a.x -= ux * da; a.z -= uz * da; b.x += ux * db; b.z += uz * db;
+    }
+  }
   #cammina(i: number, dt: number) {
     const u = this.uomini[i]!, b = this.palla; let [x, z, max] = this.#meta(i); const terra = u.gesto === 'tuffo' && u.g > 0.55; if (u.perso > 0) max *= 0.35; if (terra) max = 0; if (u.gesto === 'rimessa') max = 0;
     const dx = x - u.x, dz = z - u.z, d = Math.hypot(dx, dz), era = Math.hypot(u.vx, u.vz), corre = this.possesso === i || this.#caccia.includes(i) && this.possesso < 0;

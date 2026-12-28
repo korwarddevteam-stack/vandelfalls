@@ -4,10 +4,12 @@
 import { CylinderGeometry, Group, Mesh, MeshBasicMaterial, PlaneGeometry, type Color } from 'three';
 import { CONO, CUBO, nastro, TETTO, TUBO } from './citta3d.ts';
 import { selciato } from './arredo3d.ts';
+import { spento } from '../../interruttori.ts';
+import { TESTA, type Ingombro } from './ingombri.ts';
 import { col, Costruttore, fumetto, posa } from './materiali.ts';
 import type { Pianta, Posto } from './pianta.ts';
 
-interface Tavolozza { c: Costruttore; box: (t: Color, x: number, y: number, z: number, w: number, h: number, d: number, giro?: number, tratto?: number) => void; tubo: (t: Color, x: number, y: number, z: number, r: number, h: number) => void; k: (n: string) => Color; aggiungi: (o: Group | Mesh) => void }
+interface Tavolozza { /** qui non passa la strada (PO-210) */ libero: (x: number, z: number) => boolean; c: Costruttore; box: (t: Color, x: number, y: number, z: number, w: number, h: number, d: number, giro?: number, tratto?: number) => void; tubo: (t: Color, x: number, y: number, z: number, r: number, h: number) => void; k: (n: string) => Color; aggiungi: (o: Group | Mesh) => void }
 type Fondale = (t: Tavolozza) => void;
 
 const suolo = (t: Tavolozza, colore: Color, r = 13) => { // lastricato col cordolo chiaro
@@ -75,7 +77,7 @@ const FONDALI: Record<string, Fondale> = {
   },
   parcheggi: (t) => {
     suolo(t, t.k('asfalto')); const tinte = ['--mappa-folla-1', 'mattone-1', 'gelati', '--mappa-folla-3', 'camion', 'villa-2'].map(t.k);
-    for (let r = 0; r < 2; r++) for (let i = 0; i < 6; i++) { t.box(t.k('linea'), -11 + i * 3.7, 0.14, -8 + r * 6, 0.2, 0.05, 4.6, 0, 0); if ((i * 3 + r) % 5) auto(t, tinte[(i + r * 2) % 6]!, -9.1 + i * 3.7, -8 + r * 6, Math.PI / 2); }
+    for (let r = -1; r < 2; r++) for (let i = 0; i < 6; i++) { if (!t.libero(-9.1 + i * 3.7, -8 + r * 6)) continue; t.box(t.k('linea'), -11 + i * 3.7, 0.14, -8 + r * 6, 0.2, 0.05, 4.6, 0, 0); if ((i * 3 + r + 5) % 5) auto(t, tinte[(i + r * 2 + 6) % 6]!, -9.1 + i * 3.7, -8 + r * 6, Math.PI / 2); }
     t.box(t.k('mezzo'), -12, 0, -11.5, 0.4, 5, 0.4, 0, 0.1); t.box(t.k('mezzo'), -12, 4.6, -11.5, 2.4, 2.4, 0.3, 0, 0.2); t.box(t.k('--bianco'), -12.3, 5, -11.3, 0.4, 1.6, 0.1, 0, 0); t.box(t.k('--bianco'), -11.8, 5.8, -11.3, 0.9, 0.8, 0.1, 0, 0);
   },
   casello: (t) => {
@@ -115,17 +117,18 @@ const QUALE: Record<string, string> = {
 };
 export const fondaleDi = (p: Posto): string | null => { const n = QUALE[p.id] ?? p.id; return FONDALI[n] ? n : null; };
 
-export function costruisciLuoghi(pianta: Pianta): Group {
-  const tutto = new Group();
+export function costruisciLuoghi(pianta: Pianta): { gruppo: Group; ingombri: Ingombro[] } {
+  const tutto = new Group(), ingombri: Ingombro[] = []; let qui = { x: 0, z: 0 };
+  /** quello che sta all'altezza delle persone (non i lastricati, non i tetti) */ const segna = (x: number, y: number, z: number, l: number, h: number, w: number, giro = 0) => { if (y < TESTA && y + h > 0.4) ingombri.push({ x: qui.x + x, z: qui.z + z, giro, l, w }); };
   for (const p of Object.values(pianta.posti)) {
     const nome = fondaleDi(p); if (!nome || (nome === 'tornelli' && p.x === 0)) continue; // davanti allo stadio i tornelli ci sono già
-    const g = new Group(), c = new Costruttore(); g.position.set(p.x, 0, p.z);
-    FONDALI[nome]!({ c, k: col, aggiungi: (o) => { g.add(o); }, box: (t, x, y, z, w, h, d, giro = 0, tratto = 0.16) => { c.aggiungi(CUBO, t, posa(x, y, z, w, h, d, giro), tratto); }, tubo: (t, x, y, z, r, h) => { c.aggiungi(TUBO, t, posa(x, y, z, r, h, r), 0.14); } });
+    const g = new Group(), c = new Costruttore(); g.position.set(p.x, 0, p.z); qui = p; const via = pianta.vie[p.id]?.getSpacedPoints(60) ?? [];
+    FONDALI[nome]!({ c, k: col, libero: (x, z) => spento('C210I01') || via.every((q) => Math.hypot(q.x - p.x - x, q.z - p.z - z) > 7.2), aggiungi: (o) => { g.add(o); }, box: (t, x, y, z, w, h, d, giro = 0, tratto = 0.16) => { c.aggiungi(CUBO, t, posa(x, y, z, w, h, d, giro), tratto); segna(x, y, z, w, h, d, giro); }, tubo: (t, x, y, z, r, h) => { c.aggiungi(TUBO, t, posa(x, y, z, r, h, r), 0.14); segna(x, y, z, r, h, r); } });
     g.add(c.fine()); tutto.add(g);
   }
   for (const [id, via] of Object.entries(pianta.vie)) { // le strade che la città non ha già
     const b = pianta.posti[id]!.buca!; if (b === 'davanti-sx' || b === 'davanti-dx') continue;
     tutto.add(nastro(via, 13, 0.18, col('marciapiede')), nastro(via, 9.4, 0.22, col('asfalto'))); for (let u = 0.02; u < 0.97; u += 0.05) tutto.add(nastro(via, 0.35, 0.26, col('linea'), u, u + 0.024));
   }
-  return tutto;
+  return { gruppo: tutto, ingombri };
 }

@@ -36,7 +36,7 @@ pullman_sconfitti: pullman:osp:2 auto:3 gente:osp:16 > libera_pullman: pullman:o
 foto_coppa: tizio troupe steward:3 > fai_foto: troupe tizio polizia:1; niente_foto: tizio
 imp_auto_blu: scura pullman:osp:2 > retromarcia: scura polizia:3; auto_attesa: =; si_arrangino: =
 imp_microfono: tizio cartello > stacca_audio: tizio; musica_stadio: tizio festa:n:8; lascia_acceso: =
-imp_bandiera_cavi: bandiera striscione > regia_telefono: bandiera; tira_piano: striscione gente:osp:8; lascia_cavi: =
+imp_bandiera_cavi: bandierone striscione > regia_telefono: bandierone; tira_piano: striscione gente:osp:8; lascia_cavi: =
 imp_batteria: pullman:osp:3 > spinta_sirene: pullman:osp:3 polizia:6 furgone; cavi_pullman: pullman:osp:3 tizio; soccorso: =
 imp_bancarella_sciarpe: mucchio mucchio folla:n:30 > rimonta_bancarella: banco polizia:2; svendita: banco fila:n:22; raccolgano: =
 imp_cartoncini: mucchio striscione:sky > addetto_file: striscione:sky steward:2; solo_colori: bandiera:sky; capovolti: =
@@ -56,7 +56,7 @@ abbraccio: folla:kiln:56 bandiera:kiln > corteo_scortato: folla:kiln:56 bandiera
 binario: folla:kiln:56 > sala_attesa: gente:kiln:22; steward_banchina: folla:kiln:44 steward:8; banchina_piena: =
 lettera_gemellati: tizio:kiln tavolo > tieni_busta: tizio:kiln; consegna_comando: tizio:kiln polizia:1
 imp_scala_mobile: fila:kiln:28 casse > scala_servizio: fila:kiln:14 steward:2; a_piedi: fila:kiln:28; tecnico: =
-imp_bandierone: bandiera:kiln striscione:kiln > slega: gente:kiln:12; taglia: steward:3; tirate: =
+imp_bandierone: bandierone:kiln striscione:kiln > slega: gente:kiln:12; taglia: steward:3; tirate: =
 imp_grondaia: acqua gente:kiln:18 > nastro: acqua transenne:4; stringi: acqua; smettera: =
 imp_camion_rifiuti: camion folla:kiln:30 > libera_via: folla:kiln:30 polizia:3; marciapiede: camion fila:kiln:24; finisca_giro: =
 imp_cancello_inceppato: transenne:4 folla:kiln:26 > ingresso_tribuna: fila:kiln:22 steward:3; di_sbieco: transenne:4 fila:kiln:14; custode_olio: =
@@ -170,7 +170,7 @@ imp_maxischermo: telefoni folla:sky:30 > fotoelettriche: furgone folla:sky:30; r
 imp_passaggio_livello: transenne:4 folla:kiln:46 > alza_sbarre: folla:kiln:46 polizia:3; sottopasso: transenne:4 fila:kiln:26; ferrovie: =
 imp_oche: animali:chiari:7 folla:kiln:36 > guardiano_parco: tizio folla:kiln:36; giro_largo: animali:chiari:7 fila:kiln:26; passo_oca: =
 imp_irrigatori: acqua gente:kiln:20 > pompa: gente:kiln:12; teli: acqua striscione:n; doccia: =
-imp_stendardo: striscione:sky bandiera:sky gente:sky:16 > magazziniere: striscione:sky tizio; lega_stendardo: bandiera:sky; tira_molla: =
+imp_stendardo: striscione:sky bandierone:sky gente:sky:16 > magazziniere: striscione:sky tizio; lega_stendardo: bandierone:sky; tira_molla: =
 imp_semaforo_giallo: cartello auto:3 gente:sky:20 > vigile: auto:2 polizia:1 fila:sky:20; precedenza: auto:3 fila:sky:24; a_cenni: =`,
   e33: `
 ordini_segnati: tavolo@tornelli > ordini_veri: tavolo@tornelli polizia:4@tornelli; ordini_puliti: polizia:4@tornelli; ordine_a_lavezzari: tavolo@tornelli steward:2@tornelli

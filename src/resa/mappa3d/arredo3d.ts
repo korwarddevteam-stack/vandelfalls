@@ -6,7 +6,8 @@ import {
 } from 'three';
 import { creaCaso } from '../../logica/caso.ts';
 import { CHIOMA, CONO, CUBO, TUBO } from './forme.ts';
-import { INCROCIO, terreno, VIE } from './luoghi.ts';
+import type { Ingombro } from './ingombri.ts';
+import { STRISCE, terreno, VIE } from './luoghi.ts';
 import { col, Costruttore, posa } from './materiali.ts';
 import { montaMezzo } from './mezzi3d.ts';
 
@@ -28,16 +29,16 @@ export function selciato(ripeti: number): CanvasTexture {
   return t;
 }
 
-export interface Arredo { gruppo: Group; pozze: MeshBasicMaterial; aloni: PointsMaterial; bulbi: MeshBasicMaterial }
+export interface Arredo { gruppo: Group; pozze: MeshBasicMaterial; aloni: PointsMaterial; bulbi: MeshBasicMaterial; /** lampioni e macchine in sosta: la gente non ci sta dentro */ ingombri: Ingombro[] }
 
 /** «libero»: dice se in un punto si può mettere qualcosa senza coprire strade, posti della missione e visuali. */
 export function costruisciArredo(vie: CatmullRomCurve3[], posti: { x: number; z: number }[], libero: (x: number, z: number, m: number) => boolean): Arredo {
-  const gruppo = new Group(), c = new Costruttore(), caso = creaCaso(73), r = () => caso.numero(), lumi: [number, number, number][] = [];
+  const gruppo = new Group(), c = new Costruttore(), caso = creaCaso(73), r = () => caso.numero(), lumi: [number, number, number][] = [], ingombri: Ingombro[] = [];
   const ferro = col('ferro'), scuro = col('inchiostro'), legno = col('legno'), bianco = col('--bianco');
   const lampione = (x: number, z: number, versoX: number, versoZ: number) => {
     const y = terreno(x, z), bx = x + versoX * 1.5, bz = z + versoZ * 1.5;
     c.aggiungi(TUBO, ferro, posa(x, y, z, 0.3, 7.4, 0.3), 0.07).aggiungi(CUBO, ferro, posa((x + bx) / 2, y + 7.3, (z + bz) / 2, 1.9, 0.18, 0.18, Math.atan2(-versoZ, versoX)), 0.05).aggiungi(CUBO, scuro, posa(bx, y + 7, bz, 0.95, 0.35, 0.95), 0.05);
-    lumi.push([bx, y + 6.95, bz]);
+    ingombri.push({ x, z, giro: 0, l: 0.3, w: 0.3 }); lumi.push([bx, y + 6.95, bz]);
   };
   for (const via of vie) {
     const n = Math.max(2, Math.round(via.getLength() / 15));
@@ -53,7 +54,7 @@ export function costruisciArredo(vie: CatmullRomCurve3[], posti: { x: number; z:
   // Macchine in sosta: colori diversi, tutte dello stesso modello inventato
   const vernici = [col('--ciano'), bianco, col('mattone-3'), col('casa-3'), col('ferro'), col('tram')];
   const macchina = (x: number, z: number, giro: number) => {
-    montaMezzo(c, { l: 4.4, h: 1.95, w: 2.1, corpo: vernici[Math.floor(r() * vernici.length)]!, fascia: scuro, muso: 1.05 }, posa(x, terreno(x, z), z, 1, 1, 1, giro));
+    montaMezzo(c, { l: 4.4, h: 1.95, w: 2.1, corpo: vernici[Math.floor(r() * vernici.length)]!, fascia: scuro, muso: 1.05 }, posa(x, terreno(x, z), z, 1, 1, 1, giro)); ingombri.push({ x, z, giro, l: 4.6, w: 2.3 });
   };
   for (const [ox, oz, g, n] of [[-24, 76, 0, 5], [24, 76, 0, 5], [-50, 75, 0.35, 6], [50, 75, -0.35, 6], [-64, 92, 0.1, 5], [64, 92, -0.1, 5], [-70, -10, 1.57, 4], [70, -6, 1.57, 4]] as const) for (let i = 0; i < n; i++) {
     const d = (i - (n - 1) / 2) * 3.3, x = ox + d * Math.cos(g), z = oz - d * Math.sin(g); if (r() < 0.8 && libero(x, z, 1)) macchina(x, z, g + Math.PI / 2);
@@ -75,9 +76,9 @@ export function costruisciArredo(vie: CatmullRomCurve3[], posti: { x: number; z:
     }
   }
   // Strisce pedonali fra le due strade e il piazzale
-  for (const [via, u] of [[VIE.strada_cinderwick!, 0.86], [VIE.strada_larkspire!, 0.86], [INCROCIO, 0.5]] as const) {
+  for (const [via, u, n] of STRISCE) {
     const p = via.getPointAt(u), t = via.getTangentAt(u), g = Math.atan2(-t.z, t.x);
-    for (let i = -3; i <= 3; i++) c.aggiungi(CUBO, col('linea'), posa(p.x + t.z * i * 1.15, 0.14, p.z - t.x * i * 1.15, 3, 0.08, 0.6, g), 0);
+    for (let i = -(n - 1) / 2; i <= (n - 1) / 2; i++) c.aggiungi(CUBO, col('linea'), posa(p.x + t.z * i * 1.15, 0.14, p.z - t.x * i * 1.15, 3, 0.08, 0.6, g), 0);
   }
   gruppo.add(c.fine());
 
@@ -90,5 +91,5 @@ export function costruisciArredo(vie: CatmullRomCurve3[], posti: { x: number; z:
   const aloni = new PointsMaterial({ map: tex, color: calda, size: 7, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, fog: false });
   const luci = new Points(g, aloni); luci.frustumCulled = false; luci.renderOrder = 5;
   gruppo.add(giu, vetri, luci);
-  return { gruppo, pozze, aloni, bulbi };
+  return { gruppo, pozze, aloni, bulbi, ingombri };
 }

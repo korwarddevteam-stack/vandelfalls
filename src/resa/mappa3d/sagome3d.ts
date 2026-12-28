@@ -4,6 +4,8 @@
 import { BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CircleGeometry, CylinderGeometry, InstancedBufferAttribute, InstancedMesh, LatheGeometry, MeshBasicMaterial, SphereGeometry, Vector2, type Color } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { col, comuni, fumetto } from './materiali.ts';
+import { spento } from '../../interruttori.ts';
+import { BRACCIO } from './portabandiera.ts';
 import { TRATTO } from './statura.ts';
 
 /** Che pezzo è: decide il colore, come si muove e su chi si vede. Le gambe stanno fra 1.9 e 3.1, le braccia da 4.9 in su. */
@@ -17,8 +19,12 @@ function sagoma(/** da lontano (spalti): pochi triangoli, niente dettagli */ sem
     q.translate(x, y, z); q.deleteAttribute('uv'); q.setAttribute('pelle', new BufferAttribute(new Float32Array(v.count).fill(k), 1)); q.setAttribute('guscio', new BufferAttribute(n, 3)); return q;
   };
   if (semplice) return mergeGeometries([
-    pezzo(new BoxGeometry(0.3, 0.36, 0.16), 0, 0.18, 0, 1.95), pezzo(new CylinderGeometry(0.215, 0.17, 0.38, 6, 1, true).scale(1, 1, 0.75), 0, 0.54, 0, P.maglia),
-    pezzo(new CylinderGeometry(0.07, 0.055, 0.4, 4, 1, true), -0.255, 0.52, 0, P.braccioS), pezzo(new CylinderGeometry(0.07, 0.055, 0.4, 4, 1, true), 0.255, 0.52, 0, P.braccioD),
+    // PO-210: due gambe con le scarpe, spalle chiuse e braccia attaccate: la curva si guarda anche da vicino
+    ...([-1, 1] as const).flatMap((l) => [
+      pezzo(new CylinderGeometry(0.085, 0.068, 0.32, 4, 1, true), l * 0.085, 0.215, 0, l < 0 ? P.gambaS : P.gambaD), pezzo(new BoxGeometry(0.12, 0.075, 0.2), l * 0.085, 0.0375, 0.03, l < 0 ? P.scarpaS : P.scarpaD),
+      pezzo(new CylinderGeometry(0.072, 0.052, 0.36, 4), l * 0.232, 0.555, 0, l < 0 ? P.braccioS : P.braccioD), pezzo(new BoxGeometry(0.075, 0.085, 0.075), l * 0.232, 0.345, 0, l < 0 ? P.manoS : P.manoD),
+    ]),
+    pezzo(new LatheGeometry([[0.175, -0.2], [0.22, 0.13], [0.08, 0.21]].map(([r, y]) => new Vector2(r, y)), 6, Math.PI / 6).scale(1, 1, 0.75), 0, 0.54, 0, P.maglia),
     pezzo(new SphereGeometry(0.15, 6, 4), 0, 0.855, 0.012, P.viso), pezzo(new SphereGeometry(0.168, 6, 2, 0, Math.PI * 2, 0, 1.45), 0, 0.875, -0.022, P.capelli),
   ])!;
   const lati = [-1, 1] as const, busto = new LatheGeometry(([[0.165, -0.2], [0.158, -0.08], [0.2, 0.09], [0.185, 0.16], [0.07, 0.21]] as const).map(([r, y]) => new Vector2(r, y)), 8).scale(1.06, 1, 0.76);
@@ -37,7 +43,7 @@ function sagoma(/** da lontano (spalti): pochi triangoli, niente dettagli */ sem
   ])!;
 }
 
-/** Chi è la persona: numero → uomo o donna, capelli, sciarpa, berretto. salto.w è il ruolo: 0 gente, 1 agente, 2 steward, 3 in campo, 4 agente col berretto bianco, 5 un uomo preciso della storia (il presidente, il capo della curva). */
+/** Chi è la persona: numero → uomo o donna, capelli, sciarpa, berretto. salto.w è il ruolo: 0 gente (0,25 se porta una bandiera), 1 agente, 2 steward, 3 in campo, 4 agente col berretto bianco, 5 un uomo preciso della storia (il presidente, il capo della curva). */
 const CHI = `int io = gl_InstanceID, chi = (io * 7 + 3) % 11, quinto = (io * 3 + 1) % 5; bool unita = salto.w > .5 && (salto.w < 2.5 || abs(salto.w - 4.) < .5), gente = salto.w < .5, donna = (io * 5 + 2) % 9 < 4 && (salto.w < 2.5 || abs(salto.w - 4.) < .5);
   float serve = 1.;
   if (pelle > .25 && pelle < .35) serve = gente && quinto < 2 ? 1. : 0.;
@@ -48,11 +54,14 @@ const CHI = `int io = gl_InstanceID, chi = (io * 7 + 3) % 11, quinto = (io * 3 +
   else if (pelle > 4.45 && pelle < 4.55) serve = (gente && quinto == 3) || abs(salto.w - 2.) < .5 ? 1. : 0.;
   else if (pelle > 4.65 && pelle < 4.75) serve = unita ? 1. : 0.;`;
 
+/** Un numero come lo vuole lo shader. */
+const n = (x: number) => x.toFixed(4);
 /** Movimento, uguale per la persona e per il contorno: salto e braccia alzate con l'umore, passo con «cammina». */
-const MOTO = `float forza = clamp(salto.y * 3.2, 0., 1.), onda = sin(uTempo * 5. + salto.x), passo = sin(uTempo * 7. + salto.x) * salto.z;
+const moto = () => `float forza = clamp(salto.y * 3.2, 0., 1.), onda = sin(uTempo * 5. + salto.x), passo = sin(uTempo * 7. + salto.x) * salto.z;
   if (donna && pelle < .45) transformed.x *= mix(.84, .93, smoothstep(.47, .64, position.y)); // vita più stretta
   if (serve < .5) transformed = vec3(0., .84, 0.);
-  if (pelle > 4.9) { float lato = pelle < 5.9 ? -1. : 1.; vec2 q = transformed.xy - vec2(lato * .235, .69);
+  if (pelle > 5.9 && gente && salto.w > ${spento('C209B01') ? '9.' : '.1'}) { vec2 b = vec2(position.z, position.y - ${n(BRACCIO.spallaY)}); transformed.yz = vec2(${n(BRACCIO.spallaY)} + b.x * ${n(Math.sin(BRACCIO.alza))} + b.y * ${n(Math.cos(BRACCIO.alza))}, b.x * ${n(Math.cos(BRACCIO.alza))} - b.y * ${n(Math.sin(BRACCIO.alza))}); } // PO-209: il braccio che regge l'asta
+  else if (pelle > 4.9) { float lato = pelle < 5.9 ? -1. : 1.; vec2 q = transformed.xy - vec2(lato * .235, .69);
     float a = lato * ((donna ? .08 : .12) + forza * step(.45, fract(salto.x * 1.7)) * (2.35 + .35 * onda)); transformed.xy = vec2(lato * (donna ? .215 : .235), .69) + mat2(cos(a), sin(a), -sin(a), cos(a)) * q;
     transformed.z += passo * lato * -.5 * (.69 - position.y); }
   else if (pelle > 1.9 && pelle < 3.1) transformed.z += passo * (pelle < 2.5 ? -1. : 1.) * .62 * (.36 - position.y);
@@ -78,12 +87,12 @@ export function maglia(n: number, contorno = false): InstancedMesh {
     Object.assign(s.uniforms, { uPelli: { value: pelli }, uChiome: { value: chiome }, uCalzoni: { value: calzoni }, uScuro: { value: scuro }, uPanna: { value: panna } });
     s.vertexShader = `attribute float pelle; attribute vec4 salto; uniform float uTempo; uniform vec3 uPelli[4], uChiome[4], uCalzoni[4], uScuro, uPanna;\n${s.vertexShader}`
       .replace('#include <color_vertex>', `#include <color_vertex>\n  ${CHI}\n  ${TINTE}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n  ${MOTO}`);
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n  ${moto()}`);
   });
   const x = new InstancedMesh(g, m, n); x.setColorAt(0, pelli[0]!); /* colore per persona già dal primo disegno, anche a gruppo vuoto */ x.frustumCulled = false; x.receiveShadow = false;
   if (contorno) { // la stessa gente, un po' gonfiata e nera, girata verso l'interno; segue posti e numero della maglia
     const nero = new MeshBasicMaterial({ color: scuro, side: BackSide });
-    nero.onBeforeCompile = (s) => { s.uniforms.uTempo = comuni.uTempo; s.vertexShader = `attribute float pelle; attribute vec3 guscio; attribute vec4 salto; uniform float uTempo;\n${s.vertexShader}`.replace('#include <begin_vertex>', `#include <begin_vertex>\n  ${CHI}\n  ${MOTO}\n  transformed += guscio * serve;`); };
+    nero.onBeforeCompile = (s) => { s.uniforms.uTempo = comuni.uTempo; s.vertexShader = `attribute float pelle; attribute vec3 guscio; attribute vec4 salto; uniform float uTempo;\n${s.vertexShader}`.replace('#include <begin_vertex>', `#include <begin_vertex>\n  ${CHI}\n  ${moto()}\n  transformed += guscio * serve;`); };
     const o = new InstancedMesh(g, nero, n); o.instanceMatrix = x.instanceMatrix; o.frustumCulled = false; x.add(o);
     const terra = new InstancedMesh(new CircleGeometry(0.27, 10).rotateX(-Math.PI / 2).translate(0, 0.035, 0), new MeshBasicMaterial({ color: scuro, transparent: true, opacity: 0.34, depthWrite: false }), n); // l'ombra ai piedi: chi salta la lascia a terra
     terra.instanceMatrix = x.instanceMatrix; terra.frustumCulled = false; x.add(terra); seguaci.set(x, [o, terra]);

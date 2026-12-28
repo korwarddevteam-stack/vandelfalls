@@ -19,6 +19,9 @@ export const VIE: Record<string, CatmullRomCurve3> = {
 /** Il passaggio fra le due strade, davanti al piazzale (chiamata «incrocio»). */
 export const INCROCIO = new CatmullRomCurve3([v(-32, 53), v(-14, 59), v(14, 59), v(32, 53)]);
 
+/** Le strisce pedonali: via, a che punto, quante fasce. */
+export const STRISCE: readonly (readonly [CatmullRomCurve3, number, number])[] = [[VIE.strada_cinderwick!, 0.86, 7], [VIE.strada_larkspire!, 0.86, 7], [INCROCIO, 0.5, 5]];
+
 export const POSTI: Record<string, { x: number; y: number; z: number }> = {
   curva_cinderwick: { x: -30, y: 9, z: 2 },
   curva_larkspire: { x: 30, y: 9, z: 2 },
