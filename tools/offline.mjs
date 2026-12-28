@@ -15,10 +15,11 @@ const TIPI = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 
 export async function giraOffline(build = 'dist', rossi = (process.env.VALMORA_ROSSI ?? '').split(',').filter(Boolean)) {
   const radice = resolve(build), ATTESA = 48_000; // il 3D qui lo disegna il processore: si aspetta di più, i controlli sono gli stessi
-  let rete = true, versioneFinta = null, sparito = null; // sparito: file che il server non ha più (rilascio nuovo)
-  const srv = createServer((q, r) => {
+  let rete = true, versioneFinta = null, sparito = null, trattenuto = null; // sparito: file che il server non ha più (rilascio nuovo); trattenuto: si aspetta a dare sw.js
+  const srv = createServer(async (q, r) => {
     if (!rete) { r.destroy(); return; }
     const u = decodeURIComponent((q.url ?? '/').split('?')[0]);
+    if (u === '/sw.js' && trattenuto) await trattenuto;
     const p = join(radice, u === '/' ? 'index.html' : u);
     if (!existsSync(p) || (sparito && sparito.test(u))) { r.writeHead(404); return r.end(); }
     let corpo = readFileSync(p);
@@ -37,7 +38,11 @@ export async function giraOffline(build = 'dist', rossi = (process.env.VALMORA_R
     const p = await ctx.newPage(); p.errori = [];
     p.on('pageerror', (e) => p.errori.push(e.message.slice(0, 120)));
     rete = true; versioneFinta = null; sparito = null;
-    await p.goto(URL); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(300); if (ricarica) await p.reload(); await scena(p, 'titolo');
+    // PO-205: alla prima visita il service worker arriva a scena 3D già scaricata. Se arrivava prima (CI, dal 27/12) la scena passava da lui e finiva in
+    // cache lo stesso, e il rosso C14O01 non si vedeva: qui conta solo quello che mette da parte da sé, all'installazione.
+    let libera = () => {}; trattenuto = ricarica ? null : new Promise((ok) => { libera = ok; });
+    try { await p.goto(URL); if (!ricarica) await p.waitForSelector('.palco[data-pronta="si"]', { timeout: ATTESA }); } finally { libera(); }
+    await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(300); if (ricarica) await p.reload(); await scena(p, 'titolo');
     return { ctx, p };
   }
   const offline = async (ctx) => { rete = false; await ctx.setOffline(true); };
