@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Salvataggio } from '../../salvataggi/salvataggio.ts';
 import { esporta, importa } from '../archivio.ts';
 import { Icona } from '../icone.tsx';
+import { useIndietroChiudi } from '../indietro.ts';
 import { useFuocoTitolo } from '../fuoco-titolo.ts';
 import { spento } from '../../interruttori.ts';
 
@@ -39,6 +40,7 @@ export function ConfermaImporta(p: { nuova: Salvataggio; esiste: boolean; fatto:
   useEffect(() => { if (passo >= 3) fatto(nuova); }, [passo, fatto, nuova]);
   const titolo = useRef<HTMLParagraphElement>(null);
   useFuocoTitolo(titolo, passo); // C34-01
+  useIndietroChiudi(passo < 3, p.annulla);
   if (passo >= 3) return null;
   return (
     <div className={`scheda conferma-importa${passo === 2 ? ' grave' : ''}`} data-conferma-importa={passo} role="alertdialog">

@@ -11,6 +11,7 @@ import type { Salvataggio } from '../../salvataggi/salvataggio.ts';
 import { browserInterno, giaInstallata, suAndroid, suIphone, useInstallazione } from '../installa.ts';
 import { t } from '../dati.ts';
 import { Icona } from '../icone.tsx';
+import { useIndietroChiudi } from '../indietro.ts';
 import { TastoSchermo } from '../TastoSchermo.tsx';
 
 export function Titolo(p: { puoRiprendere: boolean; nuova: () => void; riprendi: () => void; crediti: () => void; privacy: () => void; avviso?: string | null; sal: Salvataggio | null; importata: (s: Salvataggio) => void; guida: () => void }) {
@@ -20,6 +21,7 @@ export function Titolo(p: { puoRiprendere: boolean; nuova: () => void; riprendi:
   const [nome, sotto] = t('gioco.titolo').split(/\s+[–-]\s+/);
   const inst = useInstallazione();
   const [altro, setAltro] = useState(false);
+  useIndietroChiudi(altro, () => setAltro(false));
   const tastoAltro = useRef<HTMLButtonElement>(null);
   const versione = <p className="tenue" data-versione={GAME_VERSION}>Versione {GAME_VERSION} · build {spento('C05S09') ? 'sviluppo' : BUILD}</p>;
   const secondari = (

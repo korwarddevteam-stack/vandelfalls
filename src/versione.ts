@@ -144,4 +144,10 @@
 //   causa: richiesta del PO prima della creazione dell'app sul Play Store, dopo la quale il nome non si cambia più.
 //   misura: «antoniovairo» da 3 file dell'app pubblicata a 0. Gioco, regole, testi e salvataggi invariati (SAVE_VERSION 4); l'APK di prova di prima resta un'app a parte.
 //   guardiano: tests/nome-d244.test.ts (rosso C206N01), tools/prova-app.mjs.
-export const GAME_VERSION = '0.86.2';
+// 0.86.3 – il tasto indietro del telefono funziona anche nell'app Android (PO-207, D-341).
+//   causa: l'app non passava al gioco né il tasto né il gesto dal bordo (Capacitor senza il plugin «App»): Android la chiudeva da qualunque
+//   schermata. In più, sul sito, il tasto portava alla home anche con un riquadro aperto o una risposta ancora da confermare.
+//   Ora chiude quello che sta sopra, rilegge il passo prima, torna alla schermata prima; dall'ondata alla home, e solo dalla home esce.
+//   Niente di confermato si annulla, il salvataggio non cambia (SAVE_VERSION 4 invariata).
+//   guardiano: tools/partita-3d.mjs «indietro» (rossi C207I01, C207I02, C207I03), tools/prova-app.mjs (tasto e gesto veri), tests/indietro-po207.
+export const GAME_VERSION = '0.86.3';

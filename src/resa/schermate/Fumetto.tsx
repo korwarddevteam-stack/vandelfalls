@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { spento } from '../../interruttori.ts';
 import { t } from '../dati.ts';
 import { Icona } from '../icone.tsx';
+import { useIndietroChiudi } from '../indietro.ts';
 import { Figura } from '../ritratti.tsx';
 
 export const due = (n: number) => String(n).padStart(2, '0');
@@ -20,6 +21,7 @@ export function TastoHome(p: { vai: () => void }) {
  *  Si chiude toccando di nuovo o altrove. */
 function InfoOndata(p: { testo: string }) {
   const [aperta, setAperta] = useState(false);
+  useIndietroChiudi(aperta, () => setAperta(false));
   const qui = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!aperta) return;

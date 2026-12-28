@@ -177,7 +177,16 @@ export function App() {
   // Con una partita salvata, «Nuova partita» chiede conferma prima di cancellarla (C-005 R02).
   // S-21 (D-104, C14-05): «Home» dalla città e dall'episodio; il tasto indietro del telefono non esce a metà.
   const home = () => { setEco(null); setSchermata('titolo'); };
-  useIndietroApp(schermata === 'titolo', () => { if (schermata === 'titolo') return false; home(); return true; });
+  // PO-207 (D-341): dal briefing alla sala; da sala, verbale, serata, carriera, fischio ed epilogo alla città. Rosso C207I03: sempre alla home.
+  useIndietroApp(schermata === 'titolo', () => {
+    if (schermata === 'titolo') return false;
+    if (spento('C207I03') || !sal || sal.in_corso) home();
+    else if (schermata === 'briefing') setSchermata('sala');
+    else if (schermata === 'sala') setSchermata('citta'); // resta scelto l'episodio che si stava aprendo
+    else if (['verbale', 'serata', 'carriera', 'fischio', 'epilogo'].includes(schermata)) alla_citta(sal);
+    else home();
+    return true;
+  });
   // S-17 (PO-060): episodio perso → si riparte dall'ondata che ha deciso l'esito, se lo stato di quell'ondata
   // c'è (salvataggi vecchi: no) e non è la prima (allora è «Ricomincia»). Rosso C21R01: solo «Ricomincia».
   const ripartenza = (x: NonNullable<typeof esito>) => {

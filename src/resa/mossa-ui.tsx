@@ -8,6 +8,7 @@ import { arrivi, mossaPossibile, sposta, spostabili, turnoMossa } from '../logic
 import { effettoMossa, type EffettoMossa } from '../logica/previsione.ts';
 import type { Missione } from '../logica/tipi.ts';
 import { dichiarate, t } from './dati.ts';
+import { useIndietroChiudi } from './indietro.ts';
 import type { Segno } from './segni.ts';
 import type { MappaProps } from './mappa3d/props.ts';
 
@@ -21,6 +22,7 @@ export function useMossa(p: { m: Missione | null; ic: InCorso | null; attiva: bo
   const [effetto, setEffetto] = useState<EffettoMossa[] | null>(null);
   const pausa = p.ic ? `${p.ic.ondata}:${p.ic.scelte.length}` : '';
   useEffect(() => { setInMano(null); setEffetto(null); }, [pausa, p.attiva]);
+  useIndietroChiudi(!!inMano, () => setInMano(null));
   useEffect(() => {
     if (!inMano) return;
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setInMano(null); };

@@ -1,5 +1,5 @@
 // PO-195: gioca l'APK vero su un emulatore Android, senza rete: installa, apre, guida, film e primo schieramento in 3D coi segni delle
-// urgenze, poi chiude l'app e la riapre per ritrovare la partita. Si parla con la WebView dell'app via adb (la build di debug lo permette).
+// urgenze, poi chiude l'app e la riapre per ritrovare la partita. PO-207: tasto indietro e gesto dal bordo, veri, restano nel gioco e solo dalla home escono. Si parla con la WebView dell'app via adb (la build di debug lo permette).
 // Non misura la fluidità: l'emulatore disegna col processore. Quella si vede solo su un telefono vero.
 // Uso: node tools/prova-app.mjs <file.apk> [--foto cartella] [--larghezze 360,375,412]
 import { execFileSync } from 'node:child_process';
@@ -61,6 +61,10 @@ async function disegnata(secondi = 60) { let n = 0; for (let k = 0; k < secondi 
 const STATO = `(() => { const m = document.querySelector('main'), p = document.querySelector('.palco'); return { n: m?.dataset.schermata, tre: p?.dataset.mappa === '3d', pronta: p?.dataset.pronta === 'si', quadro: document.querySelector('.film-quadro')?.dataset.quadro, passo: document.querySelector('[data-passo]')?.dataset.passo, largo: innerWidth, alto: innerHeight, scorre: document.documentElement.scrollWidth - innerWidth, urgenti: [...document.querySelectorAll('.palco [data-bisogno]')].filter((e) => e.getClientRects().length && e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map((e) => e.dataset.bisogno).join() }; })()`;
 const clic = (p, ...scelte) => p.js(`(() => { for (const s of ${JSON.stringify(scelte)}) { const e = [...document.querySelectorAll(s)].find((x) => !x.disabled && x.getClientRects().length); if (e) { e.click(); return s; } } return ''; })()`);
 async function finche(p, prova, secondi = 60) { let s; for (let k = 0; k < secondi * 2; k++) { s = await p.js(STATO); if (s && prova(s)) return s; await attendi(500); } return s ?? {}; }
+const riprendi = (p) => p.js(`(() => { const e = [...document.querySelectorAll('button')].find((x) => x.textContent.includes('Riprendi')); e?.click(); return !!e; })()`);
+/** È l'app quella davanti? (Android la mette in secondo piano quando il tasto indietro esce) */
+const davanti = () => adb('shell', 'dumpsys', 'activity', 'activities').split('\n').some((r) => /topResumedActivity|mResumedActivity|ResumedActivity:/.test(r) && r.includes(APP));
+async function diventa(prova, secondi = 20) { for (let k = 0; k < secondi * 2; k++) { if (prova()) return true; await attendi(500); } return false; }
 const avvia = () => adb('shell', 'am', 'start', '-W', '-n', `${APP}/.MainActivity`);
 
 async function gira(w) {
@@ -84,9 +88,18 @@ async function gira(w) {
   atteso(`${w}: si arriva al primo schieramento`, s.n === 'schieramento');
   atteso(`${w}: schieramento in 3D, segni delle urgenze che si vedono sui posti: ${s.urgenti || 'nessuno'}`, !!(s.tre && s.pronta && s.urgenti));
   await entrata(p); await finche(p, (x) => x.urgenti, 30); await attendi(4000); scatta(`${w}-3-schieramento`);
-  p.chiudi(); await attendi(1500); adb('shell', 'am', 'force-stop', APP); avvia(); p = await collega();
-  await finche(p, (x) => x.n === 'titolo'); const dove = await p.js(`(() => { const e = [...document.querySelectorAll('button')].find((x) => x.textContent.includes('Riprendi')); e?.click(); return !!e; })()`); s = await finche(p, (x) => x.n && x.n !== 'titolo', 40);
+  // PO-207: il tasto indietro del telefono
+  const tasto = () => adb('shell', 'input', 'keyevent', '4');
+  tasto(); s = await finche(p, (x) => x.n === 'titolo', 40); atteso(`${w}: tasto indietro dallo schieramento: si resta nel gioco, alla home (${s.n})`, s.n === 'titolo' && davanti());
+  await entrata(p); tasto(); atteso(`${w}: tasto indietro dalla home: si esce`, await diventa(() => !davanti()));
+  p.chiudi(); avvia(); p = await collega(); await finche(p, (x) => x.n === 'titolo'); await riprendi(p); await finche(p, (x) => x.n === 'schieramento', 40); await entrata(p);
+  await p.js('globalThis.__NO_C207I01 = true'); tasto(); atteso(`${w}: rosso C207I01, come prima: dallo schieramento il tasto indietro usciva dal gioco`, await diventa(() => !davanti()));
+  // il gesto dal bordo: la navigazione a gesti si accende ad app chiusa, perché cambia i margini dello schermo
+  p.chiudi(); await attendi(1500); adb('shell', 'am', 'force-stop', APP); adb('shell', 'cmd', 'overlay', 'enable-exclusive', '--category', 'com.android.internal.systemui.navbar.gestural'); await attendi(4000); avvia(); p = await collega();
+  await finche(p, (x) => x.n === 'titolo'); const dove = await riprendi(p); s = await finche(p, (x) => x.n && x.n !== 'titolo', 40);
   atteso(`${w}: chiusa e riaperta, «Riprendi» ritrova la partita (${s.n})`, dove === true && !!s.n && s.n !== 'titolo');
+  await entrata(p); const alto = Math.round(ALTEZZE[w] * PUNTI * 0.45); adb('shell', 'input', 'swipe', '1', String(alto), String(Math.round(w * PUNTI * 0.6)), String(alto), '250');
+  s = await finche(p, (x) => x.n === 'titolo', 40); atteso(`${w}: gesto dal bordo: si resta nel gioco, alla home (${s.n})`, s.n === 'titolo' && davanti());
   p.chiudi();
 }
 

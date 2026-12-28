@@ -9,6 +9,7 @@ import { morsiDellOndata } from '../../logica/dopo.ts';
 import type { Chiamata as TChiamata, EffettoMissione, Missione, Opzione } from '../../logica/tipi.ts';
 import type { Decisione } from '../../logica/sospesa.ts';
 import { dichiarate, t } from '../dati.ts';
+import { useIndietroChiudi } from '../indietro.ts';
 import { Icona, iconaFonte } from '../icone.tsx';
 import { LETTERE, Mittente } from './Fumetto.tsx';
 import { facciaVice, Figura, figuraFonte } from '../ritratti.tsx';
@@ -37,6 +38,7 @@ export function Chiamata(p: { m: Missione; ic: InCorso; c: TChiamata; numero: nu
   const { decidi } = p;
   const annulla = () => { setInAttesa(false); setScelta(null); decidi?.(spento('C236A01') ? 'confermata' : 'annullata'); }; // rosso C236A01: «Annulla» conferma
   const conferma = () => { setInAttesa(false); decidi?.('confermata'); };
+  useIndietroChiudi(inAttesa, annulla); // PO-207: il tasto indietro del telefono è «Annulla»
   // i due pulsanti compaiono sotto le opzioni: la pagina scorre fin lì (senza dar loro il fuoco), così si vedono subito
   const barraDecidi = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => { if (inAttesa) barraDecidi.current?.scrollIntoView({ block: 'nearest' }); }, [inAttesa]);

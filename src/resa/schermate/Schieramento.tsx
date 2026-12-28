@@ -9,6 +9,7 @@ import { Icona, iconaRisorsa } from '../icone.tsx';
 import { Figura } from '../ritratti.tsx';
 import { aCosaServe } from '../serve.ts';
 import { RegolaAiuto } from './Regola.tsx';
+import { useIndietroChiudi } from '../indietro.ts';
 import { useFuocoTitolo } from '../fuoco-titolo.ts';
 
 /** C42-06 (D-185): «Ti resta 1 mediatore», non «Ti restano». Rosso C42R01: sempre «Ti restano». */
@@ -31,6 +32,7 @@ export function Schieramento(p: {
   const { riepilogoAperto } = p;
   useEffect(() => { riepilogoAperto?.(riepilogo); return () => riepilogoAperto?.(false); }, [riepilogo, riepilogoAperto]);
   const [aiuto, setAiuto] = useState(false);
+  useIndietroChiudi(riepilogo || aiuto, () => (riepilogo ? setRiepilogo(false) : setAiuto(false)));
   const ripetuto = useRef(0); // il secondo tocco di un doppio tocco su «Come prima» cade su «Annulla»: non deve disfare
   const finestraAiuto = useRef<HTMLDivElement>(null); // C18-07: aperto, si porta in vista
   useEffect(() => {

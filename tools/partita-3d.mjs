@@ -1,7 +1,7 @@
 // Il gioco funziona, giocato dall'inizio alla fine sulla scena 3D (PO-196). misura-3d.mjs guarda come sta ogni schermata; qui si guarda che
 // cosa succede: l'esito sullo schermo è quello del motore, una ricarica non perde niente, chi perde riparte, il salvataggio si porta via e si
 // rimette, e dove il 3D non parte si legge un avviso. Ogni prova ha i suoi interruttori rossi (ROSSI, in fondo).
-// Uso: node tools/partita-3d.mjs [--build dist] [--larghezza 360] [--prove avviso,home,partita,seguito,perso,riaperta,archivio] [--rossi C321A01,…]
+// Uso: node tools/partita-3d.mjs [--build dist] [--larghezza 360] [--prove avviso,home,partita,seguito,perso,riaperta,indietro,archivio] [--rossi C321A01,…]
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -231,6 +231,51 @@ const PROVE = {
     }
   },
 
+  /** PO-207: il tasto indietro. L'app Android lo chiede a window.__indietro (MainActivity.java), il browser passa dalla cronologia: stesse mosse.
+   *  Alla home esce (falso); altrove chiude quello che sta sopra, rilegge il passo prima o torna alla schermata prima, e il salvataggio non cambia. */
+  async indietro({ atteso, apri }) {
+    const g = await apri(), { p } = g; await g.su('titolo');
+    const premi = async (quando, ...scene) => {
+      const prima = await g.leggi(), preso = await p.evaluate(() => window.__indietro());
+      if (!atteso(`${quando}: il tasto indietro esce dal gioco`, preso)) return '';
+      await p.waitForTimeout(400); const ora = await g.su('titolo', 'genere', 'guida', 'citta', 'film', 'sala', 'briefing', 'schieramento', 'chiamata', 'verbale', 'crediti');
+      atteso(`${quando}: il tasto indietro porta a «${ora}», non a «${scene.join(' o ')}»`, scene.includes(ora)); atteso(`${quando}: il tasto indietro ha cambiato la partita salvata`, (await g.leggi()) === prima);
+      return ora;
+    };
+    const chiuso = async (cosa, sel) => atteso(`${cosa}: il tasto indietro non lo chiude`, (await p.locator(sel).count()) === 0);
+    /** dalla schermata a passi si rilegge fino all'inizio, poi si esce verso `dopo` */
+    const finche = async (qui, dopo) => { for (let i = 0; i < 12; i++) { const ora = await premi(qui, qui, dopo); if (ora !== qui) return; } atteso(`${qui}: col tasto indietro non se ne esce`, false); };
+    atteso('alla home il tasto indietro non esce', (await p.evaluate(() => window.__indietro())) === false);
+    await g.tocca('[data-azione="altro"]'); await premi('menu «Altro»', 'titolo'); await chiuso('menu «Altro»', '[data-altro]:not([hidden])');
+    if (await p.locator('[data-altro][hidden]').count()) await g.tocca('[data-azione="altro"]');
+    await g.tocca('[data-azione="crediti"]'); await g.su('crediti'); await premi('crediti', 'titolo');
+    await p.getByRole('button', { name: 'Nuova partita' }).click(); await g.su('genere'); await premi('scelta di chi gioca', 'titolo');
+    await p.getByRole('button', { name: 'Nuova partita' }).click(); await g.su('genere'); await g.tocca('[data-genere="m"]'); await g.finoA('film');
+    const quadro = () => p.getAttribute('.film-quadro', 'data-quadro'), primo = await quadro();
+    if (!primo.endsWith('/1')) { await g.tocca('[data-azione="film-avanti"]'); await p.waitForTimeout(400); await premi('secondo quadro del film', 'film'); atteso(`film: dal secondo quadro si torna a ${await quadro()}, non a ${primo}`, (await quadro()) === primo); }
+    await g.finoA('sala'); await finche('sala', 'citta');
+    if (await p.locator('.scena[data-scena="citta"]').count()) await g.tocca('.scena [data-azione="avvia-episodio"]'); else { await p.getByRole('button', { name: 'Riprendi' }).click(); await g.su('citta'); await g.tocca('.scena [data-azione="avvia-episodio"]'); }
+    await g.finoA('briefing'); await finche('briefing', 'sala');
+    if (await p.locator('.scena[data-scena="titolo"]').count()) { await p.getByRole('button', { name: 'Riprendi' }).click(); await g.su('citta'); await g.tocca('.scena [data-azione="avvia-episodio"]'); }
+    await g.finoA('schieramento');
+    await g.tocca('[data-azione="aiuto"]'); await p.waitForSelector('[data-aiuto]'); await premi('aiuto', 'schieramento'); await chiuso('aiuto', '[data-aiuto]');
+    if (await p.locator('.scena[data-scena="titolo"]').count()) { await p.getByRole('button', { name: 'Riprendi' }).click(); await g.su('schieramento'); }
+    await g.tocca('[data-azione="conferma"]'); await p.waitForSelector('[data-riepilogo]'); await premi('riepilogo', 'schieramento'); await chiuso('riepilogo', '[data-riepilogo]');
+    if (await p.locator('.scena[data-scena="titolo"]').count()) { await p.getByRole('button', { name: 'Riprendi' }).click(); await g.su('schieramento'); }
+    await g.tocca('[data-azione="conferma"]'); await g.tocca('[data-azione="conferma-davvero"]'); await g.su('chiamata');
+    await g.tocca('.opzione'); await p.waitForSelector('[data-azione="conferma-risposta"]'); await premi('risposta non confermata', 'chiamata'); await chiuso('risposta non confermata', '[data-azione="conferma-risposta"]');
+    if (await p.locator('.scena[data-scena="chiamata"]').count()) {
+      const prima = await g.leggi(); await p.goBack({ waitUntil: 'commit' }).catch(() => {}); // dal browser, con la cronologia
+      atteso('browser, chiamata: il tasto indietro non porta alla home', await p.waitForSelector('.scena[data-scena="titolo"]', { timeout: ATTESA }).then(() => true, () => false)); await g.su('titolo'); atteso('browser, chiamata: la partita salvata è cambiata', (await g.leggi()) === prima);
+    }
+    await p.getByRole('button', { name: 'Riprendi' }).click(); await g.su('chiamata'); await premi('chiamata', 'titolo');
+    // dal verbale alla città, dove si sceglie l'episodio dopo
+    const piano = pianoAttento(), ic = piano.ic;
+    await g.scrivi(CHIAVE, JSON.stringify(migra({ save_version: 2, game_version: GAME_VERSION, seme: 1, caso: 1, variabili: variabiliIniziali(piano.dich.values()), missioni_concluse: [], episodi: {}, genere: 'f', rapporto_aperto: ic.rapporti.length, in_corso: ic })));
+    await g.ricarica(); await p.getByRole('button', { name: 'Riprendi' }).click(); await g.finoA('verbale'); await g.tocca('.scena [data-azione="passo"]'); await p.waitForTimeout(400); await finche('verbale', 'citta');
+    await p.close();
+  },
+
   /** Esporta, importa, file sbagliati, salvataggi rovinati (S-20, C15-08, C15-09). */
   async archivio({ atteso, apri }) {
     const piano = pianoAttento(), g = await apri(), { p } = g; await g.su('titolo');
@@ -255,12 +300,13 @@ const PROVE = {
 /** Rosso → la prova che lo deve vedere e le parole con cui lo dice. */
 export const ROSSI = {
   C321A01: ['avviso', 'avviso «pezzo»'], C05S09: ['home', 'build non valida'], C321F01: ['seguito', 'senza il suo film'], C05R04: ['partita', 'sul rapporto'], C35B01: ['partita', 'le unità sulla mappa sono'], C05R02: ['partita', 'non chiede conferma'],
-  C21R01: ['perso', 'si riparte dall\'ondata'], C205V01: ['riaperta', 'sotto i pulsanti del verbale restano'], C34S01: ['archivio', 'copia rovinati'], C34I01: ['archivio', 'file estraneo'],
+  C21R01: ['perso', 'si riparte dall\'ondata'], C205V01: ['riaperta', 'sotto i pulsanti del verbale restano'],
+  C207I01: ['indietro', 'esce dal gioco'], C207I02: ['indietro', 'il tasto indietro non lo chiude'], C207I03: ['indietro', 'non a «sala o citta»'], C34S01: ['archivio', 'copia rovinati'], C34I01: ['archivio', 'file estraneo'],
 };
 /** I rossi: insieme quelli della stessa prova che non si disturbano (C05R04 e C35B01 cambiano il resto della partita). Restituisce i ciechi. */
 export async function partitaCiechi(build = 'dist', larghezza = 360) {
   const ciechi = [];
-  for (const gruppo of [['C321A01'], ['C05S09'], ['C321F01'], ['C05R02'], ['C05R04'], ['C35B01'], ['C21R01'], ['C205V01'], ['C34S01', 'C34I01']]) {
+  for (const gruppo of [['C321A01'], ['C05S09'], ['C321F01'], ['C05R02'], ['C05R04'], ['C35B01'], ['C21R01'], ['C205V01'], ['C207I01'], ['C207I02'], ['C207I03'], ['C34S01', 'C34I01']]) {
     const detto = await giraPartita({ build, larghezza, prove: [ROSSI[gruppo[0]][0]], rossi: gruppo });
     for (const r of gruppo) if (!detto.some((x) => x.includes(ROSSI[r][1]))) ciechi.push(`partita-3d/${r} è cieco: ${detto.join(' · ').slice(0, 300) || 'nessun problema visto'}`);
   }
