@@ -1,12 +1,13 @@
 // Il gioco funziona, giocato dall'inizio alla fine sulla scena 3D (PO-196). misura-3d.mjs guarda come sta ogni schermata; qui si guarda che
 // cosa succede: l'esito sullo schermo è quello del motore, una ricarica non perde niente, chi perde riparte, il salvataggio si porta via e si
 // rimette, e dove il 3D non parte si legge un avviso. Ogni prova ha i suoi interruttori rossi (ROSSI, in fondo).
-// Uso: node tools/partita-3d.mjs [--build dist] [--larghezza 360] [--prove avviso,home,partita,seguito,perso,archivio] [--rossi C321A01,…]
+// Uso: node tools/partita-3d.mjs [--build dist] [--larghezza 360] [--prove avviso,home,partita,seguito,perso,riaperta,archivio] [--rossi C321A01,…]
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { attenta, peggiore } from '../src/logica/bot.ts';
 import { creaCaso } from '../src/logica/caso.ts';
+import { variabiliIniziali } from '../src/logica/condizioni.ts';
 import { ondataVincibile } from '../src/logica/ripartenza.ts';
 import { migra } from '../src/salvataggi/salvataggio.ts';
 import { GAME_VERSION } from '../src/versione.ts';
@@ -205,6 +206,31 @@ const PROVE = {
     await p.close();
   },
 
+  /** PO-204: gioco chiuso sull'ultimo rapporto e riaperto, serata vinta e persa; poi richiuso sul verbale di chi ha perso. Il finale c'è, e a
+   *  ogni passo del verbale i pulsanti stanno in fondo allo schermo, anche basso (prima: a metà, con la città della home sotto). */
+  async riaperta({ atteso, apri }) {
+    const piano = pianoAttento();
+    for (const [caso, ic] of [['vinta', piano.ic], ['persa', piano.fallimento.ic]]) {
+      const partita = JSON.stringify(migra({ save_version: 2, game_version: GAME_VERSION, seme: 1, caso: 1, variabili: variabiliIniziali(piano.dich.values()), missioni_concluse: [], episodi: {}, genere: 'f', rapporto_aperto: ic.rapporti.length, in_corso: ic }));
+      const g = await apri(), { p } = g; await g.su('titolo'); await g.scrivi(CHIAVE, partita); await g.ricarica();
+      const guarda = async (quando) => {
+        for (let k = 1; k < 12; k++) {
+          for (const height of [640, 760]) {
+            await p.setViewportSize({ width: p.viewportSize().width, height }); await p.waitForTimeout(150);
+            const sotto = await p.evaluate(() => Math.round(innerHeight - document.querySelector('.scena .passi-nav').getBoundingClientRect().bottom));
+            atteso(`${quando}, passo ${k}, alto ${height}: sotto i pulsanti del verbale restano ${sotto} px`, sotto >= 0 && sotto <= 24);
+          }
+          if (!await g.seC_e('.scena [data-azione="passo"]')) return;
+          await p.waitForTimeout(150);
+        }
+      };
+      await p.getByRole('button', { name: 'Riprendi' }).click(); await g.finoA('rapporto'); await g.tocca('.scena [data-azione="avanti"]');
+      atteso(`${caso}: dopo l'ultimo rapporto manca il film finale`, (await g.su('film', 'verbale')) === 'film'); await g.finoA('verbale'); await guarda(caso);
+      if (caso === 'persa') { await g.ricarica(); await p.getByRole('button', { name: 'Riprendi' }).click(); await g.finoA('verbale'); await guarda('persa e riaperta sul verbale'); }
+      await p.close();
+    }
+  },
+
   /** Esporta, importa, file sbagliati, salvataggi rovinati (S-20, C15-08, C15-09). */
   async archivio({ atteso, apri }) {
     const piano = pianoAttento(), g = await apri(), { p } = g; await g.su('titolo');
@@ -229,12 +255,12 @@ const PROVE = {
 /** Rosso → la prova che lo deve vedere e le parole con cui lo dice. */
 export const ROSSI = {
   C321A01: ['avviso', 'avviso «pezzo»'], C05S09: ['home', 'build non valida'], C321F01: ['seguito', 'senza il suo film'], C05R04: ['partita', 'sul rapporto'], C35B01: ['partita', 'le unità sulla mappa sono'], C05R02: ['partita', 'non chiede conferma'],
-  C21R01: ['perso', 'si riparte dall\'ondata'], C34S01: ['archivio', 'copia rovinati'], C34I01: ['archivio', 'file estraneo'],
+  C21R01: ['perso', 'si riparte dall\'ondata'], C204V01: ['riaperta', 'sotto i pulsanti del verbale restano'], C34S01: ['archivio', 'copia rovinati'], C34I01: ['archivio', 'file estraneo'],
 };
 /** I rossi: insieme quelli della stessa prova che non si disturbano (C05R04 e C35B01 cambiano il resto della partita). Restituisce i ciechi. */
 export async function partitaCiechi(build = 'dist', larghezza = 360) {
   const ciechi = [];
-  for (const gruppo of [['C321A01'], ['C05S09'], ['C321F01'], ['C05R02'], ['C05R04'], ['C35B01'], ['C21R01'], ['C34S01', 'C34I01']]) {
+  for (const gruppo of [['C321A01'], ['C05S09'], ['C321F01'], ['C05R02'], ['C05R04'], ['C35B01'], ['C21R01'], ['C204V01'], ['C34S01', 'C34I01']]) {
     const detto = await giraPartita({ build, larghezza, prove: [ROSSI[gruppo[0]][0]], rossi: gruppo });
     for (const r of gruppo) if (!detto.some((x) => x.includes(ROSSI[r][1]))) ciechi.push(`partita-3d/${r} è cieco: ${detto.join(' · ').slice(0, 300) || 'nessun problema visto'}`);
   }
