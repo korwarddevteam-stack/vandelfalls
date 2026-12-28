@@ -206,7 +206,7 @@ const PROVE = {
     await p.close();
   },
 
-  /** PO-204: gioco chiuso sull'ultimo rapporto e riaperto, serata vinta e persa; poi richiuso sul verbale di chi ha perso. Il finale c'è, e a
+  /** PO-205: gioco chiuso sull'ultimo rapporto e riaperto, serata vinta e persa; poi richiuso sul verbale di chi ha perso. Il finale c'è, e a
    *  ogni passo del verbale i pulsanti stanno in fondo allo schermo, anche basso (prima: a metà, con la città della home sotto). */
   async riaperta({ atteso, apri }) {
     const piano = pianoAttento();
@@ -255,12 +255,12 @@ const PROVE = {
 /** Rosso → la prova che lo deve vedere e le parole con cui lo dice. */
 export const ROSSI = {
   C321A01: ['avviso', 'avviso «pezzo»'], C05S09: ['home', 'build non valida'], C321F01: ['seguito', 'senza il suo film'], C05R04: ['partita', 'sul rapporto'], C35B01: ['partita', 'le unità sulla mappa sono'], C05R02: ['partita', 'non chiede conferma'],
-  C21R01: ['perso', 'si riparte dall\'ondata'], C204V01: ['riaperta', 'sotto i pulsanti del verbale restano'], C34S01: ['archivio', 'copia rovinati'], C34I01: ['archivio', 'file estraneo'],
+  C21R01: ['perso', 'si riparte dall\'ondata'], C205V01: ['riaperta', 'sotto i pulsanti del verbale restano'], C34S01: ['archivio', 'copia rovinati'], C34I01: ['archivio', 'file estraneo'],
 };
 /** I rossi: insieme quelli della stessa prova che non si disturbano (C05R04 e C35B01 cambiano il resto della partita). Restituisce i ciechi. */
 export async function partitaCiechi(build = 'dist', larghezza = 360) {
   const ciechi = [];
-  for (const gruppo of [['C321A01'], ['C05S09'], ['C321F01'], ['C05R02'], ['C05R04'], ['C35B01'], ['C21R01'], ['C204V01'], ['C34S01', 'C34I01']]) {
+  for (const gruppo of [['C321A01'], ['C05S09'], ['C321F01'], ['C05R02'], ['C05R04'], ['C35B01'], ['C21R01'], ['C205V01'], ['C34S01', 'C34I01']]) {
     const detto = await giraPartita({ build, larghezza, prove: [ROSSI[gruppo[0]][0]], rossi: gruppo });
     for (const r of gruppo) if (!detto.some((x) => x.includes(ROSSI[r][1]))) ciechi.push(`partita-3d/${r} è cieco: ${detto.join(' · ').slice(0, 300) || 'nessun problema visto'}`);
   }

@@ -135,9 +135,9 @@
 //   Poi (PO-202, D-331, D-332): chi sta in primo piano, contorno e berretto compresi, non ingombra più dello spettatore medio; allo stadio si
 //   guarda col teleobiettivo; gli oggetti sono a misura di persona e sono quello che dice il testo (palloni, ombrelloni e mascotte erano pupazzi).
 //   guardiano: tests/calcio-po200 (rossi C200P01, C200D01), tests/statura-po201, tests/oggetti-po202.
-// 0.86.1 – chi chiude il gioco a episodio iniziato e lo riapre ritrova il verbale intero (PO-204, D-336).
+// 0.86.1 – chi chiude il gioco a episodio iniziato e lo riapre ritrova il verbale intero (PO-205, D-337).
 //   causa: chiuso l'episodio non c'è più una partita in corso e App.tsx cercava l'episodio in «scelto», vuoto dopo «Riprendi»: il verbale
 //   finiva sulla scena della home, coi pulsanti a metà schermo, la città sotto e senza il film finale. Non dipendeva dall'altezza dello schermo.
 //   misura: e01 ripreso dall'ultimo rapporto, 6 passi: sotto i pulsanti da 135 a 485 px a 360×640 e 360×760, ora 8. Regole e testi invariati, SAVE_VERSION 4 invariata.
-//   guardiano: tools/partita-3d.mjs «riaperta» (rosso C204V01).
+//   guardiano: tools/partita-3d.mjs «riaperta» (rosso C205V01).
 export const GAME_VERSION = '0.86.1';

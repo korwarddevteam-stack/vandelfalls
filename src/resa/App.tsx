@@ -163,9 +163,9 @@ export function App() {
   const obiettiviDi = (x: Missione, nuovi?: string[]) => { const s = soglieDi(x.id); return s ? <Obiettivi key="obiettivi" soglie={s} ondate={x.ondate.length} presi={sal?.episodi[x.id]?.obiettivi ?? []} nuovi={nuovi} /> : undefined; };
 
   const ic = sal?.in_corso ?? null;
-  // PO-204: il verbale è dell'episodio appena chiuso, anche se la partita è stata ripresa dopo aver chiuso il gioco (lì «scelto» è vuoto).
-  // Rosso C204V01: senza episodio il verbale finiva sulla scena della home, coi pulsanti a metà schermo e senza il film finale.
-  const m = ic ? missione(ic.missione) : schermata === 'verbale' && esito && !spento('C204V01') ? esito.m : scelto ? missione(scelto) : null;
+  // PO-205: il verbale è dell'episodio appena chiuso, anche se la partita è stata ripresa dopo aver chiuso il gioco (lì «scelto» è vuoto).
+  // Rosso C205V01: senza episodio il verbale finiva sulla scena della home, coi pulsanti a metà schermo e senza il film finale.
+  const m = ic ? missione(ic.missione) : schermata === 'verbale' && esito && !spento('C205V01') ? esito.m : scelto ? missione(scelto) : null;
   // PO-181: nel rapporto, a serata già persa, si riparte subito dall'ondata vincibile (1 = dalla prima, senza rifare il briefing)
   const persa = m && ic && !inSerata && schermata === 'rapporto' ? ondataDecisiva(m, ic.rapporti) : null, giocate = ic?.rapporti.length ?? 0;
   const nSubito = useMemo(() => (m && ic && persa && !missioneFinita(m, ic) ? ondataVincibile(m, ic, ic, dichiarate) : 0), [m, !!persa, giocate]);
