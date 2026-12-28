@@ -108,7 +108,9 @@ Fonti: answer 9845334, 9859152, 9859348, 10787469 (lette il 2026-12-28 da copie 
 3. **Create new release**: chiave di firma generata da Google, `app-release.aab`, note, **Next**, **Start rollout**.
 4. Si copia il link di adesione: la prima volta può metterci alcune ore.
 
-Il test interno si può avviare prima di finire la configurazione dell'app e non chiede il modulo «Data safety». Non conta per i 14 giorni. Chi vi aderisce non riceve il test chiuso finché non ne esce. Chi ha l'APK di debug del sito lo disinstalla prima: stesso pacchetto, firma diversa.
+Il test interno si può avviare prima di finire la configurazione dell'app e non chiede il modulo «Data safety». Non conta per i 14 giorni. Chi vi aderisce non riceve il test chiuso finché non ne esce. Le APK di debug del sito fino alla 0.86.1 hanno il vecchio nome del pacchetto: restano un'app separata, coi suoi salvataggi.
+
+Visto in console il 2026-12-28: anche con la configurazione completa (11 passi su 11), «Invia app per la revisione» resta bloccato finché non c'è una release di test chiuso. Fino alla revisione i tester vedono il nome provvisorio `com.korward.vandelfalls (unreviewed)`. Prima dell'invio la console chiede anche la dichiarazione **ID pubblicità** (App content): «No», nel pacchetto non c'è il permesso AD_ID. Sulle immagini della scheda chiede se sono create con l'AI (answer 17262077).
 
 ### 2.5 Compilare IARC, sicurezza dei dati, pubblico e scheda
 
