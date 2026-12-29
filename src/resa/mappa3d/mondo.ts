@@ -7,6 +7,7 @@ import {
 } from 'three';
 import type { Disposizione } from '../../logica/tipi.ts';
 import type { Folla } from '../folla.ts';
+import { CodaGrafica } from './codagrafica.ts';
 import { Attori } from './attori.ts';
 import { costruisciCitta, type Citta } from './citta3d.ts';
 import { Fumo } from './fumo3d.ts';
@@ -49,11 +50,12 @@ export class Mondo {
   #stato: StatoMondo | null = null; #firma = ''; #firme: Record<string, string> = {}; #fumoA = 0; #foschia = 0; readonly #precipita = new Precipita(); readonly #traffico = new Traffico(); #vive = false; #eraFilm = true; #W = 1; #H = 1; #libero: Riquadro = { x: 0, y: 0, w: 1, h: 1 };
   #ora: Ripresa = RIPRESE.tutto; #da: Ripresa = RIPRESE.tutto; #a: Ripresa = RIPRESE.tutto; #k = 1; #coni = 0; #giro = 0; #alza = 0; #zoom = 1; #deriva = 0; #segue = 0; // PO-200: quanto la camera è andata dietro al pallone
   readonly #fermo: boolean; #luce = { sole: 1, cielo: 1 }; #scuro = 0; #acceso = 0; // PO-198: quanto è scura la città (0-1) e da quanti secondi si accendono i posti
-  #versoSala = false; #nebbia = new Fog(0, 1, 2); #cupola: Mesh; #t = 0; #lenti = 0; #qualita: number;
+  #versoSala = false; #nebbia = new Fog(0, 1, 2); #cupola: Mesh; #t = 0; #lenti = 0; #qualita: number; readonly #coda: CodaGrafica;
 
   constructor(tela: HTMLCanvasElement, pianta: Pianta, club: Record<string, ClubDueColori> & { sx: ClubDueColori; dx: ClubDueColori }, fermo = false) {
     this.#pianta = pianta; this.#fermo = fermo;
     this.#r = new WebGLRenderer({ canvas: tela, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: fermo }); // immagine ferma (riduci movimento): il disegno resta finché non cambia
+    this.#coda = new CodaGrafica(this.#r.getContext() as WebGL2RenderingContext);
     this.#r.debug.checkShaderErrors = navigator.webdriver; // il controllo ferma tutto a ogni effetto: serve solo alle prove automatiche
     this.#r.shadowMap.enabled = true; this.#r.shadowMap.autoUpdate = false;
     this.#qualita = leggero ? 1 : Math.min(2, window.devicePixelRatio || 1);
@@ -223,7 +225,9 @@ export class Mondo {
     for (const [id, { anello }] of Object.entries(this.#segni)) anello.scale.setScalar(s.accesi.includes(id) && vivo ? (s.scelto === id ? 1.15 : 1) + 0.16 * (0.5 + 0.5 * Math.sin(this.#t * 4)) : s.scelto === id ? 1.2 : 1);
     this.#tattica(s, dt, vivo && !this.#fermo);
   }
-  disegna() { this.#r.render(this.#scena, this.#cam); }
+  disegna() { this.#r.render(this.#scena, this.#cam); this.#coda.segna(performance.now()); }
+  /** La scheda grafica ha finito quello che aveva da disegnare? (PO-212) */
+  get puoDisegnare() { return this.#coda.libera(performance.now()); }
   /** Il telefono non tiene il passo: un quarto di risoluzione in meno, fino a 1. Restituisce la qualità in uso. */
   tempo(ms: number): number {
     this.#lenti = ms > 40 ? this.#lenti + 1 : Math.max(0, this.#lenti - 0.5);
@@ -234,6 +238,6 @@ export class Mondo {
     }
     return this.#qualita;
   }
-  get conti() { const i = this.#r.info.render; return { chiamate: i.calls, triangoli: i.triangles }; }
+  get conti() { const i = this.#r.info.render; return { chiamate: i.calls, triangoli: i.triangles, ...this.#coda.conti }; }
   distruggi() { libera(this.#scena); this.#sole.shadow.map?.dispose(); this.#r.dispose(); }
 }

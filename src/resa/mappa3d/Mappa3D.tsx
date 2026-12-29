@@ -87,6 +87,7 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
       if (!w) return; id = requestAnimationFrame(giro);
       if (document.hidden) { prima = ora; return; }
       const dt = ora - ultimo; if (!w.inVolo && dt < 30) return; // camera ferma: basta la metà dei fotogrammi
+      if (!w.puoDisegnare) return; // la scheda grafica è indietro: niente altri fotogrammi in coda (PO-212)
       ultimo = ora; w.avanza(Math.min(0.1, (ora - prima) / 1000)); prima = ora; w.disegna(); w.tempo(dt);
       if (w.inVolo || volava) { cartelli.current(); palco.current?.toggleAttribute('data-vola', w.inVolo); }
       volava = w.inVolo;
