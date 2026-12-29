@@ -66,7 +66,7 @@ async function diventa(prova, secondi = 20) { for (let k = 0; k < secondi * 2; k
 const avvia = () => adb('shell', 'am', 'start', '-W', '-n', `${APP}/.MainActivity`);
 
 const minuti = Number(arg('minuti', '30')), fine = Date.now() + minuti * 60_000, w = Number(arg('larghezze', '375'));
-const conta = { uscite: 0, nonUscita: 0, anr: 0, chiusa: 0, tempi: [], avvii: [] };
+const conta = { uscite: 0, nonUscita: 0, anr: 0, chiusa: 0, senzaSchieramento: 0, tempi: [], avvii: [] };
 const prova = (f) => { try { return f(); } catch { return ''; } };
 const pid = () => prova(() => adb('shell', 'pidof', APP).trim());
 const vivo = () => prova(() => adb('devices').includes('\tdevice') && adb('shell', 'echo', 'vivo').includes('vivo')) === true;
@@ -86,6 +86,18 @@ function blocchi() {
   }
   prova(() => adb('shell', 'rm', '-rf', '/data/anr/*')); prova(() => adb('logcat', '-c')); return true;
 }
+/** La strada della prova che si è bloccata: dalla home allo schieramento (la prima volta giocando, poi «Riprendi»), indietro, di nuovo home. */
+async function giroLungo(p) {
+  if (!await riprendi(p)) for (let i = 0; i < 80; i++) {
+    const s = await p.js(STATO) ?? {}; if (s.n === 'schieramento') break;
+    if (s.n === 'titolo') await p.js(`[...document.querySelectorAll('button')].find((e) => e.textContent.includes('Nuova partita'))?.click()`);
+    else await clic(p, '[data-genere="m"]', '[data-azione="guida-salta"]', '[data-azione="film-avanti"]', '[data-conferma]', '[data-episodio="e01"] .settore-punto', 'button[data-episodio="e01"]', '.scena [data-azione="avvia-episodio"]', '.scena [data-azione="passo"]', '.scena [data-azione="inizia"]', '.scena [data-azione="avanti"]');
+    await attendi(700);
+  }
+  for (let i = 0; i < 40; i++) { const s = await p.js(STATO) ?? {}; if (s.n === 'schieramento' && s.pronta) break; await clic(p, '[data-azione="film-avanti"]', '.scena [data-azione="passo"]', '.scena [data-azione="avanti"]'); await attendi(700); }
+  const s = await p.js(STATO) ?? {}; if (s.n !== 'schieramento') { conta.senzaSchieramento++; console.log(`  fermo a «${s.n}», niente schieramento`); return; }
+  await entrata(p); adb('shell', 'input', 'keyevent', '4'); const h = await finche(p, (x) => x.n === 'titolo', 40); if (h.n !== 'titolo') { conta.senzaSchieramento++; console.log(`  indietro dallo schieramento: «${h.n}»`); } await entrata(p);
+}
 async function apriApp() { const t = Date.now(); avvia(); const p = await collega(); await finche(p, (x) => x.n === 'titolo' && x.pronta); conta.avvii.push(Date.now() - t); await entrata(p); return p; }
 
 prova(() => adb('root')); await attendi(4000); adb('wait-for-device');
@@ -95,9 +107,11 @@ adb('shell', 'wm', 'size', `${w * PUNTI}x${ALTEZZE[w] * PUNTI}`); adb('shell', '
 prova(() => adb('shell', 'rm', '-rf', '/data/anr/*')); prova(() => adb('logcat', '-c'));
 let p = null, uscita = 0;
 for (let k = 1; Date.now() < fine; k++) {
-  const subito = k % 2 === 0; // metà delle volte si riapre subito, come nella prova che si è bloccata; metà si aspettano 8 s in secondo piano
+  const subito = k % 4 !== 0; // si riapre subito, come nella prova che si è bloccata; una volta su quattro si aspettano 8 s
+  if (k % 5 === 0) { p?.chiudi(); p = null; prova(() => adb('shell', 'am', 'force-stop', APP)); } // processo nuovo
   try {
     p ??= await apriApp();
+    await giroLungo(p);
     const prima = pid(), t = Date.now();
     adb('shell', 'input', 'keyevent', '4');
     const uscito = await diventa(() => !davanti(), 30), ms = Date.now() - t;
@@ -116,5 +130,5 @@ for (let k = 1; Date.now() < fine; k++) {
   }
 }
 const ord = (a) => { const o = [...a].sort((x, y) => x - y); return `mediana ${o[o.length >> 1]} ms, massimo ${o.at(-1)} ms`; };
-console.log(`RISULTATO uscite ${conta.uscite}, blocchi ${conta.anr}, app chiusa o interrotta senza blocco ${conta.chiusa}, non uscita ${conta.nonUscita}; uscita ${ord(conta.tempi)}; riapertura ${ord(conta.avvii)}`);
+console.log(`RISULTATO uscite ${conta.uscite}, blocchi ${conta.anr}, app chiusa o interrotta senza blocco ${conta.chiusa}, non uscita ${conta.nonUscita}, giri senza schieramento ${conta.senzaSchieramento}; uscita ${ord(conta.tempi)}; riapertura ${ord(conta.avvii)}`);
 process.exit(uscita);
