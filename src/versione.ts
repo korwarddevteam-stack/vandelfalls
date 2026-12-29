@@ -156,4 +156,9 @@
 //   misura (tutte le 834 chiamate dei 36 episodi, scena ferma dopo 2 secondi): persone dentro un mezzo o un oggetto da 842 a 6, coppie a meno
 //   di mezzo metro da 809 a 175. Regole e testi invariati, SAVE_VERSION 4 invariata.
 //   guardiano: tests/bandiere-po209 (rossi C209B01, C209B02, C210I01, C210D01, C210C01).
-export const GAME_VERSION = '0.87.0';
+// 0.88.0 – la sigla di Vandel Falls suona all'apertura del gioco, mai durante le partite (PO-211, D-347).
+//   causa: richiesta del PO, che ha scelto la 7A fra dieci proposte. Composta da noi, 21 secondi, un file di circa 500 KB dentro il gioco.
+//   Nell'app parte da sola, nel browser al primo tocco; sfuma in 0,6 secondi appena si entra in una serata e si spegne col tasto dei suoni.
+//   misura: in partita la sigla suona 0 volte. Regole, testi e salvataggi invariati, SAVE_VERSION 4 invariata.
+//   guardiano: tests/sigla-po211.test.ts, tools/partita-3d.mjs «sigla» (rossi C211S01, C211S02).
+export const GAME_VERSION = '0.88.0';

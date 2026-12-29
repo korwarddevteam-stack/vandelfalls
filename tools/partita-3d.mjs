@@ -1,7 +1,7 @@
 // Il gioco funziona, giocato dall'inizio alla fine sulla scena 3D (PO-196). misura-3d.mjs guarda come sta ogni schermata; qui si guarda che
 // cosa succede: l'esito sullo schermo è quello del motore, una ricarica non perde niente, chi perde riparte, il salvataggio si porta via e si
 // rimette, e dove il 3D non parte si legge un avviso. Ogni prova ha i suoi interruttori rossi (ROSSI, in fondo).
-// Uso: node tools/partita-3d.mjs [--build dist] [--larghezza 360] [--prove avviso,home,partita,seguito,perso,riaperta,indietro,archivio] [--rossi C321A01,…]
+// Uso: node tools/partita-3d.mjs [--build dist] [--larghezza 360] [--prove avviso,home,partita,seguito,perso,riaperta,indietro,sigla,archivio] [--rossi C321A01,…]
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -280,6 +280,18 @@ const PROVE = {
     await p.close();
   },
 
+  /** PO-211: la sigla parte al primo tocco, resta sulle schermate di apertura, tace entrando in partita e coi suoni spenti non parte. */
+  async sigla({ atteso, apri }) {
+    const g = await apri(), { p } = g, stato = () => p.getAttribute('html', 'data-sigla'), arriva = (s) => p.waitForFunction((x) => document.documentElement.dataset.sigla === x, s, { timeout: 15_000 }).then(() => true, () => false);
+    await g.su('titolo'); atteso('la sigla suona prima di un tocco', (await stato()) === null);
+    await p.locator('[data-azione="altro"]').click(); atteso('al primo tocco la sigla non parte', await arriva('suona'));
+    await g.tocca('[data-azione="crediti"]'); await g.su('crediti'); atteso(`nei crediti la sigla è «${await stato()}»`, (await stato()) === 'suona'); await p.getByRole('button', { name: 'Torna al titolo' }).click(); await g.su('titolo');
+    await p.getByRole('button', { name: 'Nuova partita' }).click(); await g.su('genere'); await g.tocca('[data-genere="m"]'); await g.finoA('film', 'sala');
+    atteso(`in partita la sigla è «${await stato()}»`, (await stato()) === 'finita'); await p.close();
+    const m = await apri("localStorage.setItem('vandelfalls-suoni', 'no');"); await m.su('titolo'); await m.p.locator('[data-azione="altro"]').click(); await m.p.waitForTimeout(1500);
+    atteso('coi suoni spenti la sigla parte', (await m.p.getAttribute('html', 'data-sigla')) === null); await m.p.close();
+  },
+
   /** Esporta, importa, file sbagliati, salvataggi rovinati (S-20, C15-08, C15-09). */
   async archivio({ atteso, apri }) {
     const piano = pianoAttento(), g = await apri(), { p } = g; await g.su('titolo');
@@ -305,12 +317,12 @@ const PROVE = {
 export const ROSSI = {
   C321A01: ['avviso', 'avviso «pezzo»'], C05S09: ['home', 'build non valida'], C321F01: ['seguito', 'senza il suo film'], C05R04: ['partita', 'sul rapporto'], C35B01: ['partita', 'le unità sulla mappa sono'], C05R02: ['partita', 'non chiede conferma'],
   C21R01: ['perso', 'si riparte dall\'ondata'], C205V01: ['riaperta', 'sotto i pulsanti del verbale restano'],
-  C207I01: ['indietro', 'esce dal gioco'], C207I02: ['indietro', 'il tasto indietro non lo chiude'], C207I03: ['indietro', 'non a «sala o citta»'], C34S01: ['archivio', 'copia rovinati'], C34I01: ['archivio', 'file estraneo'],
+  C207I01: ['indietro', 'esce dal gioco'], C207I02: ['indietro', 'il tasto indietro non lo chiude'], C207I03: ['indietro', 'non a «sala o citta»'], C211S01: ['sigla', 'al primo tocco la sigla non parte'], C211S02: ['sigla', 'in partita la sigla è'], C34S01: ['archivio', 'copia rovinati'], C34I01: ['archivio', 'file estraneo'],
 };
 /** I rossi: insieme quelli della stessa prova che non si disturbano (C05R04 e C35B01 cambiano il resto della partita). Restituisce i ciechi. */
 export async function partitaCiechi(build = 'dist', larghezza = 360) {
   const ciechi = [];
-  for (const gruppo of [['C321A01'], ['C05S09'], ['C321F01'], ['C05R02'], ['C05R04'], ['C35B01'], ['C21R01'], ['C205V01'], ['C207I01'], ['C207I02'], ['C207I03'], ['C34S01', 'C34I01']]) {
+  for (const gruppo of [['C321A01'], ['C05S09'], ['C321F01'], ['C05R02'], ['C05R04'], ['C35B01'], ['C21R01'], ['C205V01'], ['C207I01'], ['C207I02'], ['C207I03'], ['C211S01'], ['C211S02'], ['C34S01', 'C34I01']]) {
     const detto = await giraPartita({ build, larghezza, prove: [ROSSI[gruppo[0]][0]], rossi: gruppo });
     for (const r of gruppo) if (!detto.some((x) => x.includes(ROSSI[r][1]))) ciechi.push(`partita-3d/${r} è cieco: ${detto.join(' · ').slice(0, 300) || 'nessun problema visto'}`);
   }

@@ -12,6 +12,8 @@ export const CREDITI: Credito[] = [
   { nome: 'Space Grotesk (@fontsource/space-grotesk)', uso: 'carattere dei titoli', licenza: 'SIL Open Font License 1.1', autori: '© 2020 The Space Grotesk Project Authors', fonte: 'https://github.com/floriankarsten/space-grotesk' },
   { nome: 'Inter (@fontsource/inter)', uso: 'carattere dei testi e dei simboli (Inter 4.1.1 per → ≤ ≥ ▲ ▼ ★ ☆)', licenza: 'SIL Open Font License 1.1', autori: '© 2016 The Inter Project Authors', fonte: 'https://github.com/rsms/inter' },
   { nome: 'Ajv (ajv)', uso: 'controllo dei dati di gioco', licenza: 'MIT', autori: '© 2015-2021 Evgeny Poberezkin', fonte: 'https://github.com/ajv-validator/ajv' },
+  { nome: 'MuseScore General', uso: 'chitarre, basso e bonghi della sigla (la musica è del gioco)', licenza: 'MIT', autori: '© 2018-2021 S. Christian Collins; © 2000-2013 Frank Wen; © 2014-2017 Michael Cowgill', fonte: 'https://packages.ubuntu.com/noble/musescore-general-soundfont-lossless' },
+  { nome: 'Colombo Acoustic Drumkit', uso: 'batteria della sigla', licenza: 'GPL 2 o successiva, con eccezione per le composizioni', autori: '© 2006 Marcos Guglielmetti', fonte: 'https://packages.ubuntu.com/noble/hydrogen-drumkits' },
 ];
 
 /** Pacchetti npm coperti da ogni voce (per il test). */

@@ -48,6 +48,7 @@ import { useIndietroApp } from './indietro.ts';
 import { scenaOndata, type TestataApp } from './app-ondata.tsx';
 import { useMossa } from './mossa-ui.tsx';
 import { TastoSuoni } from './TastoSuoni.tsx';
+import { sigla } from './sigla.ts';
 import { segnaGuida3d, useScena3D } from './scena3d.tsx';
 import { Obiettivi } from './schermate/Obiettivi.tsx';
 import { Serata } from './schermate/Serata.tsx';
@@ -66,6 +67,7 @@ export function App() {
   const [sal, setSal] = useState<Salvataggio | null>(() => carica());
   const [aggiornato] = useState(() => ultimoAvviso()); // dopo carica(): avviso dell'adattamento ai dati nuovi (C-014)
   const [schermata, setSchermata] = useState<Schermata>('titolo');
+  useEffect(() => sigla.schermata(schermata), [schermata]); // PO-211: la sigla resta all'apertura, mai in partita
   const [visti, setVisti] = useState(0);
   const [guidaDaHome, setGuidaDaHome] = useState(false); // PO-173: guida 3D aperta dalla home, si chiude sulla home
   const [bozza, setBozza] = useState<Disposizione>({});

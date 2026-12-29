@@ -1,7 +1,10 @@
 // I suoni del gioco (PO-175): tutti generati sul momento con Web Audio, nessun file e nessuna rete. Partono al primo tocco
 // (i browser lo chiedono), tacciono con la pagina nascosta e si spengono col tasto. Niente dati di gioco: solo resa.
+// PO-211: l'unico pezzo registrato è la sigla dell'apertura (sigla.ts), che passa da qui per il volume e il tasto.
 // PO-197: nessun sottofondo. Folla, cori, città e ronzio della sala sono stati tolti; di continuo c'è solo la pioggia, quando piove.
+import { Capacitor } from '@capacitor/core';
 import { creaCaso } from '../logica/caso.ts';
+import { sigla } from './sigla.ts';
 
 export type Effetto = 'tocco' | 'conferma' | 'posa' | 'radio' | 'urgente' | 'fischio' | 'bene' | 'male' | 'volo';
 
@@ -59,7 +62,7 @@ function sveglia() {
   try {
     if (!ctx) { ctx = new AudioContext(); uscita = volume(ctx, 0); const freno = ctx.createDynamicsCompressor(); freno.threshold.value = -9; freno.ratio.value = 6; uscita.connect(freno).connect(ctx.destination); pioggia = avviaPioggia(ctx, uscita); }
     if (ctx.state !== 'running') void ctx.resume();
-    regola();
+    regola(); void sigla.parti(ctx, uscita!);
   } catch { ctx = null; } // senza audio il gioco resta uguale
 }
 
@@ -69,9 +72,10 @@ export function piove(q: number) { quanta = q; regola(); }
 export const suoniAccesi = () => acceso;
 export function accendiSuoni(si: boolean) { acceso = si; try { localStorage.setItem(CHIAVE, si ? 'si' : 'no'); } catch { /* vale per questa volta */ } if (si) sveglia(); else regola(); }
 
-/** Una volta all'avvio: il primo tocco sveglia l'audio, ogni pulsante ha il suo suono. */
+/** Una volta all'avvio: il primo tocco sveglia l'audio (nell'app non serve), ogni pulsante ha il suo suono. */
 export function preparaSuoni() {
+  const app = Capacitor.isNativePlatform(); if (acceso) sigla.prepara(); if (app) sveglia();
   addEventListener('pointerdown', sveglia, { capture: true }); addEventListener('keydown', sveglia, { capture: true });
   addEventListener('click', (e) => { const b = (e.target as Element | null)?.closest?.('button, .cartello-nome'); if (!b || (b as HTMLButtonElement).disabled) return; suona(b.matches('.settore-punto, .cartello-nome') ? 'posa' : b.matches('.pulsante:not(.secondario):not(.piccolo), .opzione') ? 'conferma' : 'tocco'); }, { capture: true });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) void ctx?.suspend(); else if (ctx) sveglia(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) void ctx?.suspend(); else if (ctx || app) sveglia(); });
 }
