@@ -1,5 +1,5 @@
 // 3D (PO-171, PO-191): i mezzi in scena, inventati (nessuna livrea reale, REGOLE_PLAY §3). Tre forme dalla stessa chiamata:
-// berlina (basse), furgone o camion (col muso), pullman e tram (coi finestrini). Ruote tonde, vetri, fari e paraurti.
+// berlina (basse), furgone o camion (col muso), pullman e autobus (coi finestrini). Ruote tonde, vetri, fari e paraurti.
 import { BufferAttribute, BufferGeometry, CylinderGeometry, Matrix4, type Color, type Group } from 'three';
 import { CUBO } from './forme.ts';
 import { col, Costruttore, posa } from './materiali.ts';

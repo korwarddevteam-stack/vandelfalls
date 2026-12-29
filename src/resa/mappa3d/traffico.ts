@@ -1,4 +1,4 @@
-// Il traffico (PO-178, pacchetto B): auto e un tram sulla strada che passa davanti allo stadio, solo quando lì non succede niente:
+// Il traffico (PO-178, pacchetto B): auto e un autobus sulla strada che passa davanti allo stadio, solo quando lì non succede niente:
 // niente cortei, niente fatti, niente unità schierate. Solo resa.
 import { AdditiveBlending, CatmullRomCurve3, Group, InstancedMesh, Mesh, MeshBasicMaterial, PlaneGeometry, type Color, type Material } from 'three';
 import { macchia } from './arredo3d.ts';
