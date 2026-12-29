@@ -1,0 +1,59 @@
+# SOLO VERIFICA (PO-207), da non unire su main: ripete l'uscita col tasto indietro con gli APK già costruiti dalla CI (tools/prova-uscita.mjs).
+name: prova-uscita
+on:
+  push:
+    branches: ['claude/project-thread-m5taqo']
+    paths: ['.github/workflows/prova-uscita.yml', 'tools/prova-uscita.mjs']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  uscita:
+    name: uscita ${{ matrix.versione }} (${{ matrix.copia }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        versione: ['0.86.3', '0.87.0', '0.88.0']
+        copia: [1, 2]
+        include:
+          - { versione: '0.86.3', giro: 52336905439 }
+          - { versione: '0.87.0', giro: 52481391490 }
+          - { versione: '0.88.0', giro: 52487200061 }
+    env:
+      IMMAGINE: system-images;android-36;google_apis;x86_64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: valmora-debug-apk
+          path: out
+          run-id: ${{ matrix.giro }}
+          github-token: ${{ github.token }}
+      - name: emulatore Android 16
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          STRUMENTI="$ANDROID_HOME/cmdline-tools/latest/bin"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          yes | "$STRUMENTI/sdkmanager" --licenses > /dev/null || true
+          "$STRUMENTI/sdkmanager" --install emulator platform-tools "$IMMAGINE" > /dev/null
+          echo no | "$STRUMENTI/avdmanager" create avd -n prova -k "$IMMAGINE" -d pixel_6
+      - name: ripete l'uscita
+        run: |
+          export ANDROID_AVD_HOME="$HOME/.android/avd" ADB="$ANDROID_HOME/platform-tools/adb"
+          mkdir -p out/app; FINE=$(( $(date +%s) + 40 * 60 ))
+          while [ $(( FINE - $(date +%s) )) -gt 300 ]; do
+            pkill -f qemu-system || true; sleep 3; "$ADB" start-server
+            nohup "$ANDROID_HOME/emulator/emulator" -avd prova -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader_indirect -memory 4096 -cores 4 > out/app/emulatore.log 2>&1 &
+            esito=3
+            if timeout 420 "$ADB" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'; then
+              esito=0; node tools/prova-uscita.mjs out/app-debug.apk --foto out/app --minuti $(( (FINE - $(date +%s)) / 60 )) || esito=$?
+            fi
+            if [ "$esito" != 3 ]; then exit "$esito"; fi
+            echo "emulatore da riavviare"
+          done
