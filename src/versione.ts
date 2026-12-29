@@ -161,4 +161,10 @@
 //   Nell'app parte da sola, nel browser al primo tocco; sfuma in 0,6 secondi appena si entra in una serata e si spegne col tasto dei suoni.
 //   misura: in partita la sigla suona 0 volte. Regole, testi e salvataggi invariati, SAVE_VERSION 4 invariata.
 //   guardiano: tests/sigla-po211.test.ts, tools/partita-3d.mjs «sigla» (rossi C211S01, C211S02).
-export const GAME_VERSION = '0.88.0';
+// 0.88.1 – su un telefono lento il tasto indietro risponde subito, e i testi chiamano autobus il mezzo che si vede (PO-212, PO-213, D-349).
+//   causa: il gioco mandava disegni 3D anche a una scheda grafica rimasta indietro; Android aspetta la stessa scheda, e oltre 5 secondi chiude
+//   l'app (15 volte su 283 giri nel telefono simulato, già nella 0.86.3). I testi dicevano «tram», in scena c'è un autobus.
+//   misura (telefono simulato, bracci alternati): uscita da 2729 a 157 ms di mediana, massimo da 6477 a 3151; oltre 4 secondi 13 su 84 e 0 su 80.
+//   Regole e salvataggi invariati, SAVE_VERSION 4 invariata.
+//   guardiano: tests/coda-grafica-po212.test.ts (rosso C212G01), tests/autobus-po213.test.ts.
+export const GAME_VERSION = '0.88.1';

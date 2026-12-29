@@ -66,6 +66,7 @@ Stati dei lotti: PROPOSTO / IN CORSO / CHIUSO.
 - Criterio d'uscita: controllo copyright a 0; build offline verificata; 0 errori di console nelle schermate principali; AAB caricato dal PO nel test chiuso; requisiti Play letti e datati in docs/RILASCIO.md.
 
 ---
+- Uscita pronta anche su un telefono lento, «autobus» al posto di «tram» (PO-212, PO-213): nella 0.88.1, sul ramo, in attesa del via del PO sull'anteprima.
 - Sigla all'apertura del gioco (PO-211): nella 0.88.0 del 29/12/2026, sul sito; l'app sul Play Store non cambia.
 - Bandiere in mano, gente che gira attorno alle cose, scena curata da vicino (PO-209, PO-210): nella 0.87.0 del 29/12/2026, sul sito; l'app sul Play Store non cambia.
 - Tasto indietro del telefono nell'app Android (PO-207): nella 0.86.3 del 28/12/2026, sul sito e nel test interno del Play Store.
