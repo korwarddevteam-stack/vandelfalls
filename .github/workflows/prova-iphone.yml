@@ -7,40 +7,28 @@ on:
 permissions:
   contents: read
 jobs:
-  costruisci:
-    runs-on: macos-26
-    timeout-minutes: 40
+  # Ogni lavoro fa tutto da solo (costruisce e gioca): il 30/12 i Mac arm64 di GitHub erano esauriti e un lavoro solo in coda bloccava tutti
+  iphone:
+    name: iphone (${{ matrix.telefono }}, iOS ${{ matrix.ios }}, ${{ matrix.mac }})
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mac: macos-15, telefono: 'iPhone SE (3rd generation)', ios: '18' }
+          - { mac: macos-26, telefono: 'iPhone 17', ios: '26' }
+          - { mac: macos-26, telefono: 'iPhone 17 Pro Max', ios: '26' }
+          - { mac: macos-15-intel, telefono: 'iPhone SE (3rd generation)', ios: '18' }
+          - { mac: macos-26-intel, telefono: 'iPhone 17', ios: '26' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: bash coordination/iphone/costruisci.sh
-      - uses: actions/upload-artifact@v4
-        with: { name: app-iphone, path: out/app.tar }
-  iphone:
-    name: iphone (${{ matrix.nome }})
-    needs: costruisci
-    runs-on: ${{ matrix.mac }}
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { nome: 'app SE iOS 18', prova: app, mac: macos-15, telefono: 'iPhone SE (3rd generation)', ios: '18' }
-          - { nome: 'app 17 iOS 26', prova: app, mac: macos-26, telefono: 'iPhone 17', ios: '26' }
-          - { nome: 'app 17 Pro Max iOS 26', prova: app, mac: macos-26, telefono: 'iPhone 17 Pro Max', ios: '26' }
-          - { nome: 'Safari SE iOS 18', prova: Safari, mac: macos-15, telefono: 'iPhone SE (3rd generation)', ios: '18' }
-          - { nome: 'Safari 17 iOS 26', prova: Safari, mac: macos-26, telefono: 'iPhone 17', ios: '26' }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 24 }
-      - uses: actions/download-artifact@v4
-        with: { name: app-iphone, path: out }
       - run: bash coordination/iphone/gioca.sh
         env:
-          PROVA: ${{ matrix.prova }}
           TELEFONO: ${{ matrix.telefono }}
           IOS: ${{ matrix.ios }}
       - if: always()
