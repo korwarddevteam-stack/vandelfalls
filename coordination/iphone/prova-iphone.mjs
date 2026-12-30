@@ -2,18 +2,23 @@
 // Guida Appium. Non misura fluidità, calore né suono: quelli si giudicano solo su un iPhone vero.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
+import { request } from 'node:http';
 import { resolve } from 'node:path';
 import { atteso, attendi, conTesto, errori, finche, giocaFinoA, guarda, misure, nota, problemi, pronta, SPIA, stato } from './gioco.mjs';
 
 const { UDID, TELEFONO } = process.env, APP = 'com.korward.vandelfalls', SITO = 'https://vandelfalls.pages.dev/';
 const corto = TELEFONO.includes('SE') ? 'se' : TELEFONO.includes('Max') ? '17max' : '17', MARGINI = corto === 'se' ? [20, 0] : [62, 34]; // orologio in alto, linea in basso (punti)
 mkdirSync('out/foto', { recursive: true });
+// node:http e non fetch: fetch lascia cadere dopo 5 minuti senza risposta, e la prima apertura sul Mac in cloud può durare di più
 async function http(metodo, via, corpo) {
-  const r = await fetch(`http://127.0.0.1:4723${via}`, { method: metodo, headers: { 'content-type': 'application/json' }, body: corpo && JSON.stringify(corpo), signal: AbortSignal.timeout(900_000) }), { value } = await r.json();
-  if (value?.error) throw new Error(`${value.error}: ${String(value.message).slice(0, 400)}`); return value;
+  const testo = await new Promise((ok, no) => {
+    const r = request({ host: '127.0.0.1', port: 4723, path: via, method: metodo, headers: { 'content-type': 'application/json' } }, (x) => { let b = ''; x.setEncoding('utf8'); x.on('data', (d) => { b += d; }); x.on('end', () => ok(b)); });
+    r.setTimeout(1_200_000, () => r.destroy(new Error('Appium non risponde da 20 minuti'))); r.on('error', no); r.end(corpo ? JSON.stringify(corpo) : undefined);
+  });
+  const { value } = JSON.parse(testo); if (value?.error) throw new Error(`${value.error}: ${String(value.message).slice(0, 400)}`); return value;
 }
 async function sessione(nome, extra) {
-  const { sessionId } = await http('POST', '/session', { capabilities: { alwaysMatch: { platformName: 'iOS', 'appium:automationName': 'XCUITest', 'appium:udid': UDID, 'appium:deviceName': TELEFONO, 'appium:newCommandTimeout': 900, 'appium:wdaLaunchTimeout': 600_000, 'appium:wdaConnectionTimeout': 600_000, 'appium:webviewConnectTimeout': 60_000, 'appium:simulatorStartupTimeout': 300_000, ...extra } } });
+  const { sessionId } = await http('POST', '/session', { capabilities: { alwaysMatch: { platformName: 'iOS', 'appium:automationName': 'XCUITest', 'appium:udid': UDID, 'appium:deviceName': TELEFONO, 'appium:newCommandTimeout': 900, 'appium:wdaLaunchTimeout': 600_000, 'appium:wdaConnectionTimeout': 600_000, 'appium:webviewConnectTimeout': 60_000, 'appium:simulatorStartupTimeout': 300_000, ...(process.env.WDA ? { 'appium:usePreinstalledWDA': true, 'appium:prebuiltWDAPath': process.env.WDA } : {}), ...extra } } });
   const s = (m, v, c) => http(m, `/session/${sessionId}${v}`, c);
   const t = {
     nome, conta: 1, margini: MARGINI,
