@@ -1,0 +1,47 @@
+# Prova su richiesta del PO («fai un test con simulatore IPhone», 30/12/2026): il gioco in un'app iOS di prova e in Safari, sul simulatore di Xcode.
+# Vive solo su questo ramo. Nessuna firma, nessun segreto, niente App Store: il progetto iOS si crea sul runner e non si salva nel repository.
+name: prova-iphone
+on:
+  push:
+    branches: ['claude/project-thread-9aa7xs']
+permissions:
+  contents: read
+jobs:
+  costruisci:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: bash coordination/iphone/costruisci.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: app-iphone, path: out/app.tar }
+  iphone:
+    name: iphone (${{ matrix.nome }})
+    needs: costruisci
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nome: 'app SE iOS 18', prova: app, mac: macos-15, telefono: 'iPhone SE (3rd generation)', ios: '18' }
+          - { nome: 'app 17 iOS 26', prova: app, mac: macos-26, telefono: 'iPhone 17', ios: '26' }
+          - { nome: 'app 17 Pro Max iOS 26', prova: app, mac: macos-26, telefono: 'iPhone 17 Pro Max', ios: '26' }
+          - { nome: 'Safari SE iOS 18', prova: Safari, mac: macos-15, telefono: 'iPhone SE (3rd generation)', ios: '18' }
+          - { nome: 'Safari 17 iOS 26', prova: Safari, mac: macos-26, telefono: 'iPhone 17', ios: '26' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@v4
+        with: { name: app-iphone, path: out }
+      - run: bash coordination/iphone/gioca.sh
+        env:
+          PROVA: ${{ matrix.prova }}
+          TELEFONO: ${{ matrix.telefono }}
+          IOS: ${{ matrix.ios }}
+      - if: always()
+        run: bash coordination/iphone/foto-nel-registro.sh
