@@ -30,7 +30,7 @@ async function tocca([x, y]) {
     r.setTimeout(900_000, () => r.destroy(new Error('Appium non risponde'))); r.on('error', no); r.end(corpo && JSON.stringify(corpo));
   });
   const { sessionId } = await http('POST', '/session', { capabilities: { alwaysMatch: { platformName: 'iOS', 'appium:automationName': 'XCUITest', 'appium:udid': UDID, 'appium:deviceName': TELEFONO, 'appium:noReset': true, 'appium:wdaLaunchTimeout': 600_000, 'appium:wdaConnectionTimeout': 600_000, ...(WDA ? { 'appium:usePreinstalledWDA': true, 'appium:prebuiltWDAPath': WDA } : {}) } } });
-  try { await http('POST', `/session/${sessionId}/execute/sync`, { script: 'mobile: tap', args: [{ x, y }] }); } finally { await http('DELETE', `/session/${sessionId}`).catch(() => {}); }
+  try { await http('POST', `/session/${sessionId}/execute/sync`, { script: 'mobile: tap', args: [{ x, y }] }); } finally { setTimeout(() => http('DELETE', `/session/${sessionId}`).catch(() => {}), 60_000).unref(); } // chiudere la sessione chiude anche l'app: prima la pagina deve rispondere
 }
 const guidato = telefono ?? await finto(), SITO = resolve('out-sito'), TIPI = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const COMANDI = {

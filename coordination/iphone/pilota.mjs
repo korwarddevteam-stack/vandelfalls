@@ -12,10 +12,10 @@ const FASI = [
   async function apertura() {
     nota(`motore ${navigator.userAgent}`); let s = await finche(t, (x) => (x.n === 'titolo' && x.pronta) || x.avviso, 90);
     atteso(`${voce}: si apre in 3D (${s.n}, ${s.largo}×${s.alto}${s.avviso ? `, avviso ${s.avviso}` : ''})`, s.n === 'titolo' && s.pronta && s.tre);
-    await guarda(t, `${t.nome}-0-home`); await clic('Nuova partita'); await giocaFinoA(t, 'schieramento');
+    await guarda(t, `${t.nome}-0-home`); await attendi(15_000); await t.scatta(`${t.nome}-0-home-dopo`); await clic('Nuova partita'); await giocaFinoA(t, 'schieramento');
     if (dove === 'app') {
       await chiedi('sfondo'); await attendi(2000); s = await pronta(t, 30);
-      atteso(`app: messa da parte 8 secondi e ripresa, si è ancora a «${s.n}», 3D pronto`, s.n === 'schieramento' && s.pronta); await t.scatta(`${t.nome}-${t.conta++}-tornata-davanti`);
+      atteso(`app: messa da parte 8 secondi e ripresa, si è ancora a «${s.n}», 3D pronto`, s.n === 'schieramento' && s.pronta); await t.scatta(`${t.nome}-${t.conta++}-tornata-davanti`); await attendi(10_000); await t.scatta(`${t.nome}-${t.conta++}-tornata-davanti-dopo`);
     }
     await errori(t, `${voce}, prima parte`); await passa(1);
   },
