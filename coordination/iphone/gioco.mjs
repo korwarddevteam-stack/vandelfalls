@@ -1,8 +1,11 @@
 // Gioca il primo episodio dentro la pagina, qualunque sia il telefono: `t` è chi guida ({ js, scatta }).
 export const attendi = (ms) => new Promise((ok) => setTimeout(ok, ms));
+/** Dove finiscono le righe del resoconto. */
+export const dico = (riga) => (globalThis.__dico ?? console.log)(riga);
+const PAZIENZA = 4; // sul Mac in cloud il 3D lo disegna il processore: si aspetta di più, non si misura il tempo
 export const problemi = [], misure = [];
-export const atteso = (cosa, ok) => { console.log(`${ok ? '✔' : '✘'} ${cosa}`); if (!ok) problemi.push(cosa); return ok; };
-export const nota = (cosa) => { console.log(`  · ${cosa}`); misure.push(cosa); };
+export const atteso = (cosa, ok) => { dico(`${ok ? '✔' : '✘'} ${cosa}`); if (!ok) problemi.push(cosa); return ok; };
+export const nota = (cosa) => { dico(`  · ${cosa}`); misure.push(cosa); };
 
 export const SPIA = `(() => { if (window.__spia) return 1; const s = window.__spia = { errori: [], persi: 0, tocchi: [] };
   addEventListener('error', (e) => s.errori.push(String(e.message))); addEventListener('unhandledrejection', (e) => s.errori.push('promessa: ' + String(e.reason && e.reason.message || e.reason)));
@@ -18,11 +21,11 @@ export const conTesto = (testo) => `[...document.querySelectorAll('button')].fin
 const AVANTI = ['[data-genere="m"]', '[data-azione="guida-salta"]', '[data-azione="film-avanti"]', '[data-conferma]', '[data-episodio="e01"] .settore-punto', 'button[data-episodio="e01"]', ...['avvia-episodio', 'passo', 'inizia', 'rapporto', 'avanti', 'continua'].map((x) => `.scena [data-azione="${x}"]`), '.scena button.pulsante'];
 
 export const stato = async (t) => await t.js(STATO) ?? {};
-export async function finche(t, prova, secondi = 60) { let s = {}; for (let k = 0; k < secondi * 2; k++) { s = await stato(t); if (prova(s)) return s; await attendi(500); } return s; }
+export async function finche(t, prova, secondi = 60) { let s = {}; for (let k = 0; k < secondi * 2 * PAZIENZA; k++) { s = await stato(t); if (prova(s)) return s; await attendi(500); } return s; }
 export const pronta = (t, secondi = 60) => finche(t, (s) => s.pronta && s.ferma, secondi);
 
 export async function guarda(t, nome, foto = true) {
-  const s = await pronta(t, 40); await attendi(2500); if (foto) await t.scatta(nome);
+  const s = await pronta(t, 40); await attendi(1500); if (foto) await t.scatta(nome);
   if (s.scorre > 0) atteso(`${nome}: la pagina scorre di lato di ${s.scorre} px`, false);
   if (s.giu > 0) nota(`${nome}: la pagina è più alta dello schermo di ${s.giu} px`);
   for (const x of await t.js(FUORI(...t.margini)) ?? []) nota(`${nome}: ${x}`);
@@ -34,7 +37,7 @@ export async function giocaFinoA(t, fine, passi = 400) {
   for (let i = 0; i < passi; i++) {
     const s = await finche(t, (x) => x.n && x.ferma, 60);
     if (s.avviso) throw new Error(`avviso «${s.avviso}»`);
-    if (s.n !== qui) { qui = s.n; volte = 0; console.log(`  → ${s.n}${s.ondata ? ` (ondata ${s.ondata})` : ''}`); }
+    if (s.n !== qui) { qui = s.n; volte = 0; dico(`  → ${s.n}${s.ondata ? ` (ondata ${s.ondata})` : ''}`); }
     if (!viste.has(s.n)) { viste.add(s.n); await guarda(t, `${t.nome}-${t.conta++}-${s.n}`); }
     if (s.n === fine) return viste;
     if (++volte > 60) throw new Error(`fermo sulla schermata «${s.n}»`);
@@ -52,7 +55,7 @@ async function schiera(t) {
     await t.js(CLIC([`[data-settore="${p}"] .settore-punto`])); await attendi(500);
     if (await t.js(CLIC([`[data-posto="${p}"] [data-metti]`]))) { messe++; await attendi(250); if (messe === 2 && !t.scheda) { t.scheda = true; await guarda(t, `${t.nome}-${t.conta++}-manda-unita`); } }
   }
-  console.log(`  unità mandate: ${messe} su ${posti.length} posti`);
+  dico(`  unità mandate: ${messe} su ${posti.length} posti`);
   await t.js(CLIC(['[data-azione="conferma"]'])); await attendi(600); await t.js(CLIC(['[data-azione="conferma-davvero"]']));
   await finche(t, (s) => s.n !== 'schieramento', 30);
 }

@@ -11,13 +11,15 @@ jobs:
   iphone:
     name: iphone (${{ matrix.telefono }}, iOS ${{ matrix.ios }}, ${{ matrix.mac }})
     runs-on: ${{ matrix.mac }}
-    timeout-minutes: 90
+    timeout-minutes: 170
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { mac: macos-15-intel, telefono: 'iPhone SE (3rd generation)', ios: '18' }
+          - { mac: macos-26, telefono: 'iPhone 17', ios: '26' }
+          - { mac: macos-15, telefono: 'iPhone SE (3rd generation)', ios: '18' }
           - { mac: macos-26-intel, telefono: 'iPhone 17', ios: '26' }
+          - { mac: macos-15-intel, telefono: 'iPhone SE (3rd generation)', ios: '18' }
           - { mac: macos-26-intel, telefono: 'iPhone 17 Pro Max', ios: '26' }
     steps:
       - uses: actions/checkout@v4
@@ -25,7 +27,8 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: bash coordination/iphone/costruisci.sh
-      - run: bash coordination/iphone/gioca.sh
+      - timeout-minutes: 140
+        run: bash coordination/iphone/gioca.sh
         env:
           TELEFONO: ${{ matrix.telefono }}
           IOS: ${{ matrix.ios }}
