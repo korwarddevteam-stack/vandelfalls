@@ -167,4 +167,11 @@
 //   misura (telefono simulato, bracci alternati): uscita da 2729 a 157 ms di mediana, massimo da 6477 a 3151; oltre 4 secondi 13 su 84 e 0 su 80.
 //   Regole e salvataggi invariati, SAVE_VERSION 4 invariata.
 //   guardiano: tests/coda-grafica-po212.test.ts (rosso C212G01), tests/autobus-po213.test.ts.
-export const GAME_VERSION = '0.88.1';
+// 0.88.2 – quattro difetti visti sugli iPhone simulati (PO-214, PO-215, D-351).
+//   causa: (1) nell'app la pagina arriva fin sotto l'orologio e il gioco non lasciava spazio; (2) in Safari su iPhone SE la pagina è alta 547 px e i
+//   cartelli dei posti, larghi e con le unità, non ci stanno; (3) persa la scheda grafica il gioco disegnava ancora (errore) e aspettava segni che non
+//   arrivano più, e con «riduci movimento» la scena restava vuota; (4) un ritratto andato in errore restava nella scena sotto quelli dopo.
+//   misura (browser, correzione spenta e accesa): barra a 8 px dall'alto con 62 occupati, ora sotto i 62; nomi coperti 2 coppie a 375×547 e
+//   360×560, ora nessuna; scena tornata con 1 colore su 107, ora intera; ritratti sbagliati 3 su 3, ora nessuno. Android e browser: margini a zero.
+//   guardiano: tools/partita-iphone.mjs «bordi», «corto», «scheda», «ritratti» (rossi C215T01, C215N01, C215G01, C215R01).
+export const GAME_VERSION = '0.88.2';

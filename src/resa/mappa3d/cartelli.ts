@@ -34,3 +34,10 @@ export function disponiCartelli(xs: Cartello[], area: Area, w: number, h: number
   }
   return Object.fromEntries(box.map((b) => [b.id, { left: Math.round(b.l), top: Math.round(b.t) }]));
 }
+
+/** PO-215: qualche nome è coperto da un altro cartello (nome più la prima unità sotto)? `nomi`: quanto è largo ogni nome, centrato nel suo cartello. */
+export function nomiCoperti(posti: Record<string, { left: number; top: number }>, nomi: Record<string, number>, m: { largo: number; aria: number; nome: number; unita: number }): boolean {
+  const box = Object.entries(posti).map(([id, q]) => ({ l: q.left + (m.largo - (nomi[id] ?? m.largo)) / 2, w: nomi[id] ?? m.largo, c: q.left + m.largo / 2, t: q.top + m.aria }));
+  const copre = (a: { l: number; w: number; t: number; h: number }, b: (typeof box)[number]) => a.l < b.l + b.w - 1 && b.l < a.l + a.w - 1 && a.t < b.t + m.nome - 1 && b.t < a.t + a.h - 1;
+  return box.some((a, i) => box.some((b, j) => i !== j && (copre({ ...a, h: m.nome }, b) || copre({ l: a.c - m.unita / 2, w: m.unita, t: a.t + m.nome, h: m.unita }, b))));
+}

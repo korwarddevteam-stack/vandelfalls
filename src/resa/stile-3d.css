@@ -1,5 +1,5 @@
 /* Scena 3D (PO-171, D-287): a tutto schermo, testata sopra, comandi in una scheda in basso. */
-main.tre { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; max-width: var(--larghezza-max); margin: 0 auto; overflow: hidden; background: var(--tre-inchiostro); }
+main.tre { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; max-width: var(--larghezza-max); margin: 0 auto; padding: var(--sicuro-su) var(--sicuro-dx) 0 var(--sicuro-sx); overflow: hidden; background: var(--tre-inchiostro); }
 main.tre:not(#_) > .testata { position: relative; z-index: 3; margin: var(--spazio-2) var(--spazio-3) 0; }
 main.tre > .testata .testata-n { font-size: var(--testo-titolo); padding: var(--spazio-1) var(--spazio-3); }
 main.tre > .testata h1 { font-size: var(--testo-base); }
@@ -10,6 +10,8 @@ main.tre > .versione-angolo { display: none; }
 /* I comandi galleggiano sopra la scena (D-295): niente foglio giallo, un velo scuro che sale dal basso e pezzi in rilievo (stile-3d-pezzi.css).
    Il velo non è mai del tutto opaco: con un fondo opaco Chromium salta un pezzo di scena alto come la scheda (misurato il 22/12) */
 main.tre > .scena { position: relative; z-index: 3; margin-top: auto; max-height: var(--scheda-max); overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--tre-inchiostro) transparent; overscroll-behavior: contain; padding: var(--spazio-3) var(--spazio-4) var(--spazio-3); background: var(--tre-velo); }
+/* PO-215: il bordo in basso è trasparente e sta fuori dallo scorrimento: il velo arriva in fondo, i pulsanti fissi si fermano sopra la linea */
+:root[data-bordi] main.tre > .scena { border: 0 solid transparent; border-bottom-width: var(--sicuro-giu); background-origin: border-box; }
 /* PO-176: la scheda sale quanto serve prima di scorrere: dove si legge soltanto (verbale, voto, rapporto) la scena può restare più piccola */
 main.tre:is([data-schermata="verbale"], [data-schermata="tono"], [data-schermata="rapporto"], [data-schermata="fischio"]) { --scheda-max: var(--scheda-max-lettura); }
 main.tre.giu > .scena { visibility: hidden; pointer-events: none; position: absolute; }
@@ -88,12 +90,12 @@ main.tre[data-schermata="rapporto"] .elenco-settori li { padding-block: var(--sp
 .solo-lettore { position: absolute; width: var(--spazio-px); height: var(--spazio-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Il film */
-main.tre.in-film::before, main.tre.in-film::after { content: ''; position: absolute; left: 0; right: 0; height: var(--film-fascia); background: var(--nero); z-index: 2; pointer-events: none; }
+main.tre.in-film::before, main.tre.in-film::after { content: ''; position: absolute; left: 0; right: 0; height: calc(var(--film-fascia) + var(--sicuro-su) / 2); background: var(--nero); z-index: 2; pointer-events: none; }
 main.tre.in-film::before { top: 0; }
 main.tre.in-film::after { bottom: 0; }
 main.tre.in-film > .scena { position: absolute; inset: 0; max-height: none; margin: 0; padding: 0; background: none; border: 0; }
 .film-quadro { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--spazio-3); padding: var(--spazio-4) var(--spazio-4) var(--spazio-4); }
-.film-salta { position: absolute; right: var(--spazio-3); top: var(--spazio-3); }
+.film-salta { position: absolute; right: var(--spazio-3); top: calc(var(--spazio-3) + var(--sicuro-su)); }
 .film-didascalia { align-self: flex-start; max-width: 100%; padding: var(--spazio-3) var(--spazio-4); background: var(--bianco); border: var(--bordo) solid var(--nero); box-shadow: var(--ombra-2); animation: didascalia 0.35s 0.25s both; }
 .film-didascalia h2 { width: fit-content; margin: 0 0 var(--spazio-2); padding: var(--spazio-1) var(--spazio-3); background: var(--nero); color: var(--giallo); font-size: var(--testo-titolo); line-height: 1.05; transform: skew(var(--inclinazione)); }
 .film-didascalia p { margin: 0; font: 600 var(--film-testo) / 1.35 var(--font); }

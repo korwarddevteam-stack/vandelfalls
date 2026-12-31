@@ -1,6 +1,7 @@
 // Scena 3D (PO-171, D-287): il motore della scena. Costruisce tutto una volta, poi muove solo gente, bandiere, fumo e camera.
 // Prestazioni (D-006): un'ombra sola ridisegnata quando cambia qualcosa, risoluzione che scende da sola se il telefono non tiene
 // il passo, 30 fotogrammi al secondo a camera ferma, niente disegno con la pagina nascosta.
+import { spento } from '../../interruttori.ts';
 import {
   AdditiveBlending, BackSide, CircleGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide, Fog, HemisphereLight, Mesh, MeshBasicMaterial, PerspectiveCamera, PointLight,
   RingGeometry, Scene, ShaderMaterial, SphereGeometry, Vector3, WebGLRenderer,
@@ -56,6 +57,7 @@ export class Mondo {
     this.#pianta = pianta; this.#fermo = fermo;
     this.#r = new WebGLRenderer({ canvas: tela, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: fermo }); // immagine ferma (riduci movimento): il disegno resta finché non cambia
     this.#coda = new CodaGrafica(this.#r.getContext() as WebGL2RenderingContext);
+    tela.addEventListener('webglcontextrestored', () => { if (spento('C215G01')) return; this.#coda.svuota(); this.#r.shadowMap.needsUpdate = true; if (this.#fermo) this.disegna(); }); // PO-215: three ha già rifatto le sue cose, qui si riparte subito, ombre comprese
     this.#r.debug.checkShaderErrors = navigator.webdriver; // il controllo ferma tutto a ogni effetto: serve solo alle prove automatiche
     this.#r.shadowMap.enabled = true; this.#r.shadowMap.autoUpdate = false;
     this.#qualita = leggero ? 1 : Math.min(2, window.devicePixelRatio || 1);
@@ -225,9 +227,11 @@ export class Mondo {
     for (const [id, { anello }] of Object.entries(this.#segni)) anello.scale.setScalar(s.accesi.includes(id) && vivo ? (s.scelto === id ? 1.15 : 1) + 0.16 * (0.5 + 0.5 * Math.sin(this.#t * 4)) : s.scelto === id ? 1.2 : 1);
     this.#tattica(s, dt, vivo && !this.#fermo);
   }
-  disegna() { this.#r.render(this.#scena, this.#cam); this.#coda.segna(performance.now()); }
+  /** PO-215: il telefono si è ripreso la scheda grafica (l'avviso arriva dopo): finché non torna non si disegna, o il motore va in errore. Rosso C215G01 */
+  get #persa() { return !spento('C215G01') && this.#r.getContext().isContextLost(); }
+  disegna() { if (this.#persa) return; this.#r.render(this.#scena, this.#cam); this.#coda.segna(performance.now()); }
   /** La scheda grafica ha finito quello che aveva da disegnare? (PO-212) */
-  get puoDisegnare() { return this.#coda.libera(performance.now()); }
+  get puoDisegnare() { return !this.#persa && this.#coda.libera(performance.now()); }
   /** Il telefono non tiene il passo: un quarto di risoluzione in meno, fino a 1. Restituisce la qualità in uso. */
   tempo(ms: number): number {
     this.#lenti = ms > 40 ? this.#lenti + 1 : Math.max(0, this.#lenti - 0.5);

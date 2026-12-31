@@ -56,6 +56,9 @@ main.tre .manda-carta:is(:only-child, :has(~ :nth-child(4)), :nth-child(4)) .fig
 @media (max-aspect-ratio: 5 / 4) { .palco.tattica { --comandi-largo: var(--tocco-min); } .palco.tattica .palco-comandi .testo { display: none; } .palco.tattica:not([data-larghi]) { --cartello-largo: var(--cartello-largo-grande); } } /* «Scena» a sola icona: due cartelli stanno ai lati a 360 px */
 .palco.tattica[data-stretto] { --cartello-nome: var(--cartello-nome-stretto); --cartello-aria: var(--spazio-1); }
 @media (min-aspect-ratio: 5 / 9) and (max-aspect-ratio: 5 / 4) { .palco.tattica:not(#_):not([data-larghi]) { --cartello-largo: var(--cartello-largo-corto); } .palco.tattica:not([data-larghi]) .cartello-luogo { display: none; } .palco.tattica:not([data-larghi]) .cartello-nome { padding-left: var(--spazio-1); } } /* telefoni corti: due cartelli per riga, senza l'icona */
+/* PO-215: nemmeno così i cartelli ci stanno (Safari su un telefono piccolo): resta solo il nome, le unità messe si leggono nella scheda. Rosso C215N01 */
+.palco.tattica[data-solo-nomi] { --cartello-alto: var(--tocco-min); }
+.palco.tattica[data-solo-nomi] :is(.cartello-unita, .palco-comandi) { display: none; }
 .palco.tattica .cartello-nome::before { top: calc(-1 * (var(--cartello-aria) + var(--tre-tratto))); bottom: calc(var(--cartello-nome) + var(--cartello-aria) - var(--tocco-min) - 2 * var(--tre-tratto)); } /* 44 px da toccare: quel che manca sta sotto il nome */
 .palco.tattica .cartello { animation: cartello-cade 0.42s cubic-bezier(0.3, 1.5, 0.5, 1) backwards; animation-delay: 0.25s; }
 .palco.tattica .luogo:nth-of-type(2) .cartello { animation-delay: 0.38s; } .palco.tattica .luogo:nth-of-type(3) .cartello { animation-delay: 0.51s; } .palco.tattica .luogo:nth-of-type(4) .cartello { animation-delay: 0.64s; } .palco.tattica .luogo:nth-of-type(5) .cartello { animation-delay: 0.77s; } .palco.tattica .luogo:nth-of-type(6) .cartello { animation-delay: 0.90s; }
@@ -84,7 +87,7 @@ main.tre .compatto:has(> [data-aiuto]) > .manda { display: none; }
 .palco[data-vola] .luogo-freccia { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .luogo-freccia { animation: none; } }
 
-main.tre > .tasto-suoni { position: absolute; z-index: 4; top: var(--spazio-2); right: var(--spazio-3); min-width: var(--tocco-min); justify-content: center; padding: 0; }
+main.tre > .tasto-suoni { position: absolute; z-index: 4; top: calc(var(--spazio-2) + var(--sicuro-su)); right: calc(var(--spazio-3) + var(--sicuro-dx)); min-width: var(--tocco-min); justify-content: center; padding: 0; }
 .tasto-suoni[aria-pressed="false"] { background: var(--nero); color: var(--bianco); }
 main.tre:has(> .tasto-suoni):not(#_) > .testata { margin-right: calc(var(--tocco-min) + var(--spazio-3) + var(--spazio-2)); }
 main.tre:has(> .tasto-suoni) .film-salta { right: calc(var(--tocco-min) + var(--spazio-3) + var(--spazio-2)); }

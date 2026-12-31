@@ -34,7 +34,7 @@ async function tocca([x, y]) {
 }
 const guidato = telefono ?? await finto(), SITO = resolve('out-sito'), TIPI = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const COMANDI = {
-  inizio: () => ({ dove: giro.dove, corto, margini: giro.dove === 'app' ? (corto === 'se' ? [20, 0] : [62, 34]) : [0, 0], fase: giro.fase, conta: giro.conta }), // orologio in alto e linea in basso, in punti
+  inizio: () => ({ dove: giro.dove, corto, margini: giro.dove === 'app' ? (corto === 'se' ? [20, 0] : [62, 17]) : [0, 0], fase: giro.fase, conta: giro.conta }), // orologio in alto e linea in basso (basta metà dello spazio di iOS, PO-215), in punti
   riga: (x) => dico(x), foto: (x) => guidato.foto(x), sfondo: () => guidato.sfondo(),
   dito: async (x) => { try { await guidato.dito(JSON.parse(x)); return { ok: true }; } catch (e) { return { ok: false, perche: e.message }; } },
   fase: (x) => { Object.assign(giro, JSON.parse(x)); giro.cambia(); },

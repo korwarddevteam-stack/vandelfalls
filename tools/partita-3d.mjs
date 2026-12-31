@@ -1,7 +1,7 @@
 // Il gioco funziona, giocato dall'inizio alla fine sulla scena 3D (PO-196). misura-3d.mjs guarda come sta ogni schermata; qui si guarda che
 // cosa succede: l'esito sullo schermo è quello del motore, una ricarica non perde niente, chi perde riparte, il salvataggio si porta via e si
 // rimette, e dove il 3D non parte si legge un avviso. Ogni prova ha i suoi interruttori rossi (ROSSI, in fondo).
-// Uso: node tools/partita-3d.mjs [--build dist] [--larghezza 360] [--prove avviso,home,partita,seguito,perso,riaperta,indietro,sigla,archivio] [--rossi C321A01,…]
+// Uso: node tools/partita-3d.mjs [--build dist] [--larghezza 360] [--prove avviso,home,partita,seguito,perso,riaperta,indietro,sigla,archivio,bordi,corto,scheda,ritratti] [--rossi C321A01,…]
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -11,6 +11,7 @@ import { variabiliIniziali } from '../src/logica/condizioni.ts';
 import { ondataVincibile } from '../src/logica/ripartenza.ts';
 import { migra } from '../src/salvataggi/salvataggio.ts';
 import { GAME_VERSION } from '../src/versione.ts';
+import { PROVE_IPHONE, ROSSI_IPHONE } from './partita-iphone.mjs';
 import { apriBrowser, gioca, pianoAttento, SEME_PARTITA, servi } from './partite.mjs';
 
 const CHIAVE = 'vandelfalls-salvataggio', RISERVA = `${CHIAVE}-riserva`, ATTESA = 60_000; // la scena la disegna il processore: si aspetta, non si misura il tempo
@@ -136,6 +137,7 @@ function persaDopo({ m, dich, fallimento }) {
 }
 
 const PROVE = {
+  ...PROVE_IPHONE,
   /** PO-196: niente WebGL, o motore che non parte: un avviso, mai una schermata vuota né un'altra versione del gioco; la partita resta. */
   async avviso({ atteso, apri }) {
     const testi = JSON.parse(readFileSync('data/testi/it/comune.json', 'utf8'));
@@ -315,6 +317,7 @@ const PROVE = {
 
 /** Rosso → la prova che lo deve vedere e le parole con cui lo dice. */
 export const ROSSI = {
+  ...ROSSI_IPHONE,
   C321A01: ['avviso', 'avviso «pezzo»'], C05S09: ['home', 'build non valida'], C321F01: ['seguito', 'senza il suo film'], C05R04: ['partita', 'sul rapporto'], C35B01: ['partita', 'le unità sulla mappa sono'], C05R02: ['partita', 'non chiede conferma'],
   C21R01: ['perso', 'si riparte dall\'ondata'], C205V01: ['riaperta', 'sotto i pulsanti del verbale restano'],
   C207I01: ['indietro', 'esce dal gioco'], C207I02: ['indietro', 'il tasto indietro non lo chiude'], C207I03: ['indietro', 'non a «sala o citta»'], C211S01: ['sigla', 'al primo tocco la sigla non parte'], C211S02: ['sigla', 'in partita la sigla è'], C34S01: ['archivio', 'copia rovinati'], C34I01: ['archivio', 'file estraneo'],
@@ -322,7 +325,7 @@ export const ROSSI = {
 /** I rossi: insieme quelli della stessa prova che non si disturbano (C05R04 e C35B01 cambiano il resto della partita). Restituisce i ciechi. */
 export async function partitaCiechi(build = 'dist', larghezza = 360) {
   const ciechi = [];
-  for (const gruppo of [['C321A01'], ['C05S09'], ['C321F01'], ['C05R02'], ['C05R04'], ['C35B01'], ['C21R01'], ['C205V01'], ['C207I01'], ['C207I02'], ['C207I03'], ['C211S01'], ['C211S02'], ['C34S01', 'C34I01']]) {
+  for (const gruppo of [['C321A01'], ['C05S09'], ['C321F01'], ['C05R02'], ['C05R04'], ['C35B01'], ['C21R01'], ['C205V01'], ['C207I01'], ['C207I02'], ['C207I03'], ['C211S01'], ['C211S02'], ['C34S01', 'C34I01'], ['C215T01'], ['C215N01'], ['C215G01'], ['C215R01']]) {
     const detto = await giraPartita({ build, larghezza, prove: [ROSSI[gruppo[0]][0]], rossi: gruppo });
     for (const r of gruppo) if (!detto.some((x) => x.includes(ROSSI[r][1]))) ciechi.push(`partita-3d/${r} è cieco: ${detto.join(' · ').slice(0, 300) || 'nessun problema visto'}`);
   }

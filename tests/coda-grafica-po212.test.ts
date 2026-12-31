@@ -23,5 +23,9 @@ describe('PO-212: il disegno 3D non si accumula nella scheda grafica', () => {
     (globalThis as Record<string, unknown>).__NO_C212G01 = true; expect(prova(300).arretrato).toBeGreaterThan(20_000);
   });
   it('se la scheda non risponde mai il gioco non resta fermo per sempre, e i segni si buttano', () => { const r = prova(10, 60, true); expect(r.fatti).toBeGreaterThan(8); expect(r.vivi).toBeLessThanOrEqual(8); });
+  it('PO-215: persa e tornata la scheda, i segni di prima si dimenticano e si ridisegna subito', () => {
+    const gl = { SYNC_GPU_COMMANDS_COMPLETE: 1, SYNC_STATUS: 2, SIGNALED: 3, fenceSync: () => ({}), getSyncParameter: () => null, deleteSync: () => {} }, coda = new CodaGrafica(gl as unknown as WebGL2RenderingContext);
+    coda.segna(0); coda.segna(33); expect(coda.libera(66)).toBe(false); coda.svuota(); expect(coda.libera(67)).toBe(true);
+  });
   it('nemmeno col rosso i segni si accumulano', () => { (globalThis as Record<string, unknown>).__NO_C212G01 = true; expect(prova(10, 60, true).vivi).toBeLessThanOrEqual(8); });
 });

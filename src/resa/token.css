@@ -114,6 +114,7 @@
   --luogo-tocco: 92px;
   --scheda-max: 68dvh;
   --scheda-max-lettura: 92dvh; /* PO-176 */
+  --sicuro-su: 0px; --sicuro-giu: 0px; --sicuro-sx: 0px; --sicuro-dx: 0px; /* PO-215: orologio, tacca e linea in basso dell'iPhone */
   --film-fascia: 9dvh;
   --film-testo: 18px;
   --spia: 14px;
@@ -223,3 +224,5 @@
 .rosso-c05n01 .elenco-settori .riga-sx { flex: none; }
 main.rosso-c10s03 .scena .pulsante[data-azione], main.rosso-c10s03 .scena .azioni { position: static; }
 .rosso-c40c01 { --colore-bene: #0f9d4f; } /* C19-04: rosso, il verde di prima */
+/* PO-215: solo nell'app per iPhone (bordi.ts). In basso la linea di iOS è sottile: basta parte del margine */
+:root[data-bordi] { --sicuro-su: env(safe-area-inset-top, 0px); --sicuro-giu: calc(env(safe-area-inset-bottom, 0px) / 2); --sicuro-sx: env(safe-area-inset-left, 0px); --sicuro-dx: env(safe-area-inset-right, 0px); }

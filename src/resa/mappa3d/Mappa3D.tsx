@@ -12,7 +12,7 @@ import { follaDellOndata } from '../folla.ts';
 import { parolaSegno, simboloSegno } from '../segni.ts';
 import { livello } from '../partita.ts';
 import { Senza3D } from '../errore.tsx';
-import { disponiCartelli } from './cartelli.ts';
+import { disponiCartelli, nomiCoperti } from './cartelli.ts';
 import { coloriDi } from './colori.ts';
 import { coseDi, doveGuardare } from './copione.ts';
 import { meteoDi } from './meteo.ts';
@@ -71,7 +71,12 @@ export function Mappa3D(p: MappaProps & { vista: Vista3D; giu: boolean; setGiu: 
     el.toggleAttribute('data-stretto', tanti && r.h < tre); el.toggleAttribute('data-senza-scena', tanti && 'larghi' in el.dataset && r.h < tre + n('--tocco-min'));
     el.style.setProperty('--libero-su', px(r.y)); el.style.setProperty('--libero-giu', px(r.y + r.h));
     const luoghi = settori.map((s) => ({ id: s.id, ...w.dove(s.id) })), visti = generale ? luoghi : luoghi.filter((q) => p.citato === q.id || p.accesi?.includes(q.id));
-    const posti = disponiCartelli(visti, generale ? r : { ...r, h: Math.max(r.h, 90) }, n('--cartello-largo'), vista.esito ? n('--cartello-aria') + n('--cartello-nome') + 4 : n('--cartello-alto'), r.h < 3.3 * n('--cartello-alto') ? 1 : 4, comandi());
+    el.toggleAttribute('data-solo-nomi', false); const disponi = () => disponiCartelli(visti, generale ? r : { ...r, h: Math.max(r.h, 90) }, n('--cartello-largo'), vista.esito ? n('--cartello-aria') + n('--cartello-nome') + 4 : n('--cartello-alto'), r.h < 3.3 * n('--cartello-alto') ? 1 : 4, comandi());
+    let posti = disponi();
+    if (generale && tattica && !spento('C215N01')) { // PO-215: se un nome resta coperto via le unità dai cartelli, e poi si ridispongono
+      const nomi = Object.fromEntries(visti.map((q) => [q.id, el.querySelector<HTMLElement>(`[data-settore="${q.id}"] .cartello-nome`)?.offsetWidth || n('--cartello-largo')]));
+      if (nomiCoperti(posti, nomi, { largo: n('--cartello-largo'), aria: n('--cartello-aria'), nome: n('--cartello-nome'), unita: n('--tocco-min') })) { el.toggleAttribute('data-solo-nomi', true); posti = disponi(); }
+    }
     for (const q of luoghi) {
       const e = el.querySelector<HTMLElement>(`[data-settore="${q.id}"]`), c = posti[q.id]; if (!e) continue;
       e.hidden = !c; if (!c) continue;

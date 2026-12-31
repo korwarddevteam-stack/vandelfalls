@@ -1,6 +1,7 @@
 // 3D (PO-173, D-295): i ritratti di unità e persone. Mezzi busti con gli stessi materiali della scena, disegnati una volta sola su
 // una tela a parte e consegnati come immagini (ritratti.tsx): nei pannelli non gira nessun secondo motore.
 import { CapsuleGeometry, CylinderGeometry, DirectionalLight, Group, HemisphereLight, Matrix4, PerspectiveCamera, Scene, SphereGeometry, TorusGeometry, WebGLRenderer, type BufferGeometry } from 'three';
+import { spento } from '../../interruttori.ts';
 import { haRitratto, mettiRitratto } from '../ritratti.tsx';
 import { CUBO, TUBO } from './forme.ts';
 import { col, Costruttore, libera, posa } from './materiali.ts';
@@ -85,6 +86,14 @@ const figura = (nome: string): Group => {
 
 let avviato = false;
 /** Disegna i ritratti che mancano, uno per volta fra un fotogramma e l'altro. Se la seconda tela non parte restano le icone. */
+const TENTATIVI = 12;
+/** C'è davvero una figura nella tela? Bastano tre righe di punti nella metà bassa: ogni figura le attraversa. */
+function disegnato(r: WebGLRenderer): boolean {
+  const gl = r.getContext(), px = new Uint8Array(LATO * 4 * 3);
+  for (let i = 0; i < 3; i++) { const riga = new Uint8Array(LATO * 4); gl.readPixels(0, Math.round((LATO * (i + 1)) / 5), LATO, 1, gl.RGBA, gl.UNSIGNED_BYTE, riga); px.set(riga, i * LATO * 4); }
+  return px.some((v, i) => i % 4 === 3 && v > 0);
+}
+
 export function preparaRitratti() {
   if (avviato) return; avviato = true;
   const coda = NOMI_FIGURE.filter((n) => !haRitratto(n)); let r: WebGLRenderer;
@@ -92,10 +101,24 @@ export function preparaRitratti() {
   r.setPixelRatio(1); r.setSize(LATO, LATO, false); r.setClearAlpha(0);
   const scena = new Scene(), cam = new PerspectiveCamera(24, 1, 0.1, 30), sole = new DirectionalLight(0xffffff, 2.6);
   cam.position.set(0, 0.62, 5.6); cam.lookAt(0, 0.4, 0); sole.position.set(-2.5, 3, 4); scena.add(sole, new HemisphereLight(0xffffff, 0x8888aa, 1.5));
+  const prove = new Map<string, number>(), chiudi = () => { for (const f of FORME) f.dispose(); r.dispose(); r.forceContextLoss(); };
   const passo = () => {
     const nome = coda.shift();
-    if (!nome) { for (const f of FORME) f.dispose(); r.dispose(); r.forceContextLoss(); return; }
-    try { const g = figura(nome); scena.add(g); r.render(scena, cam); mettiRitratto(nome, r.domElement.toDataURL('image/png')); scena.remove(g); libera(g); } catch (e) { console.warn(`ritratto ${nome}: ${(e as Error).message}`); }
+    if (!nome) return chiudi();
+    // PO-215: se il telefono si riprende la scheda grafica a metà, il ritratto va in errore o esce vuoto: si toglie sempre la figura (restava sotto
+    // quelle dopo: il mediatore con sopra gli agenti) e si riprova più tardi. Rosso C215R01: un solo tentativo, come prima
+    const vecchio = spento('C215R01'), g = figura(nome); let fatto = false;
+    try {
+      if (!vecchio && r.getContext().isContextLost()) throw new Error('scheda grafica persa');
+      scena.add(g); r.render(scena, cam); const src = r.domElement.toDataURL('image/png');
+      fatto = vecchio || (!r.getContext().isContextLost() && disegnato(r)); if (fatto) mettiRitratto(nome, src);
+      if (vecchio) scena.remove(g);
+    } catch (e) { console.warn(`ritratto ${nome}: ${(e as Error).message}`); }
+    if (!vecchio) scena.remove(g);
+    if (!vecchio || fatto) libera(g);
+    const n = (prove.get(nome) ?? 0) + 1; prove.set(nome, n);
+    if (!fatto && !vecchio && n < TENTATIVI) { coda.unshift(nome); setTimeout(passo, 400 * n); return; }
+    if (!vecchio && r.getContext().isContextLost()) return chiudi(); // non torna: restano le icone
     setTimeout(passo, 30);
   };
   setTimeout(passo, 900); // la città per prima: intanto si vedono le icone
