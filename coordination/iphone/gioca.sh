@@ -2,6 +2,7 @@
 set -euo pipefail
 tar -C out -xf out/app.tar
 xcrun simctl list runtimes | grep iOS
+xcrun simctl list devices available | grep -qF "$TELEFONO (" || xcrun simctl create "$TELEFONO" "$TELEFONO"
 export UDID=$(xcrun simctl list devices available -j | node -e '
 const d = JSON.parse(require("fs").readFileSync(0)).devices, v = (k) => k.split("iOS-")[1]?.split("-").map(Number) ?? [];
 const c = Object.entries(d).filter(([k]) => v(k)[0] === Number(process.env.IOS)).sort(([a], [b]) => v(b)[1] - v(a)[1]).flatMap(([k, x]) => x.filter((y) => y.name === process.env.TELEFONO).map((y) => [k, y.udid]));

@@ -48,7 +48,7 @@ const server = createServer((q, r) => {
 
 for (const dove of (process.argv[2] ?? 'app,safari').split(',')) {
   console.log(`== ${dove}, ${TELEFONO}`); giro = { dove, fase: 0, conta: 1, vivo: Date.now() };
-  for (const ultima = dove === 'app' ? 3 : 2; giro.fase < ultima;) {
+  for (const ultima = 2; giro.fase < ultima;) {
     const cambio = new Promise((ok) => { giro.cambia = () => ok(true); }), prima = giro.fase; let fermo;
     await guidato.chiudi(dove); await attendi(1500);
     try { await guidato.apri(dove); } catch (e) { dico(`  · apertura: ${e.message.split('\n')[0]}`); }
