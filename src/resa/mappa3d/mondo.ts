@@ -51,7 +51,7 @@ export class Mondo {
   #stato: StatoMondo | null = null; #firma = ''; #firme: Record<string, string> = {}; #fumoA = 0; #foschia = 0; readonly #precipita = new Precipita(); readonly #traffico = new Traffico(); #vive = false; #eraFilm = true; #W = 1; #H = 1; #libero: Riquadro = { x: 0, y: 0, w: 1, h: 1 };
   #ora: Ripresa = RIPRESE.tutto; #da: Ripresa = RIPRESE.tutto; #a: Ripresa = RIPRESE.tutto; #k = 1; #coni = 0; #giro = 0; #alza = 0; #zoom = 1; #deriva = 0; #segue = 0; // PO-200: quanto la camera è andata dietro al pallone
   readonly #fermo: boolean; #luce = { sole: 1, cielo: 1 }; #scuro = 0; #acceso = 0; // PO-198: quanto è scura la città (0-1) e da quanti secondi si accendono i posti
-  #versoSala = false; #nebbia = new Fog(0, 1, 2); #cupola: Mesh; #t = 0; #lenti = 0; #qualita: number; readonly #coda: CodaGrafica;
+  #versoSala = false; #nebbia = new Fog(0, 1, 2); #cupola: Mesh; #t = 0; #lenti = 0; #qualita: number; readonly #coda: CodaGrafica; #errori = 0;
 
   constructor(tela: HTMLCanvasElement, pianta: Pianta, club: Record<string, ClubDueColori> & { sx: ClubDueColori; dx: ClubDueColori }, fermo = false) {
     this.#pianta = pianta; this.#fermo = fermo;
@@ -229,7 +229,14 @@ export class Mondo {
   }
   /** PO-215: il telefono si è ripreso la scheda grafica (l'avviso arriva dopo): finché non torna non si disegna, o il motore va in errore. Rosso C215G01 */
   get #persa() { return !spento('C215G01') && this.#r.getContext().isContextLost(); }
-  disegna() { if (this.#persa) return; this.#r.render(this.#scena, this.#cam); this.#coda.segna(performance.now()); }
+  disegna() {
+    if (this.#persa) return;
+    try { this.#r.render(this.#scena, this.#cam); this.#errori = 0; } catch (e) { // iPhone: la scheda sparisce a metà di un disegno e WebKit non l'ha ancora detto. Si lascia perdere il fotogramma e si riparte puliti
+      if (spento('C215G01') || ++this.#errori > 60) throw e; // se non passa mai è un difetto vero: si deve vedere
+      this.#r.setRenderTarget(null); this.#r.shadowMap.needsUpdate = true; return;
+    }
+    this.#coda.segna(performance.now());
+  }
   /** La scheda grafica ha finito quello che aveva da disegnare? (PO-212) */
   get puoDisegnare() { return !this.#persa && this.#coda.libera(performance.now()); }
   /** Il telefono non tiene il passo: un quarto di risoluzione in meno, fino a 1. Restituisce la qualità in uso. */

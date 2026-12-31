@@ -53,7 +53,7 @@ export const PROVE_IPHONE = {
 
   /** Il telefono si riprende la scheda grafica: intanto non si disegna, e quando torna si rivede la scena, anche con «riduci movimento». */
   async scheda({ atteso, apri }) {
-    const conta = `globalThis.__disegni = 0; for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { const v = WebGL2RenderingContext.prototype[n]; WebGL2RenderingContext.prototype[n] = function (...x) { if (this.canvas.isConnected) globalThis.__disegni++; return v.apply(this, x); }; }
+    const conta = `globalThis.__disegni = 0; for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { const v = WebGL2RenderingContext.prototype[n]; WebGL2RenderingContext.prototype[n] = function (...x) { if (this.canvas.isConnected) { globalThis.__disegni++; if (globalThis.__guasta > 0 && this.getParameter(this.FRAMEBUFFER_BINDING)) { globalThis.__guasta--; throw new TypeError('prova: scheda sparita a metà'); } } return v.apply(this, x); }; }
       const chiede = WebGL2RenderingContext.prototype.isContextLost; WebGL2RenderingContext.prototype.isContextLost = function () { return !!globalThis.__finta || chiede.call(this); };`;
     const g = await apri(conta), { p } = g; await g.su('titolo'); await p.waitForTimeout(500);
     const prima = await p.evaluate(colori);
@@ -63,7 +63,11 @@ export const PROVE_IPHONE = {
     await p.emulateMedia({ reducedMotion: 'no-preference' }); await p.reload(); await g.su('titolo'); await p.waitForFunction(() => globalThis.__disegni > 0, null, { timeout: 60_000 });
     const fatti = await p.evaluate(() => new Promise((ok) => { globalThis.__finta = true; const da = globalThis.__disegni; setTimeout(() => ok(globalThis.__disegni - da), 4000); }));
     atteso(`a scheda grafica persa il gioco disegna ancora: ${fatti} volte`, fatti === 0);
-    atteso('la scheda grafica torna e la scena resta ferma', await p.evaluate(() => { globalThis.__finta = false; globalThis.__disegni = 0; }).then(() => p.waitForFunction(() => globalThis.__disegni > 0, null, { timeout: 30_000 })).then(() => true, () => false)); await p.close();
+    atteso('la scheda grafica torna e la scena resta ferma', await p.evaluate(() => { globalThis.__finta = false; globalThis.__disegni = 0; }).then(() => p.waitForFunction(() => globalThis.__disegni > 0, null, { timeout: 30_000 })).then(() => true, () => false));
+    // sparisce a metà di un disegno, mentre si fanno le ombre: niente errore, e il disegno dopo torna sullo schermo
+    const vivi = () => p.evaluate((f) => new Promise((ok) => { const conta = eval(f); let n = 0, k = 0; const giro = () => { n = Math.max(n, conta()); if (++k > 90) ok(n); else requestAnimationFrame(giro); }; requestAnimationFrame(giro); }), `(${colori})`);
+    const intera = await vivi(); await p.evaluate(() => { globalThis.__guasta = 3; }); const presi = await p.waitForFunction(() => globalThis.__guasta === 0, null, { timeout: 30_000 }).then(() => true, () => false);
+    const poi = await vivi(); atteso('la prova del disegno interrotto non è scattata', presi); atteso(`dopo un disegno interrotto a metà la scena ha ${poi} colori, prima ${intera}`, intera > 8 && poi > intera / 2); await p.close();
   },
 
   /** I ritratti delle unità sono gli stessi anche se i primi due disegni vanno in errore (visto su iPhone 17 Pro Max: due vuoti, il terzo con gli agenti sopra). */
