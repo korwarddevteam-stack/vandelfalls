@@ -17,6 +17,6 @@ export WDA=$(find "$STRUMENTI/wda" -maxdepth 3 -name '*.app' 2>/dev/null | head 
 mkdir -p out/foto; xcrun simctl install "$UDID" out/App.app; date
 (cd "$STRUMENTI" && nohup npx appium --log-no-colors --log-timestamp --port 4723 --log-level info:info > "$GITHUB_WORKSPACE/out/appium.log" 2>&1 &)
 for k in $(seq 60); do curl -sf --noproxy 127.0.0.1 http://127.0.0.1:4723/status > /dev/null && break; sleep 1; done
-esito=0; node coordination/iphone/guida.mjs app || esito=$?
+esito=0; node coordination/iphone/guida.mjs || esito=$?
 if [ "$esito" != 0 ]; then grep -vE 'execute/sync|Executing command' out/appium.log | cut -c1-400 | tail -25; fi
 exit $esito

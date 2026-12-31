@@ -1,9 +1,8 @@
 # Prova su richiesta del PO («fai un test con simulatore IPhone», 30/12/2026): il gioco in un'app iOS di prova e in Safari, sul simulatore di Xcode.
-# Vive solo su questo ramo. Nessuna firma, nessun segreto, niente App Store: il progetto iOS si crea sul runner e non si salva nel repository.
+# Si avvia a mano (circa due ore). Nessuna firma, nessun segreto, niente App Store: il progetto iOS si crea sul runner e non si salva nel repository.
 name: prova-iphone
 on:
-  push:
-    branches: ['claude/project-thread-9aa7xs']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -18,6 +17,7 @@ jobs:
         include:
           - { mac: macos-26-intel, telefono: 'iPhone SE (3rd generation)', ios: '26' }
           - { mac: macos-26-intel, telefono: 'iPhone 17', ios: '26' }
+          - { mac: macos-26-intel, telefono: 'iPhone 17 Pro Max', ios: '26' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
